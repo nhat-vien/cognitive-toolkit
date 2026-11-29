@@ -2237,6 +2237,155 @@ test('19. Sprint 2 Durable Supabase PostgREST V2 Repository: RLS Bearer Forwardi
   }
 });
 
+import { issueGuestOwnershipToken } from '../src/clinical/auth-account.ts';
+
+test('20. Guest Import Ownership Proof (SEC-006) & Atomic Preservation on Durable Write Failure (BL-007)', async () => {
+  const prevUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const prevAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const originalFetch = globalThis.fetch;
+
+  const guestId = `guest_sec006_${Date.now()}`;
+  saveGuestLocalDataCategory(guestId, 'journals', [{ note: 'Synthetic guest reflection' }]);
+  const ownershipToken = issueGuestOwnershipToken(guestId);
+
+  const userUuid = '33333333-3333-4333-8333-333333333333';
+  const jwt = 'supabase-jwt-import-user';
+  const anonKey = 'test-anon-key-import';
+
+  try {
+    // 1. Missing/invalid guest ownership token on GET preview -> 403
+    const previewDeniedNoToken = await v2ImportGet(
+      new Request(`http://localhost:3000/api/v2/import?guestUserId=${guestId}`),
+    );
+    assert.equal(previewDeniedNoToken.status, 403);
+
+    const previewDeniedBadToken = await v2ImportGet(
+      new Request(`http://localhost:3000/api/v2/import?guestUserId=${guestId}`, {
+        headers: { 'x-guest-ownership-token': 'wrong_token' },
+      }),
+    );
+    assert.equal(previewDeniedBadToken.status, 403);
+
+    // 2. Valid ownership proof on GET preview -> 200 with count = 1
+    const previewOk = await v2ImportGet(
+      new Request(`http://localhost:3000/api/v2/import?guestUserId=${guestId}`, {
+        headers: { 'x-guest-ownership-token': ownershipToken },
+      }),
+    );
+    assert.equal(previewOk.status, 200);
+    const previewJson = (await previewOk.json()) as { preview: { totalItemsCount: number } };
+    assert.equal(previewJson.preview.totalItemsCount, 1);
+
+    // Configure durable Supabase env vars & mock failing consent_events insert
+    process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://mock-project.supabase.co';
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = anonKey;
+
+    let failDurableConsent = true;
+    let consentStored = false;
+
+    globalThis.fetch = async (input: URL | RequestInfo, init?: RequestInit): Promise<Response> => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      const method = (init?.method || 'GET').toUpperCase();
+
+      if (url.endsWith('/auth/v1/user')) {
+        return new Response(
+          JSON.stringify({ id: userUuid, email: 'import.owner@example.com' }),
+          { status: 200 },
+        );
+      }
+
+      if (url.includes('/rest/v1/idempotency_records') && method === 'GET') {
+        return new Response(JSON.stringify([]), { status: 200 });
+      }
+      if (url.includes('/rest/v1/consent_events') && method === 'POST') {
+        if (failDurableConsent) {
+          return new Response(JSON.stringify({ message: 'db down' }), { status: 500 });
+        }
+        consentStored = true;
+        return new Response(JSON.stringify([{ consent_id: 'ce_1' }]), { status: 201 });
+      }
+      if (url.includes('/rest/v1/idempotency_records') && method === 'POST') {
+        return new Response(JSON.stringify([{ idempotency_key: 'k' }]), { status: 201 });
+      }
+      return new Response(JSON.stringify([]), { status: 200 });
+    };
+
+    // 3. POST /api/v2/import without valid ownership token -> 403
+    const importDenied = await v2ImportPost(
+      new Request('http://localhost:3000/api/v2/import', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          guestUserId: guestId,
+          guestOwnershipToken: 'forged-token',
+          explicitConsentGranted: true,
+          consentedCategories: ['journals'],
+          idempotencyKey: 'sec006-idem-bad',
+          wipeGuestLocalAfterImport: true,
+        }),
+      }),
+    );
+    assert.equal(importDenied.status, 403);
+
+    // 4. POST /api/v2/import when durable DB fails -> 503 AND source vault NOT wiped!
+    const importDbFail = await v2ImportPost(
+      new Request('http://localhost:3000/api/v2/import', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          guestUserId: guestId,
+          guestOwnershipToken: ownershipToken,
+          explicitConsentGranted: true,
+          consentedCategories: ['journals'],
+          idempotencyKey: 'sec006-idem-fail-1',
+          wipeGuestLocalAfterImport: true,
+        }),
+      }),
+    );
+    assert.equal(importDbFail.status, 503);
+    const dbFailJson = (await importDbFail.json()) as { guestLocalWiped: boolean };
+    assert.equal(dbFailJson.guestLocalWiped, false);
+
+    // Verify local guest vault still intact!
+    const previewStillIntact = await v2ImportGet(
+      new Request(`http://localhost:3000/api/v2/import?guestUserId=${guestId}`, {
+        headers: { 'x-guest-ownership-token': ownershipToken },
+      }),
+    );
+    assert.equal(previewStillIntact.status, 200);
+    const stillIntactJson = (await previewStillIntact.json()) as { preview: { totalItemsCount: number } };
+    assert.equal(stillIntactJson.preview.totalItemsCount, 1);
+
+    // 5. Retry with the SAME idempotencyKey once DB recovers -> 200, consent stored, and source vault wiped
+    failDurableConsent = false;
+    const importSuccess = await v2ImportPost(
+      new Request('http://localhost:3000/api/v2/import', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          guestUserId: guestId,
+          guestOwnershipToken: ownershipToken,
+          explicitConsentGranted: true,
+          consentedCategories: ['journals'],
+          idempotencyKey: 'sec006-idem-fail-1',
+          wipeGuestLocalAfterImport: true,
+        }),
+      }),
+    );
+    assert.equal(importSuccess.status, 200);
+    const okJson = (await importSuccess.json()) as { status: string; guestLocalWiped: boolean };
+    assert.equal(okJson.status, 'imported');
+    assert.equal(okJson.guestLocalWiped, true);
+    assert.equal(consentStored, true);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (prevUrl === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    else process.env.NEXT_PUBLIC_SUPABASE_URL = prevUrl;
+    if (prevAnon === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    else process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = prevAnon;
+  }
+});
+
 
 
 

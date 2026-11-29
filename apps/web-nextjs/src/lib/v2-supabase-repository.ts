@@ -1147,3 +1147,76 @@ export async function deleteUserDataDurable(
     deletedAt: nowIso,
   };
 }
+
+/**
+ * Durably records an explicitly consented guest-to-account import (`SEC-006`, `BL-007`)
+ * via `consent_events` + `idempotency_records` so callers never wipe local guest data on failure.
+ */
+export async function recordGuestImportDurable(
+  accessToken: string,
+  userId: string,
+  input: {
+    guestUserId: string;
+    consentedCategories: string[];
+    idempotencyKey: string;
+    importedItemsCount: number;
+  },
+): Promise<{
+  status: 'recorded' | 'idempotent_replay' | 'conflict';
+  httpStatus: 200 | 409;
+  conflictCode?: 'idempotency_payload_mismatch';
+}> {
+  const cfg = getPostgrestConfig(accessToken);
+  const operation = 'guest_import';
+  const fingerprint = computeDurableFingerprint({
+    guestUserId: input.guestUserId,
+    consentedCategories: [...input.consentedCategories].sort(),
+    importedItemsCount: input.importedItemsCount,
+  });
+
+  const existing = await lookupIdempotencyRecord(cfg, userId, operation, input.idempotencyKey);
+  if (existing) {
+    if (existing.request_fingerprint !== fingerprint) {
+      return {
+        status: 'conflict',
+        httpStatus: 409,
+        conflictCode: 'idempotency_payload_mismatch',
+      };
+    }
+    return { status: 'idempotent_replay', httpStatus: 200 };
+  }
+
+  const consentRes = await postgrestFetch(cfg, 'consent_events', {
+    method: 'POST',
+    body: {
+      user_id: userId,
+      purpose: 'guest_to_account_import',
+      policy_version: '2.0.0',
+      action: 'granted',
+      metadata_json: {
+        consentedCategories: input.consentedCategories,
+        importedItemsCount: input.importedItemsCount,
+      },
+      created_at: new Date().toISOString(),
+    },
+    prefer: 'return=representation',
+  });
+  if (!consentRes.ok) {
+    throw new Error(`guest_import_consent_write_failed:${consentRes.status}`);
+  }
+
+  await storeIdempotencyRecord(cfg, {
+    user_id: userId,
+    operation,
+    idempotency_key: input.idempotencyKey,
+    request_fingerprint: fingerprint,
+    status_code: 200,
+    response_json: {
+      status: 'recorded',
+      importedItemsCount: input.importedItemsCount,
+      consentedCategories: input.consentedCategories,
+    },
+  });
+
+  return { status: 'recorded', httpStatus: 200 };
+}

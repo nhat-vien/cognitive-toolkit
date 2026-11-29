@@ -235,6 +235,7 @@ const inMemoryAccountDirectory = new Map<string, StoredCredentialRecord>();
 const activeServerSessionsByToken = new Map<string, UserAccountSession>();
 const importedGuestIdempotencyKeys = new Set<string>();
 const guestLocalDataVault = new Map<string, Record<string, unknown[]>>();
+const guestOwnershipTokensByGuestId = new Map<string, string>();
 
 // Client-only active UI pointer (cleared completely on logout/account switch — AUTH-05)
 let clientCurrentSession: UserAccountSession | null = null;
@@ -1255,6 +1256,45 @@ export function saveGuestLocalDataCategory(
   guestLocalDataVault.set(guestUserId, existing);
 }
 
+/**
+ * Issues a cryptographically random source-ownership proof token for a local guest vault (`SEC-006`).
+ */
+export function issueGuestOwnershipToken(guestUserId: string): string {
+  const bytes = new Uint8Array(24);
+  globalThis.crypto.getRandomValues(bytes);
+  const token = `gst_own_${bytesToHex(bytes)}`;
+  guestOwnershipTokensByGuestId.set(guestUserId, token);
+  return token;
+}
+
+export function hasGuestOwnershipToken(guestUserId: string): boolean {
+  return guestOwnershipTokensByGuestId.has(guestUserId);
+}
+
+export function verifyGuestOwnershipToken(guestUserId: string, token?: string | null): boolean {
+  const expected = guestOwnershipTokensByGuestId.get(guestUserId);
+  if (!expected || !token) return false;
+  const candidate = token.trim();
+  if (candidate.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) {
+    diff |= expected.charCodeAt(i) ^ candidate.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+/**
+ * Deletes local guest vault data only after durable server transfer confirmation.
+ */
+export function wipeGuestLocalData(guestUserId: string): boolean {
+  guestLocalDataVault.delete(guestUserId);
+  guestOwnershipTokensByGuestId.delete(guestUserId);
+  if (typeof window !== 'undefined' && window.localStorage) {
+    window.localStorage.removeItem(GUEST_STORAGE_KEY);
+  }
+  return true;
+}
+
 export function previewGuestLocalDataForUpgrade(guestUserId: string): {
   guestUserId: string;
   categoriesAvailable: Array<{ category: string; itemCount: number }>;
@@ -1272,21 +1312,30 @@ export function previewGuestLocalDataForUpgrade(guestUserId: string): {
 export function upgradeGuestToAccountWithConsent(params: {
   guestUserId: string;
   targetAccountSessionToken: string;
+  verifiedTargetUserId?: string;
+  guestOwnershipToken?: string | null;
+  requireOwnershipProof?: boolean;
   explicitConsentGranted: boolean;
   consentedCategories: Array<'journals' | 'sessions' | 'plan_items' | 'safety_plan'>;
   idempotencyKey: string;
   wipeGuestLocalAfterImport?: boolean;
+  skipInMemoryIdempotencyWrite?: boolean;
 }): {
   ok: boolean;
-  status: 'imported' | 'declined_no_upload' | 'duplicate_idempotent_noop' | 'unauthorized';
+  status: 'imported' | 'declined_no_upload' | 'duplicate_idempotent_noop' | 'unauthorized' | 'forbidden';
   importedCategories: string[];
   importedItemsCount: number;
   guestLocalWiped: boolean;
   messageVi: string;
   messageEn: string;
 } {
-  const verified = verifyServerSessionToken(params.targetAccountSessionToken);
-  if (!verified.valid || !verified.userId) {
+  const targetUserId =
+    params.verifiedTargetUserId ??
+    (() => {
+      const verified = verifyServerSessionToken(params.targetAccountSessionToken);
+      return verified.valid ? verified.userId : null;
+    })();
+  if (!targetUserId) {
     return {
       ok: false,
       status: 'unauthorized',
@@ -1296,6 +1345,20 @@ export function upgradeGuestToAccountWithConsent(params: {
       messageVi: 'Cần đăng nhập tài khoản thật hợp lệ trước khi chuyển dữ liệu từ chế độ Khách.',
       messageEn: 'A valid authenticated account session is required to import guest data.',
     };
+  }
+
+  if (params.requireOwnershipProof || hasGuestOwnershipToken(params.guestUserId)) {
+    if (!verifyGuestOwnershipToken(params.guestUserId, params.guestOwnershipToken)) {
+      return {
+        ok: false,
+        status: 'forbidden',
+        importedCategories: [],
+        importedItemsCount: 0,
+        guestLocalWiped: false,
+        messageVi: 'Thiếu hoặc sai mã chứng minh quyền sở hữu dữ liệu Khách trên thiết bị nguồn.',
+        messageEn: 'Missing or invalid guest source ownership proof token.',
+      };
+    }
   }
 
   // AUTH-04: If user declines import consent, zero items are uploaded!
@@ -1311,7 +1374,7 @@ export function upgradeGuestToAccountWithConsent(params: {
     };
   }
 
-  const dedupeKey = `${verified.userId}:${params.guestUserId}:${params.idempotencyKey}`;
+  const dedupeKey = `${targetUserId}:${params.guestUserId}:${params.idempotencyKey}`;
   if (importedGuestIdempotencyKeys.has(dedupeKey)) {
     return {
       ok: true,
@@ -1336,15 +1399,13 @@ export function upgradeGuestToAccountWithConsent(params: {
     }
   }
 
-  importedGuestIdempotencyKeys.add(dedupeKey);
+  if (!params.skipInMemoryIdempotencyWrite) {
+    importedGuestIdempotencyKeys.add(dedupeKey);
+  }
 
   let guestLocalWiped = false;
   if (params.wipeGuestLocalAfterImport) {
-    guestLocalDataVault.delete(params.guestUserId);
-    if (typeof window !== 'undefined' && window.localStorage) {
-      window.localStorage.removeItem(GUEST_STORAGE_KEY);
-    }
-    guestLocalWiped = true;
+    guestLocalWiped = wipeGuestLocalData(params.guestUserId);
   }
 
   return {

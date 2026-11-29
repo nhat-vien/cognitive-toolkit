@@ -325,7 +325,103 @@ async function run() {
     });
     assert.equal(dupSafetyRev.status, 409, `Expected 409 conflict on duplicate safety_plans_v2 revision, got ${dupSafetyRev.status}`);
 
-    console.log('[verify:supabase-rls] PASS: All 5 tables enforced owner-only RLS, anon isolation, and 409 unique/conflict constraints.');
+    // 4. Live RLS verification on `sharing_grants` (active grantee read, mutation block, instant revocation)
+    const grantId = randomUUID();
+    const futureExpiry = new Date(Date.now() + 3600 * 1000).toISOString();
+    const insGrant = await restCall('sharing_grants', {
+      method: 'POST',
+      token: userA.accessToken,
+      prefer: 'return=representation',
+      body: {
+        grant_id: grantId,
+        owner_id: userA.userId,
+        grantee_id: userB.userId,
+        grantee_role: 'caregiver',
+        purpose: 'rls_smoke_share',
+        scope_categories: ['plan_items'],
+        allow_private_journals: false,
+        allow_edit_records: false,
+        expires_at: futureExpiry,
+      },
+    });
+    assert.equal(insGrant.ok, true, `sharing_grants insert failed: ${insGrant.status} ${JSON.stringify(insGrant.data)}`);
+    insertedRecords.push({ table: 'sharing_grants', query: `sharing_grants?grant_id=eq.${grantId}`, token: userA.accessToken });
+
+    const grantSelB = await restCall(`sharing_grants?grant_id=eq.${grantId}`, { method: 'GET', token: userB.accessToken });
+    assert.equal(Array.isArray(grantSelB.data) ? grantSelB.data.length : 0, 1, 'Grantee B should see active non-revoked grant');
+
+    const grantPatchB = await restCall(`sharing_grants?grant_id=eq.${grantId}`, {
+      method: 'PATCH',
+      token: userB.accessToken,
+      prefer: 'return=representation',
+      body: { allow_private_journals: true },
+    });
+    assert.equal(Array.isArray(grantPatchB.data) ? grantPatchB.data.length : 0, 0, 'Grantee B must NOT mutate grant');
+
+    const grantAnonSel = await restCall(`sharing_grants?grant_id=eq.${grantId}`, { method: 'GET', token: null });
+    assert.equal(Array.isArray(grantAnonSel.data) ? grantAnonSel.data.length : 0, 0, 'Anon must NOT read sharing_grants');
+
+    const revGrantA = await restCall(`sharing_grants?grant_id=eq.${grantId}`, {
+      method: 'PATCH',
+      token: userA.accessToken,
+      prefer: 'return=representation',
+      body: { revoked_at: new Date().toISOString() },
+    });
+    assert.equal(revGrantA.ok, true, `Owner A revoke grant failed: ${revGrantA.status}`);
+
+    const grantAfterRevokeB = await restCall(`sharing_grants?grant_id=eq.${grantId}`, { method: 'GET', token: userB.accessToken });
+    assert.equal(
+      Array.isArray(grantAfterRevokeB.data) ? grantAfterRevokeB.data.length : 0,
+      0,
+      'Grantee B must immediately lose SELECT visibility after grant revocation',
+    );
+
+    // 5. Privilege escalation block on `role_assignments`
+    const selfPromote = await restCall('role_assignments', {
+      method: 'POST',
+      token: userA.accessToken,
+      body: { user_id: userA.userId, role: 'admin', reason: 'rls_smoke_escalation_attempt' },
+    });
+    assert.equal(selfPromote.ok, false, 'Privilege escalation on role_assignments MUST be denied');
+
+    // 6. Append-only enforcement on `consent_events` (SELECT/INSERT allowed for owner, UPDATE/DELETE denied)
+    const consentId = randomUUID();
+    const insConsent = await restCall('consent_events', {
+      method: 'POST',
+      token: userA.accessToken,
+      prefer: 'return=representation',
+      body: {
+        consent_id: consentId,
+        user_id: userA.userId,
+        purpose: 'guest_to_account_import',
+        policy_version: '2.0.0',
+        action: 'granted',
+        metadata_json: { rls_smoke: true },
+      },
+    });
+    assert.equal(insConsent.ok, true, `consent_events insert failed: ${insConsent.status} ${JSON.stringify(insConsent.data)}`);
+    if (SERVICE_ROLE_KEY) {
+      insertedRecords.push({ table: 'consent_events', query: `consent_events?consent_id=eq.${consentId}`, token: SERVICE_ROLE_KEY });
+    }
+
+    const updConsentA = await restCall(`consent_events?consent_id=eq.${consentId}`, {
+      method: 'PATCH',
+      token: userA.accessToken,
+      prefer: 'return=representation',
+      body: { action: 'revoked' },
+    });
+    assert.equal(updConsentA.ok, false, 'Append-only consent_events must deny authenticated UPDATE');
+
+    const delConsentA = await restCall(`consent_events?consent_id=eq.${consentId}`, {
+      method: 'DELETE',
+      token: userA.accessToken,
+      prefer: 'return=representation',
+    });
+    assert.equal(delConsentA.ok, false, 'Append-only consent_events must deny authenticated DELETE');
+
+    console.log(
+      '[verify:supabase-rls] PASS: Enforced owner/grantee RLS, privilege-escalation block, append-only consent_events, anon isolation, and 409 conflict constraints across 8 V2 tables.',
+    );
   } finally {
     for (const item of insertedRecords.reverse()) {
       await restCall(item.query, { method: 'DELETE', token: item.token }).catch(() => {});
