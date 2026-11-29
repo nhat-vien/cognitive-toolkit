@@ -1760,13 +1760,13 @@ test('17. V2 API Endpoints: Idempotent Sessions/SafetyPlan Conflict (409), Scope
   // 7. Verify GET /api/v2/catalog/:id (eligible self-guided vs. blocked draft/clinician-assisted)
   const catalogEligibleRes = await v2CatalogItemGet(
     new Request('http://localhost:3000/api/v2/catalog/thought-record-7-step'),
-    { params: { id: 'thought-record-7-step' } },
+    { params: Promise.resolve({ id: 'thought-record-7-step' }) },
   );
   assert.equal(catalogEligibleRes.status, 200);
 
   const catalogDraftRes = await v2CatalogItemGet(
     new Request('http://localhost:3000/api/v2/catalog/CBT_THOUGHT_RECORD'),
-    { params: { id: 'CBT_THOUGHT_RECORD' } },
+    { params: Promise.resolve({ id: 'CBT_THOUGHT_RECORD' }) },
   );
   assert.equal(catalogDraftRes.status, 403);
 
@@ -1799,7 +1799,7 @@ test('17. V2 API Endpoints: Idempotent Sessions/SafetyPlan Conflict (409), Scope
         lifecycleTransition: 'pause',
       }),
     }),
-    { params: { id: sessId } },
+    { params: Promise.resolve({ id: sessId }) },
   );
   assert.equal(patchSessRes.status, 200);
   const patchedJson = (await patchSessRes.json()) as {

@@ -92,6 +92,8 @@ import {
   type CrdtMergeResult,
   type DailyMoodAndRhythmLog,
   type HrvDeviceSource,
+  type IPSRTAnchors,
+  type ImpulseVaultEntry,
   type IntensityScore,
   type Language,
   type MasterRecoveryKey24Words,
@@ -434,6 +436,14 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       setMoodPolarity(sess.user.defaultMoodPolarity);
     }
     setPushbackLevel(sess.user.preferredPushbackLevel);
+    if (profileId === 'bipolar-balance') {
+      setV2PrimaryTab('plan');
+      setActiveTab('bipolar-ipsrt-hub');
+      setTab3SubView('mood-chart');
+    } else {
+      setV2PrimaryTab('today');
+      setActiveTab('session-player');
+    }
     setAuthStatusMessage({
       ok: true,
       text: lang === 'vi'
@@ -543,6 +553,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   // Soft Sanctuary surface tokens replacing harsh dark terminal boxes (#0f172a / #1e293b)
   const resultSurfaceBg = theme.mode === 'low-stimulus-mania' ? '#251F1B' : '#F3F1F8';
   const resultSurfaceText = theme.mode === 'low-stimulus-mania' ? '#FAF3E0' : '#2F2F2B';
+  const activeContainerBg: string =
+    theme.mode === 'low-stimulus-mania' ? 'rgba(217, 119, 6, 0.20)' : V2_LIGHT_DESIGN_TOKENS.primaryContainer;
   const resultSurfaceBorder = theme.mode === 'low-stimulus-mania' ? '#42372F' : '#DCD7E8';
   const resultAccentColor = theme.mode === 'low-stimulus-mania' ? '#F59E0B' : '#585076';
   const calmAlertBg = theme.mode === 'low-stimulus-mania' ? '#1E2923' : '#EAF4EE';
@@ -935,7 +947,21 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
     [predictionEntries]
   );
 
-  // 5. Bipolar & IPSRT Hub State (SAFE-01: Clean empty medication list by default — zero fabricated Lamotrigine/Lithium!)
+  // 5. Bipolar & IPSRT Hub State (SAFE-01: Clean empty medication & impulse vault by default — zero fabricated data!)
+  const [ipsrtAnchors, setIpsrtAnchors] = useState<IPSRTAnchors>({
+    outOfBedTime: '07:00',
+    firstSocialContactTime: '08:30',
+    workOrStudyStartTime: '09:00',
+    dinnerTime: '19:00',
+    bedTime: '22:30',
+  });
+  const [impulseVaultEntries, setImpulseVaultEntries] = useState<ImpulseVaultEntry[]>([]);
+  const [impulseDraftCategory, setImpulseDraftCategory] = useState<ImpulseVaultEntry['category']>('financial');
+  const [impulseDraftDesc, setImpulseDraftDesc] = useState<string>('');
+  const [impulseDraftCost, setImpulseDraftCost] = useState<string>('');
+  const [impulsePerson1, setImpulsePerson1] = useState<string>('');
+  const [impulsePerson2, setImpulsePerson2] = useState<string>('');
+
   const currentBipolarLog: DailyMoodAndRhythmLog = useMemo(
     () => ({
       id: 'log-today',
@@ -949,19 +975,13 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       sleepQuality: 4,
       feltNeedForSleep,
       hrvContext: 'within-baseline',
-      ipsrtAnchors: {
-        outOfBedTime: '07:10',
-        firstSocialContactTime: '08:35',
-        workOrStudyStartTime: '09:05',
-        dinnerTime: '19:15',
-        bedTime: '22:40',
-      },
+      ipsrtAnchors,
       medicationsTaken: [],
       mixedStateAlertTriggered: moodPolarity <= -2 && energyLevel >= 2,
       maniaProdromeAlertTriggered:
         moodPolarity >= 2 || (sleepHours < 5 && feltNeedForSleep !== 'exhausted'),
     }),
-    [accountSession?.user.userId, moodPolarity, energyLevel, irritability, distressIntensity, sleepHours, feltNeedForSleep]
+    [accountSession?.user.userId, moodPolarity, energyLevel, irritability, distressIntensity, sleepHours, feltNeedForSleep, ipsrtAnchors]
   );
 
   const bipolarAnalysis = useMemo(
@@ -972,32 +992,6 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   const ipsrtReport = useMemo(
     () => computeIPSRTSocialRhythmScore(currentBipolarLog.ipsrtAnchors, DEFAULT_TARGET_IPSRT_ANCHORS),
     [currentBipolarLog.ipsrtAnchors]
-  );
-
-  const impulseVaultEntry = useMemo(
-    () =>
-      create48HourImpulseVaultEntry({
-        category: 'financial',
-        impulseDescription:
-          'Rút toàn bộ tiết kiệm lúc 2 giờ sáng để đầu tư all-in vào dự án thiên tài chắc chắn thắng 100%',
-        estimatedCostOrRisk: '120.000.000 VNĐ (Toàn bộ quỹ dự phòng)',
-        moodPolarityWhenLogged: 3,
-        prosConsMatrix: {
-          actingOnImpulsePros: ['Cảm giác phấn khích tức thì ngay đêm nay'],
-          actingOnImpulseCons: ['Mất sạch quỹ dự phòng y tế, xung đột gia đình, trầm cảm nặng sau cơn'],
-          waiting48HoursPros: ['Bảo toàn 100% tài chính, ngủ đủ 2 đêm để hỏi ý kiến 2 người tin cậy'],
-          waiting48HoursCons: ['Chịu cảm giác bồn chồn tiếc nuối trong vài tiếng'],
-        },
-        person1Name: 'Trần Thu Hà (Vợ/Chồng)',
-        person2Name: 'BS. Nguyễn Minh Tâm',
-        nowIso: '2026-11-21T02:00:00.000Z',
-      }),
-    []
-  );
-
-  const impulseLockStatus = useMemo(
-    () => checkImpulseVaultUnlockStatus(impulseVaultEntry, '2026-11-21T10:00:00.000Z'),
-    [impulseVaultEntry]
   );
 
   const medAdherenceReview = useMemo(
@@ -2570,24 +2564,51 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       : 'This check-in is completely optional — you can skip it anytime.'}
                   </p>
                 </div>
-                {!todayCheckInSkipped && !todayCheckInCompleted && (
-                  <button
-                    type="button"
-                    onClick={() => setTodayCheckInSkipped(true)}
-                    style={{
-                      minHeight: '44px',
-                      padding: '8px 14px',
-                      borderRadius: '12px',
-                      border: `1px solid ${theme.palette.border}`,
-                      backgroundColor: 'transparent',
-                      color: theme.palette.textSecondary,
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {lang === 'vi' ? 'Bỏ qua' : 'Skip'}
-                  </button>
-                )}
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                  {accountSession.user.disorderFocus === 'bipolar' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setV2PrimaryTab('plan');
+                        setActiveTab('bipolar-ipsrt-hub');
+                        setTab3SubView('mood-chart');
+                      }}
+                      style={{
+                        minHeight: '44px',
+                        padding: '8px 14px',
+                        borderRadius: '12px',
+                        border: `1px solid ${theme.palette.primary}`,
+                        backgroundColor: activeContainerBg,
+                        color: theme.palette.textPrimary,
+                        fontWeight: 700,
+                        fontSize: '0.86rem',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {lang === 'vi'
+                        ? '🌙 Mở Không gian RLLC (Biểu đồ • IPSRT • 48h)'
+                        : '🌙 Open Bipolar RLLC Hub'}
+                    </button>
+                  )}
+                  {!todayCheckInSkipped && !todayCheckInCompleted && (
+                    <button
+                      type="button"
+                      onClick={() => setTodayCheckInSkipped(true)}
+                      style={{
+                        minHeight: '44px',
+                        padding: '8px 14px',
+                        borderRadius: '12px',
+                        border: `1px solid ${theme.palette.border}`,
+                        backgroundColor: 'transparent',
+                        color: theme.palette.textSecondary,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {lang === 'vi' ? 'Bỏ qua' : 'Skip'}
+                    </button>
+                  )}
+                </div>
               </div>
 
               {!todayCheckInSkipped && !todayCheckInCompleted ? (
@@ -2660,7 +2681,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 style={{
                   padding: '16px',
                   borderRadius: '14px',
-                  backgroundColor: V2_LIGHT_DESIGN_TOKENS.primaryContainer,
+                  backgroundColor: activeContainerBg,
                   border: `1px solid ${theme.palette.border}`,
                   marginBottom: '16px',
                   display: 'flex',
@@ -2883,7 +2904,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           padding: '5px 11px',
                           borderRadius: '8px',
                           border: selected ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
-                          backgroundColor: selected ? V2_LIGHT_DESIGN_TOKENS.primaryContainer : theme.palette.surface,
+                          backgroundColor: selected ? activeContainerBg : theme.palette.surface,
                           color: theme.palette.textPrimary,
                           fontWeight: selected ? 700 : 600,
                           fontSize: '0.8rem',
@@ -2926,7 +2947,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         padding: '6px 12px',
                         borderRadius: '10px',
                         border: selected ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
-                        backgroundColor: selected ? V2_LIGHT_DESIGN_TOKENS.primaryContainer : theme.palette.background,
+                        backgroundColor: selected ? activeContainerBg : theme.palette.background,
                         color: theme.palette.textPrimary,
                         fontWeight: selected ? 700 : 500,
                         fontSize: '0.84rem',
@@ -2960,7 +2981,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   style={{
                     padding: '16px',
                     borderRadius: '14px',
-                    backgroundColor: V2_LIGHT_DESIGN_TOKENS.primaryContainer,
+                    backgroundColor: activeContainerBg,
                     border: `2px solid ${theme.palette.primary}`,
                     marginBottom: '16px',
                   }}
@@ -3321,7 +3342,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     padding: '7px 12px',
                     borderRadius: '12px',
                     border: isSelected ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
-                    backgroundColor: isSelected ? V2_LIGHT_DESIGN_TOKENS.primaryContainer : theme.palette.surface,
+                    backgroundColor: isSelected ? activeContainerBg : theme.palette.surface,
                     color: V2_LIGHT_DESIGN_TOKENS.text,
                     fontWeight: isSelected ? 700 : 500,
                     fontSize: '0.84rem',
@@ -3338,13 +3359,47 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
 
           {/* TAB: CLINICAL PROTOCOL MASTER PLAN HUB (68 Protocols, 7 Models, 6-Step Safety Plan, Meds, FFT, WHO-5, Redaction) */}
           {activeTab === 'clinical-master-plan' && (
-            <ClinicalMasterPlanHub
-              lang={lang}
-              distressIntensity={distressIntensity}
-              moodPolarity={moodPolarity}
-              energyLevel={energyLevel}
-              onOpenEmergencySos={() => setSosOpen(true)}
-            />
+            <>
+              <div
+                className="no-print"
+                style={{
+                  maxWidth: '940px',
+                  margin: '0 auto 12px',
+                  padding: '0 16px',
+                  display: 'flex',
+                  justifyContent: 'flex-end',
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('bipolar-ipsrt-hub');
+                    setTab3SubView('mood-chart');
+                  }}
+                  style={{
+                    padding: '8px 14px',
+                    borderRadius: '12px',
+                    border: `1px solid ${theme.palette.primary}`,
+                    backgroundColor: activeContainerBg,
+                    color: theme.palette.textPrimary,
+                    fontWeight: 700,
+                    fontSize: '0.85rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {lang === 'vi'
+                    ? '🌙 Không gian RLLC: Biểu đồ 2 cực • IPSRT • Khoang chờ 48h →'
+                    : '🌙 Bipolar RLLC Hub: Mood Chart • IPSRT • 48h Vault →'}
+                </button>
+              </div>
+              <ClinicalMasterPlanHub
+                lang={lang}
+                distressIntensity={distressIntensity}
+                moodPolarity={moodPolarity}
+                energyLevel={energyLevel}
+                onOpenEmergencySos={() => setSosOpen(true)}
+              />
+            </>
           )}
 
           {/* TAB 1: DBT-FIRST, CBT-SECOND INTERACTIVE SESSION PLAYER (Clean 1-Card-Per-View Layout) */}
@@ -3868,7 +3923,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                             padding: '12px 14px',
                             borderRadius: '12px',
                             border: isSelected ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
-                            backgroundColor: isSelected ? V2_LIGHT_DESIGN_TOKENS.primaryContainer : theme.palette.surface,
+                            backgroundColor: isSelected ? activeContainerBg : theme.palette.surface,
                             color: theme.palette.textPrimary,
                             cursor: 'pointer',
                           }}
@@ -4489,6 +4544,59 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         style={{ width: '76px', marginLeft: '10px', padding: '6px 10px' }}
                       />
                     </label>
+                    <label style={{ fontWeight: 600 }}>
+                      {lang === 'vi'
+                        ? `Mức cáu gắt / kích động: ${irritability}/10`
+                        : `Irritability / Agitation: ${irritability}/10`}
+                      <input
+                        type="range"
+                        min={0}
+                        max={10}
+                        value={irritability}
+                        onChange={(e) => setIrritability(Number((e.target as HTMLInputElement).value) as IntensityScore)}
+                        style={{ width: '100%', marginTop: '6px' }}
+                      />
+                    </label>
+                  </div>
+
+                  {/* Felt Need for Sleep Selector (Critical for Mania Prodrome vs Insomnia) */}
+                  <div style={{ marginTop: '14px' }}>
+                    <div style={{ fontSize: '0.86rem', fontWeight: 700, marginBottom: '6px', color: theme.palette.textPrimary }}>
+                      {lang === 'vi'
+                        ? 'Cảm giác cần ngủ sáng nay (Phân biệt mất ngủ thường vs Tiền triệu hưng cảm):'
+                        : 'Felt Need for Sleep Today (Insomnia vs Mania Prodrome):'}
+                    </div>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      {(
+                        [
+                          ['normal', lang === 'vi' ? '🌿 Đủ giấc / Bình thường' : '🌿 Normal'],
+                          ['exhausted', lang === 'vi' ? '😴 Mệt vì thiếu ngủ' : '😴 Exhausted (Need sleep)'],
+                          ['reduced_need', lang === 'vi' ? '⚡ Ngủ ít vẫn dư năng lượng' : '⚡ Reduced need for sleep'],
+                          ['no_need_at_all', lang === 'vi' ? '🚨 Không thấy cần ngủ' : '🚨 No need at all'],
+                        ] as const
+                      ).map(([val, label]) => {
+                        const selected = feltNeedForSleep === val;
+                        return (
+                          <button
+                            key={val}
+                            type="button"
+                            onClick={() => setFeltNeedForSleep(val)}
+                            style={{
+                              padding: '6px 12px',
+                              borderRadius: '10px',
+                              border: selected ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
+                              backgroundColor: selected ? activeContainerBg : theme.palette.background,
+                              color: theme.palette.textPrimary,
+                              fontWeight: selected ? 700 : 500,
+                              fontSize: '0.82rem',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                   <div
                     style={{
@@ -4512,7 +4620,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 </section>
               )}
 
-              {/* VIEW 2: 5 IPSRT Social Rhythm Anchors */}
+              {/* VIEW 2: 5 IPSRT Social Rhythm Anchors (Interactive Live Score) */}
               {tab3SubView === 'ipsrt-rhythm' && (
                 <section
                   style={{
@@ -4527,20 +4635,45 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       ? `Nhịp Sinh Học Xã Hội 5 Mốc IPSRT (Độ ổn định: ${ipsrtReport.stabilityScorePercent}%)`
                       : `5-Anchor Social Rhythm Metric IPSRT (Stability: ${ipsrtReport.stabilityScorePercent}%)`}
                   </h3>
-                  <ul style={{ fontSize: '0.9rem', lineHeight: 1.8 }}>
-                    <li>{lang === 'vi' ? '1. Giờ thức dậy ra khỏi giường:' : '1. Out of bed time:'} <strong>{currentBipolarLog.ipsrtAnchors.outOfBedTime}</strong></li>
-                    <li>{lang === 'vi' ? '2. Giao tiếp xã hội đầu tiên trong ngày:' : '2. First social contact:'} <strong>{currentBipolarLog.ipsrtAnchors.firstSocialContactTime}</strong></li>
-                    <li>{lang === 'vi' ? '3. Bắt đầu làm việc hoặc học tập:' : '3. Work/study start time:'} <strong>{currentBipolarLog.ipsrtAnchors.workOrStudyStartTime}</strong></li>
-                    <li>{lang === 'vi' ? '4. Bữa ăn tối:' : '4. Dinner time:'} <strong>{currentBipolarLog.ipsrtAnchors.dinnerTime}</strong></li>
-                    <li>{lang === 'vi' ? '5. Giờ lên giường ngủ:' : '5. Bedtime:'} <strong>{currentBipolarLog.ipsrtAnchors.bedTime}</strong></li>
-                  </ul>
+                  <p style={{ fontSize: '0.84rem', color: theme.palette.textSecondary, marginTop: 0 }}>
+                    {lang === 'vi'
+                      ? 'Điều chỉnh 5 mốc giờ thực tế hôm nay của bạn để tính độ ổn định nhịp sinh học (IPSRT):'
+                      : 'Adjust today’s 5 social rhythm anchor times to calculate your live IPSRT stability score:'}
+                  </p>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px', marginBottom: '12px', fontSize: '0.88rem' }}>
+                    {(
+                      [
+                        ['outOfBedTime', lang === 'vi' ? '1. Giờ thức dậy (Mục tiêu 07:00):' : '1. Out of bed (Target 07:00):'],
+                        ['firstSocialContactTime', lang === 'vi' ? '2. Giao tiếp đầu ngày (08:30):' : '2. First social contact (08:30):'],
+                        ['workOrStudyStartTime', lang === 'vi' ? '3. Bắt đầu làm/học (09:00):' : '3. Work/study start (09:00):'],
+                        ['dinnerTime', lang === 'vi' ? '4. Bữa ăn tối (19:00):' : '4. Dinner time (19:00):'],
+                        ['bedTime', lang === 'vi' ? '5. Giờ lên giường ngủ (22:30):' : '5. Bedtime (22:30):'],
+                      ] as const
+                    ).map(([fieldKey, label]) => (
+                      <label key={fieldKey} style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontWeight: 600 }}>
+                        <span>{label}</span>
+                        <input
+                          type="time"
+                          value={ipsrtAnchors[fieldKey] ?? ''}
+                          onChange={(e) =>
+                            setIpsrtAnchors((prev) => ({
+                              ...prev,
+                              [fieldKey]: (e.target as HTMLInputElement).value,
+                            }))
+                          }
+                          className="sanctuary-input"
+                          style={{ padding: '6px 10px' }}
+                        />
+                      </label>
+                    ))}
+                  </div>
                   <p style={{ fontSize: '0.88rem', margin: 0, padding: '12px', borderRadius: '10px', backgroundColor: calmAlertBg, color: calmAlertText }}>
                     {lang === 'vi' ? ipsrtReport.interpretationVi : ipsrtReport.interpretationEn}
                   </p>
                 </section>
               )}
 
-              {/* VIEW 3: 48-Hour Impulse Vault & Ulysses Care Plan combined in 1 clean card */}
+              {/* VIEW 3: 48-Hour Impulse Vault & Ulysses Care Plan (SAFE-01 Clean & Interactive) */}
               {tab3SubView === 'safety-plan' && (
                 <section
                   style={{
@@ -4555,12 +4688,137 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       ? 'Khoang Trì Hoãn Quyết Định 48 Giờ & Kế Hoạch Bình Ổn Ulysses'
                       : '48-Hour Decision Delay Vault & Ulysses Care Plan'}
                   </h3>
-                  <p style={{ fontSize: '0.88rem' }}>
-                    <strong>{lang === 'vi' ? 'Quyết định đang tạm khóa 48h:' : 'Locked Impulse Decision:'}</strong> {impulseVaultEntry.impulseDescription}
+                  <p style={{ fontSize: '0.84rem', color: theme.palette.textSecondary, marginTop: 0 }}>
+                    {lang === 'vi'
+                      ? 'Khi thấy thôi thúc chi tiêu lớn, nghỉ việc, đầu tư hoặc nhắn tin cắt đứt lúc đang hưng phấn/kích động, hãy khóa quyết định vào đây 48 giờ để bảo vệ bản thân.'
+                      : 'Lock major financial, career, or relationship impulses here for 48 hours before acting.'}
                   </p>
-                  <p style={{ fontSize: '0.88rem', padding: '10px 12px', borderRadius: '10px', backgroundColor: resultSurfaceBg, color: resultSurfaceText }}>
-                    {lang === 'vi' ? impulseLockStatus.statusMessageVi : impulseLockStatus.statusMessageEn}
-                  </p>
+
+                  {/* Interactive Form to Lock a Real Impulse Decision */}
+                  <div
+                    style={{
+                      padding: '12px',
+                      borderRadius: '12px',
+                      backgroundColor: theme.palette.background,
+                      border: `1px solid ${theme.palette.border}`,
+                      marginBottom: '14px',
+                      display: 'grid',
+                      gap: '8px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      <select
+                        value={impulseDraftCategory}
+                        onChange={(e) => setImpulseDraftCategory(e.target.value as ImpulseVaultEntry['category'])}
+                        className="sanctuary-input"
+                        style={{ padding: '6px 10px' }}
+                      >
+                        <option value="financial">{lang === 'vi' ? 'Tài chính / Mua sắm lớn' : 'Financial'}</option>
+                        <option value="career">{lang === 'vi' ? 'Công việc / Nghỉ việc' : 'Career'}</option>
+                        <option value="relationship">{lang === 'vi' ? 'Quan hệ / Cắt đứt' : 'Relationship'}</option>
+                        <option value="other">{lang === 'vi' ? 'Quyết định quan trọng khác' : 'Other'}</option>
+                      </select>
+                      <input
+                        type="text"
+                        placeholder={lang === 'vi' ? 'Rủi ro / chi phí ước tính (VD: 5 triệu VNĐ)...' : 'Estimated cost or risk...'}
+                        value={impulseDraftCost}
+                        onChange={(e) => setImpulseDraftCost(e.target.value)}
+                        className="sanctuary-input"
+                        style={{ flex: '1 1 200px', padding: '6px 10px' }}
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      placeholder={lang === 'vi' ? 'Mô tả quyết định bạn muốn tạm khóa 48 giờ...' : 'Describe the impulse decision to lock for 48h...'}
+                      value={impulseDraftDesc}
+                      onChange={(e) => setImpulseDraftDesc(e.target.value)}
+                      className="sanctuary-input"
+                      style={{ width: '100%', padding: '8px 10px' }}
+                    />
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      <input
+                        type="text"
+                        placeholder={lang === 'vi' ? 'Người tin cậy 1 (tùy chọn)' : 'Trusted person 1 (optional)'}
+                        value={impulsePerson1}
+                        onChange={(e) => setImpulsePerson1(e.target.value)}
+                        className="sanctuary-input"
+                        style={{ flex: '1 1 180px', padding: '6px 10px' }}
+                      />
+                      <input
+                        type="text"
+                        placeholder={lang === 'vi' ? 'Người tin cậy 2 / Bác sĩ (tùy chọn)' : 'Trusted person 2 / Doctor (optional)'}
+                        value={impulsePerson2}
+                        onChange={(e) => setImpulsePerson2(e.target.value)}
+                        className="sanctuary-input"
+                        style={{ flex: '1 1 180px', padding: '6px 10px' }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!impulseDraftDesc.trim()) return;
+                          const created = create48HourImpulseVaultEntry({
+                            category: impulseDraftCategory,
+                            impulseDescription: impulseDraftDesc.trim(),
+                            estimatedCostOrRisk: impulseDraftCost.trim() || (lang === 'vi' ? 'Chưa ước lượng' : 'Unspecified'),
+                            moodPolarityWhenLogged: moodPolarity,
+                            prosConsMatrix: {
+                              actingOnImpulsePros: [lang === 'vi' ? 'Giải tỏa thôi thúc tức thì' : 'Immediate relief'],
+                              actingOnImpulseCons: [lang === 'vi' ? 'Rủi ro hối tiếc nếu đang lệch pha khí sắc' : 'Risk of regret during mood shift'],
+                              waiting48HoursPros: [lang === 'vi' ? 'Đủ 2 đêm ngủ để kiểm chứng thực tế' : '2 nights sleep for reality check'],
+                              waiting48HoursCons: [lang === 'vi' ? 'Chờ đợi trong 48 giờ' : '48h delay'],
+                            },
+                            person1Name: impulsePerson1.trim() || (lang === 'vi' ? 'Chưa chỉ định' : 'Not assigned'),
+                            person2Name: impulsePerson2.trim() || (lang === 'vi' ? 'Chưa chỉ định' : 'Not assigned'),
+                            nowIso: new Date().toISOString(),
+                          });
+                          setImpulseVaultEntries((prev) => [created, ...prev]);
+                          setImpulseDraftDesc('');
+                          setImpulseDraftCost('');
+                        }}
+                        style={{
+                          padding: '8px 14px',
+                          borderRadius: '10px',
+                          border: 'none',
+                          backgroundColor: theme.palette.primary,
+                          color: '#FFFFFF',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {lang === 'vi' ? '🔒 Khóa 48 Giờ' : '🔒 Lock for 48h'}
+                      </button>
+                    </div>
+                  </div>
+
+                  {impulseVaultEntries.length === 0 ? (
+                    <p style={{ fontSize: '0.86rem', color: theme.palette.textSecondary, padding: '10px 12px', borderRadius: '10px', backgroundColor: resultSurfaceBg }}>
+                      {lang === 'vi'
+                        ? 'Hiện chưa có quyết định bốc đồng nào đang bị khóa. Khoang chờ 48 giờ sẵn sàng bảo vệ bạn bất cứ lúc nào.'
+                        : 'No impulse decisions currently locked. The 48-hour delay vault is ready whenever you need it.'}
+                    </p>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      {impulseVaultEntries.map((entry) => {
+                        const lockStatus = checkImpulseVaultUnlockStatus(entry, new Date().toISOString());
+                        return (
+                          <div
+                            key={entry.id}
+                            style={{
+                              padding: '10px 12px',
+                              borderRadius: '10px',
+                              backgroundColor: resultSurfaceBg,
+                              color: resultSurfaceText,
+                              fontSize: '0.86rem',
+                            }}
+                          >
+                            <div><strong>{entry.impulseDescription}</strong> ({entry.estimatedCostOrRisk})</div>
+                            <div style={{ marginTop: '4px' }}>{lang === 'vi' ? lockStatus.statusMessageVi : lockStatus.statusMessageEn}</div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
                   <hr style={{ border: 'none', borderTop: `1px solid ${theme.palette.border}`, margin: '14px 0' }} />
                   <p style={{ fontSize: '0.88rem' }}>
                     <strong>{lang === 'vi' ? 'Dấu hiệu tiền triệu cá nhân cần lưu ý:' : 'Personal Prodromal Signs:'}</strong>{' '}
@@ -5345,7 +5603,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                               padding: '8px 14px',
                               borderRadius: '12px',
                               border: active ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
-                              backgroundColor: active ? V2_LIGHT_DESIGN_TOKENS.primaryContainer : theme.palette.background,
+                              backgroundColor: active ? activeContainerBg : theme.palette.background,
                               color: theme.palette.textPrimary,
                               fontWeight: active ? 800 : 600,
                               fontSize: '0.85rem',
@@ -5385,7 +5643,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                               backgroundColor: isCurrent
                                 ? theme.palette.primary
                                 : isDone
-                                  ? V2_LIGHT_DESIGN_TOKENS.primaryContainer
+                                  ? activeContainerBg
                                   : theme.palette.background,
                               color: isCurrent ? '#FFFFFF' : isUnlocked ? theme.palette.textPrimary : theme.palette.textSecondary,
                               opacity: isUnlocked ? 1 : 0.65,
@@ -5456,7 +5714,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                             marginBottom: '12px',
                             padding: '10px 12px',
                             borderRadius: '10px',
-                            backgroundColor: V2_LIGHT_DESIGN_TOKENS.primaryContainer,
+                            backgroundColor: activeContainerBg,
                             color: V2_LIGHT_DESIGN_TOKENS.text,
                             fontSize: '0.86rem',
                             fontWeight: 700,
