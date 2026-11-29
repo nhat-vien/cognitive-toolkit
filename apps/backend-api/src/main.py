@@ -37,9 +37,9 @@ from src.safety.four_layer_safety import FourLayerSafetyGate
 # PYDANTIC REQUEST / RESPONSE SCHEMAS
 # ---------------------------------------------------------------------------
 class ChatTurnRequest(BaseModel):
-    session_id: str = Field(default="sess_default")
-    user_id: str = Field(default="user_default")
-    message: str
+    session_id: str = Field(default="sess_default", max_length=128)
+    user_id: Optional[str] = Field(default=None, max_length=128)
+    message: str = Field(..., max_length=8000)
     language: str = Field(default="vi")
     mode: Optional[str] = Field(default=None, description="'expressive' or 'instrumental'")
     technique: Optional[str] = Field(default=None)
@@ -59,7 +59,7 @@ class ChatTurnRequest(BaseModel):
 
 
 class BipolarAnalyzeRequest(BaseModel):
-    user_id: str = Field(default="user_default")
+    user_id: Optional[str] = Field(default=None, max_length=128)
     mood_polarity: int = Field(default=0, ge=-5, le=5)
     energy_level: int = Field(default=0, ge=-5, le=5)
     irritability_intensity: int = Field(default=0, ge=0, le=10)
@@ -74,6 +74,7 @@ class BipolarAnalyzeRequest(BaseModel):
 
 
 class AssessmentScoreRequest(BaseModel):
+    user_id: Optional[str] = Field(default=None, max_length=128)
     scale: str = Field(..., description="'BMS' | 'PHQ-9' | 'GAD-7' | 'ASRM' | 'MDQ' | 'ISI'")
     answers: List[int] = Field(default_factory=list)
     subscores: Dict[str, int] = Field(default_factory=dict)
@@ -92,14 +93,14 @@ class E2EEBlobItem(BaseModel):
 
 
 class E2EESyncPushRequest(BaseModel):
-    user_id: str
-    blobs: List[E2EEBlobItem]
+    user_id: Optional[str] = Field(default=None, max_length=128)
+    blobs: List[E2EEBlobItem] = Field(..., max_length=200)
 
 
 class VoiceBurstAnalyzeRequest(BaseModel):
-    user_id: str = Field(default="user_default")
-    session_id: Optional[str] = Field(default=None)
-    transcript: str
+    user_id: Optional[str] = Field(default=None, max_length=128)
+    session_id: Optional[str] = Field(default=None, max_length=128)
+    transcript: str = Field(..., max_length=16000)
     duration_seconds: float = Field(default=30.0, gt=0.0)
     baseline_wpm: float = Field(default=130.0, gt=0.0)
     language: str = Field(default="vi")
@@ -108,8 +109,8 @@ class VoiceBurstAnalyzeRequest(BaseModel):
 
 
 class ClinicianShareCreateRequest(BaseModel):
-    user_id: str = Field(default="user_default")
-    encrypted_payload_b64: str
+    user_id: Optional[str] = Field(default=None, max_length=128)
+    encrypted_payload_b64: str = Field(..., max_length=100000)
     iv_b64: str
     auth_tag_b64: str
     ttl_hours: int = Field(default=24, ge=1, le=720)
@@ -123,7 +124,7 @@ class ClinicianShareCreateRequest(BaseModel):
 # ---------------------------------------------------------------------------
 # APPLICATION FACTORY
 # ---------------------------------------------------------------------------
-def authenticated_user(authorization: Optional[str] = Header(default=None)) -> str:
+def _fetch_supabase_user(authorization: Optional[str]) -> Dict[str, Any]:
     if not authorization or not authorization.lower().startswith('bearer '):
         raise HTTPException(status_code=401, detail='Authentication required')
     token = authorization[7:].strip()
@@ -143,6 +144,22 @@ def authenticated_user(authorization: Optional[str] = Header(default=None)) -> s
         raise HTTPException(status_code=503, detail='Authentication provider unavailable') from exc
     if not isinstance(user, dict) or not isinstance(user.get('id'), str) or not user['id']:
         raise HTTPException(status_code=401, detail='Invalid identity')
+    return user
+
+
+def authenticated_user(authorization: Optional[str] = Header(default=None)) -> str:
+    """Verify bearer token via Supabase Auth and return authoritative user ID."""
+    user = _fetch_supabase_user(authorization)
+    return user['id']
+
+
+def authenticated_admin(authorization: Optional[str] = Header(default=None)) -> str:
+    """Verify bearer token via Supabase Auth and enforce server-assigned admin privilege."""
+    user = _fetch_supabase_user(authorization)
+    app_meta = user.get('app_metadata') if isinstance(user.get('app_metadata'), dict) else {}
+    admin_ids = {x.strip() for x in os.getenv('ADMIN_USER_IDS', '').split(',') if x.strip()}
+    if app_meta.get('role') != 'admin' and user['id'] not in admin_ids:
+        raise HTTPException(status_code=403, detail='Admin privileges required')
     return user['id']
 
 
@@ -158,8 +175,8 @@ def create_app(sqlite_path: Optional[str] = None) -> FastAPI:
         version=settings.app_version,
         description=(
             "Modular Monolith Backend for Anxiety, Depression & Bipolar Disorder "
-            "(TEAM-CBT, DBT & IPSRT) with 4-Layer Safety Gate, Grounded RAG (threshold=0.46), "
-            "Persistent Checkpoints, Transactional Outbox, and SHA-256 Hash-Chained Audit Log."
+            "(TEAM-CBT, DBT & IPSRT) with 4-Layer Safety Gate, Grounded RAG, "
+            "Persistent Checkpoints, Transactional Outbox, and Hash-Chained Audit Log."
         ),
     )
 
@@ -186,13 +203,8 @@ def create_app(sqlite_path: Optional[str] = None) -> FastAPI:
     @application.get("/api/v1/health")
     def get_health() -> Dict[str, Any]:
         return {
-            "status": "healthy",
+            "status": "ok",
             "service": settings.app_name,
-            "version": settings.app_version,
-            "architecture": "modular-monolith",
-            "rag_threshold": RAG_SCORE_THRESHOLD,
-            "rls_enabled": settings.postgres_rls_enabled,
-            "outbox_stats": db.get_outbox_stats(),
         }
 
     @application.get("/api/v1/knowledge/status")
@@ -201,7 +213,7 @@ def create_app(sqlite_path: Optional[str] = None) -> FastAPI:
 
     @application.get("/api/v1/knowledge/search")
     def search_knowledge(
-        q: str = Query(..., description="Clinical query in Vietnamese or English"),
+        q: str = Query(..., max_length=1000, description="Clinical query in Vietnamese or English"),
         top_k: int = Query(default=3, ge=1, le=10),
         technique: Optional[str] = Query(default=None),
     ) -> Dict[str, Any]:
@@ -210,8 +222,9 @@ def create_app(sqlite_path: Optional[str] = None) -> FastAPI:
     @application.post("/api/v1/orchestrator/chat")
     def orchestrator_chat(req: ChatTurnRequest, actor: str = Depends(authenticated_user)) -> Dict[str, Any]:
         require_owner(req.user_id, actor)
-        result = orchestrator.process_chat_turn(req.model_dump(exclude_none=True))
-        return result
+        payload = req.model_dump(exclude_none=True)
+        payload["user_id"] = actor
+        return orchestrator.process_chat_turn(payload)
 
     @application.get("/api/v1/memory/{session_id}")
     def get_memory_state(
@@ -219,8 +232,8 @@ def create_app(sqlite_path: Optional[str] = None) -> FastAPI:
         user_id: Optional[str] = Query(default=None),
         actor: str = Depends(authenticated_user),
     ) -> Dict[str, Any]:
-        user_id = require_owner(user_id, actor)
-        return orchestrator.get_session_memory(session_id=session_id, user_id=user_id)
+        owner_id = require_owner(user_id, actor)
+        return orchestrator.get_session_memory(session_id=session_id, user_id=owner_id)
 
     @application.delete("/api/v1/memory/{session_id}")
     def delete_memory_state(
@@ -232,33 +245,40 @@ def create_app(sqlite_path: Optional[str] = None) -> FastAPI:
         user_id: Optional[str] = Query(default=None),
         actor: str = Depends(authenticated_user),
     ) -> Dict[str, Any]:
-        user_id = require_owner(user_id, actor)
+        owner_id = require_owner(user_id, actor)
         return orchestrator.delete_session_memory(
-            session_id=session_id, mode=mode, user_id=user_id
+            session_id=session_id, mode=mode, user_id=owner_id
         )
 
     @application.post("/api/v1/voice-burst/analyze")
     def analyze_voice_burst(req: VoiceBurstAnalyzeRequest, actor: str = Depends(authenticated_user)) -> Dict[str, Any]:
         require_owner(req.user_id, actor)
-        return orchestrator.analyze_voice_burst(req.model_dump(exclude_none=True))
+        payload = req.model_dump(exclude_none=True)
+        payload["user_id"] = actor
+        return orchestrator.analyze_voice_burst(payload)
 
     @application.post("/api/v1/bipolar/analyze")
     def bipolar_analyze(req: BipolarAnalyzeRequest, actor: str = Depends(authenticated_user)) -> Dict[str, Any]:
         require_owner(req.user_id, actor)
-        return orchestrator.analyze_bipolar_state(req.model_dump())
+        payload = req.model_dump()
+        payload["user_id"] = actor
+        return orchestrator.analyze_bipolar_state(payload)
 
     @application.post("/api/v1/assessments/score")
-    def score_assessment(req: AssessmentScoreRequest) -> Dict[str, Any]:
-        return orchestrator.score_assessment(req.model_dump())
+    def score_assessment(req: AssessmentScoreRequest, actor: str = Depends(authenticated_user)) -> Dict[str, Any]:
+        require_owner(req.user_id, actor)
+        payload = req.model_dump()
+        payload["user_id"] = actor
+        return orchestrator.score_assessment(payload)
 
     @application.post("/api/v1/sync/push")
     def sync_push(req: E2EESyncPushRequest, actor: str = Depends(authenticated_user)) -> Dict[str, Any]:
-        require_owner(req.user_id, actor)
+        owner_id = require_owner(req.user_id, actor)
         results = []
         for item in req.blobs:
             try:
                 res = db.upsert_e2ee_blob(
-                    user_id=req.user_id,
+                    user_id=owner_id,
                     blob_id=item.blob_id,
                     entity_type=item.entity_type,
                     ciphertext_b64=item.ciphertext_b64,
@@ -271,7 +291,7 @@ def create_app(sqlite_path: Optional[str] = None) -> FastAPI:
             except PermissionError as exc:
                 raise HTTPException(status_code=403, detail=str(exc)) from exc
         return {
-            "user_id": req.user_id,
+            "user_id": owner_id,
             "synced_count": len(results),
             "results": results,
             "zero_knowledge": True,
@@ -279,42 +299,44 @@ def create_app(sqlite_path: Optional[str] = None) -> FastAPI:
 
     @application.get("/api/v1/sync/pull")
     def sync_pull(
-        user_id: str = Query(...),
+        user_id: Optional[str] = Query(default=None),
         since: Optional[str] = Query(default=None),
         actor: str = Depends(authenticated_user),
     ) -> Dict[str, Any]:
-        require_owner(user_id, actor)
-        blobs = db.pull_e2ee_blobs(user_id=user_id, since_timestamp=since)
+        owner_id = require_owner(user_id, actor)
+        blobs = db.pull_e2ee_blobs(user_id=owner_id, since_timestamp=since)
         return {
-            "user_id": user_id,
+            "user_id": owner_id,
             "count": len(blobs),
             "blobs": blobs,
             "zero_knowledge": True,
         }
 
     @application.get("/api/v1/audit/verify")
-    def audit_verify() -> Dict[str, Any]:
+    def audit_verify(_admin: str = Depends(authenticated_admin)) -> Dict[str, Any]:
         verification = db.verify_audit_chain()
         verification["postgres_rls_policies_configured"] = "ENABLE ROW LEVEL SECURITY" in get_postgres_rls_ddl()
         return verification
 
     @application.post("/api/v1/outbox/flush")
-    def flush_outbox() -> Dict[str, Any]:
+    def flush_outbox(_admin: str = Depends(authenticated_admin)) -> Dict[str, Any]:
         return outbox_worker.poll_and_flush()
 
     @application.post("/api/v1/clinician/share")
     def create_or_revoke_clinician_share(req: ClinicianShareCreateRequest, actor: str = Depends(authenticated_user)) -> Dict[str, Any]:
-        require_owner(req.user_id, actor)
+        owner_id = require_owner(req.user_id, actor)
         if req.revoke and req.share_token:
             try:
                 return db.revoke_clinician_share_link(
-                    share_token=req.share_token, user_id=req.user_id
+                    share_token=req.share_token, user_id=owner_id
                 )
             except PermissionError as exc:
                 raise HTTPException(status_code=403, detail=str(exc)) from exc
+        if req.share_token is not None and len(req.share_token) < 24:
+            raise HTTPException(status_code=400, detail="Share token must be at least 24 characters.")
         try:
             return db.create_clinician_share_link(
-                user_id=req.user_id,
+                user_id=owner_id,
                 encrypted_payload_b64=req.encrypted_payload_b64,
                 iv_b64=req.iv_b64,
                 auth_tag_b64=req.auth_tag_b64,
@@ -327,10 +349,7 @@ def create_app(sqlite_path: Optional[str] = None) -> FastAPI:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @application.get("/api/v1/clinician/share/{share_token}")
-    def get_clinician_share(
-        share_token: str,
-        now_iso: Optional[str] = Query(default=None),
-    ) -> Dict[str, Any]:
+    def get_clinician_share(share_token: str) -> Dict[str, Any]:
         record = db.get_clinician_share_link(share_token=share_token, now_iso=None)
         if record["status"] == "not_found":
             raise HTTPException(status_code=404, detail="Clinician share snapshot not found.")
@@ -342,7 +361,7 @@ def create_app(sqlite_path: Optional[str] = None) -> FastAPI:
         return record
 
     @application.get("/api/v1/redteam/audit")
-    def get_redteam_audit() -> Dict[str, Any]:
+    def get_redteam_audit(_admin: str = Depends(authenticated_admin)) -> Dict[str, Any]:
         from scripts.run_redteam_audit import run_redteam_audit
 
         return run_redteam_audit()

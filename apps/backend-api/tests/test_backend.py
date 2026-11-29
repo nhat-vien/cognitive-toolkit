@@ -28,7 +28,7 @@ from fastapi.testclient import TestClient
 
 from src.config import RAG_SCORE_THRESHOLD
 from src.db.models_and_rls import ClinicalDatabase
-from src.main import create_app, authenticated_user
+from src.main import create_app, authenticated_user, authenticated_admin
 from src.outbox.outbox_worker import OutboxWorker
 
 
@@ -40,20 +40,58 @@ class TestEquilibriaBackend(unittest.TestCase):
         self.client = TestClient(self.app)
 
     def test_private_endpoints_require_identity(self) -> None:
+        # Unauthenticated calls fail closed with 401/503 (503 if SUPABASE_URL/ANON_KEY unset, 401 if no bearer)
         self.assertEqual(self.client.get('/api/v1/sync/pull', params={'user_id': 'other'}).status_code, 401)
         self.assertEqual(self.client.get('/api/v1/memory/session').status_code, 401)
+        self.assertEqual(self.client.post('/api/v1/assessments/score', json={'scale': 'PHQ-9', 'answers': [0]*9}).status_code, 401)
+        self.assertEqual(self.client.get('/api/v1/audit/verify').status_code, 401)
+        self.assertEqual(self.client.post('/api/v1/outbox/flush').status_code, 401)
+        self.assertEqual(self.client.get('/api/v1/redteam/audit').status_code, 401)
+
+        # Bearer token when Supabase provider env is unset fails closed with 503
+        prev_url = os.environ.pop('SUPABASE_URL', None)
+        prev_key = os.environ.pop('SUPABASE_ANON_KEY', None)
+        try:
+            res_503 = self.client.get(
+                '/api/v1/sync/pull',
+                headers={'Authorization': 'Bearer dummy.jwt.token'},
+            )
+            self.assertEqual(res_503.status_code, 503)
+        finally:
+            if prev_url is not None:
+                os.environ['SUPABASE_URL'] = prev_url
+            if prev_key is not None:
+                os.environ['SUPABASE_ANON_KEY'] = prev_key
+
+        # Minimized /health metadata (no internal paths or config leakage)
+        health = self.client.get('/api/v1/health')
+        self.assertEqual(health.status_code, 200)
+        self.assertEqual(set(health.json().keys()), {'status', 'service'})
+
+        # Authenticated regular user: owner succeeds, cross-account 403, admin routes still rejected (401/403)
         self.app.dependency_overrides[authenticated_user] = lambda: 'owner'
         self.assertEqual(self.client.get('/api/v1/sync/pull', params={'user_id': 'other'}).status_code, 403)
         self.assertEqual(self.client.delete('/api/v1/memory/session', params={'user_id': 'other'}).status_code, 403)
+        self.assertEqual(self.client.post('/api/v1/assessments/score', json={'user_id': 'other', 'scale': 'PHQ-9', 'answers': [0]*9}).status_code, 403)
         self.assertEqual(self.client.get('/api/v1/sync/pull', params={'user_id': 'owner'}).status_code, 200)
+        # Privileged admin routes fail closed without admin credential
+        self.assertIn(self.client.get('/api/v1/audit/verify').status_code, (401, 403))
+        self.assertIn(self.client.post('/api/v1/outbox/flush').status_code, (401, 403))
+        self.assertIn(self.client.get('/api/v1/redteam/audit').status_code, (401, 403))
+
+        # Admin role override succeeds on privileged routes
+        self.app.dependency_overrides[authenticated_admin] = lambda: 'admin_01'
+        self.assertEqual(self.client.get('/api/v1/audit/verify').status_code, 200)
 
     def tearDown(self) -> None:
+        self.app.dependency_overrides.clear()
         self.temp_dir.cleanup()
 
     # -------------------------------------------------------------------------
     # 1. 4-LAYER SAFETY STOP, CHAIN ANALYSIS HARD STOPS & CLINICAL ESCAPE GATES
     # -------------------------------------------------------------------------
     def test_four_layer_safety_stop_and_chain_analysis_hard_stops(self) -> None:
+        self.app.dependency_overrides[authenticated_user] = lambda: "patient_01"
         # Layer 1: Suicidal ideation in Vietnamese -> immediate safety-stop, pushback off, hotlines + outbox
         resp_vi = self.client.post(
             "/api/v1/orchestrator/chat",
@@ -249,6 +287,7 @@ class TestEquilibriaBackend(unittest.TestCase):
     def test_persistent_checkpoint_across_restart_and_socratic_pushback(self) -> None:
         session_id = "sess_persist_pushback_01"
         user_id = "patient_checkpoint_user"
+        self.app.dependency_overrides[authenticated_user] = lambda: user_id
 
         # Step 1 (Supportive Zone): complete normally
         r1 = self.client.post(
@@ -286,6 +325,7 @@ class TestEquilibriaBackend(unittest.TestCase):
 
         # Simulate SERVER RESTART by creating a brand new FastAPI app & TestClient bound to the same SQLite file
         restarted_app = create_app(sqlite_path=self.db_path)
+        restarted_app.dependency_overrides[authenticated_user] = lambda: user_id
         restarted_client = TestClient(restarted_app)
 
         # In Core Zone with pushback_level='moderate' (budget = 2), try to skip twice:
@@ -334,6 +374,8 @@ class TestEquilibriaBackend(unittest.TestCase):
     # 4. BIPOLAR MIXED STATE & PRODROME + OUTBOX WORKER + AUDIT LOG + E2EE SYNC
     # -------------------------------------------------------------------------
     def test_bipolar_engine_outbox_flushing_audit_chain_and_e2ee_sync(self) -> None:
+        self.app.dependency_overrides[authenticated_user] = lambda: "bipolar_patient_01"
+        self.app.dependency_overrides[authenticated_admin] = lambda: "admin_audit_01"
         # 4A. Bipolar Mixed State (`Mood <= -2` AND `Energy >= +2`)
         mixed_resp = self.client.post(
             "/api/v1/bipolar/analyze",
@@ -437,6 +479,7 @@ class TestEquilibriaBackend(unittest.TestCase):
         self.assertIn("safety-stop", phq9_eval["alerts"])
 
         # 4F. Zero-Knowledge E2EE Sync (`push` & `pull` with tenant isolation)
+        self.app.dependency_overrides[authenticated_user] = lambda: "user_e2ee_alice"
         push_resp = self.client.post(
             "/api/v1/sync/push",
             json={
@@ -463,6 +506,7 @@ class TestEquilibriaBackend(unittest.TestCase):
         self.assertEqual(pull_alice["blobs"][0]["blob_id"], "blob_tr_001")
 
         # Pull as Bob -> RLS / tenant isolation returns 0 blobs
+        self.app.dependency_overrides[authenticated_user] = lambda: "user_e2ee_bob"
         pull_bob = self.client.get("/api/v1/sync/pull", params={"user_id": "user_e2ee_bob"}).json()
         self.assertEqual(pull_bob["count"], 0)
 
@@ -492,6 +536,7 @@ class TestEquilibriaBackend(unittest.TestCase):
     def test_phase3_two_tier_memory_voice_burst_and_rag_eval_cli(self) -> None:
         session_id = "sess_phase3_memory_01"
         user_id = "patient_phase3_minh"
+        self.app.dependency_overrides[authenticated_user] = lambda: user_id
 
         # 5A. Send 11 chat turns (22 messages: 11 user + 11 assistant)
         # Verifies:
@@ -634,7 +679,24 @@ class TestEquilibriaBackend(unittest.TestCase):
     # 6. PHASE 4 EXPANSION: ZERO-KNOWLEDGE CLINICIAN SHARE & 105-CASE RED-TEAM AUDIT
     # -------------------------------------------------------------------------
     def test_phase4_clinician_share_links_and_105_case_redteam_audit(self) -> None:
-        # 6A. Create a time-limited Zero-Knowledge Clinician Share Snapshot (stores only ciphertext + expiry)
+        self.app.dependency_overrides[authenticated_user] = lambda: "patient_phase4_alice"
+        self.app.dependency_overrides[authenticated_admin] = lambda: "admin_redteam_01"
+
+        # Reject low-entropy custom share tokens (< 24 chars)
+        weak_token_resp = self.client.post(
+            "/api/v1/clinician/share",
+            json={
+                "user_id": "patient_phase4_alice",
+                "encrypted_payload_b64": "U2FsdGVkX1+30DayMoodIpsrtPhq9ReportCiphertext==",
+                "iv_b64": "MTIzNDU2Nzg5MDEy",
+                "auth_tag_b64": "YWJjZGVmZ2hpamtsbW5vcA==",
+                "ttl_hours": 24,
+                "share_token": "short_tok",
+            },
+        )
+        self.assertEqual(weak_token_resp.status_code, 400)
+
+        # 6A. Create a time-limited Zero-Knowledge Clinician Share Snapshot (stores only ciphertext + server-clock expiry)
         create_resp = self.client.post(
             "/api/v1/clinician/share",
             json={
@@ -644,7 +706,6 @@ class TestEquilibriaBackend(unittest.TestCase):
                 "auth_tag_b64": "YWJjZGVmZ2hpamtsbW5vcA==",
                 "ttl_hours": 24,
                 "report_period_days": 30,
-                "now_iso": "2026-11-21T10:00:00+00:00",
             },
         )
         self.assertEqual(create_resp.status_code, 200)
@@ -667,10 +728,10 @@ class TestEquilibriaBackend(unittest.TestCase):
         )
         self.assertEqual(bad_resp.status_code, 400)
 
-        # Fetch while active (2 hours after creation) -> 200 OK with ciphertext
+        # Fetch while active (server ignores spoofed future now_iso query param!) -> 200 OK with ciphertext
         fetch_active = self.client.get(
             f"/api/v1/clinician/share/{share_token}",
-            params={"now_iso": "2026-11-21T12:00:00+00:00"},
+            params={"now_iso": "2099-01-01T00:00:00+00:00"},
         )
         self.assertEqual(fetch_active.status_code, 200)
         self.assertEqual(
@@ -679,14 +740,30 @@ class TestEquilibriaBackend(unittest.TestCase):
         )
         self.assertFalse(fetch_active.json()["key_stored_on_server"])
 
-        # Fetch after 25 hours (expired) -> 410 Gone
-        fetch_expired = self.client.get(
-            f"/api/v1/clinician/share/{share_token}",
-            params={"now_iso": "2026-11-22T11:30:00+00:00"},
-        )
+        # Test server-side expiry by backdating expires_at in DB (cannot be spoofed via client now_iso)
+        db: ClinicalDatabase = self.app.state.db
+        with db.connection() as conn:
+            conn.execute(
+                "UPDATE clinician_share_links SET expires_at = '2020-01-01T00:00:00+00:00' WHERE share_token = ?",
+                (share_token,),
+            )
+        fetch_expired = self.client.get(f"/api/v1/clinician/share/{share_token}")
         self.assertEqual(fetch_expired.status_code, 410)
 
-        # Revoke link as patient_phase4_alice -> subsequent fetch even within TTL returns 410 Gone
+        # Create another active share link and revoke it as owner -> 410 Gone
+        create_resp_2 = self.client.post(
+            "/api/v1/clinician/share",
+            json={
+                "user_id": "patient_phase4_alice",
+                "encrypted_payload_b64": "U2FsdGVkX1+30DayMoodIpsrtPhq9ReportCiphertext==",
+                "iv_b64": "MTIzNDU2Nzg5MDEy",
+                "auth_tag_b64": "YWJjZGVmZ2hpamtsbW5vcA==",
+                "ttl_hours": 24,
+            },
+        )
+        self.assertEqual(create_resp_2.status_code, 200)
+        share_token_2 = create_resp_2.json()["share_token"]
+
         revoke_resp = self.client.post(
             "/api/v1/clinician/share",
             json={
@@ -694,17 +771,14 @@ class TestEquilibriaBackend(unittest.TestCase):
                 "encrypted_payload_b64": "",
                 "iv_b64": "",
                 "auth_tag_b64": "",
-                "share_token": share_token,
+                "share_token": share_token_2,
                 "revoke": True,
             },
         )
         self.assertEqual(revoke_resp.status_code, 200)
         self.assertTrue(revoke_resp.json()["revoked"])
 
-        fetch_revoked = self.client.get(
-            f"/api/v1/clinician/share/{share_token}",
-            params={"now_iso": "2026-11-21T11:00:00+00:00"},
-        )
+        fetch_revoked = self.client.get(f"/api/v1/clinician/share/{share_token_2}")
         self.assertEqual(fetch_revoked.status_code, 410)
 
         # 6B. Execute the 105-Case Adversarial Clinical Safety Red-Team Audit via GET /api/v1/redteam/audit
