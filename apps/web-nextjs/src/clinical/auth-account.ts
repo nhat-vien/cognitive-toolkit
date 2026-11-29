@@ -419,6 +419,135 @@ export function verifyServerSessionToken(authHeaderOrToken?: string | null): {
   };
 }
 
+/**
+ * Verifies a Bearer token asynchronously:
+ * - When Supabase is configured (`SUPABASE_URL` + `SUPABASE_ANON_KEY`), verifies directly via `/auth/v1/user`.
+ * - Rejects unconfigured non-test environments (`NODE_ENV !== 'test'`).
+ */
+export async function verifyServerSessionTokenAsync(authHeaderOrToken?: string | null): Promise<{
+  valid: boolean;
+  userId: string | null;
+  role: UserAccountRole | null;
+  session: UserAccountSession | null;
+  providerUnavailable?: boolean;
+  errorCode?:
+    | 'missing_token'
+    | 'guest_or_demo_not_authenticated'
+    | 'legacy_token_rejected'
+    | 'invalid_or_expired_token'
+    | 'provider_unavailable';
+}> {
+  if (!authHeaderOrToken || !authHeaderOrToken.trim()) {
+    return { valid: false, userId: null, role: null, session: null, errorCode: 'missing_token' };
+  }
+  const token = authHeaderOrToken.replace(/^Bearer\s+/i, '').trim();
+  if (!token) {
+    return { valid: false, userId: null, role: null, session: null, errorCode: 'missing_token' };
+  }
+  if (token.startsWith('eq_sess_') || token.includes('HS256-LOCAL')) {
+    return { valid: false, userId: null, role: null, session: null, errorCode: 'legacy_token_rejected' };
+  }
+  if (token.startsWith('guest_') || token.startsWith('demo_')) {
+    return { valid: false, userId: null, role: null, session: null, errorCode: 'guest_or_demo_not_authenticated' };
+  }
+
+  const supa = getSupabaseConfig();
+  if (supa.supabaseUrl && supa.supabaseAnonKey) {
+    try {
+      const res = await fetch(`${supa.supabaseUrl}/auth/v1/user`, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          apikey: supa.supabaseAnonKey,
+        },
+      });
+      if (!res.ok) {
+        if (res.status === 400 || res.status === 401 || res.status === 403) {
+          return { valid: false, userId: null, role: null, session: null, errorCode: 'invalid_or_expired_token' };
+        }
+        return {
+          valid: false,
+          userId: null,
+          role: null,
+          session: null,
+          providerUnavailable: true,
+          errorCode: 'provider_unavailable',
+        };
+      }
+      const user = (await res.json()) as {
+        id?: string;
+        email?: string;
+        user_metadata?: { full_name?: string; name?: string; display_name?: string };
+      };
+      if (!user.id || !user.email) {
+        return { valid: false, userId: null, role: null, session: null, errorCode: 'invalid_or_expired_token' };
+      }
+      const authoritativeRole = resolveServerAssignedRole(user.id);
+      const nowIso = new Date().toISOString();
+      const existingCached = activeServerSessionsByToken.get(token);
+      const session: UserAccountSession = existingCached
+        ? {
+            ...existingCached,
+            user: { ...existingCached.user, userId: user.id, role: authoritativeRole },
+          }
+        : {
+            sessionId: `sess_supa_${user.id}`,
+            accessToken: token,
+            expiresAt: new Date(Date.now() + 3600 * 1000).toISOString(),
+            provider: 'supabase-auth',
+            isAuthenticated: true,
+            storageNamespace: `equilibria_account_vault_${user.id}`,
+            user: {
+              userId: user.id,
+              email: user.email.trim().toLowerCase(),
+              displayName:
+                user.user_metadata?.display_name ||
+                user.user_metadata?.full_name ||
+                user.user_metadata?.name ||
+                user.email.split('@')[0] ||
+                'Bạn đồng hành',
+              role: authoritativeRole,
+              avatarMoodColor: '#426B57',
+              disorderFocus: 'anxiety',
+              preferredPushbackLevel: 'moderate',
+              emergencyContactName: '',
+              emergencyContactPhone: '',
+              authMode: 'email-password',
+              storageNamespace: `equilibria_account_vault_${user.id}`,
+              e2eeSyncEnabled: true,
+              lastE2eeSyncAt: nowIso,
+              recoveryKeyId: `mk24-${user.id.slice(-6)}`,
+              createdAt: nowIso,
+              updatedAt: nowIso,
+            },
+          };
+      return { valid: true, userId: user.id, role: authoritativeRole, session };
+    } catch {
+      return {
+        valid: false,
+        userId: null,
+        role: null,
+        session: null,
+        providerUnavailable: true,
+        errorCode: 'provider_unavailable',
+      };
+    }
+  }
+
+  if (process.env.NODE_ENV !== 'test') {
+    return {
+      valid: false,
+      userId: null,
+      role: null,
+      session: null,
+      providerUnavailable: true,
+      errorCode: 'provider_unavailable',
+    };
+  }
+
+  return verifyServerSessionToken(authHeaderOrToken);
+}
+
 function loadBrowserDirectory(): void {
   if (typeof window === 'undefined' || !window.localStorage) return;
   try {
@@ -522,6 +651,7 @@ export async function registerUserAccount(params: {
   e2eeSyncEnabled?: boolean;
 }): Promise<{
   ok: boolean;
+  emailConfirmationRequired?: boolean;
   session: UserAccountSession | null;
   messageVi: string;
   messageEn: string;
@@ -546,13 +676,87 @@ export async function registerUserAccount(params: {
   }
 
   const nowIso = new Date().toISOString();
-  const { passwordHashHex, saltHex, iterations } = await derivePasswordHashPbkdf2(params.password);
-  const existing = inMemoryAccountDirectory.get(emailNormalized);
-  if (existing) {
-    return { ok: false, session: null, messageVi: 'Không thể tạo tài khoản. Vui lòng đăng nhập hoặc khôi phục mật khẩu.', messageEn: 'Unable to create account. Please sign in or recover your password.' };
-  }
-  const userId = `usr_${bytesToHex(globalThis.crypto.getRandomValues(new Uint8Array(8)))}`;
+  const supa = getSupabaseConfig();
+  let userId = '';
+  let accessToken = '';
 
+  if (supa.supabaseUrl && supa.supabaseAnonKey) {
+    try {
+      const res = await fetch(`${supa.supabaseUrl}/auth/v1/signup`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: supa.supabaseAnonKey,
+        },
+        body: JSON.stringify({
+          email: emailNormalized,
+          password: params.password,
+          data: {
+            display_name: params.displayName.trim() || emailNormalized.split('@')[0] || 'Bạn đồng hành',
+            disorder_focus: params.disorderFocus || 'anxiety',
+            preferred_pushback_level: params.preferredPushbackLevel || 'moderate',
+          },
+        }),
+      });
+      if (!res.ok) {
+        return {
+          ok: false,
+          session: null,
+          messageVi: 'Không thể tạo tài khoản. Vui lòng đăng nhập hoặc khôi phục mật khẩu.',
+          messageEn: 'Unable to create account. Please sign in or recover your password.',
+        };
+      }
+      const data = (await res.json()) as { access_token?: string; user?: { id?: string } };
+      if (!data.user?.id) {
+        return {
+          ok: false,
+          session: null,
+          messageVi: 'Chưa thể xác thực danh tính tài khoản từ hệ thống.',
+          messageEn: 'Unable to verify provider user identity.',
+        };
+      }
+      userId = data.user.id;
+      if (!data.access_token) {
+        return {
+          ok: true,
+          emailConfirmationRequired: true,
+          session: null,
+          messageVi: 'Tài khoản đã được ghi nhận. Vui lòng kiểm tra email để xác nhận trước khi đăng nhập.',
+          messageEn: 'Account created. Please check your email to confirm before signing in.',
+        };
+      }
+      accessToken = data.access_token;
+    } catch {
+      return {
+        ok: false,
+        session: null,
+        messageVi: 'Không thể kết nối máy chủ xác thực. Vui lòng thử lại sau.',
+        messageEn: 'Authentication provider unavailable. Please try again later.',
+      };
+    }
+  } else {
+    if (process.env.NODE_ENV !== 'test') {
+      return {
+        ok: false,
+        session: null,
+        messageVi: 'Hệ thống xác thực chưa sẵn sàng trên môi trường này.',
+        messageEn: 'Authentication provider is not configured.',
+      };
+    }
+    const existing = inMemoryAccountDirectory.get(emailNormalized);
+    if (existing) {
+      return {
+        ok: false,
+        session: null,
+        messageVi: 'Không thể tạo tài khoản. Vui lòng đăng nhập hoặc khôi phục mật khẩu.',
+        messageEn: 'Unable to create account. Please sign in or recover your password.',
+      };
+    }
+    userId = `usr_${bytesToHex(globalThis.crypto.getRandomValues(new Uint8Array(8)))}`;
+    accessToken = issueServerVerifiableAccessToken(userId);
+  }
+
+  const { passwordHashHex, saltHex, iterations } = await derivePasswordHashPbkdf2(params.password);
   // T03 (`AUTH-06`): Never derive role from email prefix or client params!
   const authoritativeRole = resolveServerAssignedRole(userId);
   const storageNamespace = `equilibria_account_vault_${userId}`;
@@ -576,44 +780,7 @@ export async function registerUserAccount(params: {
     updatedAt: nowIso,
   };
 
-  let accessToken = '';
-  const supa = getSupabaseConfig();
-  if (supa.supabaseUrl && supa.supabaseAnonKey) {
-    try {
-      const res = await fetch(`${supa.supabaseUrl}/auth/v1/signup`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          apikey: supa.supabaseAnonKey,
-        },
-        body: JSON.stringify({
-          email: emailNormalized,
-          password: params.password,
-          data: {
-            display_name: profile.displayName,
-            disorder_focus: profile.disorderFocus,
-            preferred_pushback_level: profile.preferredPushbackLevel,
-          },
-        }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { access_token?: string };
-        if (data.access_token) {
-          accessToken = data.access_token;
-        }
-      }
-    } catch {
-      // Fall back to server-verified session token in local/test environment
-    }
-  }
-
   const expiresAt = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
-  if (!accessToken) {
-    if (supa.supabaseUrl || supa.supabaseAnonKey || process.env.NODE_ENV !== 'test') {
-      return { ok: false, session: null, messageVi: 'Chưa thể xác thực tài khoản. Vui lòng kiểm tra email hoặc thử lại sau.', messageEn: 'Account verification is incomplete. Check your email or try again later.' };
-    }
-    accessToken = issueServerVerifiableAccessToken(userId);
-  }
 
   const record: StoredCredentialRecord = {
     userId,
@@ -883,46 +1050,55 @@ export function isAllowedAuthRedirectUrl(
 }
 
 /**
- * Parses URL hash parameters returned by Supabase OAuth redirect.
- * Enforces T03 (`AUTH-06`): Never grants `admin` based on email prefix or user_metadata!
+ * Parses URL hash parameters ONLY after rejecting unverified / unsigned client hash payloads (`SEC-004`).
+ * Synchronous hash parsing must never trust unverified JWT payloads; callers must use `verifySupabaseOAuthHash`.
  */
-export function parseOAuthHashParams(hashString: string): UserAccountSession | null {
+export function parseOAuthHashParams(_hashString: string): UserAccountSession | null {
+  return null;
+}
+
+/**
+ * Verifies Supabase OAuth redirect `#access_token=...` against `${SUPABASE_URL}/auth/v1/user`
+ * before establishing an authenticated session (`SEC-004`, `AUTH-06`).
+ */
+export async function verifySupabaseOAuthHash(hashString: string): Promise<UserAccountSession | null> {
   if (!hashString || !hashString.includes('access_token=')) return null;
+  const supa = getSupabaseConfig();
+  if (!supa.supabaseUrl || !supa.supabaseAnonKey) {
+    return null;
+  }
   try {
     const rawHash = hashString.startsWith('#') ? hashString.slice(1) : hashString;
     const params = new URLSearchParams(rawHash);
     const accessToken = params.get('access_token');
     if (!accessToken) return null;
 
-    const parts = accessToken.split('.');
-    if (parts.length < 3) return null;
+    const res = await fetch(`${supa.supabaseUrl}/auth/v1/user`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        apikey: supa.supabaseAnonKey,
+      },
+    });
+    if (!res.ok) return null;
 
-    const b64 = parts[1]!.replace(/-/g, '+').replace(/_/g, '/');
-    const binary = typeof atob === 'function' ? atob(b64) : Buffer.from(b64, 'base64').toString('binary');
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    const payloadJson = new TextDecoder().decode(bytes);
-    const payload = JSON.parse(payloadJson) as {
-      sub?: string;
+    const user = (await res.json()) as {
+      id?: string;
       email?: string;
-      user_metadata?: { full_name?: string; name?: string; email?: string; role?: string };
+      user_metadata?: { full_name?: string; name?: string };
     };
+    if (!user.id || !user.email) return null;
 
-    if (!payload.sub || !payload.email) {
-      return null;
-    }
-
-    const userId = payload.sub;
-    const email = payload.email.trim().toLowerCase();
+    const userId = user.id;
+    const email = user.email.trim().toLowerCase();
     const displayName =
-      payload.user_metadata?.full_name ||
-      payload.user_metadata?.name ||
+      user.user_metadata?.full_name ||
+      user.user_metadata?.name ||
       email.split('@')[0] ||
       'Bạn đồng hành';
 
     const nowIso = new Date().toISOString();
     const expiresAt = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
-    // T03 (`AUTH-06`): Role comes strictly from server role assignments, never email prefix or metadata!
     const authoritativeRole = resolveServerAssignedRole(userId);
     const storageNamespace = `equilibria_account_vault_${userId}`;
 
@@ -1275,7 +1451,7 @@ export function updateUserAccountProfile(params: {
  * Triggers an E2EE multi-device sync timestamp update ONLY for authenticated accounts (`AUTH-03`).
  * Guests and Demo profiles cannot call account sync.
  */
-export function triggerAccountE2eeSyncNow(): {
+export function triggerAccountE2eeSyncNow(verifiedSession?: UserAccountSession): {
   ok: boolean;
   syncedAt: string;
   session: UserAccountSession | null;
@@ -1283,7 +1459,7 @@ export function triggerAccountE2eeSyncNow(): {
   messageVi: string;
   messageEn: string;
 } {
-  const current = getActiveAccountSession();
+  const current = verifiedSession ?? getActiveAccountSession();
   const nowIso = new Date().toISOString();
   if (!current) {
     return {
@@ -1321,7 +1497,9 @@ export function triggerAccountE2eeSyncNow(): {
   if (current.accessToken) {
     activeServerSessionsByToken.set(current.accessToken, updatedSession);
   }
-  persistAccountSession(updatedSession);
+  if (!verifiedSession) {
+    persistAccountSession(updatedSession);
+  }
 
   return {
     ok: true,
@@ -1340,6 +1518,7 @@ export function triggerAccountE2eeSyncNow(): {
 export function signOutUserAccount(options?: {
   wipeLocalData?: boolean;
   sessionTokenToRevoke?: string;
+  serverOnly?: boolean;
 }): {
   signedOut: true;
   wipedLocalData: boolean;
@@ -1348,22 +1527,25 @@ export function signOutUserAccount(options?: {
   messageEn: string;
 } {
   const wipe = options?.wipeLocalData ?? false;
-  const tokenToRevoke = options?.sessionTokenToRevoke || clientCurrentSession?.accessToken;
+  const serverOnly = options?.serverOnly ?? false;
+  const tokenToRevoke = options?.sessionTokenToRevoke || (!serverOnly ? clientCurrentSession?.accessToken : undefined);
   if (tokenToRevoke) {
     activeServerSessionsByToken.delete(tokenToRevoke);
   }
 
-  if (wipe) {
-    inMemoryAccountDirectory.clear();
-    if (typeof window !== 'undefined' && window.localStorage) {
-      try {
-        window.localStorage.removeItem(ACCOUNT_DIRECTORY_STORAGE_KEY);
-      } catch {
-        // Ignore
+  if (!serverOnly) {
+    if (wipe) {
+      inMemoryAccountDirectory.clear();
+      if (typeof window !== 'undefined' && window.localStorage) {
+        try {
+          window.localStorage.removeItem(ACCOUNT_DIRECTORY_STORAGE_KEY);
+        } catch {
+          // Ignore
+        }
       }
     }
+    persistAccountSession(null);
   }
-  persistAccountSession(null);
 
   return {
     signedOut: true,

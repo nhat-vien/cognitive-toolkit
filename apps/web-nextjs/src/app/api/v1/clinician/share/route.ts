@@ -118,6 +118,16 @@ export async function POST(request: Request) {
     );
   }
 
+  if (snapshot.shareToken.length < 24) {
+    return Response.json(
+      {
+        status: 'weak_share_token',
+        message: 'Share token must be at least 24 characters.',
+      },
+      { status: 400, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
   // Zero-Knowledge Guard: reject if client accidentally sent #key= in payload
   if (JSON.stringify(body).includes('#key=')) {
     return Response.json(

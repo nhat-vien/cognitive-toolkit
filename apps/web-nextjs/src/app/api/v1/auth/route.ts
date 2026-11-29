@@ -77,7 +77,8 @@ export async function POST(req: Request) {
         emergencyContactName: body.emergencyContactName,
         emergencyContactPhone: body.emergencyContactPhone,
       });
-      return Response.json(result, { status: result.ok ? 201 : 400 });
+      const status = result.ok ? (result.emailConfirmationRequired ? 202 : 201) : 400;
+      return Response.json(result, { status, headers: { 'Cache-Control': 'no-store' } });
     }
 
     if (action === 'google-oauth') {
@@ -117,7 +118,7 @@ export async function POST(req: Request) {
 
     if (action === 'sync-now') {
       const verified = verifyServerSessionToken(authHeader);
-      if (!verified.valid) {
+      if (!verified.valid || !verified.session) {
         return Response.json(
           {
             ok: false,
@@ -125,19 +126,23 @@ export async function POST(req: Request) {
             messageVi: 'Từ chối đồng bộ: Cần đăng nhập tài khoản xác thực hợp lệ (Chế độ Khách/Demo không đồng bộ máy chủ).',
             messageEn: 'Sync denied: A valid authenticated account session is required (Guest/Demo modes are local-only).',
           },
-          { status: verified.errorCode === 'guest_or_demo_not_authenticated' ? 403 : 401 }
+          {
+            status: verified.errorCode === 'guest_or_demo_not_authenticated' ? 403 : 401,
+            headers: { 'Cache-Control': 'no-store' },
+          }
         );
       }
-      const syncResult = triggerAccountE2eeSyncNow();
-      return Response.json(syncResult, { status: syncResult.statusCode });
+      const syncResult = triggerAccountE2eeSyncNow(verified.session);
+      return Response.json(syncResult, { status: syncResult.statusCode, headers: { 'Cache-Control': 'no-store' } });
     }
 
     if (action === 'logout') {
       const out = signOutUserAccount({
         wipeLocalData: body.wipeLocalData,
         sessionTokenToRevoke: authHeader?.replace(/^Bearer\s+/i, '').trim(),
+        serverOnly: true,
       });
-      return Response.json({ ok: true, ...out });
+      return Response.json({ ok: true, ...out }, { headers: { 'Cache-Control': 'no-store' } });
     }
 
     const loginResult = await loginUserAccount({

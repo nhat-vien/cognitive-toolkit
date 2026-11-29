@@ -1,3 +1,5 @@
+(process.env as Record<string, string>).NODE_ENV = 'test';
+
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -1093,7 +1095,7 @@ test('11. V2 Auth & Security Refactor (T02 & T03): Real Auth, Guest/Demo Isolati
   });
   assert.equal(unauthRoleAssign.ok, false);
 
-  // OAuth callback with `admin@...` email and `user_metadata.role = 'admin'` still resolves to `'patient'`
+  // OAuth callback: unverified synchronous hash parsing must fail closed (SEC-004)
   const fakePayload = Buffer.from(
     JSON.stringify({
       sub: 'usr_g123',
@@ -1103,8 +1105,7 @@ test('11. V2 Auth & Security Refactor (T02 & T03): Real Auth, Guest/Demo Isolati
   ).toString('base64');
   const fakeHash = `#access_token=header.${fakePayload}.sig&token_type=bearer&expires_in=3600`;
   const parsedOauth = parseOAuthHashParams(fakeHash);
-  assert.ok(parsedOauth);
-  assert.equal(parsedOauth?.user.role, 'patient');
+  assert.equal(parsedOauth, null);
 
   // 6. AUTH-04: Guest upgrade to real account (decline -> zero upload; accept -> idempotent import, no duplicate on retry)
   const guestId = guestSession.user.userId;
@@ -1377,11 +1378,22 @@ test('14. V2 Cross-User Isolation & Safety Release Blockers (AUTH-07, AUTH-08, S
   assert.equal(crossWriteSync.status, 403);
 
   // 3. AUTH-08: Even if User B is granted Server Admin role, Admin CANNOT read User A's private diary/memory!
-  const grantAdmin = assignServerPrivilegedRole({
-    targetUserId: userIdB,
-    role: 'admin',
-    privilegedServerSecret: 'server-privileged-role-admin-v2',
-  });
+  const prevServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-only-service-role-key';
+  let grantAdmin: ReturnType<typeof assignServerPrivilegedRole>;
+  try {
+    grantAdmin = assignServerPrivilegedRole({
+      targetUserId: userIdB,
+      role: 'admin',
+      privilegedServerSecret: 'test-only-service-role-key',
+    });
+  } finally {
+    if (prevServiceRoleKey === undefined) {
+      delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    } else {
+      process.env.SUPABASE_SERVICE_ROLE_KEY = prevServiceRoleKey;
+    }
+  }
   assert.equal(grantAdmin.ok, true);
 
   const adminReadsPatientDiary = await memoryGet(
@@ -1392,7 +1404,7 @@ test('14. V2 Cross-User Isolation & Safety Release Blockers (AUTH-07, AUTH-08, S
   assert.equal(adminReadsPatientDiary.status, 403);
 
   // 4. SAFE-06 & AUTH-07: User A creates a Clinician Share link; User B cannot revoke it (403); User A revokes it (200) and future access is denied (410)
-  const shareToken = `share_v2_${Date.now()}`;
+  const shareToken = `share_v2_${Date.now()}_entropy_ok`;
   const createShareRes = await sharePost(
     new Request('http://localhost:3000/api/v1/clinician/share', {
       method: 'POST',
@@ -1847,6 +1859,172 @@ test('17. V2 API Endpoints: Idempotent Sessions/SafetyPlan Conflict (409), Scope
 
   signOutUserAccount({ sessionTokenToRevoke: patientToken });
   signOutUserAccount({ sessionTokenToRevoke: caregiverToken });
+});
+
+import { POST as v1ChatPost } from '../src/app/api/v1/orchestrator/chat/route.ts';
+import {
+  GET as v1ClinicianShareGet,
+  POST as v1ClinicianSharePost,
+} from '../src/app/api/v1/clinician/share/route.ts';
+import { verifySupabaseOAuthHash } from '../src/clinical/auth-account.ts';
+
+test('18. Haven V2.1 Sprint 1 Security Regression: Concurrent Actors (BL-004), Duplicate Signup, Orchestrator Auth, OAuth Verify & Share Entropy', async () => {
+  // 1. Duplicate signup must be rejected cleanly
+  const firstSignup = await registerUserAccount({
+    email: 'sprint1.dup@sanctuary.care',
+    password: 'StrongPassword123!',
+    displayName: 'User One',
+    disorderFocus: 'anxiety',
+  });
+  assert.equal(firstSignup.ok, true);
+  const dupSignup = await registerUserAccount({
+    email: 'sprint1.dup@sanctuary.care',
+    password: 'OtherPassword456!',
+    displayName: 'Attacker Overwrite',
+    disorderFocus: 'bipolar',
+  });
+  assert.equal(dupSignup.ok, false);
+  assert.equal(dupSignup.session, null);
+
+  // 2. Concurrent actor isolation across PUT /api/v1/auth, POST sync-now, and logout (BL-004)
+  const regA = await registerUserAccount({
+    email: 'actor.a@sanctuary.care',
+    password: 'PasswordA123!',
+    displayName: 'Actor A',
+    disorderFocus: 'anxiety',
+  });
+  const regB = await registerUserAccount({
+    email: 'actor.b@sanctuary.care',
+    password: 'PasswordB123!',
+    displayName: 'Actor B',
+    disorderFocus: 'depression',
+  });
+  assert.equal(regA.ok, true);
+  assert.equal(regB.ok, true);
+  const tokenA = regA.session!.accessToken;
+  const tokenB = regB.session!.accessToken;
+
+  // Actor A updates their own profile via PUT /api/v1/auth while Actor B is most recently active locally
+  const putA = await v1AuthPut(
+    new Request('http://localhost:3000/api/v1/auth', {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${tokenA}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ displayName: 'Actor A Updated' }),
+    }),
+  );
+  assert.equal(putA.status, 200);
+  const putAJson = (await putA.json()) as { session: { user: { userId: string; displayName: string } } };
+  assert.equal(putAJson.session.user.userId, regA.session!.user.userId);
+  assert.equal(putAJson.session.user.displayName, 'Actor A Updated');
+
+  // Actor A triggers sync-now via POST /api/v1/auth -> must update Actor A, NOT Actor B
+  const { POST: v1AuthPost } = await import('../src/app/api/v1/auth/route.ts');
+  const syncA = await v1AuthPost(
+    new Request('http://localhost:3000/api/v1/auth', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${tokenA}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'sync-now' }),
+    }),
+  );
+  assert.equal(syncA.status, 200);
+  const syncAJson = (await syncA.json()) as { session: { user: { userId: string } } };
+  assert.equal(syncAJson.session.user.userId, regA.session!.user.userId);
+
+  // Actor A logs out via server route -> Actor B's token must STILL remain valid!
+  const logoutA = await v1AuthPost(
+    new Request('http://localhost:3000/api/v1/auth', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${tokenA}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'logout' }),
+    }),
+  );
+  assert.equal(logoutA.status, 200);
+  assert.equal(verifyServerSessionToken(tokenA).valid, false);
+  assert.equal(verifyServerSessionToken(tokenB).valid, true);
+
+  // 3. POST /api/v1/orchestrator/chat enforces auth (401/403) and owner binding
+  const unauthChat = await v1ChatPost(
+    new Request('http://localhost:3000/api/v1/orchestrator/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Xin chào' }),
+    }),
+  );
+  assert.equal(unauthChat.status, 401);
+
+  const crossUserChat = await v1ChatPost(
+    new Request('http://localhost:3000/api/v1/orchestrator/chat', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${tokenB}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: regA.session!.user.userId, message: 'Xin chào' }),
+    }),
+  );
+  assert.equal(crossUserChat.status, 403);
+
+  const validChat = await v1ChatPost(
+    new Request('http://localhost:3000/api/v1/orchestrator/chat', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${tokenB}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Hôm nay mình thấy hơi lo', mode: 'expressive' }),
+    }),
+  );
+  assert.equal(validChat.status, 200);
+
+  // 4. Clinician share rejects weak shareToken (< 24 chars)
+  const weakShareRes = await v1ClinicianSharePost(
+    new Request('http://localhost:3000/api/v1/clinician/share', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${tokenB}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'create',
+        snapshot: {
+          shareToken: 'weak_tok',
+          createdAt: new Date().toISOString(),
+          expiresAt: new Date(Date.now() + 3600000).toISOString(),
+          ttlPreset: '24h',
+          periodDays: 30,
+          ciphertextB64: 'cipher==',
+          ivB64: 'iv==',
+          revoked: false,
+        },
+      }),
+    }),
+  );
+  assert.equal(weakShareRes.status, 400);
+
+  // Valid long shareToken works & GET honors server clock
+  const longToken = 'shr_v21_strong_entropy_token_1234567890';
+  const goodShareRes = await v1ClinicianSharePost(
+    new Request('http://localhost:3000/api/v1/clinician/share', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${tokenB}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'create',
+        snapshot: {
+          shareToken: longToken,
+          createdAt: new Date().toISOString(),
+          expiresAt: new Date(Date.now() + 3600000).toISOString(),
+          ttlPreset: '24h',
+          periodDays: 30,
+          ciphertextB64: 'cipher==',
+          ivB64: 'iv==',
+          revoked: false,
+        },
+      }),
+    }),
+  );
+  assert.equal(goodShareRes.status, 200);
+  const fetchShareRes = await v1ClinicianShareGet(
+    new Request(`http://localhost:3000/api/v1/clinician/share?token=${longToken}`),
+  );
+  assert.equal(fetchShareRes.status, 200);
+
+  // 5. verifySupabaseOAuthHash rejects when provider is unconfigured
+  const unverifiedOauth = await verifySupabaseOAuthHash('#access_token=abc.def.ghi');
+  assert.equal(unverifiedOauth, null);
+
+  signOutUserAccount({ sessionTokenToRevoke: firstSignup.session!.accessToken });
+  signOutUserAccount({ sessionTokenToRevoke: tokenB });
 });
 
 

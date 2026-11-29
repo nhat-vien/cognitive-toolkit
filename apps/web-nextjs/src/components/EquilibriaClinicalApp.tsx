@@ -115,6 +115,7 @@ import {
   loginWithGoogleOAuth,
   loginWithQuickDemoProfile,
   parseOAuthHashParams,
+  verifySupabaseOAuthHash,
   registerUserAccount,
   signOutUserAccount,
   triggerAccountE2eeSyncNow,
@@ -409,15 +410,16 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   useEffect(() => {
     // Check if returning from Supabase OAuth redirect with #access_token=...
     if (typeof window !== 'undefined' && window.location.hash.includes('access_token=')) {
-      const oauthSess = parseOAuthHashParams(window.location.hash);
-      if (oauthSess) {
-        setAccountSession(oauthSess);
-        setProfileFormName(oauthSess.user.displayName);
-        setProfileEmergencyName(oauthSess.user.emergencyContactName);
-        setProfileEmergencyPhone(oauthSess.user.emergencyContactPhone);
-        window.history.replaceState(null, '', window.location.pathname);
-        return;
-      }
+      void verifySupabaseOAuthHash(window.location.hash).then((oauthSess) => {
+        if (oauthSess) {
+          setAccountSession(oauthSess);
+          setProfileFormName(oauthSess.user.displayName);
+          setProfileEmergencyName(oauthSess.user.emergencyContactName);
+          setProfileEmergencyPhone(oauthSess.user.emergencyContactPhone);
+          window.history.replaceState(null, '', window.location.pathname);
+        }
+      });
+      return;
     }
     const sess = getActiveAccountSession();
     setAccountSession(sess);
@@ -501,6 +503,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       setProfileEmergencyPhone(res.session.user.emergencyContactPhone);
       setAuthStatusMessage({ ok: true, text: lang === 'vi' ? res.messageVi : res.messageEn });
       setAuthView('profile');
+    } else if (res.ok && res.emailConfirmationRequired) {
+      setAuthStatusMessage({ ok: true, text: lang === 'vi' ? res.messageVi : res.messageEn });
     } else {
       setAuthStatusMessage({ ok: false, text: lang === 'vi' ? res.messageVi : res.messageEn });
     }
