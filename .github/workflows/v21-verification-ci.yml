@@ -75,6 +75,11 @@ jobs:
           node-version: "22"
           cache: "npm"
 
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Verify no .env files are tracked in Git
         run: |
           TRACKED_ENVS=$(git ls-files '*.env' '*.env.local' '**/*.env' '**/*.env.local')
@@ -86,7 +91,8 @@ jobs:
 
       - name: Scan tracked files for private keys or hardcoded Supabase JWTs
         run: |
-          if git grep -nE "BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|SUPABASE_SERVICE_ROLE_KEY=eyJ" -- ':!*.example'; then
+          SECRET_PATTERN='BEGIN (RSA |EC |OPENSSH )?PRIVATE'' KEY|SUPABASE_SERVICE_ROLE_KEY=''eyJ'
+          if git grep -nE "$SECRET_PATTERN" -- ':!*.example'; then
             echo "ERROR: Potential credential or private key material found in tracked files."
             exit 1
           fi
