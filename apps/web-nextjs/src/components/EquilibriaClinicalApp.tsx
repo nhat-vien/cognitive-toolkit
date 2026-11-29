@@ -440,6 +440,15 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       setV2PrimaryTab('plan');
       setActiveTab('bipolar-ipsrt-hub');
       setTab3SubView('mood-chart');
+    } else if (profileId === 'anxiety-calm') {
+      setV2PrimaryTab('practice');
+      setActiveTab('anxiety-hub');
+      setTab2SubView('worry-box');
+    } else if (profileId === 'depression-gentle') {
+      setV2PrimaryTab('practice');
+      setActiveTab('tools-36-team-cbt');
+      setActiveToolkitSubTab('pathway-4-step');
+      setPathwayCondition('TC');
     } else {
       setV2PrimaryTab('today');
       setActiveTab('session-player');
@@ -867,6 +876,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
 
   // 4. Anxiety Gold-Standard Hub State
   const [worryInput, setWorryInput] = useState<string>('');
+  const [savedWorryItems, setSavedWorryItems] = useState<Array<{ id: string; text: string; category: string }>>([]);
   const worryItem = useMemo(() => createWorryBoxEntry({ rawWorryText: worryInput || 'Lo lắng cần cất vào hộp' }), [worryInput]);
   const worryProcessed = useMemo(
     () =>
@@ -878,70 +888,21 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
     [worryItem]
   );
 
-  const exposureLadder = useMemo(() => {
-    const ladder = buildExposureHierarchyLadder([
-      {
-        title: 'Phát biểu 1 ý kiến ngắn trong cuộc họp nhóm 4 người',
-        exposureType: 'in-vivo-erp',
-        baselineSuds: 45,
-        notesForSafetyBehaviorCheck: 'Soạn sẵn từng chữ trên giấy',
-      },
-      {
-        title: 'Thở nhanh nhẹ 45 giây mô phỏng nhịp tim tăng',
-        exposureType: 'interoceptive',
-        baselineSuds: 65,
-        notesForSafetyBehaviorCheck: 'Kiểm tra nhịp tim trên đồng hồ liên tục',
-        interoceptiveMedicalCleared: true,
-      },
-      {
-        title: 'Thuyết trình trực tiếp 10 phút và nhìn thẳng vào người nghe',
-        exposureType: 'in-vivo-erp',
-        baselineSuds: 85,
-        notesForSafetyBehaviorCheck: 'Né ánh mắt',
-      },
-    ]);
-    if (ladder[0]) {
-      const { updatedItem } = recordExposureTrial(ladder[0], {
-        preSuds: 45,
-        peakSuds: 55,
-        postSuds: 20,
-        durationMinutes: 15,
-        safetyBehaviorsDropped: true,
-      });
-      ladder[0] = updatedItem;
-    }
-    return ladder;
-  }, []);
+  // SAFE-01: Clean empty Exposure Ladder & Prediction Calibration by default (zero fabricated trials/dates)
+  const [exposureLadder, setExposureLadder] = useState<ReturnType<typeof buildExposureHierarchyLadder>>([]);
+  const [erpDraftTitle, setErpDraftTitle] = useState<string>('');
+  const [erpDraftSuds, setErpDraftSuds] = useState<number>(45);
+  const [erpDraftSafetyNote, setErpDraftSafetyNote] = useState<string>('');
+  const [erpDraftType, setErpDraftType] = useState<'in-vivo-erp' | 'interoceptive'>('in-vivo-erp');
+  const [erpMedicalCleared, setErpMedicalCleared] = useState<boolean>(false);
+  const [erpFormError, setErpFormError] = useState<string>('');
 
-  const predictionEntries: PredictionCalibrationEntry[] = useMemo(
-    () => [
-      {
-        id: 'pred-1',
-        createdAt: '2026-11-10',
-        eventDescription: 'Trình bày kế hoạch quý trước giám đốc',
-        fearedCatastrophe: 'Bị chỉ trích gay gắt trước toàn bộ phòng ban',
-        predictedProbabilityPercent: 85,
-        copingPlanIfTrue: 'Ghi nhận góp ý và chỉnh sửa bản dự thảo',
-        resolved: true,
-        actualOutcome: 'Giám đốc đồng ý 90% kế hoạch và chỉ góp ý nhẹ 1 mục ngân sách',
-        catastropheActuallyHappened: false,
-        actualSeverityPercent: 10,
-      },
-      {
-        id: 'pred-2',
-        createdAt: '2026-11-15',
-        eventDescription: 'Từ chối lời nhờ vả quá sức của đồng nghiệp',
-        fearedCatastrophe: 'Đồng nghiệp giận dữ và cắt đứt quan hệ',
-        predictedProbabilityPercent: 80,
-        copingPlanIfTrue: 'Giữ thái độ tôn trọng theo DEAR MAN',
-        resolved: true,
-        actualOutcome: 'Đồng nghiệp vui vẻ hiểu và nhờ người khác hỗ trợ',
-        catastropheActuallyHappened: false,
-        actualSeverityPercent: 5,
-      },
-    ],
-    []
-  );
+  const [predictionEntries, setPredictionEntries] = useState<PredictionCalibrationEntry[]>([]);
+  const [predDraftEvent, setPredDraftEvent] = useState<string>('');
+  const [predDraftFear, setPredDraftFear] = useState<string>('');
+  const [predDraftProb, setPredDraftProb] = useState<number>(75);
+  const [predOutcomeInput, setPredOutcomeInput] = useState<Record<string, string>>({});
+
   const predictionStats = useMemo(
     () => computePredictionCalibrationStats(predictionEntries),
     [predictionEntries]
@@ -2590,6 +2551,57 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         : '🌙 Open Bipolar RLLC Hub'}
                     </button>
                   )}
+                  {accountSession.user.disorderFocus === 'anxiety' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setV2PrimaryTab('practice');
+                        setActiveTab('anxiety-hub');
+                        setTab2SubView('worry-box');
+                      }}
+                      style={{
+                        minHeight: '44px',
+                        padding: '8px 14px',
+                        borderRadius: '12px',
+                        border: `1px solid ${theme.palette.primary}`,
+                        backgroundColor: activeContainerBg,
+                        color: theme.palette.textPrimary,
+                        fontWeight: 700,
+                        fontSize: '0.86rem',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {lang === 'vi'
+                        ? '🌊 Mở Không gian RLLA (Hộp Lo âu • Tiếp xúc ERP)'
+                        : '🌊 Open Anxiety RLLA Hub'}
+                    </button>
+                  )}
+                  {accountSession.user.disorderFocus === 'depression' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setV2PrimaryTab('practice');
+                        setActiveTab('tools-36-team-cbt');
+                        setActiveToolkitSubTab('pathway-4-step');
+                        setPathwayCondition('TC');
+                      }}
+                      style={{
+                        minHeight: '44px',
+                        padding: '8px 14px',
+                        borderRadius: '12px',
+                        border: `1px solid ${theme.palette.primary}`,
+                        backgroundColor: activeContainerBg,
+                        color: theme.palette.textPrimary,
+                        fontWeight: 700,
+                        fontSize: '0.86rem',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {lang === 'vi'
+                        ? '🌱 Mở Không gian TC (1 Bước Nhỏ • Dự đoán Niềm vui)'
+                        : '🌱 Open Depression TC Pathway'}
+                    </button>
+                  )}
                   {!todayCheckInSkipped && !todayCheckInCompleted && (
                     <button
                       type="button"
@@ -4146,14 +4158,14 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     ) : (
                       <div style={{ padding: '14px 16px', borderRadius: '12px', backgroundColor: calmAlertBg, color: calmAlertText, fontSize: '0.92rem', lineHeight: 1.55 }}>
                         <div style={{ marginBottom: '6px' }}>
-                          <strong>{lang === 'vi' ? '📦 Đã cất vào hộp an toàn • Nhóm nỗi lo: ' : '📦 Safely stored • Category: '}</strong>
+                          <strong>{lang === 'vi' ? '📦 Phân loại nỗi lo: ' : '📦 Category: '}</strong>
                           <span style={{ fontWeight: 700 }}>
                             {worryProcessed.updatedItem.category === 'hypothetical'
                               ? (lang === 'vi' ? 'Lo lắng giả định về tương lai ("Nhỡ đâu...")' : 'Hypothetical Future Worry')
                               : (lang === 'vi' ? 'Vấn đề thực tế có thể lên kế hoạch xử lý' : 'Actionable Current Matter')}
                           </span>
                         </div>
-                        <p style={{ margin: 0 }}>
+                        <p style={{ margin: '0 0 10px 0' }}>
                           {worryProcessed.updatedItem.category === 'hypothetical'
                             ? (lang === 'vi'
                               ? 'Đây là điều chưa xảy ra và không thể giải quyết ngay lúc này. Hãy nhẹ nhàng cho phép nỗi lo này nằm yên trong hộp đến 17:30 chiều và quay lại với việc bạn đang làm nhé.'
@@ -4162,6 +4174,76 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                               ? 'Đây là việc có thể giải quyết bằng một bước nhỏ cụ thể. Hãy tạm gác lại đến khung giờ chiều 17:30, khi đó bạn chỉ cần viết ra 1 hành động nhỏ 5 phút để bắt đầu.'
                               : 'This matter can be addressed with a small concrete step during your scheduled afternoon window.')}
                         </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const txt = worryInput.trim();
+                            if (!txt) return;
+                            setSavedWorryItems((prev) => [
+                              {
+                                id: `worry-${Date.now()}`,
+                                text: txt,
+                                category: worryProcessed.updatedItem.category ?? 'hypothetical',
+                              },
+                              ...prev,
+                            ]);
+                            setWorryInput('');
+                          }}
+                          style={{
+                            padding: '7px 14px',
+                            borderRadius: '10px',
+                            border: 'none',
+                            backgroundColor: theme.palette.primary,
+                            color: '#FFFFFF',
+                            fontWeight: 700,
+                            fontSize: '0.84rem',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {lang === 'vi' ? '📦 Cất vào Hộp Lo âu' : '📦 Store in Worry Box'}
+                        </button>
+                      </div>
+                    )}
+                    {savedWorryItems.length > 0 && (
+                      <div style={{ marginTop: '14px' }}>
+                        <strong style={{ fontSize: '0.86rem', display: 'block', marginBottom: '6px' }}>
+                          {lang === 'vi' ? `Danh sách đang cất trong Hộp (${savedWorryItems.length}):` : `Stored in Worry Box (${savedWorryItems.length}):`}
+                        </strong>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                          {savedWorryItems.map((item) => (
+                            <div
+                              key={item.id}
+                              style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                gap: '10px',
+                                padding: '8px 12px',
+                                borderRadius: '10px',
+                                backgroundColor: theme.palette.background,
+                                border: `1px solid ${theme.palette.border}`,
+                                fontSize: '0.85rem',
+                              }}
+                            >
+                              <span>{item.text}</span>
+                              <button
+                                type="button"
+                                onClick={() => setSavedWorryItems((prev) => prev.filter((x) => x.id !== item.id))}
+                                style={{
+                                  padding: '4px 10px',
+                                  borderRadius: '8px',
+                                  border: `1px solid ${theme.palette.border}`,
+                                  backgroundColor: 'transparent',
+                                  color: theme.palette.textSecondary,
+                                  fontSize: '0.78rem',
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                {lang === 'vi' ? '✓ Đã xử lý' : '✓ Done'}
+                              </button>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     )}
                   </section>
@@ -4182,36 +4264,179 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         ? 'Thang Đối Diện Nỗi Sợ Từng Bước (ERP & Cảm Giác Cơ Thể 0–100)'
                         : 'Exposure Hierarchy Ladder (ERP & Interoceptive SUDS 0–100)'}
                     </h3>
-                    {exposureLadder.map((step) => (
-                      <div
-                        key={step.id}
-                        style={{
-                          padding: '12px',
-                          marginBottom: '10px',
-                          borderRadius: '12px',
-                          border: `1px solid ${theme.palette.border}`,
-                          fontSize: '0.88rem',
-                        }}
-                      >
-                        <strong>
-                          [{step.exposureType === 'interoceptive'
-                            ? (lang === 'vi' ? 'CẢM GIÁC CƠ THỂ' : 'INTEROCEPTIVE')
-                            : (lang === 'vi' ? 'THỰC TẾ TRỰC TIẾP' : 'IN-VIVO ERP')}] {step.title}
-                        </strong>
-                        <div style={{ marginTop: '4px' }}>
-                          {lang === 'vi'
-                            ? `Mức khó chịu ban đầu: ${step.baselineSuds}/100 → Hiện tại: ${step.currentSuds}/100 ${step.habituationAchieved ? '(Đã thích nghi và hạ nhiệt ✓)' : ''}`
-                            : `Baseline SUDS: ${step.baselineSuds}/100 → Current: ${step.currentSuds}/100 ${step.habituationAchieved ? '(Habituated ✓)' : ''}`}
-                        </div>
-                        {step.detectedSafetyBehaviors.length > 0 && (
-                          <div style={{ color: theme.palette.sosBanner, marginTop: '4px' }}>
-                            {lang === 'vi'
-                              ? `Hành vi né tránh / an toàn ngầm phát hiện: ${step.detectedSafetyBehaviors.join(', ')}`
-                              : `Detected subtle safety behaviors: ${step.detectedSafetyBehaviors.join(', ')}`}
-                          </div>
-                        )}
+                    <div
+                      style={{
+                        padding: '12px',
+                        borderRadius: '12px',
+                        backgroundColor: theme.palette.background,
+                        border: `1px solid ${theme.palette.border}`,
+                        marginBottom: '12px',
+                        display: 'grid',
+                        gap: '8px',
+                      }}
+                    >
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                        <select
+                          value={erpDraftType}
+                          onChange={(e) => setErpDraftType(e.target.value as 'in-vivo-erp' | 'interoceptive')}
+                          className="sanctuary-input"
+                          style={{ padding: '6px 10px' }}
+                        >
+                          <option value="in-vivo-erp">{lang === 'vi' ? 'Tiếp xúc thực tế (In-Vivo ERP)' : 'In-Vivo ERP'}</option>
+                          <option value="interoceptive">{lang === 'vi' ? 'Cảm giác cơ thể (Cần sàng lọc y khoa)' : 'Interoceptive (Medical Screen)'}</option>
+                        </select>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.84rem', fontWeight: 600 }}>
+                          SUDS (0–100):
+                          <input
+                            type="number"
+                            min={10}
+                            max={100}
+                            value={erpDraftSuds}
+                            onChange={(e) => setErpDraftSuds(Number(e.target.value))}
+                            className="sanctuary-input"
+                            style={{ width: '68px', padding: '5px 8px' }}
+                          />
+                        </label>
                       </div>
-                    ))}
+                      <input
+                        type="text"
+                        placeholder={lang === 'vi' ? 'Bước đối diện nhỏ vừa sức (VD: Nói 1 câu trong cuộc họp)...' : 'Small exposure step...'}
+                        value={erpDraftTitle}
+                        onChange={(e) => setErpDraftTitle(e.target.value)}
+                        className="sanctuary-input"
+                        style={{ width: '100%', padding: '8px 10px' }}
+                      />
+                      <input
+                        type="text"
+                        placeholder={lang === 'vi' ? 'Hành vi an toàn ngầm cần bỏ dần (tùy chọn, VD: Soạn sẵn từng chữ)...' : 'Subtle safety behavior to drop (optional)...'}
+                        value={erpDraftSafetyNote}
+                        onChange={(e) => setErpDraftSafetyNote(e.target.value)}
+                        className="sanctuary-input"
+                        style={{ width: '100%', padding: '6px 10px' }}
+                      />
+                      {erpDraftType === 'interoceptive' && (
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.83rem', color: theme.palette.sosBanner, fontWeight: 600 }}>
+                          <input
+                            type="checkbox"
+                            checked={erpMedicalCleared}
+                            onChange={(e) => setErpMedicalCleared(e.target.checked)}
+                          />
+                          {lang === 'vi'
+                            ? 'Tôi xác nhận đã được bác sĩ sàng lọc tim mạch / hô hấp an toàn cho bài tập cảm giác cơ thể.'
+                            : 'I confirm medical clearance (cardiac/respiratory) for interoceptive exposure.'}
+                        </label>
+                      )}
+                      {erpFormError && (
+                        <div style={{ fontSize: '0.82rem', color: theme.palette.sosBanner, fontWeight: 600 }}>{erpFormError}</div>
+                      )}
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!erpDraftTitle.trim()) return;
+                            if (erpDraftType === 'interoceptive' && !erpMedicalCleared) {
+                              setErpFormError(
+                                lang === 'vi'
+                                  ? 'Bắt buộc xác nhận đã sàng lọc y khoa trước khi thêm bài tập cảm giác cơ thể.'
+                                  : 'Medical clearance is required for interoceptive exposure.'
+                              );
+                              return;
+                            }
+                            setErpFormError('');
+                            const built = buildExposureHierarchyLadder([
+                              {
+                                title: erpDraftTitle.trim(),
+                                exposureType: erpDraftType,
+                                baselineSuds: Math.max(0, Math.min(100, erpDraftSuds)),
+                                notesForSafetyBehaviorCheck: erpDraftSafetyNote.trim(),
+                                interoceptiveMedicalCleared: erpDraftType === 'interoceptive' ? erpMedicalCleared : undefined,
+                              },
+                            ]);
+                            setExposureLadder((prev) => [...prev, ...built].sort((a, b) => a.baselineSuds - b.baselineSuds));
+                            setErpDraftTitle('');
+                            setErpDraftSafetyNote('');
+                          }}
+                          style={{
+                            padding: '8px 14px',
+                            borderRadius: '10px',
+                            border: 'none',
+                            backgroundColor: theme.palette.primary,
+                            color: '#FFFFFF',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {lang === 'vi' ? '+ Thêm vào Thang Đối Diện' : '+ Add Exposure Step'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {exposureLadder.length === 0 ? (
+                      <p style={{ fontSize: '0.86rem', color: theme.palette.textSecondary, padding: '10px 12px', borderRadius: '10px', backgroundColor: resultSurfaceBg }}>
+                        {lang === 'vi'
+                          ? 'Chưa có bậc thang đối diện nào. Hãy bắt đầu bằng 1 bước nhỏ ở mức SUDS 30–50 để rèn luyện.'
+                          : 'No exposure steps yet. Start with one small step around SUDS 30–50.'}
+                      </p>
+                    ) : (
+                      exposureLadder.map((step) => (
+                        <div
+                          key={step.id}
+                          style={{
+                            padding: '12px',
+                            marginBottom: '10px',
+                            borderRadius: '12px',
+                            border: `1px solid ${theme.palette.border}`,
+                            fontSize: '0.88rem',
+                          }}
+                        >
+                          <strong>
+                            [{step.exposureType === 'interoceptive'
+                              ? (lang === 'vi' ? 'CẢM GIÁC CƠ THỂ' : 'INTEROCEPTIVE')
+                              : (lang === 'vi' ? 'THỰC TẾ TRỰC TIẾP' : 'IN-VIVO ERP')}] {step.title}
+                          </strong>
+                          <div style={{ marginTop: '4px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                            <span>
+                              {lang === 'vi'
+                                ? `Ban đầu: ${step.baselineSuds}/100 → Hiện tại: ${step.currentSuds}/100 ${step.habituationAchieved ? '(Đã thích nghi và hạ nhiệt ✓)' : ''}`
+                                : `Baseline SUDS: ${step.baselineSuds}/100 → Current: ${step.currentSuds}/100 ${step.habituationAchieved ? '(Habituated ✓)' : ''}`}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const nextSuds = Math.max(10, step.currentSuds - 15);
+                                const { updatedItem } = recordExposureTrial(step, {
+                                  preSuds: step.currentSuds,
+                                  peakSuds: Math.min(100, step.currentSuds + 5),
+                                  postSuds: nextSuds,
+                                  durationMinutes: 10,
+                                  safetyBehaviorsDropped: true,
+                                });
+                                setExposureLadder((prev) => prev.map((it) => (it.id === step.id ? updatedItem : it)));
+                              }}
+                              style={{
+                                padding: '5px 10px',
+                                borderRadius: '8px',
+                                border: `1px solid ${theme.palette.primary}`,
+                                backgroundColor: activeContainerBg,
+                                color: theme.palette.textPrimary,
+                                fontWeight: 700,
+                                fontSize: '0.78rem',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              {lang === 'vi' ? '✓ Ghi nhận lần thực hành' : '✓ Log Trial'}
+                            </button>
+                          </div>
+                          {step.detectedSafetyBehaviors.length > 0 && (
+                            <div style={{ color: theme.palette.sosBanner, marginTop: '4px' }}>
+                              {lang === 'vi'
+                                ? `Hành vi né tránh / an toàn ngầm phát hiện: ${step.detectedSafetyBehaviors.join(', ')}`
+                                : `Detected subtle safety behaviors: ${step.detectedSafetyBehaviors.join(', ')}`}
+                            </div>
+                          )}
+                        </div>
+                      ))
+                    )}
                   </section>
                 )}
 
@@ -4230,17 +4455,147 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         ? 'Kiểm Chứng & Hiệu Chỉnh Dự Đoán Lo Âu'
                         : 'Prediction Calibration Tracker'}
                     </h3>
-                    <p style={{ fontSize: '0.92rem', fontWeight: 600, padding: '12px', borderRadius: '10px', backgroundColor: calmAlertBg, color: calmAlertText }}>
-                      {lang === 'vi' ? predictionStats.calibrationInsightVi : predictionStats.calibrationInsightEn}
-                    </p>
-                    {predictionEntries.map((pe) => (
-                      <div key={pe.id} style={{ fontSize: '0.88rem', marginBottom: '10px', padding: '10px 12px', borderRadius: '10px', border: `1px solid ${theme.palette.border}` }}>
-                        • <strong>{pe.eventDescription}:</strong>{' '}
-                        {lang === 'vi' ? 'Dự đoán thảm họa' : 'Feared prediction'}{' '}
-                        {pe.predictedProbabilityPercent}% →{' '}
-                        {lang === 'vi' ? 'Thực tế:' : 'Actual Outcome:'} {pe.actualOutcome}
+                    <div
+                      style={{
+                        padding: '12px',
+                        borderRadius: '12px',
+                        backgroundColor: theme.palette.background,
+                        border: `1px solid ${theme.palette.border}`,
+                        marginBottom: '12px',
+                        display: 'grid',
+                        gap: '8px',
+                      }}
+                    >
+                      <input
+                        type="text"
+                        placeholder={lang === 'vi' ? 'Sự kiện sắp tới (VD: Họp với sếp sáng mai)...' : 'Upcoming event...'}
+                        value={predDraftEvent}
+                        onChange={(e) => setPredDraftEvent(e.target.value)}
+                        className="sanctuary-input"
+                        style={{ width: '100%', padding: '7px 10px' }}
+                      />
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                        <input
+                          type="text"
+                          placeholder={lang === 'vi' ? 'Điều lo sợ nhất có thể xảy ra...' : 'Feared catastrophe...'}
+                          value={predDraftFear}
+                          onChange={(e) => setPredDraftFear(e.target.value)}
+                          className="sanctuary-input"
+                          style={{ flex: '1 1 220px', padding: '7px 10px' }}
+                        />
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.84rem', fontWeight: 600 }}>
+                          {lang === 'vi' ? 'Tin sẽ xảy ra (%):' : 'Likelihood (%):'}
+                          <input
+                            type="number"
+                            min={0}
+                            max={100}
+                            value={predDraftProb}
+                            onChange={(e) => setPredDraftProb(Number(e.target.value))}
+                            className="sanctuary-input"
+                            style={{ width: '64px', padding: '5px 8px' }}
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!predDraftEvent.trim() || !predDraftFear.trim()) return;
+                            const entry: PredictionCalibrationEntry = {
+                              id: `pred-${Date.now()}`,
+                              createdAt: new Date().toISOString().slice(0, 10),
+                              eventDescription: predDraftEvent.trim(),
+                              fearedCatastrophe: predDraftFear.trim(),
+                              predictedProbabilityPercent: Math.max(0, Math.min(100, predDraftProb)),
+                              copingPlanIfTrue: lang === 'vi' ? 'Hít thở 4-6 và chia nhỏ bước ứng phó' : 'Paced breathing & small coping step',
+                              resolved: false,
+                            };
+                            setPredictionEntries((prev) => [entry, ...prev]);
+                            setPredDraftEvent('');
+                            setPredDraftFear('');
+                          }}
+                          style={{
+                            padding: '7px 14px',
+                            borderRadius: '10px',
+                            border: 'none',
+                            backgroundColor: theme.palette.primary,
+                            color: '#FFFFFF',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {lang === 'vi' ? '+ Lưu Dự Đoán' : '+ Log Prediction'}
+                        </button>
                       </div>
-                    ))}
+                    </div>
+
+                    {predictionEntries.length > 0 && (
+                      <p style={{ fontSize: '0.92rem', fontWeight: 600, padding: '12px', borderRadius: '10px', backgroundColor: calmAlertBg, color: calmAlertText }}>
+                        {lang === 'vi' ? predictionStats.calibrationInsightVi : predictionStats.calibrationInsightEn}
+                      </p>
+                    )}
+
+                    {predictionEntries.length === 0 ? (
+                      <p style={{ fontSize: '0.86rem', color: theme.palette.textSecondary, padding: '10px 12px', borderRadius: '10px', backgroundColor: resultSurfaceBg }}>
+                        {lang === 'vi'
+                          ? 'Chưa có dự đoán nào. Hãy ghi lại 1 nỗi lo sắp tới để sau khi sự việc qua đi, bạn tự đối chiếu thực tế.'
+                          : 'No predictions logged yet.'}
+                      </p>
+                    ) : (
+                      predictionEntries.map((pe) => (
+                        <div key={pe.id} style={{ fontSize: '0.88rem', marginBottom: '10px', padding: '10px 12px', borderRadius: '10px', border: `1px solid ${theme.palette.border}` }}>
+                          <div>
+                            • <strong>{pe.eventDescription}:</strong>{' '}
+                            {lang === 'vi' ? 'Dự đoán' : 'Feared'} {pe.predictedProbabilityPercent}% ({pe.fearedCatastrophe})
+                          </div>
+                          {pe.resolved ? (
+                            <div style={{ marginTop: '4px', color: calmAlertText }}>
+                              → {lang === 'vi' ? 'Thực tế:' : 'Actual:'} {pe.actualOutcome}
+                            </div>
+                          ) : (
+                            <div style={{ marginTop: '8px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                              <input
+                                type="text"
+                                placeholder={lang === 'vi' ? 'Thực tế đã diễn ra thế nào?...' : 'What actually happened?...'}
+                                value={predOutcomeInput[pe.id] ?? ''}
+                                onChange={(e) => setPredOutcomeInput((prev) => ({ ...prev, [pe.id]: e.target.value }))}
+                                className="sanctuary-input"
+                                style={{ flex: '1 1 200px', padding: '5px 8px' }}
+                              />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const actual = (predOutcomeInput[pe.id] ?? '').trim() || (lang === 'vi' ? 'Mọi việc diễn ra nhẹ nhàng hơn dự đoán' : 'Turned out milder than feared');
+                                  setPredictionEntries((prev) =>
+                                    prev.map((item) =>
+                                      item.id === pe.id
+                                        ? {
+                                            ...item,
+                                            resolved: true,
+                                            actualOutcome: actual,
+                                            catastropheActuallyHappened: false,
+                                            actualSeverityPercent: 15,
+                                          }
+                                        : item
+                                    )
+                                  );
+                                }}
+                                style={{
+                                  padding: '5px 10px',
+                                  borderRadius: '8px',
+                                  border: `1px solid ${theme.palette.primary}`,
+                                  backgroundColor: activeContainerBg,
+                                  color: theme.palette.textPrimary,
+                                  fontWeight: 700,
+                                  fontSize: '0.78rem',
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                {lang === 'vi' ? '✓ Ghi nhận thực tế' : '✓ Resolve'}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      ))
+                    )}
                   </section>
                 )}
 
