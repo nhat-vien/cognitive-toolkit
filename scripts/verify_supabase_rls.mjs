@@ -33,6 +33,7 @@ function loadEnvFileIfExists(filePath) {
 }
 
 loadEnvFileIfExists(path.resolve(process.cwd(), 'apps/web-nextjs/.env.local'));
+loadEnvFileIfExists(path.resolve(process.cwd(), 'apps/web-nextjs/.env'));
 loadEnvFileIfExists(path.resolve(process.cwd(), 'apps/backend-api/.env'));
 loadEnvFileIfExists(path.resolve(process.cwd(), '.env.local'));
 loadEnvFileIfExists(path.resolve(process.cwd(), '.env'));
@@ -178,7 +179,7 @@ async function run() {
         response_json: { ok: true },
       },
     });
-    assert.equal(insIdem.ok, true, `idempotency_records insert failed: ${insIdem.status}`);
+    assert.equal(insIdem.ok, true, `idempotency_records insert failed: ${insIdem.status} ${JSON.stringify(insIdem.data)}`);
     insertedRecords.push({
       table: 'idempotency_records',
       query: `idempotency_records?user_id=eq.${userA.userId}&operation=eq.rls_smoke&idempotency_key=eq.${encodeURIComponent(idemKey)}`,
@@ -198,7 +199,7 @@ async function run() {
         idempotency_key: idemKey,
       },
     });
-    assert.equal(insCheckin.ok, true, `checkins insert failed: ${insCheckin.status}`);
+    assert.equal(insCheckin.ok, true, `checkins insert failed: ${insCheckin.status} ${JSON.stringify(insCheckin.data)}`);
     insertedRecords.push({ table: 'checkins', query: `checkins?id=eq.${checkinId}`, token: userA.accessToken });
 
     const insPlan = await restCall('plan_items', {
@@ -214,7 +215,7 @@ async function run() {
         idempotency_key: idemKey,
       },
     });
-    assert.equal(insPlan.ok, true, `plan_items insert failed: ${insPlan.status}`);
+    assert.equal(insPlan.ok, true, `plan_items insert failed: ${insPlan.status} ${JSON.stringify(insPlan.data)}`);
     insertedRecords.push({ table: 'plan_items', query: `plan_items?id=eq.${planItemId}`, token: userA.accessToken });
 
     const insSession = await restCall('practice_sessions_v2', {
@@ -231,7 +232,7 @@ async function run() {
         idempotency_key: idemKey,
       },
     });
-    assert.equal(insSession.ok, true, `practice_sessions_v2 insert failed: ${insSession.status}`);
+    assert.equal(insSession.ok, true, `practice_sessions_v2 insert failed: ${insSession.status} ${JSON.stringify(insSession.data)}`);
     insertedRecords.push({
       table: 'practice_sessions_v2',
       query: `practice_sessions_v2?session_id=eq.${sessionId}`,
@@ -251,7 +252,7 @@ async function run() {
         idempotency_key: idemKey,
       },
     });
-    assert.equal(insSafety.ok, true, `safety_plans_v2 insert failed: ${insSafety.status}`);
+    assert.equal(insSafety.ok, true, `safety_plans_v2 insert failed: ${insSafety.status} ${JSON.stringify(insSafety.data)}`);
     insertedRecords.push({ table: 'safety_plans_v2', query: `safety_plans_v2?plan_id=eq.${safetyPlanId}`, token: userA.accessToken });
 
     // 2. Negative RLS checks: User B JWT MUST see 0 rows and CANNOT mutate or spoof User A rows
