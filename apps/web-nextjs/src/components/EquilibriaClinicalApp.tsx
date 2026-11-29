@@ -2471,7 +2471,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 <button
                   key={tab.id}
                   type="button"
+                  aria-current={isSelected ? 'page' : undefined}
                   onClick={() => {
+                    if (isSelected) return;
                     setV2PrimaryTab(tab.id);
                     if (tab.id === 'today') {
                       setTodaySubMode('overview');
