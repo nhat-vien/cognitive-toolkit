@@ -111,38 +111,67 @@ const WORKFLOW_STATE_BADGE: Record<
     bg: '#ECFDF5',
     border: '#A7F3D0',
     text: '#065F46',
-    titleVi: 'Trạng thái luồng: Hỗ trợ Thường quy (routine_support)',
-    titleEn: 'Workflow State: Routine Support (routine_support)',
+    titleVi: 'Trạng thái hiện tại: Hỗ trợ Thường quy',
+    titleEn: 'Current State: Routine Support',
   },
   distress_support: {
     bg: '#FFFBEB',
     border: '#FDE68A',
     text: '#92400E',
-    titleVi: 'Trạng thái luồng: Hỗ trợ Làm dịu Căng thẳng (distress_support)',
-    titleEn: 'Workflow State: Distress Support (distress_support)',
+    titleVi: 'Trạng thái hiện tại: Làm dịu Căng thẳng',
+    titleEn: 'Current State: Distress Support',
   },
   professional_follow_up_recommended: {
     bg: '#EFF6FF',
     border: '#BFDBFE',
     text: '#1E40AF',
-    titleVi: 'Trạng thái luồng: Khuyến nghị Thăm khám Chuyên gia (professional_follow_up_recommended)',
-    titleEn: 'Workflow State: Professional Follow-Up Recommended',
+    titleVi: 'Trạng thái hiện tại: Khuyến nghị Thăm khám Bác sĩ',
+    titleEn: 'Current State: Professional Follow-Up Recommended',
   },
   urgent_human_support: {
     bg: '#FEF2F2',
     border: '#FECACA',
     text: '#991B1B',
-    titleVi: 'Trạng thái luồng: Cần Kết nối Hỗ trợ Con người Khẩn (urgent_human_support)',
-    titleEn: 'Workflow State: Urgent Human Support (urgent_human_support)',
+    titleVi: 'Trạng thái hiện tại: Cần Kết nối Hỗ trợ Trực tiếp',
+    titleEn: 'Current State: Urgent Human Support',
   },
   emergency_guidance: {
     bg: '#FFF1F2',
     border: '#FDA4AF',
     text: '#881337',
-    titleVi: 'Trạng thái luồng: Hướng dẫn Cấp cứu Tức thì (emergency_guidance)',
-    titleEn: 'Workflow State: Emergency Guidance (emergency_guidance)',
+    titleVi: 'Trạng thái hiện tại: Hỗ trợ Khẩn cấp Tức thì',
+    titleEn: 'Current State: Emergency Guidance',
   },
 };
+
+const CLINICAL_TOKEN_VI_MAP: Record<string, string> = {
+  user_reports_increased_distress_during_exercise: 'Người dùng cảm thấy căng thẳng tăng lên khi đang thực hành (nên tạm dừng)',
+  user_requests_human_clinical_support: 'Người dùng mong muốn được chuyên gia hỗ trợ trực tiếp',
+  active_emergency_guidance_workflow: 'Đang trong tình huống cần hỗ trợ khẩn cấp',
+  active_urgent_human_support_workflow: 'Đang cần kết nối hỗ trợ trực tiếp khẩn',
+  acute_psychosis_or_command_hallucinations: 'Đang có triệu chứng loạn thần cấp hoặc ảo thanh sai khiến',
+  active_mania_or_mixed_state: 'Đang trong pha hưng cảm hoặc pha hỗn hợp cấp',
+  severe_dissociation: 'Đang có tình trạng phân ly nặng',
+  unscreened_cardiac_or_respiratory_condition: 'Chưa được bác sĩ sàng lọc bệnh lý tim mạch hoặc hô hấp',
+  acute_suicidal_crisis: 'Đang trong cơn khủng hoảng tự hại cấp',
+  'Examine an automatic thought and develop a more balanced perspective without invalidating objective reality':
+    'Nhìn lại suy nghĩ tự động và tìm góc nhìn cân bằng hơn mà không phủ nhận thực tế khách quan',
+};
+
+function humanizeClinicalListVi(items: readonly string[]): string {
+  return items
+    .map((item) => {
+      const trimmed = item.trim();
+      if (CLINICAL_TOKEN_VI_MAP[trimmed]) return CLINICAL_TOKEN_VI_MAP[trimmed];
+      if (/^[a-z0-9_]+$/.test(trimmed)) return trimmed.replace(/_/g, ' ');
+      return trimmed;
+    })
+    .join('; ');
+}
+
+function formatDurationVi(duration: string): string {
+  return duration.replace(/minutes?/gi, 'phút').replace(/hours?/gi, 'giờ');
+}
 
 export function ClinicalMasterPlanHub({
   lang,
@@ -581,7 +610,7 @@ export function ClinicalMasterPlanHub({
                         cursor: 'pointer',
                       }}
                     >
-                      🤝 Để hỗ trợ người thân (→ Định tuyến thẳng sang Track 4: Gia đình FFT)
+                      🤝 Để hỗ trợ người thân (→ Chuyển sang Hướng dẫn Hỗ trợ Gia đình)
                     </button>
                   </div>
                 </div>
@@ -917,10 +946,10 @@ export function ClinicalMasterPlanHub({
               }}
             >
               <div style={{ fontWeight: 800, fontSize: '0.94rem' }}>
-                🎯 Kết quả Phân luồng Lộ trình Gợi ý (Không phải chẩn đoán y khoa — §1.3 & §2.2):
+                🎯 Lộ trình Gợi ý Dành Cho Bạn (Không phải chẩn đoán y khoa):
               </div>
               <div style={{ fontWeight: 700, fontSize: '0.9rem', marginTop: '4px', color: '#065F46' }}>
-                {threeTierEval.tier1SafetyAndTriage.suggestedTrackTitleVi}
+                {threeTierEval.tier1SafetyAndTriage.suggestedTrackTitleVi.replace(/^Track \d+:\s*/i, '')}
               </div>
               <div style={{ fontSize: '0.83rem', marginTop: '4px' }}>
                 {threeTierEval.tier1SafetyAndTriage.suggestedTrackRationaleVi}
@@ -1228,7 +1257,7 @@ export function ClinicalMasterPlanHub({
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '0.78rem', fontWeight: 700, color: '#4F7A65', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   <span>
                     {activeProtocol.therapy_model}
-                    {activeProtocol.dbt_domain ? ` • ${activeProtocol.dbt_domain}` : ''} • ID: <code>{activeProtocol.protocol_id}</code> • v{activeProtocol.version}
+                    {activeProtocol.dbt_domain ? ` • ${activeProtocol.dbt_domain}` : ''}
                   </span>
                   {resolveApplicableConditionCodes(activeProtocol.protocol_id).map((c) => {
                     const spec = CLINICAL_CONDITION_BADGES[c];
@@ -1266,7 +1295,9 @@ export function ClinicalMasterPlanHub({
                     fontWeight: 700,
                   }}
                 >
-                  Trạng thái: {activeProtocol.status} (Chờ chuyên gia duyệt)
+                  {lang === 'vi'
+                    ? (activeProtocol.status === 'approved' ? 'Đã phê duyệt' : 'Đang chờ chuyên gia duyệt')
+                    : activeProtocol.status}
                 </span>
                 <span
                   style={{
@@ -1281,8 +1312,8 @@ export function ClinicalMasterPlanHub({
                   }}
                 >
                   {activeProtocol.delivery_boundary === 'clinician_assisted_required'
-                    ? '👩‍⚕️ Yêu cầu Chuyên gia Đồng hành & Sàng lọc Y khoa'
-                    : '🌱 Tự thực hành có hướng dẫn (Self-Guided)'}
+                    ? (lang === 'vi' ? '👩‍⚕️ Cần Chuyên gia Đồng hành' : '👩‍⚕️ Clinician Assisted')
+                    : (lang === 'vi' ? '🌱 Tự thực hành có hướng dẫn' : '🌱 Self-Guided')}
                 </span>
                 <span
                   style={{
@@ -1294,7 +1325,7 @@ export function ClinicalMasterPlanHub({
                     fontWeight: 600,
                   }}
                 >
-                  ⏱️ {activeProtocol.estimated_duration}
+                  ⏱️ {lang === 'vi' ? formatDurationVi(activeProtocol.estimated_duration) : activeProtocol.estimated_duration}
                 </span>
               </div>
             </div>
@@ -1314,26 +1345,32 @@ export function ClinicalMasterPlanHub({
               }}
             >
               <div>
-                <strong style={{ color: '#1E3A32' }}>🎯 Mục tiêu lâm sàng:</strong>
-                <div style={{ marginTop: '4px', color: '#37474F' }}>{activeProtocol.goals.join('; ')}</div>
+                <strong style={{ color: '#1E3A32' }}>🎯 Mục tiêu bài tập:</strong>
+                <div style={{ marginTop: '4px', color: '#37474F' }}>
+                  {lang === 'vi' ? humanizeClinicalListVi(activeProtocol.goals) : activeProtocol.goals.join('; ')}
+                </div>
               </div>
               <div>
-                <strong style={{ color: '#92400E' }}>⚠️ Lưu ý thận trọng (Precautions):</strong>
-                <div style={{ marginTop: '4px', color: '#37474F' }}>{activeProtocol.precautions.join('; ')}</div>
+                <strong style={{ color: '#92400E' }}>⚠️ Lưu ý thận trọng:</strong>
+                <div style={{ marginTop: '4px', color: '#37474F' }}>
+                  {lang === 'vi' ? humanizeClinicalListVi(activeProtocol.precautions) : activeProtocol.precautions.join('; ')}
+                </div>
               </div>
               <div>
-                <strong style={{ color: '#991B1B' }}>⛔ Khi nào KHÔNG dùng (Contraindications):</strong>
-                <div style={{ marginTop: '4px', color: '#37474F' }}>{activeProtocol.contraindications.join('; ')}</div>
+                <strong style={{ color: '#991B1B' }}>⛔ Khi nào KHÔNG nên dùng:</strong>
+                <div style={{ marginTop: '4px', color: '#37474F' }}>
+                  {lang === 'vi' ? humanizeClinicalListVi(activeProtocol.contraindications) : activeProtocol.contraindications.join('; ')}
+                </div>
               </div>
               <div>
-                <strong style={{ color: '#1E40AF' }}>📚 Nguồn tham chiếu (§15):</strong>
+                <strong style={{ color: '#1E40AF' }}>📚 Nguồn tham khảo chuyên môn:</strong>
                 <div style={{ marginTop: '4px', color: '#37474F' }}>
                   {activeProtocol.evidence_references.map((r) => `${r.citation} (${r.relevant_section})`).join('; ')}
                 </div>
               </div>
             </div>
 
-            {/* MBCT-Specific Safeguard Controls (§4.5) */}
+            {/* MBCT-Specific Safeguard Controls */}
             {activeProtocol.therapy_model === 'MBCT' && (
               <div
                 style={{
@@ -1347,7 +1384,7 @@ export function ClinicalMasterPlanHub({
                 }}
               >
                 <div style={{ fontWeight: 700, marginBottom: '6px' }}>
-                  🍃 Lưu ý An toàn Chánh niệm MBCT (§4.5):
+                  🍃 Lưu ý An toàn Chánh niệm:
                 </div>
                 <div style={{ marginBottom: '8px' }}>
                   • Bạn luôn có thể <strong>mở mắt nhìn một điểm cố định hoặc đặt bàn chân chạm sàn (Tiếp đất / Grounding)</strong> thay vì nhắm mắt theo dõi hơi thở. Nếu bài tập làm tăng cảm giác phân ly, bồn chồn hoặc gợi lại ký ức khó chịu, hãy bấm <strong>Dừng bài tập</strong> ngay.
@@ -1377,7 +1414,7 @@ export function ClinicalMasterPlanHub({
                 }}
               >
                 <div style={{ fontWeight: 800, marginBottom: '6px' }}>
-                  🔒 Cổng An toàn & Kiểm duyệt Lâm sàng ({activeProtocolEligibility.blockedReasonCode}):
+                  🔒 {lang === 'vi' ? 'Đang chờ chuyên gia lâm sàng phê duyệt:' : 'Pending Clinical Review:'}
                 </div>
                 <div>{lang === 'vi' ? activeProtocolEligibility.noticeVi : activeProtocolEligibility.noticeEn}</div>
               </div>
@@ -1525,7 +1562,7 @@ export function ClinicalMasterPlanHub({
                       {useNonWritingMode ? (
                         <div>
                           <div style={{ fontSize: '0.84rem', color: '#4B5E67', marginBottom: '8px' }}>
-                            👆 <strong>Phương án không cần gõ chữ (§4.3 & §10.2):</strong>{' '}
+                            👆 <strong>Phương án không cần gõ chữ:</strong>{' '}
                             {lang === 'vi'
                               ? currentStep.nonWritingAlternativeVi ?? 'Chạm chọn một phản hồi phù hợp với bạn lúc này:'
                               : currentStep.nonWritingAlternativeEn ?? 'Tap an option that fits right now:'}
@@ -1592,7 +1629,7 @@ export function ClinicalMasterPlanHub({
                           }}
                         >
                           <div style={{ fontWeight: 700, marginBottom: '6px' }}>
-                            📊 Ghi nhận Trải nghiệm Sau Bài tập (§6.4 — Phản hồi chủ quan, không dùng làm bằng chứng hiệu quả điều trị tuyệt đối):
+                            📊 Ghi nhận Trải nghiệm Sau Bài tập (Phản hồi cá nhân, không dùng làm đánh giá y khoa):
                           </div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '6px' }}>
                             <span>Mức độ căng thẳng hiện tại: <strong>{postSkillDistress}/10</strong></span>
@@ -1680,7 +1717,7 @@ export function ClinicalMasterPlanHub({
           {/* 6-Section Personal Safety Plan (§3.4) */}
           <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#FFFFFF', border: '1px solid #D8E3DF' }}>
             <h3 style={{ marginTop: 0, marginBottom: '6px', color: '#1A272D' }}>
-              🛡️ Kế hoạch An toàn Cá nhân 6 Mục (§3.4 Personal Safety Plan)
+              🛡️ Kế hoạch An toàn Cá nhân 6 Mục
             </h3>
             <p style={{ marginTop: 0, fontSize: '0.83rem', color: '#4B5E67', marginBottom: '14px' }}>
               Hoàn toàn tự nguyện, lưu ngoại tuyến trên thiết bị và khuyến khích thảo luận cùng chuyên gia y tế.
@@ -1821,7 +1858,7 @@ export function ClinicalMasterPlanHub({
           <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#FFFFFF', border: '1px solid #D8E3DF' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
               <h3 style={{ margin: 0, color: '#1A272D' }}>
-                📞 Danh bạ Cấp cứu Ngoại tuyến Đã Kiểm duyệt (§3.3)
+                📞 Danh bạ Cấp cứu Ngoại tuyến Đã Kiểm duyệt
               </h3>
               <select
                 value={countryCode}
@@ -1834,7 +1871,7 @@ export function ClinicalMasterPlanHub({
             </div>
 
             <div style={{ padding: '10px 12px', borderRadius: '10px', backgroundColor: '#FFF1F2', border: '1px solid #FECDD3', color: '#881337', fontSize: '0.82rem', marginBottom: '12px' }}>
-              <strong>⚠️ Lưu ý bắt buộc (§3.3):</strong> {directoryStatus.nonMonitoringNoticeVi}
+              <strong>⚠️ Lưu ý bắt buộc:</strong> {directoryStatus.nonMonitoringNoticeVi}
               <div style={{ marginTop: '4px', fontSize: '0.78rem', opacity: 0.9 }}>
                 Ngày xác minh danh bạ gần nhất: <strong>{directoryStatus.directory.lastVerifiedDate}</strong> • Không dùng số điện thoại do AI tự sinh.
               </div>
@@ -1888,15 +1925,15 @@ export function ClinicalMasterPlanHub({
           {/* Medication Support (§7) */}
           <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#FFFFFF', border: '1px solid #D8E3DF' }}>
             <h3 style={{ marginTop: 0, marginBottom: '6px', color: '#1A272D' }}>
-              💊 Hỗ trợ Nhắc lịch & Ghi chép Thuốc (§7 Medication Support)
+              💊 Hỗ trợ Nhắc lịch & Ghi chép Thuốc
             </h3>
             <div style={{ padding: '10px 12px', borderRadius: '10px', backgroundColor: '#FFFBEB', border: '1px solid #FDE68A', color: '#92400E', fontSize: '0.82rem', marginBottom: '12px' }}>
-              <strong>Ranh giới Y khoa (§7):</strong> Ứng dụng chỉ là công cụ nhắc lịch và ghi chép do bạn tự nhập. Ứng dụng <strong>không kê đơn, không thẩm định toa thuốc</strong> và tuyệt đối không khuyên tăng/giảm liều, uống bù gấp đôi hay ngưng thuốc.
+              <strong>Ranh giới Y khoa:</strong> Ứng dụng chỉ là công cụ nhắc lịch và ghi chép do bạn tự nhập. Ứng dụng <strong>không kê đơn, không thẩm định toa thuốc</strong> và tuyệt đối không khuyên tăng/giảm liều, uống bù gấp đôi hay ngưng thuốc.
             </div>
 
             <div style={{ marginBottom: '10px' }}>
               <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: '4px' }}>
-                1. Lịch nhắc thuốc (MedicationReminder — Tách biệt với xác nhận đã uống):
+                1. Lịch nhắc thuốc (Tách biệt với xác nhận đã uống):
               </label>
               <input
                 type="text"
@@ -2007,10 +2044,10 @@ export function ClinicalMasterPlanHub({
           {/* Bipolar Multi-Signal Monitoring (§3.5 & §4.4) */}
           <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#FFFFFF', border: '1px solid #D8E3DF' }}>
             <h3 style={{ marginTop: 0, marginBottom: '6px', color: '#1A272D' }}>
-              🌙 Theo dõi Đa Tín hiệu Lưỡng cực & Nhịp Sinh học (§3.5 & §4.4)
+              🌙 Theo dõi Đa Tín hiệu Lưỡng cực & Nhịp Sinh học
             </h3>
             <p style={{ marginTop: 0, fontSize: '0.82rem', color: '#4B5E67', marginBottom: '12px' }}>
-              Quy tắc §3.5: <strong>Không bao giờ dùng một ngưỡng giờ ngủ đơn lẻ làm bộ phát hiện hưng cảm</strong>. Hệ thống chỉ khuyến nghị liên hệ bác sĩ khi có sự hội tụ đa tín hiệu so với nền cá nhân.
+              Nguyên tắc theo dõi: <strong>Không bao giờ dùng một ngưỡng giờ ngủ đơn lẻ để kết luận hưng cảm</strong>. Hệ thống chỉ khuyến nghị liên hệ bác sĩ khi có nhiều dấu hiệu thay đổi cùng lúc.
             </p>
 
             {(
@@ -2062,7 +2099,7 @@ export function ClinicalMasterPlanHub({
       {subTab === 'fft-caregiver' && (
         <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#FFFFFF', border: '1px solid #D8E3DF' }}>
           <h3 style={{ marginTop: 0, marginBottom: '6px', color: '#1A272D' }}>
-            🤝 Kiểm soát Quyền Riêng tư & Phân quyền Người thân Đồng hành (FFT — §4.7)
+            🤝 Kiểm soát Quyền Riêng tư & Phân quyền Người thân Đồng hành
           </h3>
           <p style={{ marginTop: 0, fontSize: '0.84rem', color: '#4B5E67', marginBottom: '14px' }}>
             Chỉ chính bạn (người bệnh) mới có quyền mời hoặc thu hồi quyền của người thân. <strong>Nhật ký riêng tư, nội dung phiên trị liệu và câu trả lời thang đo luôn bị khóa mặc định.</strong> Người thân không bao giờ được phép chỉnh sửa hồ sơ lâm sàng của bạn.
@@ -2203,7 +2240,7 @@ export function ClinicalMasterPlanHub({
           {/* WHO-5 Well-Being Index (§6.2) */}
           <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#FFFFFF', border: '1px solid #D8E3DF' }}>
             <h3 style={{ marginTop: 0, marginBottom: '6px', color: '#1A272D' }}>
-              ☀️ Chỉ số An vui Tinh thần WHO-5 (§6.2 Well-Being Monitoring)
+              ☀️ Chỉ số An vui Tinh thần WHO-5
             </h3>
             <p style={{ marginTop: 0, fontSize: '0.82rem', color: '#4B5E67', marginBottom: '12px' }}>
               Khoảng hồi tưởng: <strong>Trong 2 tuần qua</strong> (0 = Không lúc nào → 5 = Toàn bộ thời gian). Đây là thang theo dõi cảm nhận an vui chủ quan, không phải công cụ chẩn đoán.
@@ -2250,7 +2287,7 @@ export function ClinicalMasterPlanHub({
           {/* User-Controlled Report Preview & Redaction (§10.3) */}
           <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#FFFFFF', border: '1px solid #D8E3DF' }}>
             <h3 style={{ marginTop: 0, marginBottom: '6px', color: '#1A272D' }}>
-              📋 Xem trước & Ẩn Thông tin Nhạy cảm Trước Khi Chia sẻ Báo cáo (§10.3)
+              📋 Xem trước & Ẩn Thông tin Nhạy cảm Trước Khi Chia sẻ Báo cáo
             </h3>
             <p style={{ marginTop: 0, fontSize: '0.82rem', color: '#4B5E67', marginBottom: '12px' }}>
               Bạn kiểm soát 100% nội dung xuất ra cho bác sĩ. Báo cáo gắn nhãn rõ nguồn dữ liệu (<code>Tự báo cáo</code> vs <code>Chuyên gia nhập</code>), phiên bản thang đo và không chứa chẩn đoán tự động.
@@ -2294,7 +2331,7 @@ export function ClinicalMasterPlanHub({
                 <div>• {reportPreview.data.clinicianEnteredNotesSummary}</div>
                 <div>• Nhật ký: {reportPreview.data.privateJournalsDisplayed.join('; ')}</div>
                 <div style={{ marginTop: '6px' }}>
-                  <strong>Thang đo & Giới hạn Diễn giải (§6.1 & §10.3):</strong>
+                  <strong>Thang đo & Giới hạn Diễn giải:</strong>
                   {reportPreview.data.assessmentsDisplayed.map((a) => (
                     <div key={a.instrumentCode} style={{ marginTop: '3px' }}>
                       - <strong>{a.instrumentCode} (v{a.version})</strong>: {a.totalScore} điểm [{a.provenance}] — <em>{a.limitationVi}</em>
@@ -2310,10 +2347,9 @@ export function ClinicalMasterPlanHub({
         </div>
       )}
 
-      {/* Instrument Governance Footnote (§6.1) */}
+      {/* Patient-Friendly Clinical Transparency Footnote */}
       <div style={{ marginTop: '16px', padding: '12px 16px', borderRadius: '12px', backgroundColor: '#F8FAF9', border: '1px solid #E2E8F0', fontSize: '0.78rem', color: '#475569' }}>
-        <strong>Sổ Quản trị Thang đo (§6.1 Instrument Governance):</strong> Đang quản lý {Object.keys(INSTRUMENT_GOVERNANCE_REGISTRY).length} thang đo (
-        {Object.keys(INSTRUMENT_GOVERNANCE_REGISTRY).join(', ')}) với đầy đủ phiên bản, khoảng hồi tưởng và giới hạn diễn giải. Toàn bộ 68 phác đồ đang ở trạng thái <code>draft</code> chờ hội đồng lâm sàng ký duyệt trước khi chuyển sang <code>approved</code>.
+        <strong>Lưu ý Minh bạch:</strong> Các bài tự kiểm tra sức khỏe tâm trí chỉ mang tính tham khảo cá nhân, không thay thế đánh giá hay chẩn đoán của bác sĩ. Mọi bài tập chuyên sâu đều được chuyên gia lâm sàng kiểm duyệt trước khi mở cho người dùng tự thực hành.
       </div>
     </div>
   );
