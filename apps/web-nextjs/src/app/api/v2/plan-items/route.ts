@@ -1,47 +1,39 @@
-import { verifyServerSessionToken } from '../../../../clinical/auth-account.ts';
 import {
   globalV2ClinicalRepository,
 } from '../../../../clinical/v2-data-sync-and-grants.ts';
+import {
+  authenticateV2Request,
+  listPlanItemsDurable,
+  upsertPlanItemDurable,
+} from '../../../../lib/v2-supabase-repository.ts';
 
 /**
  * V2 Plan Items CRUD API (`/api/v2/plan-items`) — `DATA-01`, `DATA-02`, `AUTH-07`
  */
 export async function GET(request: Request) {
-  const authHeader = request.headers.get('authorization') || undefined;
-  const verified = verifyServerSessionToken(authHeader);
-
-  if (!verified.valid || !verified.userId) {
-    return Response.json(
-      { status: 'unauthorized', errorCode: verified.errorCode },
-      {
-        status: verified.errorCode === 'guest_or_demo_not_authenticated' ? 403 : 401,
-        headers: { 'Cache-Control': 'no-store' },
-      },
-    );
+  const auth = await authenticateV2Request(request);
+  if (!auth.ok) {
+    return auth.response;
   }
+
+  const planItems = auth.useDurable
+    ? await listPlanItemsDurable(auth.session.accessToken, auth.userId)
+    : globalV2ClinicalRepository.getPlanItems(auth.userId);
 
   return Response.json(
     {
       status: 'ok',
-      userId: verified.userId,
-      planItems: globalV2ClinicalRepository.getPlanItems(verified.userId),
+      userId: auth.userId,
+      planItems,
     },
     { status: 200, headers: { 'Cache-Control': 'no-store' } },
   );
 }
 
 export async function POST(request: Request) {
-  const authHeader = request.headers.get('authorization') || undefined;
-  const verified = verifyServerSessionToken(authHeader);
-
-  if (!verified.valid || !verified.userId) {
-    return Response.json(
-      { status: 'unauthorized', errorCode: verified.errorCode },
-      {
-        status: verified.errorCode === 'guest_or_demo_not_authenticated' ? 403 : 401,
-        headers: { 'Cache-Control': 'no-store' },
-      },
-    );
+  const auth = await authenticateV2Request(request);
+  if (!auth.ok) {
+    return auth.response;
   }
 
   const body = (await request.json()) as {
@@ -54,7 +46,7 @@ export async function POST(request: Request) {
     expectedRevision?: number;
   };
 
-  if (body.userId && body.userId !== verified.userId) {
+  if (body.userId && body.userId !== auth.userId) {
     return Response.json(
       { status: 'forbidden', errorCode: 'cross_user_write_denied' },
       { status: 403, headers: { 'Cache-Control': 'no-store' } },
@@ -68,15 +60,19 @@ export async function POST(request: Request) {
     );
   }
 
-  const res = globalV2ClinicalRepository.upsertPlanItem({
+  const input = {
     id: body.id || `plan_${Date.now()}`,
-    userId: verified.userId,
+    userId: auth.userId,
     idempotencyKey: body.idempotencyKey,
     practiceId: body.practiceId,
     schedule: body.schedule || 'daily',
-    status: body.status || 'planned',
+    status: body.status || ('planned' as const),
     expectedRevision: body.expectedRevision,
-  });
+  };
+
+  const res = auth.useDurable
+    ? await upsertPlanItemDurable(auth.session.accessToken, input)
+    : globalV2ClinicalRepository.upsertPlanItem(input);
 
   return Response.json(res, {
     status: res.httpStatus,

@@ -2027,6 +2027,216 @@ test('18. Haven V2.1 Sprint 1 Security Regression: Concurrent Actors (BL-004), D
   signOutUserAccount({ sessionTokenToRevoke: tokenB });
 });
 
+import { isProductionWithoutDurableSupabase } from '../src/lib/v2-supabase-repository.ts';
+
+test('19. Sprint 2 Durable Supabase PostgREST V2 Repository: RLS Bearer Forwarding, Replay/Conflict (409) & Fail-Closed Production Guard', async () => {
+  const prevUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const prevAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const prevService = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const prevNodeEnv = process.env.NODE_ENV;
+  const originalFetch = globalThis.fetch;
+
+  const userUuid = '11111111-1111-4111-8111-111111111111';
+  const jwt = 'supabase-jwt-user-1';
+  const anonKey = 'test-anon-key-public';
+  const forbiddenServiceKey = 'super-secret-service-role-should-never-be-sent';
+
+  const idempotencyStore: Array<Record<string, unknown>> = [];
+  const planItemsStore: Array<Record<string, unknown>> = [];
+  const safetyPlansStore: Array<Record<string, unknown>> = [];
+
+  try {
+    process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://mock-project.supabase.co';
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = anonKey;
+    process.env.SUPABASE_SERVICE_ROLE_KEY = forbiddenServiceKey;
+
+    globalThis.fetch = async (input: URL | RequestInfo, init?: RequestInit): Promise<Response> => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      const method = (init?.method || 'GET').toUpperCase();
+      const headers = new Headers(init?.headers || {});
+
+      // Ensure service-role key is NEVER leaked in V2 PostgREST queries
+      assert.notEqual(headers.get('apikey'), forbiddenServiceKey);
+      assert.notEqual(headers.get('Authorization'), `Bearer ${forbiddenServiceKey}`);
+
+      if (url.endsWith('/auth/v1/user')) {
+        if (headers.get('Authorization') !== `Bearer ${jwt}`) {
+          return new Response(JSON.stringify({ message: 'Invalid token' }), { status: 401 });
+        }
+        return new Response(
+          JSON.stringify({
+            id: userUuid,
+            email: 'durable.patient@example.com',
+            user_metadata: { display_name: 'Durable Patient' },
+          }),
+          { status: 200 },
+        );
+      }
+
+      if (url.includes('/rest/v1/')) {
+        assert.equal(headers.get('apikey'), anonKey);
+        assert.equal(headers.get('Authorization'), `Bearer ${jwt}`);
+        const parsed = new URL(url);
+        const table = parsed.pathname.split('/rest/v1/')[1] || '';
+
+        if (table === 'idempotency_records' && method === 'GET') {
+          const op = parsed.searchParams.get('operation')?.replace(/^eq\./, '');
+          const key = parsed.searchParams.get('idempotency_key')?.replace(/^eq\./, '');
+          const matches = idempotencyStore.filter((r) => r.operation === op && r.idempotency_key === key);
+          return new Response(JSON.stringify(matches), { status: 200 });
+        }
+
+        if (table === 'idempotency_records' && method === 'POST') {
+          const body = JSON.parse(String(init?.body || '{}')) as Record<string, unknown>;
+          idempotencyStore.push(body);
+          return new Response(JSON.stringify([body]), { status: 201 });
+        }
+
+        if (table === 'plan_items' && method === 'GET') {
+          const idEq = parsed.searchParams.get('id')?.replace(/^eq\./, '');
+          const rows = idEq ? planItemsStore.filter((r) => r.id === idEq) : planItemsStore;
+          return new Response(JSON.stringify(rows), { status: 200 });
+        }
+
+        if (table === 'plan_items' && method === 'POST') {
+          const body = JSON.parse(String(init?.body || '{}')) as Record<string, unknown>;
+          const row = { ...body, updated_at: body.updated_at || new Date().toISOString() };
+          planItemsStore.push(row);
+          return new Response(JSON.stringify([row]), { status: 201 });
+        }
+
+        if (table === 'safety_plans_v2' && method === 'GET') {
+          const sorted = [...safetyPlansStore].sort((a, b) => Number(b.revision) - Number(a.revision));
+          const limit = Number(parsed.searchParams.get('limit') || sorted.length);
+          return new Response(JSON.stringify(sorted.slice(0, limit)), { status: 200 });
+        }
+
+        if (table === 'safety_plans_v2' && method === 'POST') {
+          const body = JSON.parse(String(init?.body || '{}')) as Record<string, unknown>;
+          safetyPlansStore.push(body);
+          return new Response(JSON.stringify([body]), { status: 201 });
+        }
+
+        if (table === 'consent_events' && method === 'POST') {
+          return new Response(JSON.stringify([]), { status: 201 });
+        }
+      }
+
+      return new Response(JSON.stringify({ error: 'unexpected_mock_route' }), { status: 404 });
+    };
+
+    // 1. Create plan item via durable PostgREST adapter -> 201
+    const planCreateRes = await v2PlanItemsPost(
+      new Request('http://localhost:3000/api/v2/plan-items', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: '22222222-2222-4222-8222-222222222222',
+          idempotencyKey: 'supa-idem-plan-1',
+          practiceId: 'prac-breath-01-paced-4-6',
+          schedule: '08:00 daily',
+        }),
+      }),
+    );
+    assert.equal(planCreateRes.status, 201);
+
+    // 2. Identical replay -> 200 idempotent_replay (no duplicate row)
+    const planReplayRes = await v2PlanItemsPost(
+      new Request('http://localhost:3000/api/v2/plan-items', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: '22222222-2222-4222-8222-222222222222',
+          idempotencyKey: 'supa-idem-plan-1',
+          practiceId: 'prac-breath-01-paced-4-6',
+          schedule: '08:00 daily',
+        }),
+      }),
+    );
+    assert.equal(planReplayRes.status, 200);
+    const planReplayJson = (await planReplayRes.json()) as { status: string };
+    assert.equal(planReplayJson.status, 'idempotent_replay');
+    assert.equal(planItemsStore.length, 1);
+
+    // 3. Reusing idempotencyKey with mutated payload -> 409 idempotency_payload_mismatch
+    const planMismatchRes = await v2PlanItemsPost(
+      new Request('http://localhost:3000/api/v2/plan-items', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: '22222222-2222-4222-8222-222222222222',
+          idempotencyKey: 'supa-idem-plan-1',
+          practiceId: 'prac-breath-01-paced-4-6',
+          schedule: '21:00 nightly',
+        }),
+      }),
+    );
+    assert.equal(planMismatchRes.status, 409);
+    const planMismatchJson = (await planMismatchRes.json()) as { conflictCode: string };
+    assert.equal(planMismatchJson.conflictCode, 'idempotency_payload_mismatch');
+
+    // 4. SafetyPlan create rev 1 -> 201, stale expectedRevision=0 -> 409 conflict_detected
+    const spCreateRes = await v2SessionsPost(
+      new Request('http://localhost:3000/api/v2/sessions', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          entityType: 'safety_plan',
+          idempotencyKey: 'supa-idem-sp-1',
+          payload: {
+            expectedRevision: 0,
+            section1WarningSigns: ['Lost sleep'],
+            explicitContactStorageConsent: true,
+          },
+        }),
+      }),
+    );
+    assert.equal(spCreateRes.status, 201);
+
+    const spConflictRes = await v2SessionsPost(
+      new Request('http://localhost:3000/api/v2/sessions', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          entityType: 'safety_plan',
+          idempotencyKey: 'supa-idem-sp-2',
+          payload: {
+            expectedRevision: 0,
+            section1WarningSigns: ['Stale write attempt'],
+            explicitContactStorageConsent: true,
+          },
+        }),
+      }),
+    );
+    assert.equal(spConflictRes.status, 409);
+    const spConflictJson = (await spConflictRes.json()) as { status: string };
+    assert.equal(spConflictJson.status, 'conflict_detected');
+
+    // 5. Production fails closed (503) if Supabase env vars are missing
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    (process.env as Record<string, string | undefined>).NODE_ENV = 'production';
+    assert.equal(isProductionWithoutDurableSupabase(), true);
+    const prodBlockedRes = await v2PlanItemsPost(
+      new Request('http://localhost:3000/api/v2/plan-items', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idempotencyKey: 'k1', practiceId: 'prac-1' }),
+      }),
+    );
+    assert.equal(prodBlockedRes.status, 503);
+  } finally {
+    globalThis.fetch = originalFetch;
+    (process.env as Record<string, string | undefined>).NODE_ENV = prevNodeEnv;
+    if (prevUrl === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    else process.env.NEXT_PUBLIC_SUPABASE_URL = prevUrl;
+    if (prevAnon === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    else process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = prevAnon;
+    if (prevService === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    else process.env.SUPABASE_SERVICE_ROLE_KEY = prevService;
+  }
+});
+
 
 
 

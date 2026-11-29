@@ -1,4 +1,3 @@
-import { verifyServerSessionToken } from '../../../../clinical/auth-account.ts';
 import {
   globalV2ClinicalRepository,
 } from '../../../../clinical/v2-data-sync-and-grants.ts';
@@ -9,6 +8,13 @@ import {
   checkpointPracticeSessionStep,
   transitionPracticeSessionLifecycle,
 } from '../../../../clinical/unified-practice-library.ts';
+import {
+  authenticateV2Request,
+  listSessionsAndStateDurable,
+  saveCheckInDurable,
+  savePracticeSessionDurable,
+  upsertSafetyPlanDurable,
+} from '../../../../lib/v2-supabase-repository.ts';
 
 /**
  * V2 Sessions & Safety Plan Idempotent API (`/api/v2/sessions`) — `DATA-01..03`, `CAT-03..04`, `UX-05`
@@ -16,52 +22,44 @@ import {
  * - Supports idempotent session creation/checkpointing (`DATA-02`) and versioned SafetyPlan conflict detection (`DATA-03`).
  */
 export async function GET(request: Request) {
-  const authHeader = request.headers.get('authorization') || undefined;
-  const verified = verifyServerSessionToken(authHeader);
-
-  if (!verified.valid || !verified.userId) {
-    return Response.json(
-      { status: 'unauthorized', errorCode: verified.errorCode },
-      {
-        status: verified.errorCode === 'guest_or_demo_not_authenticated' ? 403 : 401,
-        headers: { 'Cache-Control': 'no-store' },
-      },
-    );
+  const auth = await authenticateV2Request(request);
+  if (!auth.ok) {
+    return auth.response;
   }
 
   const { searchParams } = new URL(request.url);
   const requestedUserId = searchParams.get('userId');
-  if (requestedUserId && requestedUserId !== verified.userId) {
+  if (requestedUserId && requestedUserId !== auth.userId) {
     return Response.json(
       { status: 'forbidden', errorCode: 'cross_user_access_denied' },
       { status: 403, headers: { 'Cache-Control': 'no-store' } },
     );
   }
 
+  const state = auth.useDurable
+    ? await listSessionsAndStateDurable(auth.session.accessToken, auth.userId)
+    : {
+        sessions: globalV2ClinicalRepository.getPracticeSessions(auth.userId),
+        checkins: globalV2ClinicalRepository.getCheckIns(auth.userId),
+        safetyPlan: globalV2ClinicalRepository.getSafetyPlan(auth.userId),
+      };
+
   return Response.json(
     {
       status: 'ok',
-      userId: verified.userId,
-      sessions: globalV2ClinicalRepository.getPracticeSessions(verified.userId),
-      checkins: globalV2ClinicalRepository.getCheckIns(verified.userId),
-      safetyPlan: globalV2ClinicalRepository.getSafetyPlan(verified.userId),
+      userId: auth.userId,
+      sessions: state.sessions,
+      checkins: state.checkins,
+      safetyPlan: state.safetyPlan,
     },
     { status: 200, headers: { 'Cache-Control': 'no-store' } },
   );
 }
 
 export async function POST(request: Request) {
-  const authHeader = request.headers.get('authorization') || undefined;
-  const verified = verifyServerSessionToken(authHeader);
-
-  if (!verified.valid || !verified.userId) {
-    return Response.json(
-      { status: 'unauthorized', errorCode: verified.errorCode },
-      {
-        status: verified.errorCode === 'guest_or_demo_not_authenticated' ? 403 : 401,
-        headers: { 'Cache-Control': 'no-store' },
-      },
-    );
+  const auth = await authenticateV2Request(request);
+  if (!auth.ok) {
+    return auth.response;
   }
 
   const body = (await request.json()) as {
@@ -71,7 +69,7 @@ export async function POST(request: Request) {
     payload?: Record<string, unknown>;
   };
 
-  if (body.userId && body.userId !== verified.userId) {
+  if (body.userId && body.userId !== auth.userId) {
     return Response.json(
       { status: 'forbidden', errorCode: 'cross_user_write_denied' },
       { status: 403, headers: { 'Cache-Control': 'no-store' } },
@@ -88,16 +86,19 @@ export async function POST(request: Request) {
 
   if (body.entityType === 'checkin') {
     const p = body.payload ?? {};
-    const res = globalV2ClinicalRepository.saveCheckIn({
+    const checkInInput = {
       id: typeof p.id === 'string' && p.id ? p.id : `chk_${Date.now()}`,
-      userId: verified.userId,
+      userId: auth.userId,
       idempotencyKey,
       moodPolarity: typeof p.moodPolarity === 'number' ? p.moodPolarity : undefined,
       energyLevel: typeof p.energyLevel === 'number' ? p.energyLevel : undefined,
       distressIntensity: typeof p.distressIntensity === 'number' ? p.distressIntensity : undefined,
       sleepHours: typeof p.sleepHours === 'number' ? p.sleepHours : undefined,
       note: typeof p.note === 'string' ? p.note : undefined,
-    });
+    };
+    const res = auth.useDurable
+      ? await saveCheckInDurable(auth.session.accessToken, checkInInput)
+      : globalV2ClinicalRepository.saveCheckIn(checkInInput);
     return Response.json(res, {
       status: res.httpStatus,
       headers: { 'Cache-Control': 'no-store' },
@@ -106,9 +107,9 @@ export async function POST(request: Request) {
 
   if (body.entityType === 'safety_plan') {
     const p = body.payload ?? {};
-    const res = globalV2ClinicalRepository.upsertSafetyPlan({
-      id: typeof p.id === 'string' && p.id ? p.id : `sp_${verified.userId}`,
-      userId: verified.userId,
+    const safetyInput = {
+      id: typeof p.id === 'string' && p.id ? p.id : `sp_${auth.userId}`,
+      userId: auth.userId,
       idempotencyKey,
       expectedRevision: typeof p.expectedRevision === 'number' ? p.expectedRevision : 0,
       section1WarningSigns: Array.isArray(p.section1WarningSigns) ? (p.section1WarningSigns as string[]) : [],
@@ -126,7 +127,10 @@ export async function POST(request: Request) {
         ? (p.section6EnvironmentSafety as string[])
         : [],
       explicitContactStorageConsent: p.explicitContactStorageConsent === true,
-    });
+    };
+    const res = auth.useDurable
+      ? await upsertSafetyPlanDurable(auth.session.accessToken, safetyInput)
+      : globalV2ClinicalRepository.upsertSafetyPlan(safetyInput);
     return Response.json(res, {
       status: res.httpStatus,
       headers: { 'Cache-Control': 'no-store' },
@@ -164,11 +168,9 @@ export async function POST(request: Request) {
       if (tr.valid && tr.data) session = tr.data;
     }
 
-    const saved = globalV2ClinicalRepository.savePracticeSession(
-      verified.userId,
-      session,
-      idempotencyKey,
-    );
+    const saved = auth.useDurable
+      ? await savePracticeSessionDurable(auth.session.accessToken, auth.userId, session, idempotencyKey, 'create')
+      : globalV2ClinicalRepository.savePracticeSession(auth.userId, session, idempotencyKey);
     return Response.json(saved, {
       status: saved.httpStatus,
       headers: { 'Cache-Control': 'no-store' },

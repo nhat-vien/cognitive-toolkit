@@ -1,9 +1,13 @@
-import { verifyServerSessionToken } from '../../../../../clinical/auth-account.ts';
 import { globalV2ClinicalRepository } from '../../../../../clinical/v2-data-sync-and-grants.ts';
 import {
   checkpointPracticeSessionStep,
   transitionPracticeSessionLifecycle,
 } from '../../../../../clinical/unified-practice-library.ts';
+import {
+  authenticateV2Request,
+  getPracticeSessionByIdDurable,
+  savePracticeSessionDurable,
+} from '../../../../../lib/v2-supabase-repository.ts';
 
 /**
  * V2 Practice Session Detail & Step Checkpoint API (`PATCH /api/v2/sessions/:id`) — `DATA_ARCHITECTURE.md`, `UX-05`, `CAT-04`
@@ -15,17 +19,9 @@ export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
-  const authHeader = request.headers.get('authorization') || undefined;
-  const verified = verifyServerSessionToken(authHeader);
-
-  if (!verified.valid || !verified.userId) {
-    return Response.json(
-      { status: 'unauthorized', errorCode: verified.errorCode },
-      {
-        status: verified.errorCode === 'guest_or_demo_not_authenticated' ? 403 : 401,
-        headers: { 'Cache-Control': 'no-store' },
-      },
-    );
+  const auth = await authenticateV2Request(request);
+  if (!auth.ok) {
+    return auth.response;
   }
 
   const resolvedParams = await context.params;
@@ -48,8 +44,9 @@ export async function PATCH(
     );
   }
 
-  const sessions = globalV2ClinicalRepository.getPracticeSessions(verified.userId);
-  const existing = sessions.find((s) => s.sessionId === sessionId);
+  const existing = auth.useDurable
+    ? await getPracticeSessionByIdDurable(auth.session.accessToken, auth.userId, sessionId)
+    : globalV2ClinicalRepository.getPracticeSessions(auth.userId).find((s) => s.sessionId === sessionId);
 
   if (!existing) {
     return Response.json(
@@ -82,14 +79,12 @@ export async function PATCH(
     updated = tr.data;
   }
 
-  const saved = globalV2ClinicalRepository.savePracticeSession(
-    verified.userId,
-    updated,
-    body.idempotencyKey,
-  );
+  const saved = auth.useDurable
+    ? await savePracticeSessionDurable(auth.session.accessToken, auth.userId, updated, body.idempotencyKey, 'patch')
+    : globalV2ClinicalRepository.savePracticeSession(auth.userId, updated, body.idempotencyKey);
 
   return Response.json(saved, {
-    status: 200,
+    status: saved.httpStatus,
     headers: { 'Cache-Control': 'no-store' },
   });
 }

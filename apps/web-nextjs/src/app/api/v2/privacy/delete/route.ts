@@ -1,5 +1,8 @@
-import { verifyServerSessionToken } from '../../../../../clinical/auth-account.ts';
 import { globalV2ClinicalRepository } from '../../../../../clinical/v2-data-sync-and-grants.ts';
+import {
+  authenticateV2Request,
+  deleteUserDataDurable,
+} from '../../../../../lib/v2-supabase-repository.ts';
 
 /**
  * V2 User Right-to-Erasure Privacy Delete API (`/api/v2/privacy/delete`) — `DATA-05`, `AUTH-07`
@@ -7,17 +10,9 @@ import { globalV2ClinicalRepository } from '../../../../../clinical/v2-data-sync
  * and preserves non-PHI audit trail metadata per retention policy.
  */
 export async function POST(request: Request) {
-  const authHeader = request.headers.get('authorization') || undefined;
-  const verified = verifyServerSessionToken(authHeader);
-
-  if (!verified.valid || !verified.userId) {
-    return Response.json(
-      { status: 'unauthorized', errorCode: verified.errorCode },
-      {
-        status: verified.errorCode === 'guest_or_demo_not_authenticated' ? 403 : 401,
-        headers: { 'Cache-Control': 'no-store' },
-      },
-    );
+  const auth = await authenticateV2Request(request);
+  if (!auth.ok) {
+    return auth.response;
   }
 
   const body = (await request.json().catch(() => ({}))) as {
@@ -25,7 +20,7 @@ export async function POST(request: Request) {
     confirmDelete?: boolean;
   };
 
-  if (body.userId && body.userId !== verified.userId) {
+  if (body.userId && body.userId !== auth.userId) {
     return Response.json(
       { status: 'forbidden', errorCode: 'cross_user_delete_denied' },
       { status: 403, headers: { 'Cache-Control': 'no-store' } },
@@ -43,7 +38,9 @@ export async function POST(request: Request) {
     );
   }
 
-  const result = globalV2ClinicalRepository.deleteUserData(verified.userId);
+  const result = auth.useDurable
+    ? await deleteUserDataDurable(auth.session.accessToken, auth.userId)
+    : globalV2ClinicalRepository.deleteUserData(auth.userId);
   return Response.json(
     {
       status: 'deleted',

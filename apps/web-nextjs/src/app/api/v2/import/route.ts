@@ -1,8 +1,8 @@
 import {
-  verifyServerSessionToken,
   previewGuestLocalDataForUpgrade,
   upgradeGuestToAccountWithConsent,
 } from '../../../../clinical/auth-account.ts';
+import { authenticateV2Request } from '../../../../lib/v2-supabase-repository.ts';
 
 /**
  * V2 Guest-to-Account Import API (`GET/POST /api/v2/import`) — `DATA_ARCHITECTURE.md` & `AUTH-04`
@@ -24,23 +24,12 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const authHeader = request.headers.get('authorization') || '';
-  const verified = verifyServerSessionToken(authHeader);
-
-  if (!verified.valid || !verified.userId) {
-    return Response.json(
-      {
-        status: 'unauthorized',
-        errorCode: verified.errorCode,
-        messageVi: 'Cần phiên đăng nhập tài khoản xác thực hợp lệ để nhập dữ liệu từ chế độ Khách.',
-      },
-      {
-        status: verified.errorCode === 'guest_or_demo_not_authenticated' ? 403 : 401,
-        headers: { 'Cache-Control': 'no-store' },
-      },
-    );
+  const auth = await authenticateV2Request(request);
+  if (!auth.ok) {
+    return auth.response;
   }
 
+  const authHeader = request.headers.get('authorization') || '';
   const body = (await request.json()) as {
     guestUserId?: string;
     explicitConsentGranted?: boolean;
