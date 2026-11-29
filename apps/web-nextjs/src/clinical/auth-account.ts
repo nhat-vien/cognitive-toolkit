@@ -333,10 +333,10 @@ export function assignServerPrivilegedRole(params: {
   privilegedServerSecret?: string;
   actorSessionToken?: string;
 }): { ok: boolean; assignedRole?: UserAccountRole; error?: string } {
-  const expectedSecret = process.env.SUPABASE_SERVICE_ROLE_KEY || 'server-privileged-role-admin-v2';
+  const expectedSecret = process.env.SUPABASE_SERVICE_ROLE_KEY;
   let authorized = false;
 
-  if (params.privilegedServerSecret && params.privilegedServerSecret === expectedSecret) {
+  if (expectedSecret && params.privilegedServerSecret && params.privilegedServerSecret === expectedSecret) {
     authorized = true;
   } else if (params.actorSessionToken) {
     const actor = verifyServerSessionToken(params.actorSessionToken);
@@ -548,9 +548,10 @@ export async function registerUserAccount(params: {
   const nowIso = new Date().toISOString();
   const { passwordHashHex, saltHex, iterations } = await derivePasswordHashPbkdf2(params.password);
   const existing = inMemoryAccountDirectory.get(emailNormalized);
-  const userId =
-    existing?.userId ??
-    `usr_${bytesToHex(globalThis.crypto.getRandomValues(new Uint8Array(8)))}`;
+  if (existing) {
+    return { ok: false, session: null, messageVi: 'Không thể tạo tài khoản. Vui lòng đăng nhập hoặc khôi phục mật khẩu.', messageEn: 'Unable to create account. Please sign in or recover your password.' };
+  }
+  const userId = `usr_${bytesToHex(globalThis.crypto.getRandomValues(new Uint8Array(8)))}`;
 
   // T03 (`AUTH-06`): Never derive role from email prefix or client params!
   const authoritativeRole = resolveServerAssignedRole(userId);
@@ -571,7 +572,7 @@ export async function registerUserAccount(params: {
     e2eeSyncEnabled: params.e2eeSyncEnabled ?? true,
     lastE2eeSyncAt: nowIso,
     recoveryKeyId: `mk24-${userId.slice(-6)}`,
-    createdAt: existing?.profile.createdAt ?? nowIso,
+    createdAt: nowIso,
     updatedAt: nowIso,
   };
 
@@ -608,6 +609,9 @@ export async function registerUserAccount(params: {
 
   const expiresAt = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
   if (!accessToken) {
+    if (supa.supabaseUrl || supa.supabaseAnonKey || process.env.NODE_ENV !== 'test') {
+      return { ok: false, session: null, messageVi: 'Chưa thể xác thực tài khoản. Vui lòng kiểm tra email hoặc thử lại sau.', messageEn: 'Account verification is incomplete. Check your email or try again later.' };
+    }
     accessToken = issueServerVerifiableAccessToken(userId);
   }
 
@@ -667,7 +671,7 @@ export async function loginUserAccount(params: {
   }
 
   const stored = inMemoryAccountDirectory.get(emailNormalized);
-  if (stored) {
+  if (stored && process.env.NODE_ENV === 'test' && !getSupabaseConfig().supabaseUrl && !getSupabaseConfig().supabaseAnonKey) {
     const derived = await derivePasswordHashPbkdf2(
       params.password,
       stored.saltHex,
