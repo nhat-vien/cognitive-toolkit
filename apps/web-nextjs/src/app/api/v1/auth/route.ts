@@ -196,7 +196,7 @@ export async function PUT(req: Request) {
       );
     }
 
-    const updated = updateUserAccountProfile(body);
+    const updated = updateUserAccountProfile(body, verified.session);
     return Response.json(updated, { status: updated.ok ? 200 : 400 });
   } catch (err) {
     return Response.json(
