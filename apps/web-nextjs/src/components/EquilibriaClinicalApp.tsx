@@ -392,12 +392,16 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   const [asrmScore, setAsrmScore] = useState<number>(0);
   const [manualThemeOverride, setManualThemeOverride] = useState<UIThemeMode | null>(null);
 
-  // Sync sequential pathway condition focus automatically with user's selected/diagnosed disorderFocus
+  // Sync sequential pathway & library condition focus automatically with user's selected/diagnosed disorderFocus
   useEffect(() => {
     if (accountSession?.user.disorderFocus) {
-      setPathwayCondition(disorderFocusToConditionCode(accountSession.user.disorderFocus));
+      const code = disorderFocusToConditionCode(accountSession.user.disorderFocus);
+      setPathwayCondition(code);
+      if (accountSession.user.authMode !== 'guest-local-only') {
+        setUnifiedConditionFilter(code);
+      }
     }
-  }, [accountSession?.user.disorderFocus]);
+  }, [accountSession?.user.disorderFocus, accountSession?.user.authMode]);
 
   // Restore saved session if user previously signed in; otherwise start on the Welcome Sign-In Gate
   useEffect(() => {
@@ -3382,27 +3386,78 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   justifyContent: 'flex-end',
                 }}
               >
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('bipolar-ipsrt-hub');
-                    setTab3SubView('mood-chart');
-                  }}
-                  style={{
-                    padding: '8px 14px',
-                    borderRadius: '12px',
-                    border: `1px solid ${theme.palette.primary}`,
-                    backgroundColor: activeContainerBg,
-                    color: theme.palette.textPrimary,
-                    fontWeight: 700,
-                    fontSize: '0.85rem',
-                    cursor: 'pointer',
-                  }}
-                >
-                  {lang === 'vi'
-                    ? '🌙 Không gian RLLC: Biểu đồ 2 cực • IPSRT • Khoang chờ 48h →'
-                    : '🌙 Bipolar RLLC Hub: Mood Chart • IPSRT • 48h Vault →'}
-                </button>
+                {accountSession.user.disorderFocus === 'bipolar' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('bipolar-ipsrt-hub');
+                      setTab3SubView('mood-chart');
+                    }}
+                    style={{
+                      padding: '8px 14px',
+                      borderRadius: '12px',
+                      border: `1px solid ${theme.palette.primary}`,
+                      backgroundColor: activeContainerBg,
+                      color: theme.palette.textPrimary,
+                      fontWeight: 700,
+                      fontSize: '0.85rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {lang === 'vi'
+                      ? '🌙 Không gian RLLC: Biểu đồ 2 cực • IPSRT • Khoang chờ 48h →'
+                      : '🌙 Bipolar RLLC Hub: Mood Chart • IPSRT • 48h Vault →'}
+                  </button>
+                )}
+                {accountSession.user.disorderFocus === 'anxiety' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setV2PrimaryTab('practice');
+                      setActiveTab('anxiety-hub');
+                      setTab2SubView('worry-box');
+                    }}
+                    style={{
+                      padding: '8px 14px',
+                      borderRadius: '12px',
+                      border: `1px solid ${theme.palette.primary}`,
+                      backgroundColor: activeContainerBg,
+                      color: theme.palette.textPrimary,
+                      fontWeight: 700,
+                      fontSize: '0.85rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {lang === 'vi'
+                      ? '🌊 Không gian RLLA: Hộp Lo âu • Thang Tiếp xúc →'
+                      : '🌊 Anxiety RLLA Hub: Worry Box • Exposure →'}
+                  </button>
+                )}
+                {accountSession.user.disorderFocus === 'depression' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setV2PrimaryTab('practice');
+                      setActiveTab('tools-36-team-cbt');
+                      setActiveToolkitSubTab('pathway-4-step');
+                      setPathwayCondition('TC');
+                    }}
+                    style={{
+                      padding: '8px 14px',
+                      borderRadius: '12px',
+                      border: `1px solid ${theme.palette.primary}`,
+                      backgroundColor: activeContainerBg,
+                      color: theme.palette.textPrimary,
+                      fontWeight: 700,
+                      fontSize: '0.85rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {lang === 'vi'
+                      ? '🌱 Lộ trình TC: Từng Bước Nhỏ →'
+                      : '🌱 Depression TC Pathway →'}
+                  </button>
+                )}
               </div>
               <ClinicalMasterPlanHub
                 lang={lang}
@@ -3662,7 +3717,13 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                                 ['TC', '🌱', lang === 'vi' ? 'Lộ trình TC (Trầm cảm)' : 'TC Pathway (Depression)'],
                                 ['RLLC', '🌙', lang === 'vi' ? 'Lộ trình RLLC (Lưỡng cực)' : 'RLLC Pathway (Bipolar)'],
                               ] as const
-                            ).map(([condCode, icon, label]) => (
+                            )
+                              .filter(([condCode]) =>
+                                accountSession.user.authMode === 'guest-local-only'
+                                  ? true
+                                  : condCode === disorderFocusToConditionCode(accountSession.user.disorderFocus)
+                              )
+                              .map(([condCode, icon, label]) => (
                               <button
                                 key={condCode}
                                 type="button"
@@ -5942,46 +6003,48 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       <ConditionSuitabilityBadges codes={[pathwayCondition]} lang={lang} />
                     </div>
 
-                    {/* Condition Track Selector: RLLA | TC | RLLC */}
-                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
-                      {(
-                        [
-                          ['RLLA', '🌊', lang === 'vi' ? 'RLLA • Rối loạn Lo âu' : 'RLLA • Anxiety Flow'],
-                          ['TC', '🌱', lang === 'vi' ? 'TC • Trầm cảm & Phục hồi' : 'TC • Depression Flow'],
-                          ['RLLC', '🌙', lang === 'vi' ? 'RLLC • Rối loạn Lưỡng cực & IPSRT' : 'RLLC • Bipolar & IPSRT Flow'],
-                        ] as const
-                      ).map(([code, icon, label]) => {
-                        const active = pathwayCondition === code;
-                        return (
-                          <button
-                            key={code}
-                            type="button"
-                            onClick={() => {
-                              setPathwayCondition(code);
-                              setPathwayRequestedStep(undefined);
-                              setPathwayStepNote('');
-                              setPathwayStatusNote('');
-                            }}
-                            style={{
-                              minHeight: '42px',
-                              padding: '8px 14px',
-                              borderRadius: '12px',
-                              border: active ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
-                              backgroundColor: active ? activeContainerBg : theme.palette.background,
-                              color: theme.palette.textPrimary,
-                              fontWeight: active ? 800 : 600,
-                              fontSize: '0.85rem',
-                              cursor: 'pointer',
-                            }}
-                          >
-                            {icon} {label}
-                          </button>
-                        );
-                      })}
-                    </div>
+                    {/* Condition Track Selector: Shown only in Guest/Explore mode; hidden when user is inside a dedicated space */}
+                    {accountSession.user.authMode === 'guest-local-only' && (
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
+                        {(
+                          [
+                            ['RLLA', '🌊', lang === 'vi' ? 'RLLA • Lo âu' : 'RLLA • Anxiety'],
+                            ['TC', '🌱', lang === 'vi' ? 'TC • Trầm cảm' : 'TC • Depression'],
+                            ['RLLC', '🌙', lang === 'vi' ? 'RLLC • Lưỡng cực' : 'RLLC • Bipolar'],
+                          ] as const
+                        ).map(([code, icon, label]) => {
+                          const active = pathwayCondition === code;
+                          return (
+                            <button
+                              key={code}
+                              type="button"
+                              onClick={() => {
+                                setPathwayCondition(code);
+                                setPathwayRequestedStep(undefined);
+                                setPathwayStepNote('');
+                                setPathwayStatusNote('');
+                              }}
+                              style={{
+                                minHeight: '40px',
+                                padding: '7px 14px',
+                                borderRadius: '12px',
+                                border: active ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
+                                backgroundColor: active ? activeContainerBg : theme.palette.background,
+                                color: theme.palette.textPrimary,
+                                fontWeight: active ? 800 : 600,
+                                fontSize: '0.85rem',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              {icon} {label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
 
-                    {/* 4-Step Progressive Stepper Bar (Future steps locked until prior step is completed) */}
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '8px', marginBottom: '16px' }}>
+                    {/* Clean Compact 4-Step Pills (No multi-line title clutter inside stepper!) */}
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
                       {pathwayState.pathway.steps.map((st) => {
                         const isDone = pathwayState.completedSteps.includes(st.stepNumber);
                         const isUnlocked = st.stepNumber <= pathwayState.unlockedMaxStep;
@@ -5998,7 +6061,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                               }
                             }}
                             style={{
-                              textAlign: 'left',
+                              flex: '1 1 110px',
+                              textAlign: 'center',
                               padding: '10px 12px',
                               borderRadius: '12px',
                               border: isCurrent
@@ -6010,20 +6074,17 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                                   ? activeContainerBg
                                   : theme.palette.background,
                               color: isCurrent ? '#FFFFFF' : isUnlocked ? theme.palette.textPrimary : theme.palette.textSecondary,
-                              opacity: isUnlocked ? 1 : 0.65,
+                              opacity: isUnlocked ? 1 : 0.6,
+                              fontWeight: 700,
+                              fontSize: '0.84rem',
                               cursor: isUnlocked ? 'pointer' : 'not-allowed',
                             }}
                           >
-                            <div style={{ fontSize: '0.76rem', fontWeight: 800 }}>
-                              {isDone
-                                ? `✓ Bước ${st.stepNumber}/4 (Đã hoàn thành)`
-                                : isUnlocked
-                                  ? `▶ Bước ${st.stepNumber}/4 (Đang mở)`
-                                  : `🔒 Bước ${st.stepNumber}/4 (Hoàn thành Bước ${st.stepNumber - 1} để mở)`}
-                            </div>
-                            <div style={{ fontSize: '0.84rem', fontWeight: 700, marginTop: '3px' }}>
-                              {lang === 'vi' ? st.titleVi : st.titleEn}
-                            </div>
+                            {isDone
+                              ? `✓ Bước ${st.stepNumber}`
+                              : isUnlocked
+                                ? `▶ Bước ${st.stepNumber}`
+                                : `🔒 Bước ${st.stepNumber}`}
                           </button>
                         );
                       })}
@@ -6039,11 +6100,13 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
-                        <span style={{ fontSize: '0.8rem', fontWeight: 800, color: theme.palette.primary }}>
-                          {lang === 'vi' ? currentStep.stageLabelVi : currentStep.stageLabelEn} • ⏱️ {currentStep.durationMinutes} {lang === 'vi' ? 'phút' : 'min'}
+                        <span style={{ fontSize: '0.82rem', fontWeight: 800, color: theme.palette.primary }}>
+                          {lang === 'vi'
+                            ? `Bước ${currentStep.stepNumber}/4 • ⏱️ ${currentStep.durationMinutes} phút`
+                            : `Step ${currentStep.stepNumber}/4 • ⏱️ ${currentStep.durationMinutes} min`}
                         </span>
                         <ConditionSuitabilityBadges
-                          codes={resolveApplicableConditionCodes(currentStep.canonicalPracticeId)}
+                          codes={[pathwayCondition]}
                           lang={lang}
                         />
                       </div>
