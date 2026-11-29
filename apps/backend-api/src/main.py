@@ -14,9 +14,14 @@ Exposes:
 
 from __future__ import annotations
 
+import os
+import json
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
+
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Depends, Header
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -118,6 +123,35 @@ class ClinicianShareCreateRequest(BaseModel):
 # ---------------------------------------------------------------------------
 # APPLICATION FACTORY
 # ---------------------------------------------------------------------------
+def authenticated_user(authorization: Optional[str] = Header(default=None)) -> str:
+    if not authorization or not authorization.lower().startswith('bearer '):
+        raise HTTPException(status_code=401, detail='Authentication required')
+    token = authorization[7:].strip()
+    if not token:
+        raise HTTPException(status_code=401, detail='Authentication required')
+    url = os.getenv('SUPABASE_URL', '').rstrip('/')
+    key = os.getenv('SUPABASE_ANON_KEY', '')
+    if not url or not key:
+        raise HTTPException(status_code=503, detail='Authentication provider unavailable')
+    try:
+        request = Request(url + '/auth/v1/user', headers={'Authorization': 'Bearer ' + token, 'apikey': key})
+        with urlopen(request, timeout=5) as response:
+            user = json.load(response)
+    except HTTPError as exc:
+        raise HTTPException(status_code=401 if exc.code in (400, 401, 403) else 503, detail='Authentication failed') from exc
+    except (URLError, TimeoutError, ValueError) as exc:
+        raise HTTPException(status_code=503, detail='Authentication provider unavailable') from exc
+    if not isinstance(user, dict) or not isinstance(user.get('id'), str) or not user['id']:
+        raise HTTPException(status_code=401, detail='Invalid identity')
+    return user['id']
+
+
+def require_owner(requested: Optional[str], actor: str) -> str:
+    if requested is not None and requested != actor:
+        raise HTTPException(status_code=403, detail='Identity mismatch')
+    return actor
+
+
 def create_app(sqlite_path: Optional[str] = None) -> FastAPI:
     application = FastAPI(
         title=settings.app_name,
@@ -131,8 +165,8 @@ def create_app(sqlite_path: Optional[str] = None) -> FastAPI:
 
     application.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
-        allow_credentials=True,
+        allow_origins=[origin.strip() for origin in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",") if origin.strip()],
+        allow_credentials=False,
         allow_methods=["*"],
         allow_headers=["*"],
     )
@@ -174,7 +208,8 @@ def create_app(sqlite_path: Optional[str] = None) -> FastAPI:
         return rag.search(query=q, top_k=top_k, technique_filter=technique)
 
     @application.post("/api/v1/orchestrator/chat")
-    def orchestrator_chat(req: ChatTurnRequest) -> Dict[str, Any]:
+    def orchestrator_chat(req: ChatTurnRequest, actor: str = Depends(authenticated_user)) -> Dict[str, Any]:
+        require_owner(req.user_id, actor)
         result = orchestrator.process_chat_turn(req.model_dump(exclude_none=True))
         return result
 
@@ -182,7 +217,9 @@ def create_app(sqlite_path: Optional[str] = None) -> FastAPI:
     def get_memory_state(
         session_id: str,
         user_id: Optional[str] = Query(default=None),
+        actor: str = Depends(authenticated_user),
     ) -> Dict[str, Any]:
+        user_id = require_owner(user_id, actor)
         return orchestrator.get_session_memory(session_id=session_id, user_id=user_id)
 
     @application.delete("/api/v1/memory/{session_id}")
@@ -193,17 +230,21 @@ def create_app(sqlite_path: Optional[str] = None) -> FastAPI:
             description="'derived_only' (erases rolling summary & profile facts) or 'all' (wipes transcripts & memory)",
         ),
         user_id: Optional[str] = Query(default=None),
+        actor: str = Depends(authenticated_user),
     ) -> Dict[str, Any]:
+        user_id = require_owner(user_id, actor)
         return orchestrator.delete_session_memory(
             session_id=session_id, mode=mode, user_id=user_id
         )
 
     @application.post("/api/v1/voice-burst/analyze")
-    def analyze_voice_burst(req: VoiceBurstAnalyzeRequest) -> Dict[str, Any]:
+    def analyze_voice_burst(req: VoiceBurstAnalyzeRequest, actor: str = Depends(authenticated_user)) -> Dict[str, Any]:
+        require_owner(req.user_id, actor)
         return orchestrator.analyze_voice_burst(req.model_dump(exclude_none=True))
 
     @application.post("/api/v1/bipolar/analyze")
-    def bipolar_analyze(req: BipolarAnalyzeRequest) -> Dict[str, Any]:
+    def bipolar_analyze(req: BipolarAnalyzeRequest, actor: str = Depends(authenticated_user)) -> Dict[str, Any]:
+        require_owner(req.user_id, actor)
         return orchestrator.analyze_bipolar_state(req.model_dump())
 
     @application.post("/api/v1/assessments/score")
@@ -211,7 +252,8 @@ def create_app(sqlite_path: Optional[str] = None) -> FastAPI:
         return orchestrator.score_assessment(req.model_dump())
 
     @application.post("/api/v1/sync/push")
-    def sync_push(req: E2EESyncPushRequest) -> Dict[str, Any]:
+    def sync_push(req: E2EESyncPushRequest, actor: str = Depends(authenticated_user)) -> Dict[str, Any]:
+        require_owner(req.user_id, actor)
         results = []
         for item in req.blobs:
             try:
@@ -239,7 +281,9 @@ def create_app(sqlite_path: Optional[str] = None) -> FastAPI:
     def sync_pull(
         user_id: str = Query(...),
         since: Optional[str] = Query(default=None),
+        actor: str = Depends(authenticated_user),
     ) -> Dict[str, Any]:
+        require_owner(user_id, actor)
         blobs = db.pull_e2ee_blobs(user_id=user_id, since_timestamp=since)
         return {
             "user_id": user_id,
@@ -259,7 +303,8 @@ def create_app(sqlite_path: Optional[str] = None) -> FastAPI:
         return outbox_worker.poll_and_flush()
 
     @application.post("/api/v1/clinician/share")
-    def create_or_revoke_clinician_share(req: ClinicianShareCreateRequest) -> Dict[str, Any]:
+    def create_or_revoke_clinician_share(req: ClinicianShareCreateRequest, actor: str = Depends(authenticated_user)) -> Dict[str, Any]:
+        require_owner(req.user_id, actor)
         if req.revoke and req.share_token:
             try:
                 return db.revoke_clinician_share_link(
@@ -276,7 +321,7 @@ def create_app(sqlite_path: Optional[str] = None) -> FastAPI:
                 ttl_hours=req.ttl_hours,
                 report_period_days=req.report_period_days,
                 share_token=req.share_token,
-                now_iso=req.now_iso,
+                now_iso=None,
             )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -286,7 +331,7 @@ def create_app(sqlite_path: Optional[str] = None) -> FastAPI:
         share_token: str,
         now_iso: Optional[str] = Query(default=None),
     ) -> Dict[str, Any]:
-        record = db.get_clinician_share_link(share_token=share_token, now_iso=now_iso)
+        record = db.get_clinician_share_link(share_token=share_token, now_iso=None)
         if record["status"] == "not_found":
             raise HTTPException(status_code=404, detail="Clinician share snapshot not found.")
         if record["status"] in ("revoked", "expired"):
