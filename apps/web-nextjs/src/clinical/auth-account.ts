@@ -1195,14 +1195,14 @@ export function updateUserAccountProfile(params: {
   emergencyContactName?: string;
   emergencyContactPhone?: string;
   e2eeSyncEnabled?: boolean;
-}): {
+}, verifiedSession?: UserAccountSession): {
   ok: boolean;
   session: UserAccountSession | null;
   roleEscalationBlocked: boolean;
   messageVi: string;
   messageEn: string;
 } {
-  const current = getActiveAccountSession();
+  const current = verifiedSession ?? getActiveAccountSession();
   if (!current) {
     return {
       ok: false,
@@ -1254,14 +1254,14 @@ export function updateUserAccountProfile(params: {
 
   if (updatedUser.email) {
     const record = inMemoryAccountDirectory.get(updatedUser.email.toLowerCase());
-    if (record) {
+    if (record && record.userId === updatedUser.userId) {
       record.profile = updatedUser;
       inMemoryAccountDirectory.set(updatedUser.email.toLowerCase(), record);
       saveBrowserDirectory();
     }
   }
 
-  persistAccountSession(updatedSession);
+  if (!verifiedSession) persistAccountSession(updatedSession);
   return {
     ok: true,
     session: updatedSession,
