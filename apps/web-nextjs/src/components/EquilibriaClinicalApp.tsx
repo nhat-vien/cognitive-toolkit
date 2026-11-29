@@ -965,7 +965,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
 
   // 6. Clinical Self-Assessments, Storage, Export & A4 Report
   const [aiMode, setAiMode] = useState<AIConnectionMode>(DEFAULT_AI_CONNECTION_CONFIG.mode);
-  const [encryptedPreview, setEncryptedPreview] = useState<string>('AES-GCM-256 Ready');
+  const [encryptedPreview, setEncryptedPreview] = useState<string>('Sẵn sàng bảo mật riêng tư');
   const [completedScaleIds, setCompletedScaleIds] = useState<Record<string, boolean>>({});
   const [showAdvancedBipolarScales, setShowAdvancedBipolarScales] = useState<boolean>(false);
   const [activeTakingScaleType, setActiveTakingScaleType] = useState<AssessmentType | null>(null);
@@ -1106,7 +1106,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       );
       setEncryptedPreview(`${env.version}: iv=${env.ivBase64.slice(0, 12)}... cipher=${env.ciphertextBase64.slice(0, 24)}...`);
     } catch {
-      setEncryptedPreview('Encrypted via WebCrypto AES-GCM-256');
+      setEncryptedPreview('Đã mã hóa an toàn trên thiết bị');
     }
   };
 
@@ -4016,11 +4016,11 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               {/* Direct 1-Click Banner to the Full 68-Protocol Clinical Master Plan & 6-Section Safety Plan */}
               <div
                 style={{
-                  padding: '12px 16px',
-                  borderRadius: '14px',
+                  padding: '10px 14px',
+                  borderRadius: '12px',
                   backgroundColor: theme.palette.surface,
-                  border: `2px solid ${theme.palette.primary}`,
-                  marginBottom: '14px',
+                  border: `1px solid ${theme.palette.border}`,
+                  marginBottom: '12px',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
@@ -4028,33 +4028,26 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   gap: '10px',
                 }}
               >
-                <div style={{ fontSize: '0.86rem', lineHeight: 1.5 }}>
-                  <strong>
-                    {lang === 'vi'
-                      ? '🛡️ Đã tích hợp đầy đủ CLINICAL_PROTOCOL_MASTER_PLAN (68 Phác đồ • 7 Liệu pháp: CBT, TEAM-CBT, DBT 4 nhóm, IPSRT, MBCT 8 bài, 10 bài Giáo dục Tâm lý & FFT Gia đình):'
-                      : '🛡️ Full 68-Protocol Clinical Master Plan (CBT, TEAM-CBT, DBT, IPSRT, MBCT, Psychoeducation & FFT):'}
-                  </strong>
-                  <div style={{ color: theme.palette.textSecondary }}>
-                    {lang === 'vi'
-                      ? 'Bao gồm Kế hoạch An toàn 6 mục, Danh bạ Cấp cứu 115 ngoại tuyến, Hỗ trợ Thuốc tách biệt, Phân quyền Người thân, Thang WHO-5 & Kiểm duyệt ẩn thông tin Báo cáo.'
-                      : 'Includes 6-Section Personal Safety Plan, Offline Emergency Directory, Medication Boundary, Caregiver Consent, WHO-5, and Report Redaction.'}
-                  </div>
-                </div>
+                <span style={{ fontSize: '0.84rem', color: theme.palette.textSecondary }}>
+                  {lang === 'vi'
+                    ? '🛡️ Cần xem kế hoạch an toàn cá nhân hoặc thư viện hướng dẫn?'
+                    : '🛡️ Need your personal safety plan or guided exercise library?'}
+                </span>
                 <button
                   type="button"
                   onClick={() => setActiveTab('clinical-master-plan')}
                   style={{
-                    padding: '9px 15px',
-                    borderRadius: '11px',
-                    border: 'none',
-                    backgroundColor: theme.palette.primary,
-                    color: '#ffffff',
+                    padding: '7px 13px',
+                    borderRadius: '10px',
+                    border: `1px solid ${theme.palette.primary}`,
+                    backgroundColor: activeContainerBg,
+                    color: theme.palette.textPrimary,
                     fontWeight: 700,
-                    fontSize: '0.85rem',
+                    fontSize: '0.82rem',
                     cursor: 'pointer',
                   }}
                 >
-                  {lang === 'vi' ? '🛡️ Mở 68 Phác đồ Chuẩn & Kế hoạch An toàn →' : '🛡️ Open 68 Protocols & Safety Plan →'}
+                  {lang === 'vi' ? '🛡️ Kế hoạch An toàn & Thư viện →' : '🛡️ Safety Plan & Library →'}
                 </button>
               </div>
 
@@ -4261,8 +4254,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   >
                     <h3 style={{ marginTop: 0 }}>
                       {lang === 'vi'
-                        ? 'Thang Đối Diện Nỗi Sợ Từng Bước (ERP & Cảm Giác Cơ Thể 0–100)'
-                        : 'Exposure Hierarchy Ladder (ERP & Interoceptive SUDS 0–100)'}
+                        ? 'Thang Đối Diện Nỗi Sợ Từng Bước (Mức khó chịu 0–100)'
+                        : 'Step-by-Step Exposure Ladder (Distress 0–100)'}
                     </h3>
                     <div
                       style={{
@@ -4653,11 +4646,11 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               {/* Direct 1-Click Banner to the Full 68-Protocol Clinical Master Plan & 6-Section Safety Plan */}
               <div
                 style={{
-                  padding: '12px 16px',
-                  borderRadius: '14px',
+                  padding: '10px 14px',
+                  borderRadius: '12px',
                   backgroundColor: theme.palette.surface,
-                  border: `2px solid ${theme.palette.primary}`,
-                  marginBottom: '14px',
+                  border: `1px solid ${theme.palette.border}`,
+                  marginBottom: '12px',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
@@ -4665,33 +4658,26 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   gap: '10px',
                 }}
               >
-                <div style={{ fontSize: '0.86rem', lineHeight: 1.5 }}>
-                  <strong>
-                    {lang === 'vi'
-                      ? '🛡️ Đã tích hợp đầy đủ CLINICAL_PROTOCOL_MASTER_PLAN (68 Phác đồ • 7 Liệu pháp: CBT, TEAM-CBT, DBT 4 nhóm, IPSRT, MBCT 8 bài, 10 bài Giáo dục Tâm lý & FFT Gia đình):'
-                      : '🛡️ Full 68-Protocol Clinical Master Plan (CBT, TEAM-CBT, DBT, IPSRT, MBCT, Psychoeducation & FFT):'}
-                  </strong>
-                  <div style={{ color: theme.palette.textSecondary }}>
-                    {lang === 'vi'
-                      ? 'Bao gồm Kế hoạch An toàn 6 mục, Danh bạ Cấp cứu 115 ngoại tuyến, Hỗ trợ Thuốc tách biệt, Phân quyền Người thân, Thang WHO-5 & Kiểm duyệt ẩn thông tin Báo cáo.'
-                      : 'Includes 6-Section Personal Safety Plan, Offline Emergency Directory, Medication Boundary, Caregiver Consent, WHO-5, and Report Redaction.'}
-                  </div>
-                </div>
+                <span style={{ fontSize: '0.84rem', color: theme.palette.textSecondary }}>
+                  {lang === 'vi'
+                    ? '🛡️ Cần xem kế hoạch an toàn cá nhân hoặc thư viện hướng dẫn?'
+                    : '🛡️ Need your personal safety plan or guided exercise library?'}
+                </span>
                 <button
                   type="button"
                   onClick={() => setActiveTab('clinical-master-plan')}
                   style={{
-                    padding: '9px 15px',
-                    borderRadius: '11px',
-                    border: 'none',
-                    backgroundColor: theme.palette.primary,
-                    color: '#ffffff',
+                    padding: '7px 13px',
+                    borderRadius: '10px',
+                    border: `1px solid ${theme.palette.primary}`,
+                    backgroundColor: activeContainerBg,
+                    color: theme.palette.textPrimary,
                     fontWeight: 700,
-                    fontSize: '0.85rem',
+                    fontSize: '0.82rem',
                     cursor: 'pointer',
                   }}
                 >
-                  {lang === 'vi' ? '🛡️ Mở 68 Phác đồ Chuẩn & Kế hoạch An toàn →' : '🛡️ Open 68 Protocols & Safety Plan →'}
+                  {lang === 'vi' ? '🛡️ Kế hoạch An toàn & Thư viện →' : '🛡️ Safety Plan & Library →'}
                 </button>
               </div>
 
@@ -4987,8 +4973,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 >
                   <h3 style={{ marginTop: 0 }}>
                     {lang === 'vi'
-                      ? `Nhịp Sinh Học Xã Hội 5 Mốc IPSRT (Độ ổn định: ${ipsrtReport.stabilityScorePercent}%)`
-                      : `5-Anchor Social Rhythm Metric IPSRT (Stability: ${ipsrtReport.stabilityScorePercent}%)`}
+                      ? `5 Mốc Giờ Sinh Hoạt Hàng Ngày (Độ ổn định: ${ipsrtReport.stabilityScorePercent}%)`
+                      : `5 Daily Rhythm Anchors (IPSRT Stability: ${ipsrtReport.stabilityScorePercent}%)`}
                   </h3>
                   <p style={{ fontSize: '0.84rem', color: theme.palette.textSecondary, marginTop: 0 }}>
                     {lang === 'vi'
@@ -5808,22 +5794,22 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               <SanctuaryHeroBanner
                 scene="botanical-garden"
                 isDark={theme.mode === 'low-stimulus-mania'}
-                title={lang === 'vi' ? 'Không Gian Thực Hành Tâm Lý (CBT • DBT • TEAM-CBT)' : 'Guided Psychological Practice Hub'}
+                title={lang === 'vi' ? 'Thực Hành Từng Bước Nhẹ Nhàng' : 'Gentle Step-by-Step Practice'}
                 subtitle={
                   lang === 'vi'
-                    ? 'Toàn bộ bài tập được gom về một nơi duy nhất: chọn 7 bài tập cốt lõi theo từng bước hoặc tra cứu nhanh 36 kỹ thuật ngắn gọn.'
-                    : 'All exercises unified in one clear space: follow the 7 core step-by-step protocols or browse 36 quick self-care tools.'
+                    ? 'Đi từng bước nhỏ vừa sức hôm nay, hoặc tra cứu nhanh kỹ năng bạn đang cần.'
+                    : 'Take one manageable step at a time today, or browse a quick skill whenever you need.'
                 }
               />
 
               {/* Direct 1-Click Banner to the Full 68-Protocol Clinical Master Plan & 6-Section Safety Plan */}
               <div
                 style={{
-                  padding: '12px 16px',
-                  borderRadius: '14px',
+                  padding: '10px 14px',
+                  borderRadius: '12px',
                   backgroundColor: theme.palette.surface,
-                  border: `2px solid ${theme.palette.primary}`,
-                  marginBottom: '14px',
+                  border: `1px solid ${theme.palette.border}`,
+                  marginBottom: '12px',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
@@ -5831,71 +5817,94 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   gap: '10px',
                 }}
               >
-                <div style={{ fontSize: '0.86rem', lineHeight: 1.5 }}>
-                  <strong>
-                    {lang === 'vi'
-                      ? '🛡️ Đã tích hợp đầy đủ CLINICAL_PROTOCOL_MASTER_PLAN (68 Phác đồ • 7 Liệu pháp: CBT, TEAM-CBT, DBT 4 nhóm, IPSRT, MBCT 8 bài, 10 bài Giáo dục Tâm lý & FFT Gia đình):'
-                      : '🛡️ Full 68-Protocol Clinical Master Plan (CBT, TEAM-CBT, DBT, IPSRT, MBCT, Psychoeducation & FFT):'}
-                  </strong>
-                  <div style={{ color: theme.palette.textSecondary }}>
-                    {lang === 'vi'
-                      ? 'Bao gồm Kế hoạch An toàn 6 mục, Danh bạ Cấp cứu 115 ngoại tuyến, Hỗ trợ Thuốc tách biệt, Phân quyền Người thân, Thang WHO-5 & Kiểm duyệt ẩn thông tin Báo cáo.'
-                      : 'Includes 6-Section Personal Safety Plan, Offline Emergency Directory, Medication Boundary, Caregiver Consent, WHO-5, and Report Redaction.'}
-                  </div>
-                </div>
+                <span style={{ fontSize: '0.84rem', color: theme.palette.textSecondary }}>
+                  {lang === 'vi'
+                    ? '🛡️ Cần xem kế hoạch an toàn cá nhân hoặc thư viện hướng dẫn?'
+                    : '🛡️ Need your personal safety plan or guided exercise library?'}
+                </span>
                 <button
                   type="button"
                   onClick={() => setActiveTab('clinical-master-plan')}
                   style={{
-                    padding: '9px 15px',
-                    borderRadius: '11px',
-                    border: 'none',
-                    backgroundColor: theme.palette.primary,
-                    color: '#ffffff',
+                    padding: '7px 13px',
+                    borderRadius: '10px',
+                    border: `1px solid ${theme.palette.primary}`,
+                    backgroundColor: activeContainerBg,
+                    color: theme.palette.textPrimary,
                     fontWeight: 700,
-                    fontSize: '0.85rem',
+                    fontSize: '0.82rem',
                     cursor: 'pointer',
                   }}
                 >
-                  {lang === 'vi' ? '🛡️ Mở 68 Phác đồ Chuẩn & Kế hoạch An toàn →' : '🛡️ Open 68 Protocols & Safety Plan →'}
+                  {lang === 'vi' ? '🛡️ Kế hoạch An toàn & Thư viện →' : '🛡️ Safety Plan & Library →'}
                 </button>
               </div>
 
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
+              {/* Clean 4-Button Primary Sub-Navigation (Anti-Clutter) */}
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
                 {(
                   [
-                    ['pathway-4-step', '🪜', lang === 'vi' ? 'Lộ trình Từng Bước (RLLA • TC • RLLC)' : 'Step-by-Step Pathway (RLLA • TC • RLLC)'],
-                    ['practice-7', '🧭', lang === 'vi' ? '7 Bài tập Cốt lõi (Tự chọn)' : '7 Core Protocols'],
-                    ['catalog-36', '🧰', lang === 'vi' ? '36 Kỹ thuật Nhanh (Tự chọn)' : '36 Quick Tools'],
-                    ['mp-sheet', '☀️', lang === 'vi' ? 'Dự đoán Niềm vui' : 'Pleasure Predicting'],
-                    ['anti-procrastination', '⏱️', lang === 'vi' ? 'Vượt Trì hoãn 5 Phút' : '5-Min Start'],
-                    ['downward-arrow', '🏹', lang === 'vi' ? 'Tháo gỡ Niềm tin' : 'Core Beliefs'],
-                    ['abc-please', '🌿', lang === 'vi' ? 'Chăm sóc Thân - Tâm' : 'Daily Resilience'],
-                    ['cbti-sleep', '🌙', lang === 'vi' ? 'Nhật ký Giấc ngủ' : 'Sleep Diary'],
+                    ['pathway-4-step', '🪜', lang === 'vi' ? 'Lộ trình Từng Bước' : 'Step-by-Step Pathway', activeToolkitSubTab === 'pathway-4-step'],
+                    ['mp-sheet', '☀️', lang === 'vi' ? 'Bài tập Theo Ngày' : 'Daily Exercises', ['mp-sheet', 'anti-procrastination', 'downward-arrow', 'abc-please', 'cbti-sleep'].includes(activeToolkitSubTab)],
+                    ['practice-7', '🧭', lang === 'vi' ? '7 Bài tập Cốt lõi' : '7 Core Exercises', activeToolkitSubTab === 'practice-7'],
+                    ['catalog-36', '🧰', lang === 'vi' ? 'Kho Kỹ năng Mở rộng' : 'Quick Skill Library', activeToolkitSubTab === 'catalog-36'],
                   ] as const
-                ).map(([subId, icon, label]) => {
-                  const isSelected = activeToolkitSubTab === subId;
-                  return (
-                    <button
-                      key={subId}
-                      type="button"
-                      onClick={() => setActiveToolkitSubTab(subId)}
-                      style={{
-                        padding: '8px 14px',
-                        borderRadius: '12px',
-                        border: isSelected ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
-                        backgroundColor: isSelected ? theme.palette.surface : 'transparent',
-                        color: isSelected ? theme.palette.primary : theme.palette.textSecondary,
-                        fontWeight: 700,
-                        fontSize: '0.88rem',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {icon} {label}
-                    </button>
-                  );
-                })}
+                ).map(([subId, icon, label, isSelected]) => (
+                  <button
+                    key={subId}
+                    type="button"
+                    onClick={() => setActiveToolkitSubTab(subId)}
+                    style={{
+                      padding: '8px 14px',
+                      borderRadius: '12px',
+                      border: isSelected ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
+                      backgroundColor: isSelected ? theme.palette.surface : 'transparent',
+                      color: isSelected ? theme.palette.primary : theme.palette.textSecondary,
+                      fontWeight: 700,
+                      fontSize: '0.88rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {icon} {label}
+                  </button>
+                ))}
               </div>
+
+              {/* Secondary switcher shown only when user selects "Bài tập Theo Ngày" */}
+              {['mp-sheet', 'anti-procrastination', 'downward-arrow', 'abc-please', 'cbti-sleep'].includes(activeToolkitSubTab) && (
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px', padding: '8px 12px', borderRadius: '12px', backgroundColor: theme.palette.surface, border: `1px solid ${theme.palette.border}` }}>
+                  {(
+                    [
+                      ['mp-sheet', '☀️', lang === 'vi' ? 'Dự đoán Niềm vui' : 'Pleasure Predicting'],
+                      ['anti-procrastination', '⏱️', lang === 'vi' ? 'Vượt Trì hoãn 5 Phút' : '5-Min Start'],
+                      ['downward-arrow', '🏹', lang === 'vi' ? 'Tháo gỡ Niềm tin' : 'Core Beliefs'],
+                      ['abc-please', '🌿', lang === 'vi' ? 'Chăm sóc Thân - Tâm' : 'Daily Resilience'],
+                      ['cbti-sleep', '🌙', lang === 'vi' ? 'Nhật ký Giấc ngủ' : 'Sleep Diary'],
+                    ] as const
+                  ).map(([subId, icon, label]) => {
+                    const isSelected = activeToolkitSubTab === subId;
+                    return (
+                      <button
+                        key={subId}
+                        type="button"
+                        onClick={() => setActiveToolkitSubTab(subId)}
+                        style={{
+                          padding: '6px 11px',
+                          borderRadius: '10px',
+                          border: isSelected ? `1px solid ${theme.palette.primary}` : `1px solid transparent`,
+                          backgroundColor: isSelected ? activeContainerBg : 'transparent',
+                          color: isSelected ? theme.palette.textPrimary : theme.palette.textSecondary,
+                          fontWeight: isSelected ? 700 : 600,
+                          fontSize: '0.82rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {icon} {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
               {/* DEFAULT VIEW: SEQUENTIAL 1-STEP-AT-A-TIME PATHWAY BY CONDITION (RLLA, TC, RLLC) */}
               {activeToolkitSubTab === 'pathway-4-step' && (() => {
@@ -7270,11 +7279,11 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               {/* Direct 1-Click Banner to the Full 68-Protocol Clinical Master Plan & 6-Section Safety Plan */}
               <div
                 style={{
-                  padding: '12px 16px',
-                  borderRadius: '14px',
+                  padding: '10px 14px',
+                  borderRadius: '12px',
                   backgroundColor: theme.palette.surface,
-                  border: `2px solid ${theme.palette.primary}`,
-                  marginBottom: '14px',
+                  border: `1px solid ${theme.palette.border}`,
+                  marginBottom: '12px',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
@@ -7282,33 +7291,26 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   gap: '10px',
                 }}
               >
-                <div style={{ fontSize: '0.86rem', lineHeight: 1.5 }}>
-                  <strong>
-                    {lang === 'vi'
-                      ? '🛡️ Đã tích hợp đầy đủ CLINICAL_PROTOCOL_MASTER_PLAN (68 Phác đồ • 7 Liệu pháp: CBT, TEAM-CBT, DBT 4 nhóm, IPSRT, MBCT 8 bài, 10 bài Giáo dục Tâm lý & FFT Gia đình):'
-                      : '🛡️ Full 68-Protocol Clinical Master Plan (CBT, TEAM-CBT, DBT, IPSRT, MBCT, Psychoeducation & FFT):'}
-                  </strong>
-                  <div style={{ color: theme.palette.textSecondary }}>
-                    {lang === 'vi'
-                      ? 'Bao gồm Kế hoạch An toàn 6 mục, Danh bạ Cấp cứu 115 ngoại tuyến, Hỗ trợ Thuốc tách biệt, Phân quyền Người thân, Thang WHO-5 & Kiểm duyệt ẩn thông tin Báo cáo.'
-                      : 'Includes 6-Section Personal Safety Plan, Offline Emergency Directory, Medication Boundary, Caregiver Consent, WHO-5, and Report Redaction.'}
-                  </div>
-                </div>
+                <span style={{ fontSize: '0.84rem', color: theme.palette.textSecondary }}>
+                  {lang === 'vi'
+                    ? '🛡️ Cần xem kế hoạch an toàn cá nhân hoặc thư viện hướng dẫn?'
+                    : '🛡️ Need your personal safety plan or guided exercise library?'}
+                </span>
                 <button
                   type="button"
                   onClick={() => setActiveTab('clinical-master-plan')}
                   style={{
-                    padding: '9px 15px',
-                    borderRadius: '11px',
-                    border: 'none',
-                    backgroundColor: theme.palette.primary,
-                    color: '#ffffff',
+                    padding: '7px 13px',
+                    borderRadius: '10px',
+                    border: `1px solid ${theme.palette.primary}`,
+                    backgroundColor: activeContainerBg,
+                    color: theme.palette.textPrimary,
                     fontWeight: 700,
-                    fontSize: '0.85rem',
+                    fontSize: '0.82rem',
                     cursor: 'pointer',
                   }}
                 >
-                  {lang === 'vi' ? '🛡️ Mở 68 Phác đồ Chuẩn & Kế hoạch An toàn →' : '🛡️ Open 68 Protocols & Safety Plan →'}
+                  {lang === 'vi' ? '🛡️ Kế hoạch An toàn & Thư viện →' : '🛡️ Safety Plan & Library →'}
                 </button>
               </div>
 

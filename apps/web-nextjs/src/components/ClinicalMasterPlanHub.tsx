@@ -373,8 +373,8 @@ export function ClinicalMasterPlanHub({
             </div>
             <div style={{ fontSize: '0.83rem', marginTop: '4px', opacity: 0.92 }}>
               {lang === 'vi'
-                ? 'Nguyên tắc cốt lõi (§0.2 & §1.2): An toàn luôn ưu tiên trước bài tập • Sàng lọc không phải là chẩn đoán • Không tự động kết luận "nguy cơ thấp" • Không bao giờ tự ý thay đổi thuốc.'
-                : 'Governing Principles (§0.2 & §1.2): Safety before engagement • Screening is not diagnosis • No automatic "low risk" claims • No medication changes.'}
+                ? 'Nguyên tắc bảo vệ: An toàn luôn ưu tiên trước bài tập • Công cụ hỗ trợ không thay thế chẩn đoán bác sĩ • Không tự ý thay đổi thuốc.'
+                : 'Core Safeguards: Safety before engagement • Tools do not replace medical diagnosis • Never change medication without your doctor.'}
             </div>
           </div>
           <button
@@ -400,12 +400,12 @@ export function ClinicalMasterPlanHub({
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
         {(
           [
-            ['three-tier-journey', '🎯', lang === 'vi' ? 'Lộ trình 3 Tầng (Onboarding 4 Bước & 4 Chặng)' : '3-Tier Journey (4-Step Onboarding & 4 Stages)'],
-            ['protocols-68', '🧭', lang === 'vi' ? 'Thư viện 68 Phác đồ (7 Liệu pháp)' : '68 Clinical Protocols (7 Models)'],
-            ['safety-plan-directory', '🛡️', lang === 'vi' ? 'Kế hoạch An toàn 6 Mục & Danh bạ 115' : '6-Step Safety Plan & Emergency Directory'],
-            ['meds-and-bipolar', '💊', lang === 'vi' ? 'Hỗ trợ Thuốc & Đa tín hiệu Lưỡng cực' : 'Medication Boundary & Multi-Signal Bipolar'],
-            ['fft-caregiver', '🤝', lang === 'vi' ? 'Gia đình (FFT) & Phân quyền Người thân' : 'Family (FFT) & Caregiver Consent'],
-            ['who5-and-redaction', '📋', lang === 'vi' ? 'Thang WHO-5 & Kiểm duyệt Báo cáo' : 'WHO-5 & Report Redaction'],
+            ['three-tier-journey', '🎯', lang === 'vi' ? 'Bắt đầu từng bước' : 'Getting Started'],
+            ['protocols-68', '🧭', lang === 'vi' ? 'Thư viện Bài tập' : 'Exercise Library'],
+            ['safety-plan-directory', '🛡️', lang === 'vi' ? 'Kế hoạch An toàn & 115' : 'Safety Plan & Urgent Help'],
+            ['meds-and-bipolar', '💊', lang === 'vi' ? 'Theo dõi Thuốc & Dấu hiệu' : 'Medication & Early Signs'],
+            ['fft-caregiver', '🤝', lang === 'vi' ? 'Chia sẻ với Người thân' : 'Family & Support'],
+            ['who5-and-redaction', '📋', lang === 'vi' ? 'Sức khỏe & Tóm tắt Bác sĩ' : 'Well-being & Doctor Summary'],
           ] as const
         ).map(([id, icon, label]) => {
           const active = subTab === id;
