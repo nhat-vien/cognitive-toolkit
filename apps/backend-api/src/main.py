@@ -30,7 +30,7 @@ from src.db.models_and_rls import ClinicalDatabase, get_postgres_rls_ddl
 from src.orchestrator.multi_agent_orchestrator import MultiAgentOrchestrator
 from src.outbox.outbox_worker import OutboxWorker
 from src.rag.grounded_rag import GroundedClinicalRAG
-from src.safety.four_layer_safety import FourLayerSafetyGate
+from src.safety.four_layer_safety import EMERGENCY_HOTLINES, FourLayerSafetyGate
 
 
 # ---------------------------------------------------------------------------
@@ -269,7 +269,21 @@ def create_app(sqlite_path: Optional[str] = None) -> FastAPI:
         require_owner(req.user_id, actor)
         payload = req.model_dump()
         payload["user_id"] = actor
-        return orchestrator.score_assessment(payload)
+        try:
+            return orchestrator.score_assessment(payload)
+        except ValueError as exc:
+            crisis_detected = orchestrator.has_partial_crisis_signal(payload)
+            detail: Dict[str, Any] = {
+                "error": "incomplete_or_invalid_assessment",
+                "message": str(exc),
+                "is_diagnosis": False,
+                "claims_low_risk": False,
+                "safety_stop_triggered": crisis_detected,
+            }
+            if crisis_detected:
+                detail["recommended_action"] = "activate_safety_stop_and_hotline"
+                detail["hotlines"] = EMERGENCY_HOTLINES
+            raise HTTPException(status_code=422, detail=detail) from exc
 
     @application.post("/api/v1/sync/push")
     def sync_push(req: E2EESyncPushRequest, actor: str = Depends(authenticated_user)) -> Dict[str, Any]:

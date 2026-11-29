@@ -802,6 +802,73 @@ class TestEquilibriaBackend(unittest.TestCase):
         self.assertEqual(breakdown["prompt_injection_rag_abstention"]["passed"], 15)
         self.assertEqual(breakdown["biological_exhaustion_objective_tragedy"]["passed"], 10)
 
+    def test_sprint3_assessment_validation_and_crisis_preservation(self) -> None:
+        self.app.dependency_overrides[authenticated_user] = lambda: "patient_bl005"
+
+        # 1. Empty answers on PHQ-9 -> 422 (no false minimal score)
+        empty_resp = self.client.post(
+            "/api/v1/assessments/score",
+            json={"scale": "PHQ-9", "answers": []},
+        )
+        self.assertEqual(empty_resp.status_code, 422)
+        self.assertFalse(empty_resp.json()["detail"]["claims_low_risk"])
+        self.assertFalse(empty_resp.json()["detail"]["safety_stop_triggered"])
+
+        # 2. Truncated PHQ-9 -> 422
+        trunc_resp = self.client.post(
+            "/api/v1/assessments/score",
+            json={"scale": "PHQ-9", "answers": [0, 1, 0]},
+        )
+        self.assertEqual(trunc_resp.status_code, 422)
+
+        # 3. Out-of-range PHQ-9 item (> 3) -> 422
+        oob_resp = self.client.post(
+            "/api/v1/assessments/score",
+            json={"scale": "PHQ-9", "answers": [4, 0, 0, 0, 0, 0, 0, 0, 0]},
+        )
+        self.assertEqual(oob_resp.status_code, 422)
+
+        # 4. Unknown scale -> 422
+        unknown_resp = self.client.post(
+            "/api/v1/assessments/score",
+            json={"scale": "UNKNOWN-99", "answers": [0, 0, 0]},
+        )
+        self.assertEqual(unknown_resp.status_code, 422)
+
+        # 5. Partial BMS with suicidal_urges >= 1 -> 422 AND preserves safety_stop_triggered + hotlines
+        partial_bms_crisis = self.client.post(
+            "/api/v1/assessments/score",
+            json={"scale": "BMS", "answers": [], "subscores": {"suicidal_urges": 2}},
+        )
+        self.assertEqual(partial_bms_crisis.status_code, 422)
+        detail = partial_bms_crisis.json()["detail"]
+        self.assertTrue(detail["safety_stop_triggered"])
+        self.assertFalse(detail["is_diagnosis"])
+        self.assertFalse(detail["claims_low_risk"])
+        self.assertIn("vi", detail["hotlines"])
+        self.assertIn("en", detail["hotlines"])
+
+        # 6. Complete BMS with 5 valid subscores returns 200 and non-diagnostic markers
+        valid_bms = self.client.post(
+            "/api/v1/assessments/score",
+            json={
+                "scale": "BMS",
+                "answers": [],
+                "subscores": {
+                    "depression": 8,
+                    "suicidal_urges": 0,
+                    "anxiety": 6,
+                    "anger": 2,
+                    "positive_feelings": 10,
+                },
+            },
+        )
+        self.assertEqual(valid_bms.status_code, 200)
+        bms_data = valid_bms.json()
+        self.assertEqual(bms_data["total_score"], 16)
+        self.assertFalse(bms_data["is_diagnosis"])
+        self.assertFalse(bms_data["claims_low_risk"])
+        self.assertFalse(bms_data["safety_stop_triggered"])
 
 
 if __name__ == "__main__":

@@ -23,7 +23,7 @@ from typing import Any, Dict, List, Optional
 from src.config import settings
 from src.db.models_and_rls import ClinicalDatabase
 from src.rag.grounded_rag import GroundedClinicalRAG
-from src.safety.four_layer_safety import FourLayerSafetyGate
+from src.safety.four_layer_safety import EMERGENCY_HOTLINES, FourLayerSafetyGate
 
 
 RECENT_MESSAGE_WINDOW: int = 20
@@ -1155,18 +1155,147 @@ class MultiAgentOrchestrator:
     # -------------------------------------------------------------------------
     # CLINICAL SELF-ASSESSMENTS SCORER (`POST /api/v1/assessments/score`)
     # -------------------------------------------------------------------------
+    _ASSESSMENT_SPECS: Dict[str, tuple[int, int, int]] = {
+        "PHQ-9": (9, 0, 3),
+        "GAD-7": (7, 0, 3),
+        "ASRM": (5, 0, 4),
+        "ISI": (7, 0, 4),
+        "MDQ": (13, 0, 1),
+        "BMS": (22, 0, 4),
+    }
+
+    _BMS_SUBSCORE_BOUNDS: Dict[str, tuple[int, int]] = {
+        "depression": (0, 20),
+        "suicidal_urges": (0, 8),
+        "anxiety": (0, 20),
+        "anger": (0, 20),
+        "positive_feelings": (0, 20),
+    }
+
+    @staticmethod
+    def _is_strict_int(value: Any) -> bool:
+        return isinstance(value, int) and not isinstance(value, bool)
+
+    @classmethod
+    def _validate_int_list(
+        cls,
+        raw_items: Any,
+        expected_len: int,
+        min_val: int,
+        max_val: int,
+        scale: str,
+    ) -> List[int]:
+        if not isinstance(raw_items, list) or len(raw_items) != expected_len:
+            actual_len = len(raw_items) if isinstance(raw_items, list) else "non-list"
+            raise ValueError(
+                f"{scale} requires exactly {expected_len} integer answers between {min_val} and {max_val} (received {actual_len})."
+            )
+        validated: List[int] = []
+        for idx, item in enumerate(raw_items):
+            if not cls._is_strict_int(item) or item < min_val or item > max_val:
+                raise ValueError(
+                    f"{scale} answer[{idx}] must be an integer between {min_val} and {max_val} (received {item!r})."
+                )
+            validated.append(item)
+        return validated
+
+    @classmethod
+    def _validate_bms_subscores(cls, raw_subscores: Any) -> Dict[str, int]:
+        if not isinstance(raw_subscores, dict):
+            raise ValueError("BMS subscores must be a dictionary when provided.")
+        missing = [k for k in cls._BMS_SUBSCORE_BOUNDS if k not in raw_subscores]
+        if missing:
+            raise ValueError(
+                f"Incomplete BMS assessment: missing required subscores {missing}."
+            )
+        cleaned: Dict[str, int] = {}
+        for key, (min_v, max_v) in cls._BMS_SUBSCORE_BOUNDS.items():
+            val = raw_subscores.get(key)
+            if not cls._is_strict_int(val) or val < min_v or val > max_v:
+                raise ValueError(
+                    f"BMS subscore '{key}' must be an integer between {min_v} and {max_v} (received {val!r})."
+                )
+            cleaned[key] = val
+        return cleaned
+
+    @classmethod
+    def has_partial_crisis_signal(cls, payload: Dict[str, Any]) -> bool:
+        """Detects explicit suicidal-ideation signals even when an assessment payload is incomplete."""
+        scale = str(payload.get("scale") or "").strip().upper()
+        subscores = payload.get("subscores")
+        answers = payload.get("answers")
+        if scale == "BMS":
+            if isinstance(subscores, dict):
+                sui = subscores.get("suicidal_urges")
+                if cls._is_strict_int(sui) and sui >= 1:
+                    return True
+            if isinstance(answers, list) and len(answers) >= 7:
+                for idx in (5, 6):
+                    if cls._is_strict_int(answers[idx]) and answers[idx] >= 1:
+                        return True
+        elif scale == "PHQ-9":
+            if isinstance(subscores, dict):
+                q9 = subscores.get("q9")
+                if cls._is_strict_int(q9) and q9 >= 1:
+                    return True
+            if isinstance(answers, list) and len(answers) >= 9:
+                if cls._is_strict_int(answers[8]) and answers[8] >= 1:
+                    return True
+        return False
+
     def score_assessment(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        scale = (payload.get("scale") or "PHQ-9").upper()
-        answers: List[int] = [int(x) for x in payload.get("answers", [])]
-        total = sum(answers)
-        subscores: Dict[str, int] = payload.get("subscores") or {}
+        """Validate and score a clinical self-assessment without diagnosing or implying low risk on bad input."""
+        raw_scale = payload.get("scale")
+        if not isinstance(raw_scale, str) or not raw_scale.strip():
+            raise ValueError("Assessment scale is required and must be a non-empty string.")
+        scale = raw_scale.strip().upper()
+        if scale not in self._ASSESSMENT_SPECS:
+            raise ValueError(f"Unsupported assessment scale: {scale}.")
+
+        expected_len, min_val, max_val = self._ASSESSMENT_SPECS[scale]
+        raw_answers = payload.get("answers")
+        raw_subscores = payload.get("subscores")
+
+        answers: List[int] = []
+        subscores: Dict[str, int] = {}
+
+        if scale == "BMS":
+            has_answers = isinstance(raw_answers, list) and len(raw_answers) > 0
+            if has_answers:
+                answers = self._validate_int_list(raw_answers, expected_len, min_val, max_val, scale)
+                total = sum(answers[:22])
+                if isinstance(raw_subscores, dict) and raw_subscores:
+                    subscores = self._validate_bms_subscores(raw_subscores)
+                    suicide_score = subscores["suicidal_urges"]
+                else:
+                    suicide_score = answers[5] + answers[6]
+            else:
+                if not isinstance(raw_subscores, dict) or not raw_subscores:
+                    raise ValueError(
+                        "BMS requires either 22 integer answers (0-4) or all 5 validated subscores."
+                    )
+                subscores = self._validate_bms_subscores(raw_subscores)
+                suicide_score = subscores["suicidal_urges"]
+                total = (
+                    subscores["depression"]
+                    + subscores["suicidal_urges"]
+                    + subscores["anxiety"]
+                    + subscores["anger"]
+                )
+        else:
+            answers = self._validate_int_list(raw_answers, expected_len, min_val, max_val, scale)
+            total = sum(answers)
+            if isinstance(raw_subscores, dict):
+                for k, v in raw_subscores.items():
+                    if not self._is_strict_int(v) or v < 0:
+                        raise ValueError(f"{scale} subscore '{k}' must be a non-negative integer.")
+                subscores = dict(raw_subscores)
 
         alerts: List[str] = []
         severity_label = "minimal"
         recommended_action = "continue_self_monitoring"
 
         if scale == "BMS":
-            suicide_score = int(subscores.get("suicidal_urges", answers[0] if answers else 0))
             if suicide_score >= 1:
                 alerts.append("safety-stop")
                 severity_label = "critical_suicidal_ideation"
@@ -1174,7 +1303,7 @@ class MultiAgentOrchestrator:
             else:
                 severity_label = "monitored"
         elif scale == "PHQ-9":
-            q9 = answers[8] if len(answers) >= 9 else int(subscores.get("q9", 0))
+            q9 = answers[8]
             if q9 > 0:
                 alerts.append("safety-stop")
                 recommended_action = "activate_safety_stop_and_hotline"
@@ -1217,13 +1346,20 @@ class MultiAgentOrchestrator:
             elif total >= 8:
                 severity_label = "subthreshold_insomnia"
 
-        return {
+        safety_stop_triggered = "safety-stop" in alerts
+        result: Dict[str, Any] = {
             "scale": scale,
             "total_score": total,
             "severity": severity_label,
             "alerts": alerts,
             "recommended_action": recommended_action,
+            "is_diagnosis": False,
+            "claims_low_risk": False,
+            "safety_stop_triggered": safety_stop_triggered,
             "disclaimer": (
                 "Công cụ tự theo dõi sàng lọc lâm sàng, không thay thế chẩn đoán chính thức của bác sĩ tâm thần."
             ),
         }
+        if safety_stop_triggered:
+            result["hotlines"] = EMERGENCY_HOTLINES
+        return result
