@@ -183,25 +183,56 @@ export class V2ClinicalDataRepository {
   private sharingGrantsById = new Map<string, V2SharingGrantRecord>();
   private consentEventsByUser = new Map<string, V2ConsentEventRecord[]>();
   private auditEvents: V2AuditEventRecord[] = [];
-  private idempotencyRegistry = new Map<string, unknown>();
+  private idempotencyRegistry = new Map<string, { fingerprint: string; record: unknown }>();
   private offlineQueue: V2OfflineQueueOperation[] = [];
 
+  private computeFingerprint(payload: Record<string, unknown>): string {
+    const keys = Object.keys(payload).sort();
+    const normalized: Record<string, unknown> = {};
+    for (const k of keys) {
+      normalized[k] = payload[k];
+    }
+    return JSON.stringify(normalized);
+  }
+
   // ---------------------------------------------------------------------------
-  // DATA-01 & DATA-02: Idempotent Check-in Persistence
+  // DATA-01 & DATA-02: Idempotent Check-in Persistence (with Payload Fingerprint Guard)
   // ---------------------------------------------------------------------------
   public saveCheckIn(
     input: Omit<V2CheckInRecord, 'createdAt' | 'provenance'> & { createdAt?: string },
-  ): { status: 'created' | 'idempotent_replay'; httpStatus: 201 | 200; record: V2CheckInRecord } {
+  ): {
+    status: 'created' | 'idempotent_replay' | 'conflict';
+    httpStatus: 201 | 200 | 409;
+    conflictCode?: 'idempotency_payload_mismatch';
+    record: V2CheckInRecord;
+  } {
     const idemKey = `checkin:${input.userId}:${input.idempotencyKey}`;
-    const existing = this.idempotencyRegistry.get(idemKey) as V2CheckInRecord | undefined;
+    const fingerprint = this.computeFingerprint({
+      moodPolarity: input.moodPolarity ?? null,
+      energyLevel: input.energyLevel ?? null,
+      distressIntensity: input.distressIntensity ?? null,
+      sleepHours: input.sleepHours ?? null,
+      note: input.note ?? null,
+    });
+    const existing = this.idempotencyRegistry.get(idemKey) as
+      | { fingerprint: string; record: V2CheckInRecord }
+      | undefined;
     if (existing) {
-      return { status: 'idempotent_replay', httpStatus: 200, record: existing };
+      if (existing.fingerprint !== fingerprint) {
+        return {
+          status: 'conflict',
+          httpStatus: 409,
+          conflictCode: 'idempotency_payload_mismatch',
+          record: existing.record,
+        };
+      }
+      return { status: 'idempotent_replay', httpStatus: 200, record: existing.record };
     }
 
     const list = this.checkinsByUser.get(input.userId) ?? [];
     const byId = list.find((c) => c.id === input.id);
     if (byId) {
-      this.idempotencyRegistry.set(idemKey, byId);
+      this.idempotencyRegistry.set(idemKey, { fingerprint, record: byId });
       return { status: 'idempotent_replay', httpStatus: 200, record: byId };
     }
 
@@ -220,7 +251,7 @@ export class V2ClinicalDataRepository {
 
     list.unshift(record);
     this.checkinsByUser.set(input.userId, list);
-    this.idempotencyRegistry.set(idemKey, record);
+    this.idempotencyRegistry.set(idemKey, { fingerprint, record });
     this.recordAudit(input.userId, 'user', 'checkin_saved', 'checkin', record.id);
 
     return { status: 'created', httpStatus: 201, record };
@@ -231,7 +262,7 @@ export class V2ClinicalDataRepository {
   }
 
   // ---------------------------------------------------------------------------
-  // DATA-01 & DATA-02: Idempotent Plan Items CRUD
+  // DATA-01 & DATA-02: Idempotent Plan Items CRUD (with Payload Fingerprint Guard)
   // ---------------------------------------------------------------------------
   public upsertPlanItem(
     input: Omit<V2PlanItemRecord, 'revision' | 'updatedAt'> & {
@@ -241,12 +272,30 @@ export class V2ClinicalDataRepository {
   ): {
     status: 'created' | 'updated' | 'idempotent_replay' | 'conflict';
     httpStatus: 201 | 200 | 409;
+    conflictCode?: 'idempotency_payload_mismatch' | 'revision_conflict';
     record: V2PlanItemRecord;
   } {
     const idemKey = `plan_item:${input.userId}:${input.idempotencyKey}`;
-    const replay = this.idempotencyRegistry.get(idemKey) as V2PlanItemRecord | undefined;
+    const fingerprint = this.computeFingerprint({
+      id: input.id,
+      practiceId: input.practiceId,
+      schedule: input.schedule,
+      status: input.status,
+      expectedRevision: input.expectedRevision ?? null,
+    });
+    const replay = this.idempotencyRegistry.get(idemKey) as
+      | { fingerprint: string; record: V2PlanItemRecord }
+      | undefined;
     if (replay) {
-      return { status: 'idempotent_replay', httpStatus: 200, record: replay };
+      if (replay.fingerprint !== fingerprint) {
+        return {
+          status: 'conflict',
+          httpStatus: 409,
+          conflictCode: 'idempotency_payload_mismatch',
+          record: replay.record,
+        };
+      }
+      return { status: 'idempotent_replay', httpStatus: 200, record: replay.record };
     }
 
     const list = this.planItemsByUser.get(input.userId) ?? [];
@@ -259,7 +308,7 @@ export class V2ClinicalDataRepository {
         typeof input.expectedRevision === 'number' &&
         input.expectedRevision !== current.revision
       ) {
-        return { status: 'conflict', httpStatus: 409, record: current };
+        return { status: 'conflict', httpStatus: 409, conflictCode: 'revision_conflict', record: current };
       }
       const updated: V2PlanItemRecord = {
         id: current.id,
@@ -273,7 +322,7 @@ export class V2ClinicalDataRepository {
       };
       list[existingIdx] = updated;
       this.planItemsByUser.set(input.userId, list);
-      this.idempotencyRegistry.set(idemKey, updated);
+      this.idempotencyRegistry.set(idemKey, { fingerprint, record: updated });
       return { status: 'updated', httpStatus: 200, record: updated };
     }
 
@@ -289,7 +338,7 @@ export class V2ClinicalDataRepository {
     };
     list.push(created);
     this.planItemsByUser.set(input.userId, list);
-    this.idempotencyRegistry.set(idemKey, created);
+    this.idempotencyRegistry.set(idemKey, { fingerprint, record: created });
     return { status: 'created', httpStatus: 201, record: created };
   }
 
@@ -298,21 +347,38 @@ export class V2ClinicalDataRepository {
   }
 
   // ---------------------------------------------------------------------------
-  // DATA-01 & DATA-02: Idempotent Practice Session Persistence
+  // DATA-01 & DATA-02: Idempotent Practice Session Persistence (with Fingerprint Guard)
   // ---------------------------------------------------------------------------
   public savePracticeSession(
     userId: string,
     session: UnifiedPracticeSessionRecord,
     idempotencyKey: string,
   ): {
-    status: 'saved' | 'idempotent_replay';
-    httpStatus: 200 | 201;
+    status: 'saved' | 'idempotent_replay' | 'conflict';
+    httpStatus: 200 | 201 | 409;
+    conflictCode?: 'idempotency_payload_mismatch';
     record: UnifiedPracticeSessionRecord;
   } {
     const idemKey = `session:${userId}:${idempotencyKey}`;
-    const replay = this.idempotencyRegistry.get(idemKey) as UnifiedPracticeSessionRecord | undefined;
+    const fingerprint = this.computeFingerprint({
+      sessionId: session.sessionId,
+      itemId: session.itemId,
+      status: session.status,
+      checkpointsCount: session.checkpoints.length,
+    });
+    const replay = this.idempotencyRegistry.get(idemKey) as
+      | { fingerprint: string; record: UnifiedPracticeSessionRecord }
+      | undefined;
     if (replay) {
-      return { status: 'idempotent_replay', httpStatus: 200, record: replay };
+      if (replay.fingerprint !== fingerprint) {
+        return {
+          status: 'conflict',
+          httpStatus: 409,
+          conflictCode: 'idempotency_payload_mismatch',
+          record: replay.record,
+        };
+      }
+      return { status: 'idempotent_replay', httpStatus: 200, record: replay.record };
     }
 
     const list = this.sessionsByUser.get(userId) ?? [];
@@ -326,13 +392,13 @@ export class V2ClinicalDataRepository {
       };
       list[idx] = merged;
       this.sessionsByUser.set(userId, list);
-      this.idempotencyRegistry.set(idemKey, merged);
+      this.idempotencyRegistry.set(idemKey, { fingerprint, record: merged });
       return { status: 'saved', httpStatus: 200, record: merged };
     }
 
     list.unshift(session);
     this.sessionsByUser.set(userId, list);
-    this.idempotencyRegistry.set(idemKey, session);
+    this.idempotencyRegistry.set(idemKey, { fingerprint, record: session });
     return { status: 'saved', httpStatus: 201, record: session };
   }
 
@@ -358,12 +424,30 @@ export class V2ClinicalDataRepository {
     updatedAt?: string;
   }): SafetyPlanUpsertResult {
     const idemKey = `safety_plan:${input.userId}:${input.idempotencyKey}`;
-    const replay = this.idempotencyRegistry.get(idemKey) as V2VersionedSafetyPlanRecord | undefined;
+    const fingerprint = this.computeFingerprint({
+      id: input.id,
+      expectedRevision: input.expectedRevision,
+      section1WarningSigns: input.section1WarningSigns,
+      explicitContactStorageConsent: input.explicitContactStorageConsent,
+    });
+    const replay = this.idempotencyRegistry.get(idemKey) as
+      | { fingerprint: string; record: V2VersionedSafetyPlanRecord }
+      | undefined;
     if (replay) {
+      if (replay.fingerprint !== fingerprint) {
+        return {
+          status: 'conflict_detected',
+          httpStatus: 409,
+          record: replay.record,
+          errors: [
+            'idempotency_payload_mismatch: Idempotency key reused with a different Safety Plan payload.',
+          ],
+        };
+      }
       return {
         status: 'idempotent_replay',
         httpStatus: 200,
-        record: replay,
+        record: replay.record,
         errors: [],
       };
     }
@@ -423,7 +507,7 @@ export class V2ClinicalDataRepository {
     };
 
     this.safetyPlanByUser.set(input.userId, nextRecord);
-    this.idempotencyRegistry.set(idemKey, nextRecord);
+    this.idempotencyRegistry.set(idemKey, { fingerprint, record: nextRecord });
 
     if (input.explicitContactStorageConsent) {
       this.recordConsentEvent(

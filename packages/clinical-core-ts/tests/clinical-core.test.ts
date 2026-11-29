@@ -1703,6 +1703,30 @@ describe('13. V2 Data Architecture, Idempotent Sync, SafetyPlan Conflict Detecti
     });
     assert.equal(p1Replay.status, 'idempotent_replay');
     assert.equal(repo.getPlanItems('user-v2-01').length, 1);
+
+    // Reusing an idempotencyKey with a mismatched payload must return 409 conflict
+    const c1Mismatch = repo.saveCheckIn({
+      id: 'chk-1-mismatch',
+      userId: 'user-v2-01',
+      idempotencyKey: 'idem-chk-001',
+      moodPolarity: -4,
+      distressIntensity: 9,
+    });
+    assert.equal(c1Mismatch.status, 'conflict');
+    assert.equal(c1Mismatch.httpStatus, 409);
+    assert.equal(c1Mismatch.conflictCode, 'idempotency_payload_mismatch');
+
+    const p1Mismatch = repo.upsertPlanItem({
+      id: 'plan-1',
+      userId: 'user-v2-01',
+      idempotencyKey: 'idem-plan-001',
+      practiceId: 'prac-tool-02-different',
+      schedule: 'daily-21:00',
+      status: 'planned',
+    });
+    assert.equal(p1Mismatch.status, 'conflict');
+    assert.equal(p1Mismatch.httpStatus, 409);
+    assert.equal(p1Mismatch.conflictCode, 'idempotency_payload_mismatch');
   });
 
   it('enforces DATA-03 SafetyPlan revision conflict detection (concurrent edits return 409 conflict without silent overwrite) and SAFE-06 contact consent', () => {
