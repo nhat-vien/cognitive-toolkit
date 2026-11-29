@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import type { UserAccountSession } from '../clinical/auth-account.ts';
 import { verifyServerSessionTokenAsync } from '../clinical/auth-account.ts';
 import { getSupabaseConfig } from './supabase-edge.ts';
+import { getOrCreateCorrelationId, logV2ApiEvent } from './v2-api-contracts.ts';
 import type {
   SafetyPlanUpsertResult,
   V2CheckInRecord,
@@ -81,18 +82,39 @@ export async function authenticateV2Request(request: Request): Promise<
       userId: string;
       session: UserAccountSession;
       useDurable: boolean;
+      correlationId: string;
     }
   | {
       ok: false;
+      correlationId: string;
       response: Response;
     }
 > {
+  const startedAt = Date.now();
+  const correlationId = getOrCreateCorrelationId(request);
+  const routePath = (() => {
+    try {
+      return new URL(request.url).pathname;
+    } catch {
+      return '/api/v2';
+    }
+  })();
+
   if (isProductionWithoutDurableSupabase()) {
+    logV2ApiEvent({
+      correlationId,
+      route: routePath,
+      method: request.method,
+      status: 503,
+      durationMs: Date.now() - startedAt,
+      outcome: 'durable_supabase_not_configured',
+    });
     return {
       ok: false,
+      correlationId,
       response: Response.json(
-        { status: 'service_unavailable', errorCode: 'durable_supabase_not_configured' },
-        { status: 503, headers: { 'Cache-Control': 'no-store' } },
+        { status: 'service_unavailable', errorCode: 'durable_supabase_not_configured', correlationId },
+        { status: 503, headers: { 'Cache-Control': 'no-store', 'X-Correlation-ID': correlationId } },
       ),
     };
   }
@@ -106,11 +128,24 @@ export async function authenticateV2Request(request: Request): Promise<
       : verified.errorCode === 'guest_or_demo_not_authenticated'
         ? 403
         : 401;
+    logV2ApiEvent({
+      correlationId,
+      route: routePath,
+      method: request.method,
+      status,
+      durationMs: Date.now() - startedAt,
+      outcome: verified.errorCode ?? 'unauthorized',
+    });
     return {
       ok: false,
+      correlationId,
       response: Response.json(
-        { status: verified.providerUnavailable ? 'service_unavailable' : 'unauthorized', errorCode: verified.errorCode },
-        { status, headers: { 'Cache-Control': 'no-store' } },
+        {
+          status: verified.providerUnavailable ? 'service_unavailable' : 'unauthorized',
+          errorCode: verified.errorCode,
+          correlationId,
+        },
+        { status, headers: { 'Cache-Control': 'no-store', 'X-Correlation-ID': correlationId } },
       ),
     };
   }
@@ -120,6 +155,7 @@ export async function authenticateV2Request(request: Request): Promise<
     userId: verified.userId,
     session: verified.session,
     useDurable: shouldUseDurableSupabaseRepo(verified.session),
+    correlationId,
   };
 }
 

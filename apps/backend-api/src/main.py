@@ -16,14 +16,22 @@ from __future__ import annotations
 
 import os
 import json
+import logging
+import re
+import time
+import uuid
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException, Query, Depends, Header
+from fastapi import FastAPI, HTTPException, Query, Depends, Header, Request as FastAPIRequest
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+
+_SAFE_CORRELATION_ID_RE = re.compile(r"^[A-Za-z0-9._-]{8,64}$")
+_API_LOGGER = logging.getLogger("haven.api")
 
 from src.config import RAG_SCORE_THRESHOLD, settings
 from src.db.models_and_rls import ClinicalDatabase, get_postgres_rls_ddl
@@ -200,12 +208,59 @@ def create_app(sqlite_path: Optional[str] = None) -> FastAPI:
     application.state.orchestrator = orchestrator
     application.state.outbox_worker = outbox_worker
 
+    @application.middleware("http")
+    async def attach_correlation_id_and_log(request: FastAPIRequest, call_next: Any) -> Any:
+        incoming_cid = (request.headers.get("x-correlation-id") or "").strip()
+        correlation_id = incoming_cid if _SAFE_CORRELATION_ID_RE.match(incoming_cid) else str(uuid.uuid4())
+        t0 = time.perf_counter()
+        response = await call_next(request)
+        duration_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        response.headers["X-Correlation-ID"] = correlation_id
+        _API_LOGGER.info(
+            json.dumps(
+                {
+                    "event": "http_request",
+                    "correlation_id": correlation_id,
+                    "method": request.method,
+                    "path": request.url.path,
+                    "status": response.status_code,
+                    "duration_ms": duration_ms,
+                }
+            )
+        )
+        return response
+
     @application.get("/api/v1/health")
     def get_health() -> Dict[str, Any]:
         return {
             "status": "ok",
             "service": settings.app_name,
         }
+
+    @application.get("/api/v1/ready")
+    def get_readiness() -> Any:
+        db_ok = False
+        rag_ok = False
+        try:
+            with db.connection() as conn:
+                conn.execute("SELECT 1").fetchone()
+            db_ok = True
+        except Exception:
+            db_ok = False
+        try:
+            rag_status = rag.status()
+            rag_ok = int(rag_status.get("total_chunks", 0)) > 0
+        except Exception:
+            rag_ok = False
+
+        body = {
+            "status": "ready" if (db_ok and rag_ok) else "degraded",
+            "checks": {
+                "database": db_ok,
+                "rag_chunks_loaded": rag_ok,
+            },
+        }
+        return JSONResponse(content=body, status_code=200 if (db_ok and rag_ok) else 503)
 
     @application.get("/api/v1/knowledge/status")
     def get_knowledge_status() -> Dict[str, Any]:

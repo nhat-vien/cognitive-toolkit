@@ -1,8 +1,37 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { SleepMeditationPlayer } from './SleepMeditationPlayer.tsx';
-import { ClinicalMasterPlanHub } from './ClinicalMasterPlanHub.tsx';
+import dynamic from 'next/dynamic';
+import {
+  SanctuaryHeroBanner,
+  renderClinicalBadge,
+  ConditionSuitabilityBadges,
+} from './features/SanctuarySharedUi.tsx';
+import { DbtSosPortalDrawer } from './features/DbtSosPortalDrawer.tsx';
+
+const SleepMeditationPlayer = dynamic(
+  () => import('./SleepMeditationPlayer.tsx').then((m) => m.SleepMeditationPlayer),
+  {
+    ssr: false,
+    loading: () => (
+      <div style={{ padding: '20px', textAlign: 'center', color: '#4A6157' }}>
+        Đang mở không gian Thiền & Giấc ngủ...
+      </div>
+    ),
+  },
+);
+
+const ClinicalMasterPlanHub = dynamic(
+  () => import('./ClinicalMasterPlanHub.tsx').then((m) => m.ClinicalMasterPlanHub),
+  {
+    ssr: false,
+    loading: () => (
+      <div style={{ padding: '24px', textAlign: 'center', color: '#4A6157' }}>
+        Đang tải Kế hoạch, Phác đồ & An toàn cá nhân...
+      </div>
+    ),
+  },
+);
 import {
   BREATHING_PATTERNS,
   DBT_STOP_STEPS,
@@ -154,181 +183,6 @@ export type ActiveHubTab =
   | 'account-privacy-vault'
   | 'phase3-ai-biometrics-voice'
   | 'phase4-e2ee-clinician-qa';
-
-/**
- * Calming Pastel Vector Illustrations (Inspired by irolinski/Well_CBT & KazKozDev/cbt-assistant)
- */
-function SanctuaryHeroBanner(props: {
-  scene: 'sunrise-hills' | 'calm-waves' | 'moon-stars' | 'botanical-garden' | 'care-notebook';
-  title: string;
-  subtitle: string;
-  isDark: boolean;
-}) {
-  const bgGradient = props.isDark
-    ? 'linear-gradient(135deg, #231D19 0%, #1B1613 100%)'
-    : props.scene === 'sunrise-hills'
-      ? 'linear-gradient(135deg, #F4EFFA 0%, #EAF4EE 55%, #FDF6EC 100%)'
-      : props.scene === 'calm-waves'
-        ? 'linear-gradient(135deg, #EBF3F5 0%, #F2EFF9 60%, #FAF8F5 100%)'
-        : props.scene === 'moon-stars'
-          ? 'linear-gradient(135deg, #EFEBF7 0%, #F9F3E8 100%)'
-          : props.scene === 'botanical-garden'
-            ? 'linear-gradient(135deg, #EAF4EE 0%, #F6F3EB 100%)'
-            : 'linear-gradient(135deg, #F3F0F8 0%, #EEF5F0 100%)';
-
-  return (
-    <div
-      className="no-print"
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: '16px',
-        padding: '14px 22px',
-        borderRadius: '18px',
-        background: bgGradient,
-        border: props.isDark ? '1px solid #38302A' : '1px solid #E5E2D9',
-        marginBottom: '14px',
-        flexWrap: 'wrap',
-      }}
-    >
-      <div style={{ flex: '1 1 320px' }}>
-        <h2 style={{ margin: '0 0 4px 0', fontSize: '1.22rem', color: props.isDark ? '#FAF3E0' : '#2F2F2B' }}>
-          {props.title}
-        </h2>
-        <p style={{ margin: 0, fontSize: '0.92rem', color: props.isDark ? '#C8C2B8' : '#5E5E56', lineHeight: 1.5 }}>
-          {props.subtitle}
-        </p>
-      </div>
-
-      {/* Gentle Vector Artwork */}
-      <div style={{ flexShrink: 0 }}>
-        {props.scene === 'sunrise-hills' && (
-          <svg width="132" height="68" viewBox="0 0 160 84" fill="none" aria-hidden="true">
-            <rect width="160" height="84" rx="16" fill={props.isDark ? '#2B231D' : '#FFFFFF'} fillOpacity="0.6" />
-            <circle cx="118" cy="28" r="16" fill="#F6D59E" />
-            <circle cx="118" cy="28" r="22" fill="#F6D59E" fillOpacity="0.3" />
-            <path d="M0 64 Q40 38 85 58 T160 52 L160 84 L0 84 Z" fill="#C5BEDC" fillOpacity="0.7" />
-            <path d="M0 72 Q55 50 110 66 T160 62 L160 84 L0 84 Z" fill="#9BC4AE" fillOpacity="0.85" />
-            <path d="M32 24 Q36 20 40 24 Q44 20 48 24" stroke="#797298" strokeWidth="1.6" strokeLinecap="round" fill="none" />
-            <path d="M52 18 Q55 15 58 18 Q61 15 64 18" stroke="#797298" strokeWidth="1.4" strokeLinecap="round" fill="none" />
-          </svg>
-        )}
-        {props.scene === 'calm-waves' && (
-          <svg width="132" height="68" viewBox="0 0 160 84" fill="none" aria-hidden="true">
-            <rect width="160" height="84" rx="16" fill={props.isDark ? '#2B231D' : '#FFFFFF'} fillOpacity="0.6" />
-            <circle cx="44" cy="26" r="12" fill="#E2DCF2" />
-            <path d="M75 26 C75 20 83 18 88 22 C92 16 104 17 106 24 C112 24 114 31 108 33 L76 33 C71 32 71 27 75 26 Z" fill="#FFFFFF" fillOpacity="0.9" />
-            <path d="M0 54 Q28 44 56 54 T112 54 T160 54 L160 84 L0 84 Z" fill="#B5D3D8" fillOpacity="0.65" />
-            <path d="M0 66 Q32 57 64 66 T128 66 T160 66 L160 84 L0 84 Z" fill="#8FB9AA" fillOpacity="0.8" />
-          </svg>
-        )}
-        {props.scene === 'moon-stars' && (
-          <svg width="132" height="68" viewBox="0 0 160 84" fill="none" aria-hidden="true">
-            <rect width="160" height="84" rx="16" fill={props.isDark ? '#2B231D' : '#FFFFFF'} fillOpacity="0.6" />
-            <path d="M88 18 A16 16 0 1 0 106 42 A13 13 0 1 1 88 18 Z" fill="#EAB308" fillOpacity="0.8" />
-            <circle cx="42" cy="24" r="2" fill="#797298" />
-            <circle cx="64" cy="16" r="1.5" fill="#797298" />
-            <circle cx="128" cy="22" r="2" fill="#6AA882" />
-            <path d="M0 65 Q48 48 96 63 T160 58 L160 84 L0 84 Z" fill="#B8B0D0" fillOpacity="0.6" />
-          </svg>
-        )}
-        {props.scene === 'botanical-garden' && (
-          <svg width="132" height="68" viewBox="0 0 160 84" fill="none" aria-hidden="true">
-            <rect width="160" height="84" rx="16" fill={props.isDark ? '#2B231D' : '#FFFFFF'} fillOpacity="0.6" />
-            <circle cx="80" cy="44" r="28" fill="#D5E8DC" fillOpacity="0.7" />
-            <path d="M80 68 L80 28" stroke="#528767" strokeWidth="2.4" strokeLinecap="round" />
-            <path d="M80 52 C66 48 64 36 78 38" fill="#6AA882" />
-            <path d="M80 44 C94 40 96 28 82 30" fill="#797298" fillOpacity="0.85" />
-            <circle cx="80" cy="24" r="4" fill="#F2C078" />
-          </svg>
-        )}
-        {props.scene === 'care-notebook' && (
-          <svg width="132" height="68" viewBox="0 0 160 84" fill="none" aria-hidden="true">
-            <rect width="160" height="84" rx="16" fill={props.isDark ? '#2B231D' : '#FFFFFF'} fillOpacity="0.6" />
-            <rect x="52" y="14" width="56" height="56" rx="10" fill="#FFFFFF" stroke="#797298" strokeWidth="2" />
-            <line x1="64" y1="28" x2="96" y2="28" stroke="#B8B0D0" strokeWidth="2.5" strokeLinecap="round" />
-            <line x1="64" y1="38" x2="90" y2="38" stroke="#B8B0D0" strokeWidth="2.5" strokeLinecap="round" />
-            <circle cx="80" cy="53" r="7" fill="#9BC4AE" />
-            <path d="M77 53 L79.5 55.5 L84 50.5" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function renderClinicalBadge(outcome: SessionOutcome, lang: Language) {
-  const isPositive = outcome === 'completed' || outcome === 'accurate-thought-exit' || outcome === 'justified-exit';
-  const viText =
-    outcome === 'accurate-thought-exit'
-      ? '✓ Ghi nhận sự thật khách quan'
-      : outcome === 'justified-exit'
-        ? '✓ Ưu tiên an toàn & nghỉ ngơi'
-        : outcome === 'stopped-early'
-          ? '⏳ Cần chia nhỏ hành động hơn'
-          : outcome === 'safety-stop'
-            ? '🛡️ Ưu tiên an toàn'
-            : '✓ Đã hoàn thành phân tích';
-  const enText =
-    outcome === 'accurate-thought-exit'
-      ? '✓ Objective Reality Confirmed'
-      : outcome === 'justified-exit'
-        ? '✓ Safety & Rest Prioritized'
-        : outcome === 'stopped-early'
-          ? '⏳ Step Shrinking Recommended'
-          : outcome === 'safety-stop'
-            ? '🛡️ Safety Shield Active'
-            : '✓ Complete';
-  return (
-    <span
-      style={{
-        display: 'inline-block',
-        padding: '2px 8px',
-        borderRadius: '8px',
-        fontSize: '0.8rem',
-        fontWeight: 600,
-        backgroundColor: isPositive ? 'rgba(106, 168, 130, 0.2)' : 'rgba(217, 119, 6, 0.2)',
-        color: isPositive ? '#15803d' : '#b45309',
-      }}
-    >
-      {lang === 'vi' ? viText : enText}
-    </span>
-  );
-}
-
-function ConditionSuitabilityBadges(props: {
-  codes: readonly ClinicalConditionCode[];
-  lang: Language;
-}) {
-  return (
-    <span style={{ display: 'inline-flex', gap: '4px', flexWrap: 'wrap', alignItems: 'center' }}>
-      {props.codes.map((code) => {
-        const spec = CLINICAL_CONDITION_BADGES[code];
-        return (
-          <span
-            key={code}
-            title={props.lang === 'vi' ? spec.fullLabelVi : spec.fullLabelEn}
-            style={{
-              display: 'inline-block',
-              padding: '2px 7px',
-              borderRadius: '6px',
-              fontSize: '0.72rem',
-              fontWeight: 800,
-              letterSpacing: '0.02em',
-              backgroundColor: spec.bgHex,
-              color: spec.textHex,
-              border: `1px solid ${spec.borderHex}`,
-              lineHeight: 1.35,
-            }}
-          >
-            {spec.shortLabelVi}
-          </span>
-        );
-      })}
-    </span>
-  );
-}
 
 export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; initialOpenSos?: boolean }) {
   // Global Bilingual & Clinical State
@@ -1859,331 +1713,28 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
 
       {/* 1-TAP DBT SOS PORTAL FULLSCREEN / OVERLAY (Always accessible even before signing in) */}
       {sosOpen && (
-        <section
-          aria-label="DBT SOS Portal"
-          style={{
-            maxWidth: '1200px',
-            margin: '16px auto',
-            padding: '24px',
-            borderRadius: '16px',
-            backgroundColor: '#0f172a',
-            color: '#f8fafc',
-            border: '2px solid #e11d48',
-          }}
-        >
-          <h2 style={{ marginTop: 0, color: '#fb7185' }}>
-            {lang === 'vi'
-              ? 'CỔNG HỖ TRỢ KHẨN CẤP & BÌNH TĨNH NHANH (Hạ Nhiệt • Thở Dẫn Nhịp • Neo Thực Tại • Kỹ Năng Dừng Lại)'
-              : '1-TAP DBT SOS PORTAL (TIPP • Paced Breathing • 5-4-3-2-1 Grounding • STOP)'}
-          </h2>
-
-          {/* Always-visible Emergency Hotlines inside 1-Tap SOS Drawer */}
-          <div
-            role="region"
-            aria-label={lang === 'vi' ? 'Đường dây nóng hỗ trợ khẩn cấp' : 'Emergency Crisis Hotlines'}
-            style={{
-              padding: '14px 16px',
-              marginBottom: '16px',
-              borderRadius: '12px',
-              backgroundColor: 'rgba(225, 29, 72, 0.16)',
-              border: '1px solid #fb7185',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '10px',
-            }}
-          >
-            <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#fecdd3' }}>
-              {lang === 'vi'
-                ? '📞 Cần hỗ trợ y tế hoặc tâm lý khẩn cấp ngay lập tức? Ứng dụng không có nhân sự trực cấp cứu 24/7 — hãy gọi ngay:'
-                : '📞 Need urgent human crisis help now? This app is not monitored 24/7 — call immediately:'}
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-              {(lang === 'vi'
-                ? [
-                    { href: 'tel:115', label: '🚑 Cấp cứu Y tế: 115' },
-                    { href: 'tel:19001267', label: '🏥 Sức khỏe Tâm thần (Bạch Mai): 1900 1267' },
-                    { href: 'tel:02839234675', label: '🏥 BV Tâm thần TP.HCM: 028 3923 4675' },
-                    { href: 'tel:111', label: '🛡️ Bảo vệ & Khẩn cấp: 111' },
-                  ]
-                : [
-                    { href: 'tel:988', label: '📞 Suicide & Crisis Lifeline: 988' },
-                    { href: 'tel:112', label: '🚑 Emergency Medical: 112 / 911' },
-                  ]
-              ).map((hotline) => (
-                <a
-                  key={hotline.href}
-                  href={hotline.href}
-                  style={{
-                    minHeight: '48px',
-                    padding: '10px 14px',
-                    borderRadius: '10px',
-                    backgroundColor: '#be123c',
-                    color: '#ffffff',
-                    fontWeight: 700,
-                    fontSize: '0.88rem',
-                    textDecoration: 'none',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  {hotline.label}
-                </a>
-              ))}
-            </div>
-          </div>
-
-          {/* Paced Breathing Visual Circle & Offline Web Audio API Tone Generator */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
-              gap: '20px',
-            }}
-          >
-            <div style={{ padding: '16px', backgroundColor: '#1e293b', borderRadius: '12px' }}>
-              <h3>
-                {lang === 'vi'
-                  ? '1. Thở Dẫn Nhịp (4-6 & 4-7-8) kèm Âm Thanh Thư Giãn Tần Số'
-                  : '1. Paced Breathing (4-6 & 4-7-8) with Ambient Frequency Audio'}
-              </h3>
-              <div style={{ display: 'flex', gap: '8px', marginBottom: '12px', flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  onClick={() => setBreathingPattern('4-6')}
-                  style={{
-                    padding: '6px 12px',
-                    cursor: 'pointer',
-                    borderRadius: '6px',
-                    border: breathingPattern === '4-6' ? '2px solid #38bdf8' : '1px solid #475569',
-                    backgroundColor: breathingPattern === '4-6' ? '#0369a1' : '#334155',
-                    color: '#ffffff',
-                  }}
-                >
-                  {lang === 'vi' ? BREATHING_PATTERNS['4-6'].nameVi : BREATHING_PATTERNS['4-6'].nameEn}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBreathingPattern('4-7-8')}
-                  style={{
-                    padding: '6px 12px',
-                    cursor: 'pointer',
-                    borderRadius: '6px',
-                    border: breathingPattern === '4-7-8' ? '2px solid #38bdf8' : '1px solid #475569',
-                    backgroundColor: breathingPattern === '4-7-8' ? '#0369a1' : '#334155',
-                    color: '#ffffff',
-                  }}
-                >
-                  {lang === 'vi' ? BREATHING_PATTERNS['4-7-8'].nameVi : BREATHING_PATTERNS['4-7-8'].nameEn}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleToggleAmbientAudio}
-                  style={{
-                    padding: '6px 12px',
-                    backgroundColor: ambientAudioOn ? '#0d9488' : '#334155',
-                    color: '#fff',
-                    border: 'none',
-                    borderRadius: '6px',
-                    cursor: 'pointer',
-                  }}
-                >
-                  {ambientAudioOn
-                    ? (lang === 'vi' ? 'Tắt Âm Thanh Thư Giãn' : 'Turn Off Ambient Tone')
-                    : (lang === 'vi' ? 'Bật Âm Thanh Tần Số (174Hz / 220Hz)' : 'Turn On Ambient Tone (174Hz / 220Hz)')}
-                </button>
-              </div>
-              <div
-                style={{
-                  textAlign: 'center',
-                  padding: '20px',
-                  border: '2px dashed #38bdf8',
-                  borderRadius: '50%',
-                  width: '210px',
-                  height: '210px',
-                  margin: '12px auto',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  transform: `scale(${breathingFrame.circleScale})`,
-                  transition: 'transform 0.5s ease',
-                  backgroundColor:
-                    breathingFrame.phase === 'inhale'
-                      ? 'rgba(14, 165, 233, 0.18)'
-                      : breathingFrame.phase === 'hold'
-                        ? 'rgba(20, 184, 166, 0.18)'
-                        : 'rgba(245, 158, 11, 0.18)',
-                }}
-              >
-                {/* Vivid Nose (Inhale) & Mouth (Exhale) SVG Illustration */}
-                {breathingFrame.phase === 'inhale' ? (
-                  <div style={{ marginBottom: '4px' }} aria-label="Minh họa hít vào bằng mũi">
-                    <svg width="64" height="54" viewBox="0 0 64 54" fill="none">
-                      {/* Nose silhouette */}
-                      <path
-                        d="M32 6 C32 6 24 24 22 30 C20 35 24 38 28 38 C30 38 32 36 32 36 C32 36 34 38 36 38 C40 38 44 35 42 30 C40 24 32 6 32 6 Z"
-                        stroke="#38BDF8"
-                        strokeWidth="2.5"
-                        fill="rgba(56, 189, 248, 0.2)"
-                      />
-                      {/* Inward cool air arrows into nostrils */}
-                      <path d="M18 50 L26 40 M26 40 L21 41 M26 40 L25 45" stroke="#7DD3FC" strokeWidth="2.2" strokeLinecap="round" />
-                      <path d="M46 50 L38 40 M38 40 L39 45 M38 40 L43 41" stroke="#7DD3FC" strokeWidth="2.2" strokeLinecap="round" />
-                    </svg>
-                    <div style={{ fontSize: '0.75rem', color: '#7DD3FC', fontWeight: 700 }}>👃⬅️🌬️ Hít nhẹ bằng MŨI</div>
-                  </div>
-                ) : breathingFrame.phase === 'hold' ? (
-                  <div style={{ marginBottom: '4px' }} aria-label="Minh họa giữ hơi nhẹ nhàng">
-                    <div style={{ fontSize: '2rem', lineHeight: 1 }}>🫁✨</div>
-                    <div style={{ fontSize: '0.75rem', color: '#5EEAD4', fontWeight: 700 }}>Giữ nhịp êm dịu</div>
-                  </div>
-                ) : (
-                  <div style={{ marginBottom: '4px' }} aria-label="Minh họa thở ra chậm bằng miệng">
-                    <svg width="68" height="54" viewBox="0 0 68 54" fill="none">
-                      {/* Pursed lips mouth silhouette */}
-                      <path
-                        d="M14 26 Q24 18 32 22 Q40 18 50 26 Q40 35 32 33 Q24 35 14 26 Z"
-                        stroke="#FBBF24"
-                        strokeWidth="2.5"
-                        fill="rgba(251, 191, 36, 0.22)"
-                      />
-                      <ellipse cx="32" cy="26" rx="6" ry="3.2" fill="#FEF3C7" />
-                      {/* Outward warm breath waves from mouth */}
-                      <path d="M32 36 L32 50 M32 50 L28 45 M32 50 L36 45" stroke="#FDE68A" strokeWidth="2.2" strokeLinecap="round" />
-                      <path d="M22 37 Q18 44 14 48" stroke="#FDE68A" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="3 2" />
-                      <path d="M42 37 Q46 44 50 48" stroke="#FDE68A" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="3 2" />
-                    </svg>
-                    <div style={{ fontSize: '0.75rem', color: '#FDE68A', fontWeight: 700 }}>👄💨➡️ Thở chậm bằng MIỆNG</div>
-                  </div>
-                )}
-                <strong style={{ fontSize: '1.1rem' }}>
-                  {breathingFrame.phase === 'inhale'
-                    ? (lang === 'vi' ? 'HÍT VÀO (MŨI)' : 'INHALE (NOSE)')
-                    : breathingFrame.phase === 'hold'
-                      ? (lang === 'vi' ? 'GIỮ HƠI' : 'HOLD')
-                      : (lang === 'vi' ? 'THỞ RA (MIỆNG)' : 'EXHALE (MOUTH)')}
-                </strong>
-                <span style={{ fontWeight: 700 }}>{breathingFrame.phaseRemainingSeconds}s</span>
-              </div>
-              <p style={{ textAlign: 'center' }}>
-                {lang === 'vi' ? breathingFrame.instructionVi : breathingFrame.instructionEn}
-              </p>
-            </div>
-
-            {/* DBT TIPP Cold Water Mandatory Medical Exclusion Screen */}
-            <div style={{ padding: '16px', backgroundColor: '#1e293b', borderRadius: '12px' }}>
-              <h3>
-                {lang === 'vi'
-                  ? '2. Sàng Lọc An Toàn Trước Khi Dùng Nước Mát (Kỹ Thuật Hạ Nhiệt TIPP)'
-                  : '2. DBT TIPP — Medical Exclusion Screen Before Cold Water'}
-              </h3>
-              <p style={{ fontSize: '0.85rem', color: '#cbd5e1' }}>
-                {lang === 'vi'
-                  ? 'Nếu bạn tích chọn bất kỳ mục nào dưới đây, hệ thống sẽ tự động khóa phương pháp nước lạnh để bảo vệ tim mạch và chuyển sang Thở Dẫn Nhịp:'
-                  : 'Checking any item below blocks Cold Water and redirects automatically to Paced Breathing:'}
-              </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.9rem' }}>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={medHeartCondition}
-                    onChange={(e) => setMedHeartCondition((e.target as HTMLInputElement).checked)}
-                  />{' '}
-                  {lang === 'vi' ? 'Bệnh lý tim mạch hoặc huyết áp' : 'Heart condition or cardiovascular disorder'}
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={medBetaBlockers}
-                    onChange={(e) => setMedBetaBlockers((e.target as HTMLInputElement).checked)}
-                  />{' '}
-                  {lang === 'vi' ? 'Đang sử dụng thuốc chẹn beta' : 'Currently taking beta-blockers'}
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={medSlowHr}
-                    onChange={(e) => setMedSlowHr((e.target as HTMLInputElement).checked)}
-                  />{' '}
-                  {lang === 'vi' ? 'Nhịp tim chậm hoặc có máy tạo nhịp' : 'Slow heart rate or pacemaker'}
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={medColdAllergy}
-                    onChange={(e) => setMedColdAllergy((e.target as HTMLInputElement).checked)}
-                  />{' '}
-                  {lang === 'vi' ? 'Dị ứng nhiệt độ lạnh hoặc hội chứng Raynaud' : 'Cold allergy or Raynaud syndrome'}
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={medEatingDisorder}
-                    onChange={(e) => setMedEatingDisorder((e.target as HTMLInputElement).checked)}
-                  />{' '}
-                  {lang === 'vi' ? 'Tiền sử rối loạn ăn uống' : 'History of eating disorders'}
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={medUnsure}
-                    onChange={(e) => setMedUnsure((e.target as HTMLInputElement).checked)}
-                  />{' '}
-                  {lang === 'vi' ? 'Chưa chắc chắn hoặc đang trong thai kỳ' : 'Unsure or pregnancy precautions'}
-                </label>
-              </div>
-              <div
-                style={{
-                  marginTop: '12px',
-                  padding: '10px',
-                  borderRadius: '6px',
-                  backgroundColor: tippColdWaterDecision.coldWaterAllowed ? '#064e3b' : '#7f1d1d',
-                }}
-              >
-                <strong>
-                  {tippColdWaterDecision.coldWaterAllowed
-                    ? (lang === 'vi'
-                      ? 'Đủ điều kiện an toàn: Áp nước mát 25 giây (Kích hoạt phản xạ lặn làm dịu thần kinh)'
-                      : 'Cleared for 25s cool water application (Mammalian dive reflex)')
-                    : (lang === 'vi'
-                      ? 'Đã khóa bước nước lạnh -> Chuyển sang Thở Dẫn Nhịp 4-6 an toàn'
-                      : 'Cold water locked -> Redirected to safe 4-6 Paced Breathing')}
-                </strong>
-                <p style={{ margin: '4px 0 0 0', fontSize: '0.85rem' }}>
-                  {lang === 'vi'
-                    ? tippColdWaterDecision.guidanceVi
-                    : tippColdWaterDecision.guidanceEn}
-                </p>
-              </div>
-              <p style={{ marginTop: '10px', fontSize: '0.85rem' }}>
-                {lang === 'vi' ? tippPostEval.messageVi : tippPostEval.messageEn}
-              </p>
-            </div>
-
-            {/* 5-4-3-2-1 Grounding & DBT STOP */}
-            <div style={{ padding: '16px', backgroundColor: '#1e293b', borderRadius: '12px' }}>
-              <h3>
-                {lang === 'vi'
-                  ? '3. Kỹ Thuật Neo Thực Tại 5-4-3-2-1 & Dừng Lại (DBT STOP)'
-                  : '3. 5-4-3-2-1 Sensory Grounding & DBT STOP Skill'}
-              </h3>
-              <ul style={{ fontSize: '0.88rem', paddingLeft: '18px' }}>
-                <li><strong>5</strong> {lang === 'vi' ? 'vật mắt bạn đang nhìn thấy trong phòng' : 'things you can see in the room'}</li>
-                <li><strong>4</strong> {lang === 'vi' ? 'bề mặt tay bạn chạm vào cảm nhận được' : 'textures or surfaces you can touch'}</li>
-                <li><strong>3</strong> {lang === 'vi' ? 'âm thanh tai bạn đang nghe thấy lúc này' : 'distinct sounds you can hear'}</li>
-                <li><strong>2</strong> {lang === 'vi' ? 'mùi hương bạn có thể nhận biết' : 'scents you can smell'}</li>
-                <li><strong>1</strong> {lang === 'vi' ? 'vị trong khoang miệng hoặc 1 hơi thở sâu' : 'taste in your mouth or 1 deep conscious breath'}</li>
-              </ul>
-              <hr style={{ borderColor: '#334155' }} />
-              {DBT_STOP_STEPS.map((st) => (
-                <div key={st.letter} style={{ marginBottom: '6px', fontSize: '0.85rem' }}>
-                  <strong>{st.letter} — {lang === 'vi' ? st.titleVi : st.titleEn}:</strong>{' '}
-                  {lang === 'vi' ? st.instructionVi : st.instructionEn}
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        <DbtSosPortalDrawer
+          lang={lang}
+          breathingPattern={breathingPattern}
+          onSelectBreathingPattern={setBreathingPattern}
+          ambientAudioOn={ambientAudioOn}
+          onToggleAmbientAudio={handleToggleAmbientAudio}
+          breathingFrame={breathingFrame}
+          medHeartCondition={medHeartCondition}
+          onChangeMedHeartCondition={setMedHeartCondition}
+          medBetaBlockers={medBetaBlockers}
+          onChangeMedBetaBlockers={setMedBetaBlockers}
+          medSlowHr={medSlowHr}
+          onChangeMedSlowHr={setMedSlowHr}
+          medColdAllergy={medColdAllergy}
+          onChangeMedColdAllergy={setMedColdAllergy}
+          medEatingDisorder={medEatingDisorder}
+          onChangeMedEatingDisorder={setMedEatingDisorder}
+          medUnsure={medUnsure}
+          onChangeMedUnsure={setMedUnsure}
+          tippColdWaterDecision={tippColdWaterDecision}
+          tippPostEval={tippPostEval}
+        />
       )}
 
       {/* WELCOME & SIGN-IN GATE ON APP STARTUP WHEN NOT AUTHENTICATED */}

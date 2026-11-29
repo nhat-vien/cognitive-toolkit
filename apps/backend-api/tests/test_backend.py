@@ -870,6 +870,26 @@ class TestEquilibriaBackend(unittest.TestCase):
         self.assertFalse(bms_data["claims_low_risk"])
         self.assertFalse(bms_data["safety_stop_triggered"])
 
+    def test_sprint5_readiness_and_correlation_id(self) -> None:
+        # 1. Readiness check confirms DB SELECT 1 & RAG chunks loaded
+        ready_resp = self.client.get("/api/v1/ready")
+        self.assertEqual(ready_resp.status_code, 200)
+        ready_json = ready_resp.json()
+        self.assertEqual(ready_json["status"], "ready")
+        self.assertTrue(ready_json["checks"]["database"])
+        self.assertTrue(ready_json["checks"]["rag_chunks_loaded"])
+        self.assertTrue(len(ready_resp.headers.get("X-Correlation-ID", "")) >= 8)
+
+        # 2. Safe incoming X-Correlation-ID is propagated; unsafe header is replaced cleanly
+        propagated = self.client.get("/api/v1/health", headers={"X-Correlation-ID": "req-sprint5-abc123"})
+        self.assertEqual(propagated.status_code, 200)
+        self.assertEqual(propagated.headers.get("X-Correlation-ID"), "req-sprint5-abc123")
+
+        sanitized = self.client.get("/api/v1/health", headers={"X-Correlation-ID": "bad\nheader value!!"})
+        self.assertEqual(sanitized.status_code, 200)
+        self.assertNotEqual(sanitized.headers.get("X-Correlation-ID"), "bad\nheader value!!")
+        self.assertTrue(len(sanitized.headers.get("X-Correlation-ID", "")) >= 8)
+
 
 if __name__ == "__main__":
     unittest.main()
