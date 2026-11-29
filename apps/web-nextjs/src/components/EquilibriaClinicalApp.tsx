@@ -690,7 +690,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       evaluateTippPostSkill({
         skillsAttemptedCount: tippSkillsCount,
         preIntensity: distressIntensity,
-        postIntensity: tippPostIntensity,
+        postIntensity: Math.min(tippPostIntensity, distressIntensity) as IntensityScore,
       }),
     [tippSkillsCount, distressIntensity, tippPostIntensity]
   );
@@ -1725,6 +1725,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   style={{
                     width: '28px',
                     height: '28px',
+                    flexShrink: 0,
                     borderRadius: '50%',
                     backgroundColor:
                       !accountSession.user.avatarMoodColor || accountSession.user.avatarMoodColor === '#4285F4'
@@ -1875,6 +1876,61 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               ? 'CỔNG HỖ TRỢ KHẨN CẤP & BÌNH TĨNH NHANH (Hạ Nhiệt • Thở Dẫn Nhịp • Neo Thực Tại • Kỹ Năng Dừng Lại)'
               : '1-TAP DBT SOS PORTAL (TIPP • Paced Breathing • 5-4-3-2-1 Grounding • STOP)'}
           </h2>
+
+          {/* Always-visible Emergency Hotlines inside 1-Tap SOS Drawer */}
+          <div
+            role="region"
+            aria-label={lang === 'vi' ? 'Đường dây nóng hỗ trợ khẩn cấp' : 'Emergency Crisis Hotlines'}
+            style={{
+              padding: '14px 16px',
+              marginBottom: '16px',
+              borderRadius: '12px',
+              backgroundColor: 'rgba(225, 29, 72, 0.16)',
+              border: '1px solid #fb7185',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
+            }}
+          >
+            <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#fecdd3' }}>
+              {lang === 'vi'
+                ? '📞 Cần hỗ trợ y tế hoặc tâm lý khẩn cấp ngay lập tức? Ứng dụng không có nhân sự trực cấp cứu 24/7 — hãy gọi ngay:'
+                : '📞 Need urgent human crisis help now? This app is not monitored 24/7 — call immediately:'}
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+              {(lang === 'vi'
+                ? [
+                    { href: 'tel:115', label: '🚑 Cấp cứu Y tế: 115' },
+                    { href: 'tel:19001267', label: '🏥 Sức khỏe Tâm thần (Bạch Mai): 1900 1267' },
+                    { href: 'tel:02839234675', label: '🏥 BV Tâm thần TP.HCM: 028 3923 4675' },
+                    { href: 'tel:111', label: '🛡️ Bảo vệ & Khẩn cấp: 111' },
+                  ]
+                : [
+                    { href: 'tel:988', label: '📞 Suicide & Crisis Lifeline: 988' },
+                    { href: 'tel:112', label: '🚑 Emergency Medical: 112 / 911' },
+                  ]
+              ).map((hotline) => (
+                <a
+                  key={hotline.href}
+                  href={hotline.href}
+                  style={{
+                    minHeight: '48px',
+                    padding: '10px 14px',
+                    borderRadius: '10px',
+                    backgroundColor: '#be123c',
+                    color: '#ffffff',
+                    fontWeight: 700,
+                    fontSize: '0.88rem',
+                    textDecoration: 'none',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  {hotline.label}
+                </a>
+              ))}
+            </div>
+          </div>
 
           {/* Paced Breathing Visual Circle & Offline Web Audio API Tone Generator */}
           <div
@@ -8036,6 +8092,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         style={{
                           width: '52px',
                           height: '52px',
+                          flexShrink: 0,
                           borderRadius: '50%',
                           backgroundColor:
                             !accountSession?.user.avatarMoodColor || accountSession.user.avatarMoodColor === '#4285F4'
@@ -8051,7 +8108,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       >
                         {accountSession?.user.displayName ? accountSession.user.displayName.charAt(0).toUpperCase() : '👤'}
                       </div>
-                      <div>
+                      <div style={{ minWidth: 0 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                           <h3 style={{ margin: 0, fontSize: '1.15rem' }}>
                             {accountSession?.user.displayName}
