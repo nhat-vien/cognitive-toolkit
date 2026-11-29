@@ -354,6 +354,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   const [pathwayRequestedStep, setPathwayRequestedStep] = useState<number | undefined>(undefined);
   const [pathwayStepNote, setPathwayStepNote] = useState<string>('');
   const [pathwayStatusNote, setPathwayStatusNote] = useState<string>('');
+  const [todaySubMode, setTodaySubMode] = useState<'overview' | 'reflection' | 'ai'>('overview');
+  const [practiceViewMode, setPracticeViewMode] = useState<'pathway' | 'library'>('pathway');
   const [activeTab, setActiveTab] = useState<ActiveHubTab>('session-player');
   const [sosOpen, setSosOpen] = useState<boolean>(props?.initialOpenSos ?? false);
   const [activeProtocolStep, setActiveProtocolStep] = useState<1 | 2 | 3 | 4 | 5 | 6 | 7 | 'all'>(1);
@@ -446,15 +448,18 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       setTab3SubView('mood-chart');
     } else if (profileId === 'anxiety-calm') {
       setV2PrimaryTab('practice');
+      setPracticeViewMode('pathway');
       setActiveTab('anxiety-hub');
       setTab2SubView('worry-box');
     } else if (profileId === 'depression-gentle') {
       setV2PrimaryTab('practice');
+      setPracticeViewMode('pathway');
       setActiveTab('tools-36-team-cbt');
       setActiveToolkitSubTab('pathway-4-step');
       setPathwayCondition('TC');
     } else {
       setV2PrimaryTab('today');
+      setTodaySubMode('overview');
       setActiveTab('session-player');
     }
     setAuthStatusMessage({
@@ -2469,8 +2474,10 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   onClick={() => {
                     setV2PrimaryTab(tab.id);
                     if (tab.id === 'today') {
+                      setTodaySubMode('overview');
                       setActiveTab('session-player');
                     } else if (tab.id === 'practice') {
+                      setPracticeViewMode('pathway');
                       setActiveTab('tools-36-team-cbt');
                     } else if (tab.id === 'plan') {
                       setActiveTab('clinical-master-plan');
@@ -2501,8 +2508,59 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
             })}
           </nav>
 
-          {/* V2 SCREEN CONTRACT: HÔM NAY (/today) — Wireframe from UI_UX_V2_DESIGN_SPEC.md */}
+          {/* Contextual Pill Bar for HÔM NAY (Prevents stacking Today Check-in + Session Player!) */}
           {v2PrimaryTab === 'today' && (
+            <div
+              className="no-print"
+              style={{
+                maxWidth: `${V2_LIGHT_DESIGN_TOKENS.mainMaxWidthPx}px`,
+                margin: '0 auto 12px',
+                padding: '0 16px',
+                display: 'flex',
+                gap: '8px',
+                flexWrap: 'wrap',
+              }}
+            >
+              {(
+                [
+                  ['overview', '☀️', lang === 'vi' ? 'Tổng quan hôm nay' : 'Today Overview'],
+                  ['reflection', '💭', lang === 'vi' ? 'Tâm sự & Gọi tên cảm xúc' : 'Share & Name Feelings'],
+                  ['ai', '💬', lang === 'vi' ? 'Bạn Đồng Hành AI' : 'AI Companion'],
+                ] as const
+              ).map(([modeId, icon, label]) => {
+                const active = todaySubMode === modeId;
+                return (
+                  <button
+                    key={modeId}
+                    type="button"
+                    onClick={() => {
+                      setTodaySubMode(modeId);
+                      if (modeId === 'ai') {
+                        setActiveTab('ai-companion-biometrics');
+                      } else {
+                        setActiveTab('session-player');
+                      }
+                    }}
+                    style={{
+                      padding: '7px 14px',
+                      borderRadius: '11px',
+                      border: active ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
+                      backgroundColor: active ? activeContainerBg : theme.palette.surface,
+                      color: theme.palette.textPrimary,
+                      fontWeight: active ? 700 : 600,
+                      fontSize: '0.84rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {icon} {label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* V2 SCREEN CONTRACT: HÔM NAY (/today) — Wireframe from UI_UX_V2_DESIGN_SPEC.md */}
+          {v2PrimaryTab === 'today' && todaySubMode === 'overview' && (
             <section
               aria-label={lang === 'vi' ? 'Màn hình Hôm nay' : 'Today Screen'}
               className="no-print"
@@ -2845,8 +2903,80 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
             </section>
           )}
 
-          {/* V2 UNIFIED PRACTICE LIBRARY & SESSION PLAYER (T07 & T08 — UNIFIED_PRACTICE_LIBRARY.md) */}
+          {/* Contextual Pill Bar for THỰC HÀNH (Prevents stacking Practice Library + 4-Step Pathway!) */}
           {v2PrimaryTab === 'practice' && (
+            <div
+              className="no-print"
+              style={{
+                maxWidth: `${V2_LIGHT_DESIGN_TOKENS.mainMaxWidthPx}px`,
+                margin: '0 auto 12px',
+                padding: '0 16px',
+                display: 'flex',
+                gap: '8px',
+                flexWrap: 'wrap',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setPracticeViewMode('pathway');
+                  setActiveTab('tools-36-team-cbt');
+                }}
+                style={{
+                  padding: '7px 14px',
+                  borderRadius: '11px',
+                  border: practiceViewMode === 'pathway' && activeTab === 'tools-36-team-cbt' ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
+                  backgroundColor: practiceViewMode === 'pathway' && activeTab === 'tools-36-team-cbt' ? activeContainerBg : theme.palette.surface,
+                  color: theme.palette.textPrimary,
+                  fontWeight: practiceViewMode === 'pathway' && activeTab === 'tools-36-team-cbt' ? 700 : 600,
+                  fontSize: '0.84rem',
+                  cursor: 'pointer',
+                }}
+              >
+                {lang === 'vi' ? '🪜 Rèn luyện Từng Bước & Kỹ năng' : '🪜 Step-by-Step Practice'}
+              </button>
+              {accountSession.user.disorderFocus === 'anxiety' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPracticeViewMode('pathway');
+                    setActiveTab('anxiety-hub');
+                  }}
+                  style={{
+                    padding: '7px 14px',
+                    borderRadius: '11px',
+                    border: practiceViewMode === 'pathway' && activeTab === 'anxiety-hub' ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
+                    backgroundColor: practiceViewMode === 'pathway' && activeTab === 'anxiety-hub' ? activeContainerBg : theme.palette.surface,
+                    color: theme.palette.textPrimary,
+                    fontWeight: practiceViewMode === 'pathway' && activeTab === 'anxiety-hub' ? 700 : 600,
+                    fontSize: '0.84rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {lang === 'vi' ? '🌊 Hộp Lo âu & Thang Tiếp xúc' : '🌊 Worry Box & Exposure'}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setPracticeViewMode('library')}
+                style={{
+                  padding: '7px 14px',
+                  borderRadius: '11px',
+                  border: practiceViewMode === 'library' ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
+                  backgroundColor: practiceViewMode === 'library' ? activeContainerBg : theme.palette.surface,
+                  color: theme.palette.textPrimary,
+                  fontWeight: practiceViewMode === 'library' ? 700 : 600,
+                  fontSize: '0.84rem',
+                  cursor: 'pointer',
+                }}
+              >
+                {lang === 'vi' ? '🧰 Tra cứu Thư viện Bài tập' : '🧰 Browse Exercise Library'}
+              </button>
+            </div>
+          )}
+
+          {/* V2 UNIFIED PRACTICE LIBRARY & SESSION PLAYER (Only shown when Practice Library pill is active) */}
+          {v2PrimaryTab === 'practice' && practiceViewMode === 'library' && (
             <section
               aria-label={lang === 'vi' ? 'Thư viện thực hành thống nhất V2' : 'V2 Unified Practice Library'}
               className="no-print"
@@ -3291,65 +3421,53 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
             </section>
           )}
 
-          {/* Contextual Secondary Switcher for Practice / Plan / Progress Modules (Zero loss of existing functionality!) */}
-          <nav
-            aria-label={lang === 'vi' ? 'Các công cụ chuyên sâu trong mục hiện tại' : 'Sub-modules in current tab'}
-            className="no-print"
-            style={{
-              maxWidth: `${V2_LIGHT_DESIGN_TOKENS.mainMaxWidthPx}px`,
-              margin: '0 auto 12px',
-              display: 'flex',
-              gap: '6px',
-              flexWrap: 'wrap',
-              justifyContent: 'center',
-              padding: '0 12px',
-            }}
-          >
-            {(
-              [
-                ['session-player', '🌿', lang === 'vi' ? 'Thực hành CBT/DBT' : 'Guided CBT/DBT', 'practice'],
-                ['tools-36-team-cbt', '🌱', lang === 'vi' ? '36 Công cụ Tự lực' : '36 Self-Care Tools', 'practice'],
-                ['anxiety-hub', '🌊', lang === 'vi' ? 'Làm dịu Lo âu' : 'Anxiety Relief', 'practice'],
-                ['clinical-master-plan', '🛡️', lang === 'vi' ? 'Thư viện 68 Phác đồ & Kế hoạch An toàn' : '68 Protocols & Safety Plan', 'plan'],
-                ['bipolar-ipsrt-hub', '🌙', lang === 'vi' ? 'Nhịp Sinh học & Giấc ngủ' : 'Rhythm & Sleep', 'plan'],
-                ['ai-companion-biometrics', '💬', lang === 'vi' ? 'Trợ lý AI Hỗ trợ' : 'AI Companion', 'today'],
-                ['assessments-report', '📋', lang === 'vi' ? 'Đánh giá & Báo cáo' : 'Assessments & Reports', 'progress'],
-                ['account-privacy-vault', '👤', lang === 'vi' ? 'Hồ sơ & Quyền riêng tư' : 'Profile & Privacy', 'progress'],
-              ] as const
-            ).map(([tabId, icon, label, parentV2Tab]) => {
-              const isSelected =
-                activeTab === tabId ||
-                (tabId === 'ai-companion-biometrics' && activeTab === 'phase3-ai-biometrics-voice') ||
-                (tabId === 'account-privacy-vault' && activeTab === 'phase4-e2ee-clinician-qa');
-              return (
-                <button
-                  key={tabId}
-                  type="button"
-                  onClick={() => {
-                    setV2PrimaryTab(parentV2Tab as V2PrimaryTabId);
-                    setActiveTab(tabId as ActiveHubTab);
-                  }}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    padding: '7px 12px',
-                    borderRadius: '12px',
-                    border: isSelected ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
-                    backgroundColor: isSelected ? activeContainerBg : theme.palette.surface,
-                    color: V2_LIGHT_DESIGN_TOKENS.text,
-                    fontWeight: isSelected ? 700 : 500,
-                    fontSize: '0.84rem',
-                    whiteSpace: 'nowrap',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <span>{icon}</span>
-                  <span>{label}</span>
-                </button>
-              );
-            })}
-          </nav>
+          {/* Contextual Pill Bar for TIẾN TRÌNH & HỒ SƠ (Replaces 2nd Global Nav Bar cleanly) */}
+          {v2PrimaryTab === 'progress' && (
+            <div
+              className="no-print"
+              style={{
+                maxWidth: `${V2_LIGHT_DESIGN_TOKENS.mainMaxWidthPx}px`,
+                margin: '0 auto 12px',
+                padding: '0 16px',
+                display: 'flex',
+                gap: '8px',
+                flexWrap: 'wrap',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setActiveTab('assessments-report')}
+                style={{
+                  padding: '7px 14px',
+                  borderRadius: '11px',
+                  border: activeTab === 'assessments-report' ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
+                  backgroundColor: activeTab === 'assessments-report' ? activeContainerBg : theme.palette.surface,
+                  color: theme.palette.textPrimary,
+                  fontWeight: activeTab === 'assessments-report' ? 700 : 600,
+                  fontSize: '0.84rem',
+                  cursor: 'pointer',
+                }}
+              >
+                {lang === 'vi' ? '📋 Tự kiểm tra & Báo cáo Bác sĩ' : '📋 Self-Checks & Doctor Report'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('account-privacy-vault')}
+                style={{
+                  padding: '7px 14px',
+                  borderRadius: '11px',
+                  border: activeTab === 'account-privacy-vault' || activeTab === 'phase4-e2ee-clinician-qa' ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
+                  backgroundColor: activeTab === 'account-privacy-vault' || activeTab === 'phase4-e2ee-clinician-qa' ? activeContainerBg : theme.palette.surface,
+                  color: theme.palette.textPrimary,
+                  fontWeight: activeTab === 'account-privacy-vault' || activeTab === 'phase4-e2ee-clinician-qa' ? 700 : 600,
+                  fontSize: '0.84rem',
+                  cursor: 'pointer',
+                }}
+              >
+                {lang === 'vi' ? '👤 Hồ sơ, Bảo mật & Người thân' : '👤 Profile, Privacy & Family'}
+              </button>
+            </div>
+          )}
 
           {/* TAB: CLINICAL PROTOCOL MASTER PLAN HUB (68 Protocols, 7 Models, 6-Step Safety Plan, Meds, FFT, WHO-5, Redaction) */}
           {activeTab === 'clinical-master-plan' && (
@@ -3447,8 +3565,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
             </>
           )}
 
-          {/* TAB 1: DBT-FIRST, CBT-SECOND INTERACTIVE SESSION PLAYER (Clean 1-Card-Per-View Layout) */}
-          {activeTab === 'session-player' && (
+          {/* TAB 1: DBT-FIRST, CBT-SECOND INTERACTIVE SESSION PLAYER (Shown only when user selects "Tâm sự & Gọi tên cảm xúc") */}
+          {activeTab === 'session-player' && v2PrimaryTab === 'today' && todaySubMode === 'reflection' && (
             <main style={{ maxWidth: '940px', margin: '0 auto', padding: '0 16px' }}>
               <SanctuaryHeroBanner
                 scene="sunrise-hills"
@@ -4039,7 +4157,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           )}
 
           {/* TAB 2: ANXIETY GOLD-STANDARD HUB (Clean 1-Card-Per-View with Calm Waves Illustration) */}
-          {activeTab === 'anxiety-hub' && (
+          {activeTab === 'anxiety-hub' && !(v2PrimaryTab === 'practice' && practiceViewMode === 'library') && (
             <main style={{ maxWidth: '940px', margin: '0 auto', padding: '0 16px' }}>
               <SanctuaryHeroBanner
                 scene="calm-waves"
@@ -5828,7 +5946,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           )}
 
           {/* TAB 5: 36 INTERACTIVE CBT/TEAM-CBT/DBT TOOLS & DEPRESSION GOLD-STANDARD SUITE */}
-          {activeTab === 'tools-36-team-cbt' && (
+          {activeTab === 'tools-36-team-cbt' && !(v2PrimaryTab === 'practice' && practiceViewMode === 'library') && (
             <main style={{ maxWidth: '940px', margin: '0 auto', padding: '0 16px' }}>
               <SanctuaryHeroBanner
                 scene="botanical-garden"
