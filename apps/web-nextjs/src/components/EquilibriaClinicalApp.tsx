@@ -2861,52 +2861,31 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
                 <div>
-                  <h2 style={{ margin: 0, fontSize: '1.2rem', color: theme.palette.textPrimary }}>
+                  <h2 style={{ margin: 0, fontSize: '1.18rem', color: theme.palette.textPrimary }}>
                     {lang === 'vi'
-                      ? '🌿 Thư viện Thực hành Thống nhất (Theo Nhu cầu & Mô hình)'
-                      : '🌿 Unified Practice Library (By Functional Need & Model)'}
+                      ? '🌿 Gợi ý Bài tập Thực hành'
+                      : '🌿 Guided Practice Suggestions'}
                   </h2>
                   <p style={{ margin: '4px 0 0', fontSize: '0.86rem', color: theme.palette.textSecondary }}>
                     {lang === 'vi'
-                      ? 'Mặc định chỉ hiển thị bài tự thực hành đã duyệt (Approved + Published + Self-Guided). Không suy diễn chẩn đoán từ bộ lọc.'
-                      : 'Shows only approved + published + self-guided items by default. Zero diagnostic inference from filters.'}
+                      ? 'Chọn nhanh một bài tập ngắn vừa sức với nhu cầu hiện tại của bạn.'
+                      : 'Pick one short, manageable exercise matching your current need.'}
                   </p>
                 </div>
-                <label style={{ fontSize: '0.84rem', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
-                  <input
-                    type="checkbox"
-                    checked={showDraftReferenceItems}
-                    onChange={(e) => setShowDraftReferenceItems(e.target.checked)}
-                  />
-                  {lang === 'vi' ? 'Hiển thị cả 68 phác đồ bản nháp tham khảo (Draft)' : 'Include 68 draft reference protocols'}
-                </label>
               </div>
 
-              {/* Condition Suitability Filter & Legend (RLLA / TC / RLLC — Non-diagnostic suitability tags) */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: '8px',
-                  padding: '10px 12px',
-                  borderRadius: '12px',
-                  backgroundColor: theme.palette.background,
-                  border: `1px solid ${theme.palette.border}`,
-                  marginBottom: '12px',
-                }}
-              >
-                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+              {/* Condition Filter (Compact, shown in Guest/Explore mode; dedicated spaces already auto-filter) */}
+              {accountSession.user.authMode === 'guest-local-only' && (
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '10px' }}>
                   <span style={{ fontSize: '0.82rem', fontWeight: 700, color: theme.palette.textPrimary }}>
-                    {lang === 'vi' ? 'Lọc theo nhóm liên quan:' : 'Filter by suitability:'}
+                    {lang === 'vi' ? 'Nhóm hỗ trợ:' : 'Focus:'}
                   </span>
                   {(
                     [
                       [undefined, lang === 'vi' ? 'Tất cả' : 'All'],
-                      ['RLLA', lang === 'vi' ? 'RLLA • Rối loạn Lo âu' : 'RLLA • Anxiety'],
+                      ['RLLA', lang === 'vi' ? 'RLLA • Lo âu' : 'RLLA • Anxiety'],
                       ['TC', lang === 'vi' ? 'TC • Trầm cảm' : 'TC • Depression'],
-                      ['RLLC', lang === 'vi' ? 'RLLC • Rối loạn Lưỡng cực' : 'RLLC • Bipolar'],
+                      ['RLLC', lang === 'vi' ? 'RLLC • Lưỡng cực' : 'RLLC • Bipolar'],
                     ] as const
                   ).map(([codeKey, label]) => {
                     const selected = unifiedConditionFilter === codeKey;
@@ -2916,11 +2895,11 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         type="button"
                         onClick={() => setUnifiedConditionFilter(codeKey)}
                         style={{
-                          minHeight: '36px',
-                          padding: '5px 11px',
+                          minHeight: '34px',
+                          padding: '4px 11px',
                           borderRadius: '8px',
                           border: selected ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
-                          backgroundColor: selected ? activeContainerBg : theme.palette.surface,
+                          backgroundColor: selected ? activeContainerBg : theme.palette.background,
                           color: theme.palette.textPrimary,
                           fontWeight: selected ? 700 : 600,
                           fontSize: '0.8rem',
@@ -2932,12 +2911,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     );
                   })}
                 </div>
-                <span style={{ fontSize: '0.76rem', color: theme.palette.textSecondary }}>
-                  {lang === 'vi'
-                    ? '💡 RLLA: Rối loạn Lo âu • TC: Trầm cảm • RLLC: Rối loạn Lưỡng cực (nhãn định hướng bài tập, không thay thế chẩn đoán)'
-                    : '💡 Reference suitability tags (non-diagnostic)'}
-                </span>
-              </div>
+              )}
 
               {/* Filter Bar: Need (6 categories), Duration, Search */}
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
@@ -3004,8 +2978,10 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                     <div>
-                      <span style={{ fontSize: '0.76rem', fontWeight: 800, color: V2_LIGHT_DESIGN_TOKENS.primary, textTransform: 'uppercase' }}>
-                        {`SESSION PLAYER • v${activeUnifiedSession.itemVersion} • Trạng thái: ${activeUnifiedSession.status.toUpperCase()}`}
+                      <span style={{ fontSize: '0.76rem', fontWeight: 800, color: V2_LIGHT_DESIGN_TOKENS.primary }}>
+                        {lang === 'vi'
+                          ? `Đang mở bài tập • ${activeUnifiedSession.status === 'in_progress' ? 'Đang thực hành' : activeUnifiedSession.status === 'paused' ? 'Tạm dừng' : activeUnifiedSession.status === 'completed' ? 'Đã hoàn thành' : 'Xem trước'}`
+                          : `Practice Session • ${activeUnifiedSession.status}`}
                       </span>
                       <h3 style={{ margin: '4px 0', fontSize: '1.05rem', color: V2_LIGHT_DESIGN_TOKENS.text }}>
                         {activeUnifiedSession.itemTitleSnapshot}
@@ -3251,12 +3227,14 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   <div>
                     <div style={{ fontSize: '0.82rem', color: theme.palette.textSecondary, marginBottom: '10px' }}>
                       {lang === 'vi'
-                        ? `Tìm thấy ${catalogResult.totalEligibleSelfGuidedCount} mục đủ điều kiện tự thực hành (Tổng hiển thị: ${catalogResult.items.length} mục).`
-                        : `Found ${catalogResult.totalEligibleSelfGuidedCount} eligible self-guided practices (Showing ${catalogResult.items.length} total).`}
+                        ? `Gợi ý ${previewItems.length} bài tập phù hợp (trong ${catalogResult.totalEligibleSelfGuidedCount} bài sẵn có):`
+                        : `Showing ${previewItems.length} suggested practices (${catalogResult.totalEligibleSelfGuidedCount} available):`}
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '10px' }}>
                       {previewItems.map((item) => {
                         const eligibility = evaluateUnifiedItemSelfGuidedEligibility(item);
+                        const kindLabelVi =
+                          item.kind === 'audio' ? 'Thiền âm thanh' : item.kind === 'education' ? 'Kiến thức' : 'Bài tập';
                         return (
                           <div
                             key={item.id}
@@ -3273,7 +3251,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           >
                             <div>
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '0.75rem', fontWeight: 700, color: V2_LIGHT_DESIGN_TOKENS.primary }}>
-                                <span>{`${item.kind.toUpperCase()} • ${item.models.join('/')} • ${item.durationMinutes}p`}</span>
+                                <span>{lang === 'vi' ? `${kindLabelVi} • ${item.durationMinutes} phút` : `${item.kind} • ${item.durationMinutes} min`}</span>
                                 <ConditionSuitabilityBadges codes={item.applicableConditions} lang={lang} />
                               </div>
                               <div style={{ fontWeight: 700, fontSize: '0.94rem', marginTop: '6px', color: theme.palette.textPrimary }}>
