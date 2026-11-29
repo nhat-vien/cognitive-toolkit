@@ -10,7 +10,8 @@
   "scripts": {
     "test": "npm test --workspace=@equilibria/clinical-core-ts",
     "test:core": "npm test --workspace=@equilibria/clinical-core-ts",
-    "typecheck:core": "npm run typecheck --workspace=@equilibria/clinical-core-ts"
+    "typecheck:core": "npm run typecheck --workspace=@equilibria/clinical-core-ts",
+    "verify:local": "npm run typecheck:core && npm run test:core && npm run typecheck --workspace=@cognitive-toolkit/web-nextjs && npm test --workspace=@cognitive-toolkit/web-nextjs"
   },
   "engines": {
     "node": ">=20.0.0"
