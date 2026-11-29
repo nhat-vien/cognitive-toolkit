@@ -162,7 +162,7 @@ export async function PUT(req: Request) {
   try {
     const authHeader = req.headers.get('authorization');
     const verified = verifyServerSessionToken(authHeader);
-    if (!verified.valid) {
+    if (!verified.valid || !verified.session) {
       return Response.json(
         {
           ok: false,
