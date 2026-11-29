@@ -37,7 +37,7 @@ class MobileProtocolSummary {
     required this.precautionVi,
     required this.contraindicationVi,
     required this.sourceVi,
-    this.boundaryVi = 'Tự thực hành có hướng dẫn (Self-Guided)',
+    this.boundaryVi = 'Tự thực hành có hướng dẫn',
     this.version = 1,
     this.reviewStatus = 'draft',
     this.publicationStatus = 'unpublished',
@@ -1480,7 +1480,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
         ),
         const SizedBox(height: 12),
         const Text(
-          'Chọn 1 trong 7 Hệ thống Phác đồ Lâm sàng (§4.1–§4.7):',
+          'Chọn nhóm bài tập phù hợp với bạn:',
           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF1F2C33)),
         ),
         const SizedBox(height: 8),
@@ -1520,7 +1520,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
                 contentPadding: EdgeInsets.zero,
                 dense: true,
                 title: const Text(
-                  'Chế độ Chạm chọn Không cần gõ chữ (§4.3 & §10.2)',
+                  'Chế độ Chạm chọn Không cần gõ chữ',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
                 ),
                 subtitle: const Text(
@@ -1535,7 +1535,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
                   contentPadding: EdgeInsets.zero,
                   dense: true,
                   title: const Text(
-                    'MBCT: Thực hành Mở mắt & Tiếp đất an toàn (§4.5)',
+                    'Chánh niệm: Thực hành Mở mắt & Tiếp đất an toàn',
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF1E3A8A)),
                   ),
                   subtitle: const Text(
@@ -1568,7 +1568,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
               subtitle: Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  '${p.applicableConditions.map((c) => '[$c]').join(' ')} • ${p.id} • v0.1.0-draft • Trạng thái: draft (Chờ duyệt)${p.domain.isNotEmpty ? ' • ${p.domain}' : ''}',
+                  '${p.applicableConditions.map((c) => '[$c]').join(' ')} • Đang chờ chuyên gia duyệt${p.domain.isNotEmpty ? ' • ${p.domain}' : ''}',
                   style: const TextStyle(fontSize: 11.5, color: Color(0xFF4F7A65), fontWeight: FontWeight.w600),
                 ),
               ),
@@ -1584,7 +1584,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
                       const SizedBox(height: 6),
                       Text('⛔ Chống chỉ định: ${p.contraindicationVi}', style: const TextStyle(fontSize: 12.5, color: Color(0xFF991B1B), height: 1.45)),
                       const SizedBox(height: 6),
-                      Text('📚 Nguồn bằng chứng (§15): ${p.sourceVi}', style: const TextStyle(fontSize: 12, color: Color(0xFF1E40AF), height: 1.45)),
+                      Text('📚 Nguồn tham khảo chuyên môn: ${p.sourceVi}', style: const TextStyle(fontSize: 12, color: Color(0xFF1E40AF), height: 1.45)),
                       const SizedBox(height: 6),
                       Text('🛡️ Ranh giới: ${p.boundaryVi} • Không tương đương khóa trị liệu lâm sàng đầy đủ.', style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B))),
                       const Divider(height: 18),
@@ -1671,7 +1671,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '📞 Danh bạ Khẩn cấp Ngoại tuyến Đã Kiểm duyệt (§3.3)',
+                '📞 Danh bạ Khẩn cấp Ngoại tuyến Đã Kiểm duyệt',
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF881337)),
               ),
               SizedBox(height: 6),
@@ -1691,7 +1691,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
         ),
         const SizedBox(height: 16),
         const Text(
-          '🛡️ Kế hoạch An toàn Cá nhân 6 Mục (§3.4 Personal Safety Plan)',
+          '🛡️ Kế hoạch An toàn Cá nhân 6 Mục',
           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF1F2C33)),
         ),
         const SizedBox(height: 10),
@@ -1766,7 +1766,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         const Text(
-          '💊 1. Hỗ trợ Nhắc lịch & Ghi chép Thuốc Tách biệt (§7)',
+          '💊 1. Hỗ trợ Nhắc lịch & Ghi chép Thuốc Tách biệt',
           style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 4),
@@ -1809,7 +1809,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
         const Divider(height: 28),
 
         const Text(
-          '🌙 2. Theo dõi Đa Tín hiệu Lưỡng cực (§3.5 — Không dùng 1 ngưỡng giờ ngủ đơn lẻ)',
+          '🌙 2. Theo dõi Đa Tín hiệu Lưỡng cực (Không dùng 1 ngưỡng giờ ngủ đơn lẻ)',
           style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800),
         ),
         CheckboxListTile(
@@ -1874,7 +1874,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
         const Divider(height: 28),
 
         const Text(
-          '🤝 3. Phân quyền Người thân Đồng hành (FFT Caregiver AccessGrant — §4.7)',
+          '🤝 3. Phân quyền Người thân Đồng hành (Kiểm soát Riêng tư)',
           style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800),
         ),
         const Text(
@@ -1967,7 +1967,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         const Text(
-          '☀️ 1. Thang đo An vui Tinh thần WHO-5 (§6.2 Well-Being Monitoring)',
+          '☀️ 1. Thang đo An vui Tinh thần WHO-5',
           style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800),
         ),
         const Text(
@@ -1999,7 +1999,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
         ),
         const Divider(height: 28),
         const Text(
-          '📋 2. Xem trước & Ẩn Thông tin Nhạy cảm Trước Khi Chia sẻ Báo cáo (§10.3)',
+          '📋 2. Xem trước & Ẩn Thông tin Nhạy cảm Trước Khi Chia sẻ Báo cáo',
           style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800),
         ),
         CheckboxListTile(
@@ -2031,7 +2031,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
             border: Border.all(color: const Color(0xFFCBD5E1)),
           ),
           child: Text(
-            '🔍 BẢN XEM TRƯỚC BÁO CÁO (§10.3):\n'
+            '🔍 BẢN XEM TRƯỚC BÁO CÁO:\n'
             '• [Dữ liệu Người dùng Tự báo cáo / Self-Reported]: Khí sắc ${widget.currentMoodPolarity}, Năng lượng ${widget.currentEnergyLevel}, WHO-5: ${who5.percentageScore}/100 (v1998.1).\n'
             '• Nhật ký cá nhân: ${_redactJournals ? "[ĐÃ ẨN THEO LỰA CHỌN NGƯỜI DÙNG]" : "Hiển thị nhật ký"}\n'
             '• Nội dung phiên: ${_redactSessions ? "[ĐÃ ẨN THEO LỰA CHỌN NGƯỜI DÙNG]" : "Hiển thị tóm tắt phiên"}\n'

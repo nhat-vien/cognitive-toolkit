@@ -195,13 +195,13 @@ class _Tools36AndTeamCbtScreenState extends State<Tools36AndTeamCbtScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Kho 36 Công cụ Tương tác CBT • TEAM-CBT • DBT • Lưỡng cực (0ms Deterministic Engine • Hiện có ${kFlutter36ClinicalTools.length}/36 công cụ)',
+              'Kho 36 Kỹ năng Thực hành Nhanh (Hiện có ${kFlutter36ClinicalTools.length}/36 kỹ năng)',
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             TextField(
               decoration: const InputDecoration(
-                labelText: 'Tìm kiếm trong 36 công cụ (VD: Thought Record, Devil\'s Advocate, TIPP, SDB...)',
+                labelText: 'Tìm kiếm kỹ năng (VD: Nhật ký suy nghĩ, Thở dịu, Giấc ngủ...)',
                 prefixIcon: Icon(Icons.search),
                 border: OutlineInputBorder(),
               ),

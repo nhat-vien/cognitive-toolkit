@@ -915,24 +915,26 @@ class _MainShellScreenState extends State<MainShellScreen> {
           ),
         ),
 
-        _buildVisualToolBanner(
-          icon: Icons.nights_stay_outlined,
-          title: 'Khí sắc, Nhịp sinh học & Khoang 48h',
-          subtitle: 'Biểu đồ 2 cực (-5..+5), 5 mốc IPSRT & Bản Giao ước Ulysses',
-          colors: const [Color(0xFF36535E), Color(0xFF1A2C34)],
-          onTap: () => _pushToolScreen(
-            'Khí sắc & Nhịp sinh học',
-            BipolarHubScreen(
-              moodLogs: widget.moodLogs,
-              impulseVaultItems: widget.impulseVaultItems,
-              ulyssesContract: widget.ulyssesContract,
-              latestAsrmScore: widget.latestAsrmScore,
-              onAddMoodLog: (_) {},
-              onAddImpulseVaultItem: widget.onAddImpulseVaultItem,
-              onUpdateUlyssesContract: widget.onUpdateUlyssesContract,
+        if (widget.accountProfile.disorderFocus.conditionCode == 'RLLC' ||
+            widget.accountProfile.authMode == 'guest-local-only')
+          _buildVisualToolBanner(
+            icon: Icons.nights_stay_outlined,
+            title: 'Khí sắc, Nhịp sinh học & Khoang 48h',
+            subtitle: 'Biểu đồ 2 cực (-5..+5), 5 mốc giờ sinh hoạt & Kế hoạch bảo vệ giấc ngủ',
+            colors: const [Color(0xFF36535E), Color(0xFF1A2C34)],
+            onTap: () => _pushToolScreen(
+              'Khí sắc & Nhịp sinh học',
+              BipolarHubScreen(
+                moodLogs: widget.moodLogs,
+                impulseVaultItems: widget.impulseVaultItems,
+                ulyssesContract: widget.ulyssesContract,
+                latestAsrmScore: widget.latestAsrmScore,
+                onAddMoodLog: (_) {},
+                onAddImpulseVaultItem: widget.onAddImpulseVaultItem,
+                onUpdateUlyssesContract: widget.onUpdateUlyssesContract,
+              ),
             ),
           ),
-        ),
 
         _buildVisualToolBanner(
           icon: Icons.auto_awesome_outlined,
