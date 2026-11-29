@@ -28,7 +28,7 @@ from fastapi.testclient import TestClient
 
 from src.config import RAG_SCORE_THRESHOLD
 from src.db.models_and_rls import ClinicalDatabase
-from src.main import create_app
+from src.main import create_app, authenticated_user
 from src.outbox.outbox_worker import OutboxWorker
 
 
@@ -38,6 +38,14 @@ class TestEquilibriaBackend(unittest.TestCase):
         self.db_path = os.path.join(self.temp_dir.name, "test_equilibria.db")
         self.app = create_app(sqlite_path=self.db_path)
         self.client = TestClient(self.app)
+
+    def test_private_endpoints_require_identity(self) -> None:
+        self.assertEqual(self.client.get('/api/v1/sync/pull', params={'user_id': 'other'}).status_code, 401)
+        self.assertEqual(self.client.get('/api/v1/memory/session').status_code, 401)
+        self.app.dependency_overrides[authenticated_user] = lambda: 'owner'
+        self.assertEqual(self.client.get('/api/v1/sync/pull', params={'user_id': 'other'}).status_code, 403)
+        self.assertEqual(self.client.delete('/api/v1/memory/session', params={'user_id': 'other'}).status_code, 403)
+        self.assertEqual(self.client.get('/api/v1/sync/pull', params={'user_id': 'owner'}).status_code, 200)
 
     def tearDown(self) -> None:
         self.temp_dir.cleanup()
