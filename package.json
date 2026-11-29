@@ -12,6 +12,7 @@
     "test:core": "npm test --workspace=@equilibria/clinical-core-ts",
     "typecheck:core": "npm run typecheck --workspace=@equilibria/clinical-core-ts",
     "verify:local": "npm run typecheck:core && npm run test:core && npm run typecheck --workspace=@cognitive-toolkit/web-nextjs && npm test --workspace=@cognitive-toolkit/web-nextjs",
+    "test:e2e:v21": "node scripts/run_v21_e2e_suite.mjs",
     "verify:supabase-rls": "node scripts/verify_supabase_rls.mjs"
   },
   "engines": {

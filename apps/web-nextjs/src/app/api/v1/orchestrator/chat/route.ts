@@ -11,6 +11,7 @@ import {
   getSupabaseConfig,
   retrieveGroundedClinicalChunks,
 } from '../../../../../lib/supabase-edge.ts';
+import { checkRateLimit, getClientRateLimitKey } from '../../../../../lib/rate-limit.ts';
 
 export async function POST(request: Request) {
   const authHeader = request.headers.get('authorization');
@@ -26,6 +27,24 @@ export async function POST(request: Request) {
         status: verified.errorCode === 'guest_or_demo_not_authenticated' ? 403 : 401,
         headers: { 'Cache-Control': 'no-store' },
       }
+    );
+  }
+
+  const rl = checkRateLimit(getClientRateLimitKey(request, 'v1_orchestrator_chat', verified.userId));
+  if (!rl.allowed) {
+    return Response.json(
+      {
+        status: 'too_many_requests',
+        errorCode: 'rate_limit_exceeded',
+        message: 'Too many chat requests. Please wait a moment and retry.',
+      },
+      {
+        status: 429,
+        headers: {
+          'Retry-After': String(rl.retryAfterSeconds),
+          'Cache-Control': 'no-store',
+        },
+      },
     );
   }
 

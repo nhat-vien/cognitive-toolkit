@@ -32,6 +32,33 @@ from pydantic import BaseModel, Field
 
 _SAFE_CORRELATION_ID_RE = re.compile(r"^[A-Za-z0-9._-]{8,64}$")
 _API_LOGGER = logging.getLogger("haven.api")
+_RATE_LIMITED_PATHS = {
+    "/api/v1/orchestrator/chat",
+    "/api/v1/assessments/score",
+    "/api/v1/clinician/share",
+    "/api/v1/sync/push",
+}
+
+
+class _SlidingWindowRateLimiter:
+    """Thread-safe in-memory per-instance sliding window limiter for compute/write routes."""
+
+    def __init__(self, max_requests: int = 120, window_seconds: int = 60) -> None:
+        self.max_requests = max(1, max_requests)
+        self.window_seconds = max(1, window_seconds)
+        self._buckets: Dict[str, List[float]] = {}
+
+    def check(self, key: str) -> tuple[bool, int]:
+        now = time.monotonic()
+        cutoff = now - self.window_seconds
+        recent = [ts for ts in self._buckets.get(key, []) if ts > cutoff]
+        if len(recent) >= self.max_requests:
+            retry_after = max(1, int((recent[0] + self.window_seconds) - now) + 1)
+            self._buckets[key] = recent
+            return False, retry_after
+        recent.append(now)
+        self._buckets[key] = recent
+        return True, 0
 
 from src.config import RAG_SCORE_THRESHOLD, settings
 from src.db.models_and_rls import ClinicalDatabase, get_postgres_rls_ddl
@@ -208,11 +235,33 @@ def create_app(sqlite_path: Optional[str] = None) -> FastAPI:
     application.state.orchestrator = orchestrator
     application.state.outbox_worker = outbox_worker
 
+    rate_limit_max = int(os.getenv("RATE_LIMIT_MAX_REQUESTS", "120"))
+    rate_limit_window = int(os.getenv("RATE_LIMIT_WINDOW_SECONDS", "60"))
+    rate_limiter = _SlidingWindowRateLimiter(
+        max_requests=rate_limit_max, window_seconds=rate_limit_window
+    )
+    application.state.rate_limiter = rate_limiter
+
     @application.middleware("http")
     async def attach_correlation_id_and_log(request: FastAPIRequest, call_next: Any) -> Any:
         incoming_cid = (request.headers.get("x-correlation-id") or "").strip()
         correlation_id = incoming_cid if _SAFE_CORRELATION_ID_RE.match(incoming_cid) else str(uuid.uuid4())
         t0 = time.perf_counter()
+
+        if request.method == "POST" and request.url.path in _RATE_LIMITED_PATHS:
+            client_host = request.client.host if request.client else "local"
+            allowed, retry_after = rate_limiter.check(f"{client_host}:{request.url.path}")
+            if not allowed:
+                return JSONResponse(
+                    content={"detail": "rate_limit_exceeded", "retry_after_seconds": retry_after},
+                    status_code=429,
+                    headers={
+                        "Retry-After": str(retry_after),
+                        "X-Correlation-ID": correlation_id,
+                        "Cache-Control": "no-store",
+                    },
+                )
+
         response = await call_next(request)
         duration_ms = round((time.perf_counter() - t0) * 1000.0, 2)
         response.headers["X-Correlation-ID"] = correlation_id

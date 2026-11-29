@@ -890,6 +890,31 @@ class TestEquilibriaBackend(unittest.TestCase):
         self.assertNotEqual(sanitized.headers.get("X-Correlation-ID"), "bad\nheader value!!")
         self.assertTrue(len(sanitized.headers.get("X-Correlation-ID", "")) >= 8)
 
+    def test_sprint6_rate_limiting_returns_429(self) -> None:
+        prev_max = os.environ.get("RATE_LIMIT_MAX_REQUESTS")
+        with tempfile.TemporaryDirectory() as tmpdir:
+            try:
+                os.environ["RATE_LIMIT_MAX_REQUESTS"] = "3"
+                limited_app = create_app(sqlite_path=str(Path(tmpdir) / "rl.db"))
+                limited_app.dependency_overrides[authenticated_user] = lambda: "patient_rl_01"
+                rl_client = TestClient(limited_app)
+
+                payload = {"user_id": "patient_rl_01", "scale": "PHQ-9", "answers": [0] * 9}
+                for _ in range(3):
+                    resp = rl_client.post("/api/v1/assessments/score", json=payload)
+                    self.assertEqual(resp.status_code, 200)
+
+                blocked = rl_client.post("/api/v1/assessments/score", json=payload)
+                self.assertEqual(blocked.status_code, 429)
+                self.assertEqual(blocked.json()["detail"], "rate_limit_exceeded")
+                self.assertGreaterEqual(int(blocked.headers.get("Retry-After", "0")), 1)
+                self.assertTrue(len(blocked.headers.get("X-Correlation-ID", "")) >= 8)
+            finally:
+                if prev_max is None:
+                    os.environ.pop("RATE_LIMIT_MAX_REQUESTS", None)
+                else:
+                    os.environ["RATE_LIMIT_MAX_REQUESTS"] = prev_max
+
 
 if __name__ == "__main__":
     unittest.main()

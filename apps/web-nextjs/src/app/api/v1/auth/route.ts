@@ -14,6 +14,7 @@ import {
   type QuickDemoProfileId,
 } from '../../../../clinical/auth-account.ts';
 import type { Language, PushbackLevel } from '../../../../clinical/types.ts';
+import { checkRateLimit, getClientRateLimitKey } from '../../../../lib/rate-limit.ts';
 
 /**
  * Next.js Serverless API Route: /api/v1/auth
@@ -43,6 +44,19 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
+    const rl = checkRateLimit(getClientRateLimitKey(req, 'v1_auth'));
+    if (!rl.allowed) {
+      return Response.json(
+        { ok: false, errorCode: 'rate_limit_exceeded', message: 'Too many authentication requests. Please retry shortly.' },
+        {
+          status: 429,
+          headers: {
+            'Retry-After': String(rl.retryAfterSeconds),
+            'Cache-Control': 'no-store',
+          },
+        },
+      );
+    }
     const body = (await req.json()) as {
       action?: 'register' | 'login' | 'quick-demo' | 'google-oauth' | 'upgrade-guest' | 'sync-now' | 'logout';
       email?: string;

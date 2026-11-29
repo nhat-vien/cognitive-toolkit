@@ -2386,6 +2386,48 @@ test('20. Guest Import Ownership Proof (SEC-006) & Atomic Preservation on Durabl
   }
 });
 
+import { resetRateLimitStoreForTests } from '../src/lib/rate-limit.ts';
+
+test('21. Sprint 6 Rate Limiting (SEC-015): enforces 429 + Retry-After burst protection on /api/v1/orchestrator/chat', async () => {
+  const prevMax = process.env.HAVEN_RATE_LIMIT_MAX;
+  resetRateLimitStoreForTests();
+  const signup = await registerUserAccount({
+    email: 'sprint6.ratelimit@sanctuary.care',
+    password: 'StrongPassword123!',
+    displayName: 'Rate Limit Tester',
+    disorderFocus: 'anxiety',
+  });
+  const token = signup.session!.accessToken;
+
+  try {
+    process.env.HAVEN_RATE_LIMIT_MAX = '2';
+
+    const makeReq = () =>
+      v1ChatPost(
+        new Request('http://localhost:3000/api/v1/orchestrator/chat', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: 'Hôm nay tôi hơi lo lắng một chút.', intensity: 3 }),
+        }),
+      );
+
+    const res1 = await makeReq();
+    assert.equal(res1.status, 200);
+    const res2 = await makeReq();
+    assert.equal(res2.status, 200);
+
+    const res3 = await makeReq();
+    assert.equal(res3.status, 429);
+    const retryAfter = Number(res3.headers.get('Retry-After') || '0');
+    assert.ok(retryAfter >= 1);
+  } finally {
+    resetRateLimitStoreForTests();
+    if (prevMax === undefined) delete process.env.HAVEN_RATE_LIMIT_MAX;
+    else process.env.HAVEN_RATE_LIMIT_MAX = prevMax;
+    signOutUserAccount({ sessionTokenToRevoke: token });
+  }
+});
+
 
 
 

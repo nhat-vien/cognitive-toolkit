@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - improvement/haven-v2.1
     paths:
       - "apps/mobile-flutter/**"
       - ".github/workflows/mobile-flutter-ci.yml"
@@ -195,7 +196,7 @@ jobs:
     needs:
       - build-android
       - build-ios
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/mobile-v')
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
