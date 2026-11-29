@@ -385,11 +385,17 @@ class _MainShellScreenState extends State<MainShellScreen> {
         children: [
           for (int i = 0; i < items.length; i++)
             Expanded(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => setState(() => _navIndex = i),
+              child: Semantics(
+                selected: _navIndex == i,
+                button: true,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(999),
+                  onTap: () => setState(() => _navIndex = i),
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 200),
+                  constraints: const BoxConstraints(minHeight: 48),
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   decoration: BoxDecoration(
                     color: _navIndex == i
@@ -423,6 +429,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
                     ],
                   ),
                 ),
+              ),
               ),
             ),
         ],
