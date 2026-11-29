@@ -234,6 +234,9 @@ export function ClinicalMasterPlanHub({
   // 1. 68-Protocol Explorer & Interactive 7-Step Session Runner State
   const [selectedModel, setSelectedModel] = useState<TherapyModel>('CBT');
   const [selectedDbtDomain, setSelectedDbtDomain] = useState<string>('ALL');
+  const [protocolSearchQuery, setProtocolSearchQuery] = useState<string>('');
+  const [protocolGuidanceFilter, setProtocolGuidanceFilter] = useState<'ALL' | 'self_guided' | 'clinician_assisted'>('ALL');
+  const [protocolStatusFilter, setProtocolStatusFilter] = useState<'ALL' | 'draft' | 'approved'>('ALL');
   const [activeProtocolId, setActiveProtocolId] = useState<string>('CBT_THOUGHT_RECORD');
   const [activeStepIdx, setActiveStepIdx] = useState<number>(0);
   const [sessionState, setSessionState] = useState<'idle' | 'active' | 'paused' | 'stopped'>('idle');
@@ -330,14 +333,30 @@ export function ClinicalMasterPlanHub({
   );
 
   const filteredProtocols = useMemo(() => {
+    const query = protocolSearchQuery.trim().toLowerCase();
     return MASTER_PROTOCOL_CATALOG.filter((p) => {
       if (p.therapy_model !== selectedModel) return false;
       if (selectedModel === 'DBT' && selectedDbtDomain !== 'ALL' && p.dbt_domain !== selectedDbtDomain) {
         return false;
       }
+      if (protocolGuidanceFilter === 'clinician_assisted' && p.delivery_boundary !== 'clinician_assisted_required') {
+        return false;
+      }
+      if (protocolGuidanceFilter === 'self_guided' && p.delivery_boundary === 'clinician_assisted_required') {
+        return false;
+      }
+      if (protocolStatusFilter !== 'ALL' && p.status !== protocolStatusFilter) {
+        return false;
+      }
+      if (query) {
+        const haystack = [p.protocol_id, p.title_vi, p.title, ...p.goals, ...p.precautions]
+          .join(' ')
+          .toLowerCase();
+        if (!haystack.includes(query)) return false;
+      }
       return true;
     });
-  }, [selectedModel, selectedDbtDomain]);
+  }, [selectedModel, selectedDbtDomain, protocolSearchQuery, protocolGuidanceFilter, protocolStatusFilter]);
 
   const activeProtocol: ProtocolManifest = useMemo(() => {
     return (
@@ -1160,6 +1179,88 @@ export function ClinicalMasterPlanHub({
             })}
           </div>
 
+          {/* Expert Workspace Search, Guidance & Approval Filter Toolbar (§5.1 / UX-002) */}
+          <div
+            style={{
+              padding: '12px 14px',
+              borderRadius: '14px',
+              backgroundColor: '#F8FAF9',
+              border: '1px solid #DCE5E1',
+              marginBottom: '12px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+              <strong style={{ fontSize: '0.88rem', color: '#1F2D33' }}>
+                {lang === 'vi'
+                  ? `🔬 Không gian Chuyên gia & Tham khảo 68 Phác đồ (${filteredProtocols.length} phù hợp)`
+                  : `🔬 Clinician & Reference Catalog Filter (${filteredProtocols.length} matching)`}
+              </strong>
+              <span style={{ fontSize: '0.78rem', color: '#4B5E67' }}>
+                {lang === 'vi'
+                  ? 'Phác đồ nháp (draft) hoặc cần chuyên gia luôn bị khóa ở chế độ tự tập của người dùng.'
+                  : 'Draft and clinician-assisted protocols stay locked in patient self-guided mode.'}
+              </span>
+            </div>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <input
+                type="search"
+                aria-label={lang === 'vi' ? 'Tìm trong 68 phác đồ theo tên, mã hoặc chỉ định' : 'Search 68 clinical protocols'}
+                value={protocolSearchQuery}
+                onChange={(e) => setProtocolSearchQuery(e.target.value)}
+                placeholder={lang === 'vi' ? 'Tìm phác đồ (vd: CBT, giấc ngủ, lo âu)...' : 'Search protocol (e.g. CBT, sleep, anxiety)...'}
+                style={{
+                  flex: '1 1 220px',
+                  minHeight: '48px',
+                  padding: '10px 12px',
+                  borderRadius: '10px',
+                  border: '1px solid #CBD5E1',
+                  backgroundColor: '#FFFFFF',
+                  color: '#1F2D33',
+                  fontSize: '0.88rem',
+                }}
+              />
+              <select
+                aria-label={lang === 'vi' ? 'Lọc theo mức độ hướng dẫn' : 'Filter by guidance level'}
+                value={protocolGuidanceFilter}
+                onChange={(e) => setProtocolGuidanceFilter(e.target.value as 'ALL' | 'self_guided' | 'clinician_assisted')}
+                style={{
+                  minHeight: '48px',
+                  padding: '8px 12px',
+                  borderRadius: '10px',
+                  border: '1px solid #CBD5E1',
+                  backgroundColor: '#FFFFFF',
+                  color: '#1F2D33',
+                  fontSize: '0.86rem',
+                }}
+              >
+                <option value="ALL">{lang === 'vi' ? 'Mọi mức hướng dẫn' : 'All guidance levels'}</option>
+                <option value="self_guided">{lang === 'vi' ? 'Tự thực hành (Self-guided)' : 'Self-guided'}</option>
+                <option value="clinician_assisted">{lang === 'vi' ? 'Cần Chuyên gia Đồng hành' : 'Clinician-assisted'}</option>
+              </select>
+              <select
+                aria-label={lang === 'vi' ? 'Lọc theo trạng thái duyệt lâm sàng' : 'Filter by clinical approval status'}
+                value={protocolStatusFilter}
+                onChange={(e) => setProtocolStatusFilter(e.target.value as 'ALL' | 'draft' | 'approved')}
+                style={{
+                  minHeight: '48px',
+                  padding: '8px 12px',
+                  borderRadius: '10px',
+                  border: '1px solid #CBD5E1',
+                  backgroundColor: '#FFFFFF',
+                  color: '#1F2D33',
+                  fontSize: '0.86rem',
+                }}
+              >
+                <option value="ALL">{lang === 'vi' ? 'Mọi trạng thái duyệt' : 'All review statuses'}</option>
+                <option value="draft">{lang === 'vi' ? 'Bản nháp (Chờ duyệt)' : 'Draft (Pending review)'}</option>
+                <option value="approved">{lang === 'vi' ? 'Đã phê duyệt' : 'Approved'}</option>
+              </select>
+            </div>
+          </div>
+
           {/* Optional 4-Domain Filter when DBT is selected (§4.3) */}
           {selectedModel === 'DBT' && (
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
@@ -1177,7 +1278,8 @@ export function ClinicalMasterPlanHub({
                   type="button"
                   onClick={() => setSelectedDbtDomain(domId)}
                   style={{
-                    padding: '6px 12px',
+                    minHeight: '48px',
+                    padding: '8px 12px',
                     borderRadius: '10px',
                     border: selectedDbtDomain === domId ? '2px solid #3E6359' : '1px solid #D5E0DC',
                     backgroundColor: selectedDbtDomain === domId ? '#E6F2ED' : '#FFFFFF',
@@ -1197,50 +1299,95 @@ export function ClinicalMasterPlanHub({
           <div style={{ fontSize: '0.78rem', color: '#475569', marginBottom: '8px' }}>
             💡 <strong>Chú thích nhóm phù hợp tham khảo:</strong> <code>[RLLA]</code> Rối loạn Lo âu • <code>[TC]</code> Trầm cảm • <code>[RLLC]</code> Rối loạn Lưỡng cực
           </div>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
-            {filteredProtocols.map((p) => {
-              const isSelected = p.protocol_id === activeProtocol.protocol_id;
-              const conds = resolveApplicableConditionCodes(p.protocol_id);
-              return (
-                <button
-                  key={p.protocol_id}
-                  type="button"
-                  onClick={() => {
-                    setActiveProtocolId(p.protocol_id);
-                    setActiveStepIdx(0);
-                    setSessionState('idle');
-                  }}
-                  style={{
-                    padding: '8px 13px',
-                    borderRadius: '11px',
-                    border: isSelected ? '2px solid #2A5247' : '1px solid #D5E0DC',
-                    backgroundColor: isSelected ? '#2A5247' : '#FFFFFF',
-                    color: isSelected ? '#FFFFFF' : '#26353D',
-                    fontWeight: 600,
-                    fontSize: '0.83rem',
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                  }}
-                >
-                  <span>{lang === 'vi' ? p.title_vi : p.title}</span>
-                  <span
+          {filteredProtocols.length === 0 ? (
+            <div
+              style={{
+                padding: '16px',
+                borderRadius: '14px',
+                backgroundColor: '#FFFBEB',
+                border: '1px solid #FDE68A',
+                marginBottom: '16px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: '10px',
+              }}
+            >
+              <span style={{ fontSize: '0.88rem', color: '#78350F' }}>
+                {lang === 'vi'
+                  ? 'Không tìm thấy phác đồ nào khớp bộ lọc hiện tại trong nhóm liệu pháp này.'
+                  : 'No protocols match your active filters in this therapy model.'}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setProtocolSearchQuery('');
+                  setProtocolGuidanceFilter('ALL');
+                  setProtocolStatusFilter('ALL');
+                  setSelectedDbtDomain('ALL');
+                }}
+                style={{
+                  minHeight: '48px',
+                  padding: '8px 14px',
+                  borderRadius: '10px',
+                  border: '1px solid #B45309',
+                  backgroundColor: '#FFFFFF',
+                  color: '#92400E',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                {lang === 'vi' ? 'Đặt lại bộ lọc' : 'Reset filters'}
+              </button>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
+              {filteredProtocols.map((p) => {
+                const isSelected = p.protocol_id === activeProtocol.protocol_id;
+                const conds = resolveApplicableConditionCodes(p.protocol_id);
+                return (
+                  <button
+                    key={p.protocol_id}
+                    type="button"
+                    onClick={() => {
+                      setActiveProtocolId(p.protocol_id);
+                      setActiveStepIdx(0);
+                      setSessionState('idle');
+                    }}
                     style={{
-                      fontSize: '0.7rem',
-                      padding: '1px 6px',
-                      borderRadius: '6px',
-                      backgroundColor: isSelected ? 'rgba(255,255,255,0.2)' : '#EDF4F0',
-                      color: isSelected ? '#FFFFFF' : '#23533D',
-                      fontWeight: 800,
+                      minHeight: '48px',
+                      padding: '8px 13px',
+                      borderRadius: '11px',
+                      border: isSelected ? '2px solid #2A5247' : '1px solid #D5E0DC',
+                      backgroundColor: isSelected ? '#2A5247' : '#FFFFFF',
+                      color: isSelected ? '#FFFFFF' : '#26353D',
+                      fontWeight: 600,
+                      fontSize: '0.83rem',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
                     }}
                   >
-                    {conds.join('·')}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                    <span>{lang === 'vi' ? p.title_vi : p.title}</span>
+                    <span
+                      style={{
+                        fontSize: '0.7rem',
+                        padding: '1px 6px',
+                        borderRadius: '6px',
+                        backgroundColor: isSelected ? 'rgba(255,255,255,0.2)' : '#EDF4F0',
+                        color: isSelected ? '#FFFFFF' : '#23533D',
+                        fontWeight: 800,
+                      }}
+                    >
+                      {conds.join('·')}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {/* Standardized §5.1 Protocol Specification Card & Interactive 7-Step Session Flow */}
           <div

@@ -103,6 +103,79 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+.v2-skip-link {
+  position: fixed;
+  top: -120px;
+  left: 16px;
+  z-index: 120;
+  min-height: 48px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background-color: var(--v2-primary);
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  box-shadow: 0 8px 20px rgba(38, 59, 51, 0.25);
+}
+
+.v2-skip-link:focus-visible {
+  top: 12px;
+}
+
+.v2-primary-nav {
+  max-width: var(--v2-main-max-width);
+  margin: 14px auto 12px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 16px;
+}
+
+.v2-primary-tab-btn {
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 0.94rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.v2-pill-btn {
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.86rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+@media (max-width: 640px) {
+  .v2-primary-nav {
+    gap: 6px;
+    padding: 0 10px;
+  }
+
+  .v2-primary-tab-btn {
+    flex-direction: column;
+    gap: 2px;
+    min-height: 54px;
+    font-size: 0.78rem;
+    padding: 6px 4px;
+  }
+}
+
 @media (max-width: 1023px) {
   .v2-app-shell {
     flex-direction: column;

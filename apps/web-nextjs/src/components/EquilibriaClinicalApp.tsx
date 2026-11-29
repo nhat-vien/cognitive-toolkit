@@ -333,7 +333,20 @@ function ConditionSuitabilityBadges(props: {
 export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; initialOpenSos?: boolean }) {
   // Global Bilingual & Clinical State
   const [lang, setLang] = useState<Language>('vi');
+  const [isOnline, setIsOnline] = useState<boolean>(true);
   const [v2PrimaryTab, setV2PrimaryTab] = useState<V2PrimaryTabId>(props?.initialV2Tab ?? 'today');
+  const tabScrollYRef = useRef<Partial<Record<V2PrimaryTabId, number>>>({});
+  const tabSubStateRef = useRef<{
+    todaySubMode: 'overview' | 'reflection' | 'ai';
+    practiceViewMode: 'pathway' | 'library';
+    practiceTab: ActiveHubTab;
+    progressTab: ActiveHubTab;
+  }>({
+    todaySubMode: 'overview',
+    practiceViewMode: 'pathway',
+    practiceTab: 'tools-36-team-cbt',
+    progressTab: 'assessments-report',
+  });
   const [todayCheckInSkipped, setTodayCheckInSkipped] = useState<boolean>(false);
   const [todayCheckInCompleted, setTodayCheckInCompleted] = useState<boolean>(false);
   const [unifiedNeedFilter, setUnifiedNeedFilter] = useState<UnifiedNeedCategory | undefined>(undefined);
@@ -394,6 +407,56 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
     useState<DailyMoodAndRhythmLog['feltNeedForSleep']>('normal');
   const [asrmScore, setAsrmScore] = useState<number>(0);
   const [manualThemeOverride, setManualThemeOverride] = useState<UIThemeMode | null>(null);
+
+  // Track browser online/offline state for explicit calm offline feedback (UX-007)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    setIsOnline(typeof navigator !== 'undefined' ? navigator.onLine !== false : true);
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
+
+  const handleSwitchV2Tab = (nextTab: V2PrimaryTabId) => {
+    if (nextTab === v2PrimaryTab) return;
+    if (typeof window !== 'undefined') {
+      tabScrollYRef.current[v2PrimaryTab] = window.scrollY;
+    }
+    if (v2PrimaryTab === 'today') {
+      tabSubStateRef.current.todaySubMode = todaySubMode;
+    } else if (v2PrimaryTab === 'practice') {
+      tabSubStateRef.current.practiceViewMode = practiceViewMode;
+      tabSubStateRef.current.practiceTab = activeTab;
+    } else if (v2PrimaryTab === 'progress') {
+      tabSubStateRef.current.progressTab = activeTab;
+    }
+
+    setV2PrimaryTab(nextTab);
+    if (nextTab === 'today') {
+      const nextSub = tabSubStateRef.current.todaySubMode;
+      setTodaySubMode(nextSub);
+      setActiveTab(nextSub === 'ai' ? 'ai-companion-biometrics' : 'session-player');
+    } else if (nextTab === 'practice') {
+      setPracticeViewMode(tabSubStateRef.current.practiceViewMode);
+      setActiveTab(tabSubStateRef.current.practiceTab);
+    } else if (nextTab === 'plan') {
+      setActiveTab('clinical-master-plan');
+    } else if (nextTab === 'progress') {
+      setActiveTab(tabSubStateRef.current.progressTab);
+    }
+
+    if (typeof window !== 'undefined') {
+      const targetY = tabScrollYRef.current[nextTab] ?? 0;
+      window.requestAnimationFrame(() => {
+        window.scrollTo({ top: targetY, behavior: 'auto' });
+      });
+    }
+  };
 
   // Sync sequential pathway & library condition focus automatically with user's selected/diagnosed disorderFocus
   useEffect(() => {
@@ -1525,6 +1588,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
         overflowX: 'hidden',
       }}
     >
+      <a href="#haven-main-content" className="v2-skip-link no-print">
+        {lang === 'vi' ? 'Bỏ qua đến nội dung chính' : 'Skip to main content'}
+      </a>
       {/* Subtle Biophilic Botanical & Zen Wave Ambient Backdrop Artwork */}
       <div
         className="no-print"
@@ -1640,8 +1706,10 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               <button
                 type="button"
                 onClick={() => setAccountModalOpen(true)}
+                aria-label={lang === 'vi' ? 'Mở Hồ sơ cá nhân & Cài đặt tài khoản' : 'Open Personal Profile & Account Settings'}
                 title={lang === 'vi' ? 'Mở Hồ sơ cá nhân & Cài đặt tài khoản' : 'Open Personal Profile & Account Settings'}
                 style={{
+                  minHeight: '48px',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '8px',
@@ -1714,6 +1782,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     <button
                       key={poleVal}
                       type="button"
+                      aria-pressed={isCurrentMode}
                       onClick={() => setMoodPolarity(poleVal)}
                       title={
                         lang === 'vi'
@@ -1721,7 +1790,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           : 'Switch sanctuary interface mode to match your energy level'
                       }
                       style={{
-                        padding: '4px 10px',
+                        minHeight: '48px',
+                        padding: '6px 12px',
                         borderRadius: '9px',
                         border: 'none',
                         backgroundColor: isCurrentMode ? theme.palette.primary : 'transparent',
@@ -1742,10 +1812,12 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           {/* Language Switcher */}
           <button
             type="button"
+            aria-label={lang === 'vi' ? 'Chuyển ngôn ngữ sang tiếng Anh' : 'Switch language to Vietnamese'}
             onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')}
             style={{
-              padding: '6px 12px',
-              borderRadius: '6px',
+              minHeight: '48px',
+              padding: '8px 14px',
+              borderRadius: '10px',
               border: `1px solid ${theme.palette.border}`,
               backgroundColor: theme.palette.surface,
               color: theme.palette.textPrimary,
@@ -1760,10 +1832,12 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           <button
             type="button"
             onClick={() => setSosOpen(!sosOpen)}
-            aria-label="1-Tap DBT SOS Portal"
+            aria-label={lang === 'vi' ? 'Cổng Bình Tĩnh 1 chạm SOS' : '1-Tap DBT SOS Portal'}
+            aria-expanded={sosOpen}
             style={{
+              minHeight: '48px',
               padding: '8px 16px',
-              borderRadius: '8px',
+              borderRadius: '10px',
               border: 'none',
               backgroundColor: theme.palette.sosBanner,
               color: '#ffffff',
@@ -2413,6 +2487,29 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
         </main>
       ) : (
         <>
+          {!isOnline && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="no-print"
+              style={{
+                maxWidth: `${V2_LIGHT_DESIGN_TOKENS.mainMaxWidthPx}px`,
+                margin: '12px auto 0',
+                padding: '12px 16px',
+                borderRadius: '14px',
+                backgroundColor: '#FFF8EB',
+                border: '1px solid #B58B51',
+                color: '#5C431D',
+                fontSize: '0.88rem',
+              }}
+            >
+              <strong>{lang === 'vi' ? 'Chế độ ngoại tuyến: ' : 'Offline mode: '}</strong>
+              {lang === 'vi'
+                ? 'Kết nối mạng tạm gián đoạn. Bài tập thở, thiền và số khẩn cấp ngoại tuyến (115, 111, 1900 1267, 028 3923 4675) vẫn sẵn sàng.'
+                : 'Connection is currently offline. Offline breathing/self-care tools and emergency numbers (115, 988) remain available.'}
+            </div>
+          )}
+
           {/* Gentle Clinical Alert Banner (Only visible when Low-Energy Depression or Night Wind-Down is active) */}
           {(theme.show48hImpulseVaultBanner || theme.simplifiedOneSmallStep) && (
             <section
@@ -2458,16 +2555,10 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
 
           {/* V2 APP SHELL: 4 PRIMARY TABS (Hôm nay | Thực hành | Kế hoạch | Tiến trình) — INFORMATION_ARCHITECTURE.md & UI_UX_V2_DESIGN_SPEC.md */}
           <nav
+            id="haven-main-content"
+            tabIndex={-1}
             aria-label={lang === 'vi' ? 'Điều hướng chính 4 mục V2' : 'V2 Primary 4-Tab Navigation'}
-            className="no-print"
-            style={{
-              maxWidth: `${V2_LIGHT_DESIGN_TOKENS.mainMaxWidthPx}px`,
-              margin: '14px auto 12px',
-              display: 'grid',
-              gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-              gap: '8px',
-              padding: '0 16px',
-            }}
+            className="v2-primary-nav no-print"
           >
             {V2_PRIMARY_4_TABS.map((tab) => {
               const isSelected = v2PrimaryTab === tab.id;
@@ -2475,36 +2566,13 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 <button
                   key={tab.id}
                   type="button"
+                  className="v2-primary-tab-btn"
                   aria-current={isSelected ? 'page' : undefined}
-                  onClick={() => {
-                    if (isSelected) return;
-                    setV2PrimaryTab(tab.id);
-                    if (tab.id === 'today') {
-                      setTodaySubMode('overview');
-                      setActiveTab('session-player');
-                    } else if (tab.id === 'practice') {
-                      setPracticeViewMode('pathway');
-                      setActiveTab('tools-36-team-cbt');
-                    } else if (tab.id === 'plan') {
-                      setActiveTab('clinical-master-plan');
-                    } else if (tab.id === 'progress') {
-                      setActiveTab('assessments-report');
-                    }
-                  }}
+                  onClick={() => handleSwitchV2Tab(tab.id)}
                   style={{
-                    minHeight: '48px',
-                    padding: '10px 12px',
-                    borderRadius: '14px',
                     border: isSelected ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
                     backgroundColor: isSelected ? theme.palette.primary : theme.palette.surface,
                     color: isSelected ? '#FFFFFF' : theme.palette.textPrimary,
-                    fontWeight: 700,
-                    fontSize: '0.94rem',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '6px',
                   }}
                 >
                   <span aria-hidden="true">{tab.iconSymbol}</span>
@@ -2539,6 +2607,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   <button
                     key={modeId}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => {
                       setTodaySubMode(modeId);
                       if (modeId === 'ai') {
@@ -2548,7 +2617,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       }
                     }}
                     style={{
-                      padding: '7px 14px',
+                      minHeight: '48px',
+                      padding: '8px 14px',
                       borderRadius: '11px',
                       border: active ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
                       backgroundColor: active ? activeContainerBg : theme.palette.surface,
@@ -2924,12 +2994,14 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
             >
               <button
                 type="button"
+                aria-pressed={practiceViewMode === 'pathway' && activeTab === 'tools-36-team-cbt'}
                 onClick={() => {
                   setPracticeViewMode('pathway');
                   setActiveTab('tools-36-team-cbt');
                 }}
                 style={{
-                  padding: '7px 14px',
+                  minHeight: '48px',
+                  padding: '8px 14px',
                   borderRadius: '11px',
                   border: practiceViewMode === 'pathway' && activeTab === 'tools-36-team-cbt' ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
                   backgroundColor: practiceViewMode === 'pathway' && activeTab === 'tools-36-team-cbt' ? activeContainerBg : theme.palette.surface,
@@ -2944,12 +3016,14 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               {accountSession.user.disorderFocus === 'anxiety' && (
                 <button
                   type="button"
+                  aria-pressed={practiceViewMode === 'pathway' && activeTab === 'anxiety-hub'}
                   onClick={() => {
                     setPracticeViewMode('pathway');
                     setActiveTab('anxiety-hub');
                   }}
                   style={{
-                    padding: '7px 14px',
+                    minHeight: '48px',
+                    padding: '8px 14px',
                     borderRadius: '11px',
                     border: practiceViewMode === 'pathway' && activeTab === 'anxiety-hub' ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
                     backgroundColor: practiceViewMode === 'pathway' && activeTab === 'anxiety-hub' ? activeContainerBg : theme.palette.surface,
@@ -2964,9 +3038,11 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               )}
               <button
                 type="button"
+                aria-pressed={practiceViewMode === 'library'}
                 onClick={() => setPracticeViewMode('library')}
                 style={{
-                  padding: '7px 14px',
+                  minHeight: '48px',
+                  padding: '8px 14px',
                   borderRadius: '11px',
                   border: practiceViewMode === 'library' ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
                   backgroundColor: practiceViewMode === 'library' ? activeContainerBg : theme.palette.surface,
@@ -3029,16 +3105,17 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       <button
                         key={codeKey ?? 'all-cond'}
                         type="button"
+                        aria-pressed={selected}
                         onClick={() => setUnifiedConditionFilter(codeKey)}
                         style={{
-                          minHeight: '34px',
-                          padding: '4px 11px',
-                          borderRadius: '8px',
+                          minHeight: '48px',
+                          padding: '6px 12px',
+                          borderRadius: '10px',
                           border: selected ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
                           backgroundColor: selected ? activeContainerBg : theme.palette.background,
                           color: theme.palette.textPrimary,
                           fontWeight: selected ? 700 : 600,
-                          fontSize: '0.8rem',
+                          fontSize: '0.82rem',
                           cursor: 'pointer',
                         }}
                       >
@@ -3067,10 +3144,11 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     <button
                       key={needKey ?? 'all'}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => setUnifiedNeedFilter(needKey)}
                       style={{
-                        minHeight: '40px',
-                        padding: '6px 12px',
+                        minHeight: '48px',
+                        padding: '8px 12px',
                         borderRadius: '10px',
                         border: selected ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
                         backgroundColor: selected ? activeContainerBg : theme.palette.background,
@@ -3086,13 +3164,14 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 })}
                 <input
                   type="search"
+                  aria-label={lang === 'vi' ? 'Tìm kiếm bài tập thực hành theo từ khóa' : 'Search practice exercises'}
                   value={unifiedSearchQuery}
                   onChange={(e) => setUnifiedSearchQuery(e.target.value)}
                   placeholder={lang === 'vi' ? 'Tìm bài tập, thở, thiền...' : 'Search practice, breathing, audio...'}
                   style={{
                     flex: '1 1 180px',
-                    minHeight: '40px',
-                    padding: '6px 12px',
+                    minHeight: '48px',
+                    padding: '8px 12px',
                     borderRadius: '10px',
                     border: `1px solid ${theme.palette.border}`,
                     backgroundColor: theme.palette.background,
@@ -3366,61 +3445,103 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         ? `Gợi ý ${previewItems.length} bài tập phù hợp (trong ${catalogResult.totalEligibleSelfGuidedCount} bài sẵn có):`
                         : `Showing ${previewItems.length} suggested practices (${catalogResult.totalEligibleSelfGuidedCount} available):`}
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '10px' }}>
-                      {previewItems.map((item) => {
-                        const eligibility = evaluateUnifiedItemSelfGuidedEligibility(item);
-                        const kindLabelVi =
-                          item.kind === 'audio' ? 'Thiền âm thanh' : item.kind === 'education' ? 'Kiến thức' : 'Bài tập';
-                        return (
-                          <div
-                            key={item.id}
-                            style={{
-                              padding: '14px',
-                              borderRadius: '12px',
-                              backgroundColor: theme.palette.background,
-                              border: `1px solid ${theme.palette.border}`,
-                              display: 'flex',
-                              flexDirection: 'column',
-                              justifyContent: 'space-between',
-                              gap: '10px',
-                            }}
-                          >
-                            <div>
-                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '0.75rem', fontWeight: 700, color: V2_LIGHT_DESIGN_TOKENS.primary }}>
-                                <span>{lang === 'vi' ? `${kindLabelVi} • ${item.durationMinutes} phút` : `${item.kind} • ${item.durationMinutes} min`}</span>
-                                <ConditionSuitabilityBadges codes={item.applicableConditions} lang={lang} />
-                              </div>
-                              <div style={{ fontWeight: 700, fontSize: '0.94rem', marginTop: '6px', color: theme.palette.textPrimary }}>
-                                {lang === 'vi' ? item.title : item.titleEn}
-                              </div>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setActiveUnifiedItem(item);
-                                setActiveUnifiedSession(createPracticeSessionPreview(item));
-                                setUnifiedSessionMessage(eligibility.messageVi);
-                              }}
+                    {previewItems.length === 0 ? (
+                      <div
+                        style={{
+                          padding: '18px',
+                          borderRadius: '14px',
+                          backgroundColor: theme.palette.background,
+                          border: `1px solid ${theme.palette.border}`,
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          flexWrap: 'wrap',
+                          gap: '12px',
+                        }}
+                      >
+                        <div style={{ fontSize: '0.9rem', color: theme.palette.textSecondary }}>
+                          {lang === 'vi'
+                            ? 'Chưa có bài tập nào khớp từ khóa hoặc bộ lọc hiện tại.'
+                            : 'No exercises match your current search or filter.'}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUnifiedSearchQuery('');
+                            setUnifiedNeedFilter(undefined);
+                            setUnifiedConditionFilter(undefined);
+                          }}
+                          style={{
+                            minHeight: '48px',
+                            padding: '8px 16px',
+                            borderRadius: '10px',
+                            border: `1px solid ${theme.palette.primary}`,
+                            backgroundColor: theme.palette.surface,
+                            color: theme.palette.primary,
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {lang === 'vi' ? 'Xóa bộ lọc' : 'Reset Filters'}
+                        </button>
+                      </div>
+                    ) : (
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '10px' }}>
+                        {previewItems.map((item) => {
+                          const eligibility = evaluateUnifiedItemSelfGuidedEligibility(item);
+                          const kindLabelVi =
+                            item.kind === 'audio' ? 'Thiền âm thanh' : item.kind === 'education' ? 'Kiến thức' : 'Bài tập';
+                          return (
+                            <div
+                              key={item.id}
                               style={{
-                                minHeight: '42px',
-                                padding: '8px 12px',
-                                borderRadius: '10px',
-                                border: eligibility.canStartSelfGuided ? 'none' : `1px solid ${theme.palette.border}`,
-                                backgroundColor: eligibility.canStartSelfGuided ? V2_LIGHT_DESIGN_TOKENS.primary : theme.palette.surface,
-                                color: eligibility.canStartSelfGuided ? '#FFFFFF' : theme.palette.textSecondary,
-                                fontWeight: 700,
-                                fontSize: '0.84rem',
-                                cursor: 'pointer',
+                                padding: '14px',
+                                borderRadius: '12px',
+                                backgroundColor: theme.palette.background,
+                                border: `1px solid ${theme.palette.border}`,
+                                display: 'flex',
+                                flexDirection: 'column',
+                                justifyContent: 'space-between',
+                                gap: '10px',
                               }}
                             >
-                              {eligibility.canStartSelfGuided
-                                ? (lang === 'vi' ? 'Xem trước & Thực hành →' : 'Preview & Start →')
-                                : (lang === 'vi' ? 'Xem bản nháp tham khảo (Khóa tự tập)' : 'View Draft Reference (Locked)')}
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
+                              <div>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '0.75rem', fontWeight: 700, color: V2_LIGHT_DESIGN_TOKENS.primary }}>
+                                  <span>{lang === 'vi' ? `${kindLabelVi} • ${item.durationMinutes} phút` : `${item.kind} • ${item.durationMinutes} min`}</span>
+                                  <ConditionSuitabilityBadges codes={item.applicableConditions} lang={lang} />
+                                </div>
+                                <div style={{ fontWeight: 700, fontSize: '0.94rem', marginTop: '6px', color: theme.palette.textPrimary }}>
+                                  {lang === 'vi' ? item.title : item.titleEn}
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setActiveUnifiedItem(item);
+                                  setActiveUnifiedSession(createPracticeSessionPreview(item));
+                                  setUnifiedSessionMessage(eligibility.messageVi);
+                                }}
+                                style={{
+                                  minHeight: '48px',
+                                  padding: '8px 12px',
+                                  borderRadius: '10px',
+                                  border: eligibility.canStartSelfGuided ? 'none' : `1px solid ${theme.palette.border}`,
+                                  backgroundColor: eligibility.canStartSelfGuided ? V2_LIGHT_DESIGN_TOKENS.primary : theme.palette.surface,
+                                  color: eligibility.canStartSelfGuided ? '#FFFFFF' : theme.palette.textSecondary,
+                                  fontWeight: 700,
+                                  fontSize: '0.84rem',
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                {eligibility.canStartSelfGuided
+                                  ? (lang === 'vi' ? 'Xem trước & Thực hành →' : 'Preview & Start →')
+                                  : (lang === 'vi' ? 'Xem bản nháp tham khảo (Khóa tự tập)' : 'View Draft Reference (Locked)')}
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 );
               })()}
@@ -3442,9 +3563,11 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
             >
               <button
                 type="button"
+                aria-pressed={activeTab === 'assessments-report'}
                 onClick={() => setActiveTab('assessments-report')}
                 style={{
-                  padding: '7px 14px',
+                  minHeight: '48px',
+                  padding: '8px 14px',
                   borderRadius: '11px',
                   border: activeTab === 'assessments-report' ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
                   backgroundColor: activeTab === 'assessments-report' ? activeContainerBg : theme.palette.surface,
@@ -3458,9 +3581,11 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               </button>
               <button
                 type="button"
+                aria-pressed={activeTab === 'account-privacy-vault' || activeTab === 'phase4-e2ee-clinician-qa'}
                 onClick={() => setActiveTab('account-privacy-vault')}
                 style={{
-                  padding: '7px 14px',
+                  minHeight: '48px',
+                  padding: '8px 14px',
                   borderRadius: '11px',
                   border: activeTab === 'account-privacy-vault' || activeTab === 'phase4-e2ee-clinician-qa' ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
                   backgroundColor: activeTab === 'account-privacy-vault' || activeTab === 'phase4-e2ee-clinician-qa' ? activeContainerBg : theme.palette.surface,
