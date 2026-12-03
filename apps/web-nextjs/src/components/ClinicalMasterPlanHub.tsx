@@ -1821,7 +1821,12 @@ export function ClinicalMasterPlanHub({
                   setSpTrustedContactPhone('');
                   const lastSaved = loadLocalSafetyPlan(storageNamespace);
                   if (lastSaved) {
-                    saveLocalSafetyPlan(storageNamespace, { ...lastSaved, trustedContactName: '', trustedContactPhone: '' });
+                    saveLocalSafetyPlan(storageNamespace, {
+                      ...lastSaved,
+                      trustedContactName: '',
+                      trustedContactPhone: '',
+                      explicitContactConsent: lastSaved.explicitContactConsent && spExplicitContactConsent,
+                    });
                   }
                   setSpSavedMessage('🗑️ Đã xóa thông tin liên hệ nhạy cảm khỏi Kế hoạch An toàn.');
                 }}
