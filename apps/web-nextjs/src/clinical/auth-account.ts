@@ -63,8 +63,8 @@ export const SANCTUARY_NAVIGATION_ITEMS: SanctuaryNavigationItem[] = [
     iconSymbol: '🌙',
     titleVi: 'Nhật ký Khí sắc & Nhịp Sinh học',
     titleEn: 'Mood, Sleep & Rhythm',
-    subtitleVi: 'Biểu đồ khí sắc hai cực, 5 mốc nhịp sinh học IPSRT, Khoang chờ 48h & Kế hoạch Ulysses',
-    subtitleEn: 'Dual-Pole Mood Chart, IPSRT 5 Anchors, 48h Impulse Vault & Ulysses Care Plan',
+    subtitleVi: 'Biểu đồ khí sắc hai cực, 5 mốc nhịp sinh học IPSRT, Khoang chờ 48h & Giao ước Bình ổn (Ulysses)',
+    subtitleEn: 'Dual-Pole Mood Chart, IPSRT 5 Anchors, 48h Impulse Vault & Ulysses Contract',
   },
   {
     id: 'anxiety-relief',

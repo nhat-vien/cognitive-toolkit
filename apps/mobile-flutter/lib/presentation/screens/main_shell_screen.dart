@@ -759,12 +759,12 @@ class _MainShellScreenState extends State<MainShellScreen> {
         // Section 3: Lịch & Nhịp sinh học
         _buildVisualToolBanner(
           icon: Icons.nights_stay_outlined,
-          title: 'Lịch Nhịp sinh học, Giấc ngủ & Khoang 48h',
+          title: 'Nhịp sinh hoạt & Khoang chờ 48h',
           subtitle:
-              'Giữ đều 5 mốc thức – ngủ, theo dõi khí sắc và bảo vệ giấc ngủ IPSRT',
+              'Giữ đều 5 mốc thức – ngủ IPSRT, Khoang chờ 48 giờ & Giao ước Bình ổn',
           colors: const [Color(0xFF36535E), Color(0xFF1A2C34)],
           onTap: () => _pushToolScreen(
-            'Lịch Nhịp sinh học & Giấc ngủ',
+            'Nhịp sinh hoạt & Khoang chờ 48h',
             BipolarHubScreen(
               moodLogs: widget.moodLogs,
               impulseVaultItems: widget.impulseVaultItems,
@@ -1267,11 +1267,11 @@ class _MainShellScreenState extends State<MainShellScreen> {
             widget.accountProfile.authMode == 'guest-local-only')
           _buildVisualToolBanner(
             icon: Icons.nights_stay_outlined,
-            title: 'Khí sắc, Nhịp sinh học & Khoang 48h',
-            subtitle: 'Biểu đồ 2 cực (-5..+5), 5 mốc giờ sinh hoạt & Kế hoạch bảo vệ giấc ngủ',
+            title: 'Nhịp sinh hoạt & Khoang chờ 48h',
+            subtitle: '5 mốc giờ sinh hoạt IPSRT, Khoang chờ 48 giờ & Giao ước Bình ổn',
             colors: const [Color(0xFF36535E), Color(0xFF1A2C34)],
             onTap: () => _pushToolScreen(
-              'Khí sắc & Nhịp sinh học',
+              'Nhịp sinh hoạt & Khoang chờ 48h',
               BipolarHubScreen(
                 moodLogs: widget.moodLogs,
                 impulseVaultItems: widget.impulseVaultItems,
@@ -1560,6 +1560,29 @@ class _MainShellScreenState extends State<MainShellScreen> {
         ),
 
         const SizedBox(height: 14),
+
+        _buildVisualToolBanner(
+          icon: Icons.show_chart,
+          title: 'Biểu đồ Tâm trạng & Giấc ngủ',
+          subtitle: 'Xem lại tâm trạng, năng lượng và số giờ ngủ 7 ngày gần nhất',
+          colors: const [Color(0xFF36535E), Color(0xFF1A2C34)],
+          onTap: () => _pushToolScreen(
+            'Biểu đồ Tâm trạng & Giấc ngủ',
+            BipolarHubScreen(
+              view: BipolarHubView.moodChart,
+              showBipolarAlerts:
+                  widget.accountProfile.disorderFocus.conditionCode == 'RLLC' ||
+                      widget.accountProfile.authMode == 'guest-local-only',
+              moodLogs: widget.moodLogs,
+              impulseVaultItems: widget.impulseVaultItems,
+              ulyssesContract: widget.ulyssesContract,
+              latestAsrmScore: widget.latestAsrmScore,
+              onAddMoodLog: (_) {},
+              onAddImpulseVaultItem: widget.onAddImpulseVaultItem,
+              onUpdateUlyssesContract: widget.onUpdateUlyssesContract,
+            ),
+          ),
+        ),
 
         // Warm Gentle Haven Reminder Card
         Container(

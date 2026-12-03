@@ -279,7 +279,7 @@ export function evaluateBipolarProdromeAndMixedState(params: {
 }
 
 /**
- * 3. 48-Hour Impulse Vault Manager (Khoang Trì hoãn Quyết định 48 Giờ)
+ * 3. 48-Hour Impulse Vault Manager (Khoang Chờ 48 Giờ)
  */
 export const FORTY_EIGHT_HOURS_MS = 48 * 60 * 60 * 1000;
 
@@ -357,7 +357,7 @@ export function evaluateImpulseVaultStatus(
   let recommendationEn = '';
 
   if (!timeElapsed) {
-    recommendationVi = `Khoang Trì hoãn 48 Giờ đang khóa bảo vệ bạn (còn ${remainingHours} giờ). Hãy thực hành Dark Rest và ngủ đủ giấc trước khi xem lại.`;
+    recommendationVi = `Khoang Chờ 48 Giờ đang khóa bảo vệ bạn (còn ${remainingHours} giờ). Hãy thực hành Dark Rest và ngủ đủ giấc trước khi xem lại.`;
     recommendationEn = `48-Hour Impulse Vault is actively protecting this decision (${remainingHours}h remaining). Practice Dark Rest and get full sleep first.`;
   } else if (!twoPersonCheckSatisfied) {
     recommendationVi =

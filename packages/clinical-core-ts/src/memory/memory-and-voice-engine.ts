@@ -114,7 +114,7 @@ const SKILL_KEYWORDS: Array<{ pattern: RegExp; label: string }> = [
   { pattern: /(opposite action|hành động đối nghịch)/i, label: 'DBT Opposite Action' },
   { pattern: /(dear man|ear empathy)/i, label: 'DBT DEAR MAN & EAR Communication' },
   { pattern: /(worry box|hộp lo âu|trì hoãn lo lắng)/i, label: 'CBT Worry Box Postponement' },
-  { pattern: /(48h|impulse vault|khoang trì hoãn|dark rest|ipsrt)/i, label: 'Bipolar 48h Impulse Vault & IPSRT' },
+  { pattern: /(48h|impulse vault|khoang chờ|khoang trì hoãn|dark rest|ipsrt)/i, label: 'Bipolar 48h Impulse Vault & IPSRT' },
 ];
 
 function uniqueMerge(existing: string[], incoming: string[]): string[] {
@@ -746,7 +746,7 @@ export function analyzeAudioBurstJournal(params: {
     complaintIntent === 'expressive' ? 'ear-empathy-only' : 'structured-cbt-dbt';
 
   const responseGuidanceVi = pressuredSpeechManiaAlert
-    ? `Cảnh báo Tốc độ Nói Tăng vọt (Pressured Speech: ${wpm} WPM, tăng +${wpmSpikePercent}% so với ngưỡng cá nhân ${baselineWpm} WPM): Dấu hiệu tiền triệu Hưng cảm (logorrhea). Đã chuyển giao diện sang Low-Stimulus Dark Rest và kích hoạt lá chắn Hypomania Guard / Khoang Trì hoãn 48 Giờ.`
+    ? `Cảnh báo Tốc độ Nói Tăng vọt (Pressured Speech: ${wpm} WPM, tăng +${wpmSpikePercent}% so với ngưỡng cá nhân ${baselineWpm} WPM): Dấu hiệu tiền triệu Hưng cảm (logorrhea). Đã chuyển giao diện sang Low-Stimulus Dark Rest và kích hoạt lá chắn Hypomania Guard / Khoang Chờ 48 Giờ.`
     : complaintIntent === 'expressive'
       ? `Phân loại Audio Burst: Tâm sự Giải tỏa (Expressive Complaint - ${wpm} WPM). Hệ thống giữ nguyên chế độ Lắng nghe Thấu cảm (5 Bí quyết EAR), tuyệt đối không ép phân tích hay sửa suy nghĩ lúc này.`
       : `Phân loại Audio Burst: Tìm kiếm Giải pháp (Instrumental Complaint - ${wpm} WPM). Đề xuất bước vào giao thức ${recommendedTechnique} để bóc tách suy nghĩ và lập kế hoạch hành động nhỏ.`;

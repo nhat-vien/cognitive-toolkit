@@ -326,7 +326,7 @@ export const WEB_36_CBT_TOOLS: readonly Web36ClinicalTool[] = [
     id: 'impulse-vault-48h-lock',
     number: 21,
     category: 'Bipolar & IPSRT',
-    titleVi: 'Khoang Trì Hoãn Quyết Định 48 Giờ (48-Hour Impulse Vault)',
+    titleVi: 'Khoang Chờ 48 Giờ (48-Hour Impulse Vault)',
     titleEn: '48-Hour Impulse Vault Cooling Lock',
     clinicalOrigin: 'DBT',
     durationMinutes: 4,
@@ -1382,9 +1382,19 @@ export interface BipolarMultiAxisDayPoint {
 export interface BipolarMultiAxisSvgChartData {
   width: number;
   height: number;
+  plotLeft: number;
+  plotRight: number;
+  moodPanelTop: number;
+  moodPanelBottom: number;
+  sleepPanelTop: number;
+  sleepPanelBottom: number;
+  dayLabelY: number;
   zeroLineY: number;
   maniaThresholdY: number;
   depressionThresholdY: number;
+  sleepReferenceHours: number;
+  sleepReferenceY: number;
+  poleTicks: Array<{ value: number; y: number }>;
   moodPolylinePoints: string;
   energyPolylinePoints: string;
   points: Array<
@@ -1392,53 +1402,77 @@ export interface BipolarMultiAxisSvgChartData {
       x: number;
       moodY: number;
       energyY: number;
+      sleepBarY: number;
       sleepBarHeight: number;
+      isShortSleep: boolean;
       isMixedRisk: boolean;
       isManiaProdromeRisk: boolean;
     }
   >;
 }
 
+/** Two stacked panels sharing one X axis: mood/energy (-5..+5) on top, sleep hours bars below. */
 export function buildBipolarMultiAxisSvgChart(
   days: BipolarMultiAxisDayPoint[],
   width = 640,
-  height = 220
+  height = 300
 ): BipolarMultiAxisSvgChartData {
-  const padX = 44;
-  const padY = 24;
-  const plotW = width - padX * 2;
-  const plotH = height - padY * 2;
+  const plotLeft = 40;
+  const plotRight = width - 16;
+  const moodPanelTop = 14;
+  const moodPanelBottom = Math.round(height * 0.56);
+  const sleepPanelTop = moodPanelBottom + 26;
+  const sleepPanelBottom = height - 26;
+  const dayLabelY = height - 8;
+  const sleepMaxHours = 10;
+  const sleepReferenceHours = 7;
+
   const poleToY = (pole: number) =>
-    Math.round(padY + ((5 - Math.max(-5, Math.min(5, pole))) / 10) * plotH);
+    Math.round(
+      moodPanelTop + ((5 - Math.max(-5, Math.min(5, pole))) / 10) * (moodPanelBottom - moodPanelTop)
+    );
+  const sleepToY = (hours: number) =>
+    Math.round(
+      sleepPanelBottom -
+        (Math.min(sleepMaxHours, Math.max(0, hours)) / sleepMaxHours) * (sleepPanelBottom - sleepPanelTop)
+    );
 
   const count = Math.max(1, days.length);
-  const stepX = count > 1 ? plotW / (count - 1) : 0;
+  const slotW = (plotRight - plotLeft) / count;
 
   const points = days.map((d, idx) => {
-    const x = Math.round(padX + idx * stepX);
-    const moodY = poleToY(d.moodPolarity);
-    const energyY = poleToY(d.energyLevel);
-    const sleepBarHeight = Math.round((Math.min(12, Math.max(0, d.sleepHours)) / 12) * plotH);
-    const isMixedRisk = d.moodPolarity <= -2 && d.energyLevel >= 2;
-    const isManiaProdromeRisk =
-      d.moodPolarity >= 2 || (d.sleepHours < 5 && d.feltNeedForSleep !== 'exhausted');
+    const x = Math.round(plotLeft + slotW * (idx + 0.5));
+    const sleepBarY = sleepToY(d.sleepHours);
     return {
       ...d,
       x,
-      moodY,
-      energyY,
-      sleepBarHeight,
-      isMixedRisk,
-      isManiaProdromeRisk,
+      moodY: poleToY(d.moodPolarity),
+      energyY: poleToY(d.energyLevel),
+      sleepBarY,
+      sleepBarHeight: sleepPanelBottom - sleepBarY,
+      isShortSleep: d.sleepHours < 6,
+      isMixedRisk: d.moodPolarity <= -2 && d.energyLevel >= 2,
+      isManiaProdromeRisk:
+        d.moodPolarity >= 2 || (d.sleepHours < 5 && d.feltNeedForSleep !== 'exhausted'),
     };
   });
 
   return {
     width,
     height,
+    plotLeft,
+    plotRight,
+    moodPanelTop,
+    moodPanelBottom,
+    sleepPanelTop,
+    sleepPanelBottom,
+    dayLabelY,
     zeroLineY: poleToY(0),
     maniaThresholdY: poleToY(2),
     depressionThresholdY: poleToY(-2),
+    sleepReferenceHours,
+    sleepReferenceY: sleepToY(sleepReferenceHours),
+    poleTicks: [5, 2, 0, -2, -5].map((value) => ({ value, y: poleToY(value) })),
     moodPolylinePoints: points.map((p) => `${p.x},${p.moodY}`).join(' '),
     energyPolylinePoints: points.map((p) => `${p.x},${p.energyY}`).join(' '),
     points,

@@ -218,7 +218,7 @@ export const POSITIVE_DISTORTION_DEFINITIONS: PatternDefinition[] = [
       /(phải mua ngay lập tức|nộp đơn nghỉ việc ngay đêm nay|lúc 2 giờ sáng|cơ hội ngàn năm có một không thể chờ|không thể đợi tới mai)/i,
     ],
     clinicalReframeEn: 'Urgency at night is a classic hypomanic signal. Lock this in the 48-Hour Impulse Vault first.',
-    clinicalReframeVi: 'Cảm giác "phải làm ngay trong đêm" là tín hiệu điển hình của pha hưng cảm nhẹ. Hãy gửi quyết định này vào Khoang Trì hoãn 48 Giờ.',
+    clinicalReframeVi: 'Cảm giác "phải làm ngay trong đêm" là tín hiệu điển hình của pha hưng cảm nhẹ. Hãy gửi quyết định này vào Khoang Chờ 48 Giờ.',
   },
   {
     id: 'magical-energy',

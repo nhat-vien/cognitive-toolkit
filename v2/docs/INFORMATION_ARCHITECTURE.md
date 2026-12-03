@@ -17,6 +17,9 @@ Avatar: hồ sơ, tài khoản, quyền riêng tư, cài đặt, trợ năng. SO
 | 68 phác đồ/7 mô hình | Thực hành > Thư viện chuyên sâu |
 | Kế hoạch an toàn | SOS + Kế hoạch > An toàn |
 | Thuốc/lưỡng cực | Kế hoạch > Theo dõi điều trị, tùy chọn |
+| Biểu đồ tâm trạng • năng lượng • giấc ngủ 7 ngày | Tiến trình > Biểu đồ |
+| Nhịp sinh hoạt IPSRT & Khoang chờ 48 giờ / Giao ước Bình ổn (Ulysses) | Kế hoạch |
+| Thiền buông thư giấc ngủ | Thực hành |
 | FFT/người chăm sóc | Kế hoạch > Người hỗ trợ, consent riêng |
 | WHO-5/báo cáo | Tiến trình > Đánh giá/báo cáo |
 

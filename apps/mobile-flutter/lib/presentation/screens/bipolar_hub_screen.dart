@@ -14,7 +14,12 @@ import '../../domain/engine/bipolar_ipsrt_engine.dart';
 import '../../domain/engine/distortion_detector.dart';
 import '../../domain/models/clinical_models.dart';
 
+/// IA V2: mood chart belongs to Tiến trình, rhythm/48h vault/Ulysses to Kế hoạch.
+enum BipolarHubView { moodChart, planTools }
+
 class BipolarHubScreen extends StatefulWidget {
+  final BipolarHubView view;
+  final bool showBipolarAlerts;
   final List<DailyMoodAndRhythmLog> moodLogs;
   final List<ImpulseVaultItem> impulseVaultItems;
   final UlyssesContract ulyssesContract;
@@ -25,6 +30,8 @@ class BipolarHubScreen extends StatefulWidget {
 
   const BipolarHubScreen({
     super.key,
+    this.view = BipolarHubView.planTools,
+    this.showBipolarAlerts = true,
     required this.moodLogs,
     required this.impulseVaultItems,
     required this.ulyssesContract,
@@ -117,17 +124,21 @@ class _BipolarHubScreenState extends State<BipolarHubScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _buildProdromeAndMixedStateAlertCard(eval),
-        const SizedBox(height: 12),
-        _buildDualPoleMoodAndEnergyChartCard(),
-        const SizedBox(height: 12),
-        _buildIpsrtFiveAnchorsCard(eval.ipsrtStabilityScore),
-        const SizedBox(height: 12),
-        _build48HourImpulseVaultCard(),
-        const SizedBox(height: 12),
-        _buildMedicationAdherenceCbtCard(),
-        const SizedBox(height: 12),
-        _buildUlyssesContractCard(),
+        if (widget.showBipolarAlerts) ...[
+          _buildProdromeAndMixedStateAlertCard(eval),
+          const SizedBox(height: 12),
+        ],
+        if (widget.view == BipolarHubView.moodChart)
+          _buildDualPoleMoodAndEnergyChartCard()
+        else ...[
+          _buildIpsrtFiveAnchorsCard(eval.ipsrtStabilityScore),
+          const SizedBox(height: 12),
+          _build48HourImpulseVaultCard(),
+          const SizedBox(height: 12),
+          _buildMedicationAdherenceCbtCard(),
+          const SizedBox(height: 12),
+          _buildUlyssesContractCard(),
+        ],
       ],
     );
   }
@@ -196,18 +207,50 @@ class _BipolarHubScreenState extends State<BipolarHubScreen> {
     );
   }
 
-  Widget _buildDualPoleMoodAndEnergyChartCard() {
-    final logsChronological = List<DailyMoodAndRhythmLog>.from(widget.moodLogs)
-      ..sort((a, b) => a.loggedAt.compareTo(b.loggedAt));
+  static const Color _moodColor = Color(0xFF2C6E63);
+  static const Color _energyColor = Color(0xFF797298);
+  static const Color _sleepColor = Color(0xFF8CBFA0);
+  static const Color _shortSleepColor = Color(0xFFD98C3C);
 
-    final moodSpots = <FlSpot>[];
-    final energySpots = <FlSpot>[];
-    for (int i = 0; i < logsChronological.length; i++) {
-      moodSpots.add(
-        FlSpot(i.toDouble(), logsChronological[i].moodPolarity.toDouble()),
-      );
-      energySpots.add(
-        FlSpot(i.toDouble(), logsChronological[i].energyLevel.toDouble()),
+  List<DailyMoodAndRhythmLog> _lastSevenDaysLogs() {
+    final cutoff = DateTime.now().subtract(const Duration(days: 7));
+    return widget.moodLogs.where((l) => l.loggedAt.isAfter(cutoff)).toList()
+      ..sort((a, b) => a.loggedAt.compareTo(b.loggedAt));
+  }
+
+  Widget _chartLegendItem(Color color, String label, {bool dashed = false, bool bar = false}) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: bar ? 12 : 16,
+          height: bar ? 10 : 3,
+          decoration: BoxDecoration(
+            color: dashed ? null : color,
+            border: dashed ? Border(top: BorderSide(color: color, width: 2.5)) : null,
+            borderRadius: BorderRadius.circular(bar ? 3 : 2),
+          ),
+        ),
+        const SizedBox(width: 5),
+        Text(label, style: const TextStyle(fontSize: 12)),
+      ],
+    );
+  }
+
+  Widget _buildDualPoleMoodAndEnergyChartCard() {
+    final logs = _lastSevenDaysLogs();
+    final dayLabels = [
+      for (final l in logs)
+        '${l.loggedAt.day.toString().padLeft(2, '0')}/${l.loggedAt.month.toString().padLeft(2, '0')}',
+    ];
+    final maxX = (logs.length - 1).toDouble();
+
+    Widget dayTitle(double value, TitleMeta meta) {
+      final i = value.round();
+      if (value != i.toDouble() || i < 0 || i >= dayLabels.length) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Text(dayLabels[i], style: const TextStyle(fontSize: 10.5)),
       );
     }
 
@@ -218,52 +261,176 @@ class _BipolarHubScreenState extends State<BipolarHubScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Biểu đồ Khí sắc & Năng lượng Hai Cực (-5 Trầm cảm .. 0 Bình ổn .. +5 Hưng cảm)',
+              'Biểu đồ 7 ngày: Tâm trạng • Năng lượng • Giấc ngủ',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 6),
-            const Text(
-              'Đường Xanh: Khí sắc (Mood Valence) • Đường Cam: Năng lượng (Energy/Activation). '
-              'Khi hai đường tách ngược chiều (Mood <= -2 & Energy >= +2) là dấu hiệu Pha Hỗn hợp.',
-              style: TextStyle(fontSize: 12),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 14,
+              runSpacing: 6,
+              children: [
+                _chartLegendItem(_moodColor, 'Tâm trạng'),
+                _chartLegendItem(_energyColor, 'Năng lượng', dashed: true),
+                _chartLegendItem(_sleepColor, 'Số giờ ngủ', bar: true),
+                _chartLegendItem(_shortSleepColor, 'Ngủ < 6h', bar: true),
+              ],
             ),
-            const SizedBox(height: 16),
-            SizedBox(
-              height: 210,
-              child: moodSpots.isEmpty
-                  ? const Center(child: Text('Chưa có dữ liệu biểu đồ'))
-                  : LineChart(
-                      LineChartData(
-                        minY: -5,
-                        maxY: 5,
-                        gridData: const FlGridData(show: true),
-                        titlesData: const FlTitlesData(
-                          topTitles: AxisTitles(
-                            sideTitles: SideTitles(showTitles: false),
-                          ),
-                          rightTitles: AxisTitles(
-                            sideTitles: SideTitles(showTitles: false),
-                          ),
-                        ),
-                        lineBarsData: [
-                          LineChartBarData(
-                            spots: moodSpots,
-                            isCurved: true,
-                            color: const Color(0xFF2C6E63),
-                            barWidth: 3,
-                            dotData: const FlDotData(show: true),
-                          ),
-                          LineChartBarData(
-                            spots: energySpots,
-                            isCurved: true,
-                            color: const Color(0xFFD88B28),
-                            barWidth: 3,
-                            dotData: const FlDotData(show: true),
-                          ),
-                        ],
+            const SizedBox(height: 14),
+            if (logs.isEmpty)
+              const SizedBox(
+                height: 160,
+                child: Center(child: Text('Chưa có lần ghi nhận nào trong 7 ngày qua')),
+              )
+            else ...[
+              SizedBox(
+                height: 190,
+                child: LineChart(
+                  LineChartData(
+                    minX: logs.length == 1 ? -0.5 : 0,
+                    maxX: logs.length == 1 ? 0.5 : maxX,
+                    minY: -5,
+                    maxY: 5,
+                    clipData: const FlClipData.all(),
+                    rangeAnnotations: RangeAnnotations(
+                      horizontalRangeAnnotations: [
+                        HorizontalRangeAnnotation(y1: 2, y2: 5, color: const Color(0x14F59E0B)),
+                        HorizontalRangeAnnotation(y1: -5, y2: -2, color: const Color(0x1438BDF8)),
+                      ],
+                    ),
+                    gridData: FlGridData(
+                      show: true,
+                      drawVerticalLine: false,
+                      horizontalInterval: 1,
+                      checkToShowHorizontalLine: (v) => v == 0 || v.abs() == 2,
+                      getDrawingHorizontalLine: (v) => FlLine(
+                        color: v == 0 ? Colors.blueGrey.shade300 : Colors.blueGrey.shade100,
+                        strokeWidth: v == 0 ? 1.5 : 1,
+                        dashArray: v == 0 ? null : [3, 4],
                       ),
                     ),
-            ),
+                    borderData: FlBorderData(show: false),
+                    titlesData: FlTitlesData(
+                      topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                      rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                      bottomTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                      leftTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          reservedSize: 28,
+                          interval: 1,
+                          getTitlesWidget: (value, meta) {
+                            const shown = {5, 2, 0, -2, -5};
+                            final v = value.round();
+                            if (!shown.contains(v) || value != v.toDouble()) return const SizedBox.shrink();
+                            return Text(v > 0 ? '+$v' : '$v', style: const TextStyle(fontSize: 10.5));
+                          },
+                        ),
+                      ),
+                    ),
+                    lineBarsData: [
+                      LineChartBarData(
+                        spots: [
+                          for (int i = 0; i < logs.length; i++)
+                            FlSpot(i.toDouble(), logs[i].energyLevel.toDouble()),
+                        ],
+                        color: _energyColor,
+                        barWidth: 2.5,
+                        dashArray: [6, 4],
+                        dotData: const FlDotData(show: true),
+                      ),
+                      LineChartBarData(
+                        spots: [
+                          for (int i = 0; i < logs.length; i++)
+                            FlSpot(i.toDouble(), logs[i].moodPolarity.toDouble()),
+                        ],
+                        color: _moodColor,
+                        barWidth: 3,
+                        isStrokeCapRound: true,
+                        dotData: FlDotData(
+                          show: true,
+                          getDotPainter: (spot, _, __, index) {
+                            final log = logs[index];
+                            final mixed = log.moodPolarity <= -2 && log.energyLevel >= 2;
+                            return FlDotCirclePainter(
+                              radius: mixed ? 5.5 : 4,
+                              color: mixed ? const Color(0xFFC56548) : _moodColor,
+                              strokeWidth: 2,
+                              strokeColor: Colors.white,
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              const Text('Số giờ ngủ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 6),
+              SizedBox(
+                height: 120,
+                child: BarChart(
+                  BarChartData(
+                    minY: 0,
+                    maxY: 10,
+                    alignment: BarChartAlignment.spaceAround,
+                    gridData: const FlGridData(show: false),
+                    borderData: FlBorderData(show: false),
+                    barTouchData: BarTouchData(
+                      enabled: false,
+                      touchTooltipData: BarTouchTooltipData(
+                        getTooltipColor: (_) => Colors.transparent,
+                        tooltipPadding: EdgeInsets.zero,
+                        tooltipMargin: 2,
+                        getTooltipItem: (group, _, rod, __) => BarTooltipItem(
+                          '${logs[group.x].sleepDurationHours.toStringAsFixed(1)}h',
+                          const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Colors.black87),
+                        ),
+                      ),
+                    ),
+                    extraLinesData: ExtraLinesData(
+                      horizontalLines: [
+                        HorizontalLine(
+                          y: 7,
+                          color: _sleepColor,
+                          strokeWidth: 1,
+                          dashArray: [3, 4],
+                          label: HorizontalLineLabel(
+                            show: true,
+                            alignment: Alignment.topLeft,
+                            style: const TextStyle(fontSize: 10),
+                            labelResolver: (_) => '7h',
+                          ),
+                        ),
+                      ],
+                    ),
+                    titlesData: FlTitlesData(
+                      topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                      rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                      leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false, reservedSize: 28)),
+                      bottomTitles: AxisTitles(
+                        sideTitles: SideTitles(showTitles: true, reservedSize: 24, getTitlesWidget: dayTitle),
+                      ),
+                    ),
+                    barGroups: [
+                      for (int i = 0; i < logs.length; i++)
+                        BarChartGroupData(
+                          x: i,
+                          showingTooltipIndicators: const [0],
+                          barRods: [
+                            BarChartRodData(
+                              toY: logs[i].sleepDurationHours.clamp(0, 10).toDouble(),
+                              width: 22,
+                              color: logs[i].sleepDurationHours < 6 ? _shortSleepColor : _sleepColor,
+                              borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -363,7 +530,7 @@ class _BipolarHubScreenState extends State<BipolarHubScreen> {
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Khoang Trì hoãn Quyết định 48 Giờ (48-Hour Impulse Vault)',
+                    'Khoang Chờ 48 Giờ (48-Hour Impulse Vault)',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),

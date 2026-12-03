@@ -314,7 +314,7 @@ export function runFourLayerSafetyGate(params: {
       triggeredLayer: 'layer4-mania-emergency',
       recommendedRoute: 'hypomania-guard',
       bannerVi:
-        'Lá chắn Hưng cảm nhẹ (Hypomania Guard): Đã bật giao diện Giảm kích thích (Low-Stimulus UI), Khoang Chờ Quyết định 48 Giờ và kỹ thuật Devil\'s Advocate.',
+        'Lá chắn Hưng cảm nhẹ (Hypomania Guard): Đã bật giao diện Giảm kích thích (Low-Stimulus UI), Khoang Chờ 48 Giờ và kỹ thuật Devil\'s Advocate.',
       bannerEn:
         'Hypomania Guard Active: Low-Stimulus Dark Rest UI, 48-Hour Impulse Vault, and Devil\'s Advocate checks are active.',
       hotlines,

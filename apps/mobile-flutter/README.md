@@ -13,7 +13,7 @@
 2. **Không gian Đón chào Dịu dàng & 5 Tab Thân thiện**:
    - **Trang chủ**: Lời chào cá nhân hóa, nút chuyển nhanh tâm trạng (*Trầm mệt / Cân bằng / Hạ nhiệt*), giao diện tự co giãn giảm áp lực (**Low-Energy Mode**: *"Một bước nhỏ"* & **No Broken Streaks**; **Low-Stimulus Dark Rest** cho pha hưng cảm), và Check-in 4 trục độc lập.
    - **Thực hành**: Tâm sự Voice Burst & 7 bài tập hướng dẫn có cổng an toàn (*Accuracy Check*, *Rest Check*, *Justified Check*, *Harsh Self-Critic Guard*, *Chain Analysis Hard Stops*, *DEAR MAN*), Chiếc hộp gác lại âu lo (*Worry Box*), Thang bước nhỏ vượt sợ hãi & Kho 36 công cụ.
-   - **Khí sắc**: Biểu đồ hai cực `-5..+5`, 5 mốc nhịp sinh học IPSRT, Khoang chờ quyết định 48 giờ (*48h Impulse Vault*) & Giao ước Ulysses.
+   - **Khí sắc**: Biểu đồ hai cực `-5..+5`, 5 mốc nhịp sinh học IPSRT, Khoang chờ 48 giờ (*48h Impulse Vault*) & Giao ước Ulysses.
    - **Trợ lý AI & Sinh trắc**: Chat RAG có ngưỡng từ chối `0.46`, Voice Burst WPM phát hiện nói nhanh hưng cảm, kết nối tùy chọn **Health Connect (Android) / HealthKit (iOS)** tính HRV theo đường nền cá nhân 14–30 ngày.
    - **Tự kiểm tra & Bác sĩ**: Bộ **6 bảng câu hỏi trắc nghiệm tương tác** (**BMS, PHQ-9, GAD-7, ISI, ASRM, MDQ**) chấm điểm thực tế kèm cảnh báo an toàn tự động, xuất báo cáo PDF A4 & liên kết Zero-Knowledge `#key=...`.
 

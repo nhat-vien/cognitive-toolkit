@@ -184,6 +184,8 @@ export type ActiveHubTab =
   | 'phase3-ai-biometrics-voice'
   | 'phase4-e2ee-clinician-qa';
 
+type BipolarHubSubView = 'mood-chart' | 'ipsrt-rhythm' | 'decision-vault' | 'sleep-meditation';
+
 export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; initialOpenSos?: boolean }) {
   // Global Bilingual & Clinical State
   const [lang, setLang] = useState<Language>('vi');
@@ -232,7 +234,15 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   >('pathway-4-step');
   const [tab1SubView, setTab1SubView] = useState<'companion' | 'emotions'>('companion');
   const [tab2SubView, setTab2SubView] = useState<'worry-box' | 'wave-90s' | 'exposure' | 'prediction'>('worry-box');
-  const [tab3SubView, setTab3SubView] = useState<'mood-chart' | 'ipsrt-rhythm' | 'safety-plan' | 'sleep-meditation'>('mood-chart');
+  const [tab3SubView, setTab3SubView] = useState<BipolarHubSubView>('mood-chart');
+  // IA V2: chart → Tiến trình, rhythm & 48h vault → Kế hoạch, sleep meditation → Thực hành.
+  const bipolarHubSubViews: readonly BipolarHubSubView[] =
+    v2PrimaryTab === 'progress'
+      ? ['mood-chart']
+      : v2PrimaryTab === 'practice'
+        ? ['sleep-meditation']
+        : ['ipsrt-rhythm', 'decision-vault'];
+  const activeBipolarHubSubView = bipolarHubSubViews.includes(tab3SubView) ? tab3SubView : bipolarHubSubViews[0];
   const [tab4SubView, setTab4SubView] = useState<'scales-6' | 'doctor-report'>('scales-6');
   const [tab6SubView, setTab6SubView] = useState<'ai-chat' | 'voice-palette' | 'hrv-memory'>('ai-chat');
   const [tab7SubView, setTab7SubView] = useState<'profile' | 'doctor-link' | 'recovery-key'>('profile');
@@ -362,7 +372,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
     }
     setPushbackLevel(sess.user.preferredPushbackLevel);
     if (profileId === 'bipolar-balance') {
-      setV2PrimaryTab('plan');
+      setV2PrimaryTab('progress');
       setActiveTab('bipolar-ipsrt-hub');
       setTab3SubView('mood-chart');
     } else if (profileId === 'anxiety-calm') {
@@ -764,7 +774,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
     {
       category: 'action',
       description: 'Mở trang thương mại điện tử và bấm thanh toán lúc 02:30 sáng',
-      replacementSkill: 'Kỹ năng Dừng lại STOP + Khoang Chờ Quyết định 48 Giờ',
+      replacementSkill: 'Kỹ năng Dừng lại STOP + Khoang Chờ 48 Giờ',
     },
   ];
   const chainAnalysisEval = useMemo(
@@ -2307,7 +2317,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     <button
                       type="button"
                       onClick={() => {
-                        setV2PrimaryTab('plan');
+                        setV2PrimaryTab('progress');
                         setActiveTab('bipolar-ipsrt-hub');
                         setTab3SubView('mood-chart');
                       }}
@@ -2324,8 +2334,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       }}
                     >
                       {lang === 'vi'
-                        ? '🌙 Mở Không gian RLLC (Biểu đồ • IPSRT • 48h)'
-                        : '🌙 Open Bipolar RLLC Hub'}
+                        ? '📊 Xem Biểu đồ Tâm trạng & Giấc ngủ'
+                        : '📊 View Mood & Sleep Chart'}
                     </button>
                   )}
                   {accountSession.user.disorderFocus === 'anxiety' && (
@@ -2526,14 +2536,18 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       key={chip.id}
                       type="button"
                       onClick={() => {
+                        if (chip.id === 'thoughts') {
+                          setTodaySubMode('reflection');
+                          setActiveTab('session-player');
+                          return;
+                        }
                         setV2PrimaryTab('practice');
+                        setPracticeViewMode('pathway');
                         if (chip.id === 'calm') {
                           setActiveTab('anxiety-hub');
                         } else if (chip.id === 'sleep') {
                           setActiveTab('bipolar-ipsrt-hub');
                           setTab3SubView('sleep-meditation');
-                        } else if (chip.id === 'thoughts') {
-                          setActiveTab('session-player');
                         } else {
                           setActiveTab('tools-36-team-cbt');
                         }
@@ -2675,6 +2689,28 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   {lang === 'vi' ? '🌊 Hộp Lo âu & Thang Tiếp xúc' : '🌊 Worry Box & Exposure'}
                 </button>
               )}
+              <button
+                type="button"
+                aria-pressed={practiceViewMode === 'pathway' && activeTab === 'bipolar-ipsrt-hub'}
+                onClick={() => {
+                  setPracticeViewMode('pathway');
+                  setActiveTab('bipolar-ipsrt-hub');
+                  setTab3SubView('sleep-meditation');
+                }}
+                style={{
+                  minHeight: '48px',
+                  padding: '8px 14px',
+                  borderRadius: '11px',
+                  border: practiceViewMode === 'pathway' && activeTab === 'bipolar-ipsrt-hub' ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
+                  backgroundColor: practiceViewMode === 'pathway' && activeTab === 'bipolar-ipsrt-hub' ? activeContainerBg : theme.palette.surface,
+                  color: theme.palette.textPrimary,
+                  fontWeight: practiceViewMode === 'pathway' && activeTab === 'bipolar-ipsrt-hub' ? 700 : 600,
+                  fontSize: '0.84rem',
+                  cursor: 'pointer',
+                }}
+              >
+                {lang === 'vi' ? '🌊 Thiền Buông Thư Giấc Ngủ' : '🌊 Sleep Body-Scan Meditation'}
+              </button>
               <button
                 type="button"
                 aria-pressed={practiceViewMode === 'library'}
@@ -3218,6 +3254,29 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               >
                 {lang === 'vi' ? '📋 Tự kiểm tra & Báo cáo Bác sĩ' : '📋 Self-Checks & Doctor Report'}
               </button>
+              {accountSession.user.disorderFocus === 'bipolar' && (
+                <button
+                  type="button"
+                  aria-pressed={activeTab === 'bipolar-ipsrt-hub'}
+                  onClick={() => {
+                    setActiveTab('bipolar-ipsrt-hub');
+                    setTab3SubView('mood-chart');
+                  }}
+                  style={{
+                    minHeight: '48px',
+                    padding: '8px 14px',
+                    borderRadius: '11px',
+                    border: activeTab === 'bipolar-ipsrt-hub' ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
+                    backgroundColor: activeTab === 'bipolar-ipsrt-hub' ? activeContainerBg : theme.palette.surface,
+                    color: theme.palette.textPrimary,
+                    fontWeight: activeTab === 'bipolar-ipsrt-hub' ? 700 : 600,
+                    fontSize: '0.84rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {lang === 'vi' ? '📊 Biểu đồ Tâm trạng & Giấc ngủ' : '📊 Mood & Sleep Chart'}
+                </button>
+              )}
               <button
                 type="button"
                 aria-pressed={activeTab === 'account-privacy-vault' || activeTab === 'phase4-e2ee-clinician-qa'}
@@ -3239,6 +3298,63 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
             </div>
           )}
 
+          {/* Contextual Pill Bar for KẾ HOẠCH (bipolar: Safety Plan hub + Daily Rhythm & 48h Vault) */}
+          {v2PrimaryTab === 'plan' && accountSession.user.disorderFocus === 'bipolar' && (
+            <div
+              className="no-print"
+              style={{
+                maxWidth: `${V2_LIGHT_DESIGN_TOKENS.mainMaxWidthPx}px`,
+                margin: '0 auto 12px',
+                padding: '0 16px',
+                display: 'flex',
+                gap: '8px',
+                flexWrap: 'wrap',
+              }}
+            >
+              <button
+                type="button"
+                aria-pressed={activeTab === 'clinical-master-plan'}
+                onClick={() => {
+                  setActiveTab('clinical-master-plan');
+                }}
+                style={{
+                  minHeight: '48px',
+                  padding: '8px 14px',
+                  borderRadius: '11px',
+                  border: activeTab === 'clinical-master-plan' ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
+                  backgroundColor: activeTab === 'clinical-master-plan' ? activeContainerBg : theme.palette.surface,
+                  color: theme.palette.textPrimary,
+                  fontWeight: activeTab === 'clinical-master-plan' ? 700 : 600,
+                  fontSize: '0.84rem',
+                  cursor: 'pointer',
+                }}
+              >
+                {lang === 'vi' ? '🛡️ Kế hoạch An toàn & Phác đồ' : '🛡️ Safety Plan & Protocols'}
+              </button>
+              <button
+                type="button"
+                aria-pressed={activeTab === 'bipolar-ipsrt-hub'}
+                onClick={() => {
+                  setActiveTab('bipolar-ipsrt-hub');
+                  setTab3SubView('ipsrt-rhythm');
+                }}
+                style={{
+                  minHeight: '48px',
+                  padding: '8px 14px',
+                  borderRadius: '11px',
+                  border: activeTab === 'bipolar-ipsrt-hub' ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
+                  backgroundColor: activeTab === 'bipolar-ipsrt-hub' ? activeContainerBg : theme.palette.surface,
+                  color: theme.palette.textPrimary,
+                  fontWeight: activeTab === 'bipolar-ipsrt-hub' ? 700 : 600,
+                  fontSize: '0.84rem',
+                  cursor: 'pointer',
+                }}
+              >
+                {lang === 'vi' ? '🕰️ Nhịp sinh hoạt & Khoang chờ 48 giờ' : '🕰️ Daily Rhythm & 48h Decision Vault'}
+              </button>
+            </div>
+          )}
+
           {/* TAB: CLINICAL PROTOCOL MASTER PLAN HUB (68 Protocols, 7 Models, 6-Step Safety Plan, Meds, FFT, WHO-5, Redaction) */}
           {activeTab === 'clinical-master-plan' && (
             <>
@@ -3256,8 +3372,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   <button
                     type="button"
                     onClick={() => {
+                      setV2PrimaryTab('plan');
                       setActiveTab('bipolar-ipsrt-hub');
-                      setTab3SubView('mood-chart');
+                      setTab3SubView('ipsrt-rhythm');
                     }}
                     style={{
                       padding: '8px 14px',
@@ -3271,8 +3388,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     }}
                   >
                     {lang === 'vi'
-                      ? '🌙 Không gian RLLC: Biểu đồ 2 cực • IPSRT • Khoang chờ 48h →'
-                      : '🌙 Bipolar RLLC Hub: Mood Chart • IPSRT • 48h Vault →'}
+                      ? '🕰️ Nhịp sinh hoạt & Khoang chờ 48 giờ →'
+                      : '🕰️ Daily Rhythm & 48h Decision Vault →'}
                   </button>
                 )}
                 {accountSession.user.disorderFocus === 'anxiety' && (
@@ -4557,16 +4674,30 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           )}
 
           {/* TAB 3: BIPOLAR & IPSRT HUB (Clean 1-Card-Per-View with Moon & Starlight Illustration) */}
-          {activeTab === 'bipolar-ipsrt-hub' && (
+          {activeTab === 'bipolar-ipsrt-hub' && !(v2PrimaryTab === 'practice' && practiceViewMode === 'library') && (
             <div className="v2-tab-panel" style={{ maxWidth: '940px', margin: '0 auto', padding: '0 16px' }}>
               <SanctuaryHeroBanner
                 scene="moon-stars"
                 isDark={theme.mode === 'low-stimulus-mania'}
-                title={lang === 'vi' ? 'Nhật Ký Khí Sắc, Giấc Ngủ & Nhịp Sinh Học' : 'Mood, Sleep & Circadian Rhythm Sanctuary'}
+                title={
+                  v2PrimaryTab === 'progress'
+                    ? (lang === 'vi' ? 'Nhìn Lại Khí Sắc & Giấc Ngủ' : 'Mood & Sleep Review')
+                    : v2PrimaryTab === 'practice'
+                      ? (lang === 'vi' ? 'Thiền Buông Thư Giấc Ngủ' : 'Sleep Body-Scan Meditation')
+                      : (lang === 'vi' ? 'Nhịp Sinh Hoạt & Khoang Chờ 48 Giờ' : 'Daily Rhythm & 48h Decision Vault')
+                }
                 subtitle={
-                  lang === 'vi'
-                    ? 'Theo dõi nhẹ nhàng sự thay đổi năng lượng, giữ nhịp sinh học ổn định và bảo vệ giấc ngủ của bạn.'
-                    : 'Gently track your energy and sleep patterns, maintain daily rhythm anchors, and protect restful sleep.'
+                  v2PrimaryTab === 'progress'
+                    ? (lang === 'vi'
+                      ? 'Xem lại xu hướng tâm trạng, năng lượng và giấc ngủ trong 7 ngày gần nhất.'
+                      : 'Review your mood, energy and sleep trends over the last 7 days.')
+                    : v2PrimaryTab === 'practice'
+                      ? (lang === 'vi'
+                        ? 'Thả lỏng cơ thể từng vùng và chuẩn bị cho một giấc ngủ sâu, yên bình.'
+                        : 'Relax your body region by region and prepare for deep, restful sleep.')
+                      : (lang === 'vi'
+                        ? 'Giữ nhịp sinh học ổn định và tạm hoãn các quyết định lớn khi cảm xúc đang dâng cao.'
+                        : 'Keep daily rhythm anchors steady and pause major decisions while emotions run high.')
                 }
               />
 
@@ -4608,15 +4739,16 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 </button>
               </div>
 
+              {bipolarHubSubViews.length > 1 && (
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
                 {(
                   [
                     ['mood-chart', '📊', lang === 'vi' ? 'Biểu đồ Tâm trạng & Giấc ngủ' : 'Mood & Sleep Chart'],
-                    ['sleep-meditation', '🌊', lang === 'vi' ? 'Thiền Buông Thư Giấc Ngủ' : 'Sleep Body-Scan Meditation'],
                     ['ipsrt-rhythm', '🕰️', lang === 'vi' ? 'Nhịp sinh hoạt hàng ngày' : 'Daily Rhythm Anchors'],
-                    ['safety-plan', '🛡️', lang === 'vi' ? 'Khoang suy nghĩ 48 giờ & Kế hoạch an toàn' : '48h Reflection & Care Plan'],
+                    ['decision-vault', '🔒', lang === 'vi' ? 'Khoang chờ 48 giờ & Giao ước Bình ổn' : '48h Decision Vault & Ulysses Contract'],
+                    ['sleep-meditation', '🌊', lang === 'vi' ? 'Thiền Buông Thư Giấc Ngủ' : 'Sleep Body-Scan Meditation'],
                   ] as const
-                ).map(([subId, icon, label]) => (
+                ).filter(([subId]) => bipolarHubSubViews.includes(subId)).map(([subId, icon, label]) => (
                   <button
                     key={subId}
                     type="button"
@@ -4624,9 +4756,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     style={{
                       padding: '8px 16px',
                       borderRadius: '12px',
-                      border: tab3SubView === subId ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
-                      backgroundColor: tab3SubView === subId ? theme.palette.surface : 'transparent',
-                      color: tab3SubView === subId ? theme.palette.primary : theme.palette.textSecondary,
+                      border: activeBipolarHubSubView === subId ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
+                      backgroundColor: activeBipolarHubSubView === subId ? theme.palette.surface : 'transparent',
+                      color: activeBipolarHubSubView === subId ? theme.palette.primary : theme.palette.textSecondary,
                       fontWeight: 700,
                       fontSize: '0.89rem',
                       cursor: 'pointer',
@@ -4636,9 +4768,10 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   </button>
                 ))}
               </div>
+              )}
 
               {/* VIEW 1: Multi-Axis Chart + Legend + Today's Sliders combined into 1 clean card */}
-              {tab3SubView === 'mood-chart' && (
+              {activeBipolarHubSubView === 'mood-chart' && (
                 <section
                   style={{
                     padding: '20px',
@@ -4664,7 +4797,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         {lang === 'vi' ? 'Năng lượng' : 'Energy'}
                       </span>
                       <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                        <span style={{ width: '12px', height: '10px', backgroundColor: 'rgba(106, 168, 130, 0.35)', display: 'inline-block', borderRadius: '2px' }} />
+                        <span style={{ width: '12px', height: '10px', backgroundColor: 'rgba(106, 168, 130, 0.6)', display: 'inline-block', borderRadius: '3px' }} />
                         {lang === 'vi' ? 'Số giờ ngủ' : 'Sleep hours'}
                       </span>
                     </div>
@@ -4673,89 +4806,91 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     viewBox={`0 0 ${bipolarMultiAxisSvgChart.width} ${bipolarMultiAxisSvgChart.height}`}
                     style={{
                       width: '100%',
-                      maxHeight: '220px',
+                      height: 'auto',
+                      display: 'block',
                       backgroundColor: resultSurfaceBg,
                       border: `1px solid ${resultSurfaceBorder}`,
                       borderRadius: '14px',
                     }}
                     role="img"
-                    aria-label="SVG Multi-Axis Dual-Pole (-5..+5) Mood, Energy and Sleep Chart"
+                    aria-label={lang === 'vi' ? 'Biểu đồ 7 ngày: tâm trạng, năng lượng và số giờ ngủ' : '7-day mood, energy and sleep chart'}
                   >
-                    <line
-                      x1={44}
-                      y1={bipolarMultiAxisSvgChart.maniaThresholdY}
-                      x2={bipolarMultiAxisSvgChart.width - 44}
-                      y2={bipolarMultiAxisSvgChart.maniaThresholdY}
-                      stroke="#f59e0b"
-                      strokeDasharray="4 4"
-                      strokeWidth={1}
-                    />
-                    <line
-                      x1={44}
-                      y1={bipolarMultiAxisSvgChart.zeroLineY}
-                      x2={bipolarMultiAxisSvgChart.width - 44}
-                      y2={bipolarMultiAxisSvgChart.zeroLineY}
-                      stroke="#64748b"
-                      strokeWidth={1.5}
-                    />
-                    <line
-                      x1={44}
-                      y1={bipolarMultiAxisSvgChart.depressionThresholdY}
-                      x2={bipolarMultiAxisSvgChart.width - 44}
-                      y2={bipolarMultiAxisSvgChart.depressionThresholdY}
-                      stroke="#38bdf8"
-                      strokeDasharray="4 4"
-                      strokeWidth={1}
-                    />
+                    {(() => {
+                      const c = bipolarMultiAxisSvgChart;
+                      const plotW = c.plotRight - c.plotLeft;
+                      const mutedText = theme.mode === 'low-stimulus-mania' ? '#BFB4A3' : '#7A7590';
+                      return (
+                        <>
+                          <rect x={c.plotLeft} y={c.moodPanelTop} width={plotW} height={c.maniaThresholdY - c.moodPanelTop} fill="rgba(245, 158, 11, 0.08)" />
+                          <rect x={c.plotLeft} y={c.depressionThresholdY} width={plotW} height={c.moodPanelBottom - c.depressionThresholdY} fill="rgba(56, 189, 248, 0.08)" />
+                          <text x={c.plotRight - 6} y={c.moodPanelTop + 12} textAnchor="end" fill="#B7791F" fontSize="10">
+                            {lang === 'vi' ? 'Vùng hưng phấn' : 'Elevated'}
+                          </text>
+                          <text x={c.plotRight - 6} y={c.moodPanelBottom - 6} textAnchor="end" fill="#2B7A9B" fontSize="10">
+                            {lang === 'vi' ? 'Vùng trầm' : 'Low'}
+                          </text>
+                          {c.poleTicks.map((t) => (
+                            <g key={`tick-${t.value}`}>
+                              <line
+                                x1={c.plotLeft}
+                                y1={t.y}
+                                x2={c.plotRight}
+                                y2={t.y}
+                                stroke={t.value === 0 ? '#94A3B8' : resultSurfaceBorder}
+                                strokeWidth={t.value === 0 ? 1.5 : 1}
+                                strokeDasharray={t.value === 0 ? undefined : '3 4'}
+                              />
+                              <text x={c.plotLeft - 8} y={t.y + 4} textAnchor="end" fill={mutedText} fontSize="11">
+                                {t.value > 0 ? `+${t.value}` : t.value}
+                              </text>
+                            </g>
+                          ))}
 
-                    {bipolarMultiAxisSvgChart.points.map((pt) => (
-                      <g key={pt.dateLabel}>
-                        <rect
-                          x={pt.x - 10}
-                          y={bipolarMultiAxisSvgChart.height - 24 - pt.sleepBarHeight}
-                          width={20}
-                          height={pt.sleepBarHeight}
-                          fill="rgba(106, 168, 130, 0.25)"
-                          rx={3}
-                        />
-                        <text
-                          x={pt.x}
-                          y={bipolarMultiAxisSvgChart.height - 8}
-                          textAnchor="middle"
-                          fill={resultSurfaceText}
-                          fontSize="11"
-                        >
-                          {pt.dateLabel} ({pt.sleepHours}h)
-                        </text>
-                      </g>
-                    ))}
+                          <polyline fill="none" stroke="#797298" strokeWidth={2.5} strokeDasharray="6 4" strokeLinejoin="round" points={c.energyPolylinePoints} />
+                          <polyline fill="none" stroke="#6AA882" strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" points={c.moodPolylinePoints} />
+                          {c.points.map((pt) => (
+                            <g key={`node-${pt.dateLabel}`}>
+                              <circle cx={pt.x} cy={pt.energyY} r={3.5} fill={resultSurfaceBg} stroke="#797298" strokeWidth={2} />
+                              <circle
+                                cx={pt.x}
+                                cy={pt.moodY}
+                                r={pt.isMixedRisk ? 6 : 4.5}
+                                fill={pt.isMixedRisk ? '#C56548' : '#6AA882'}
+                                stroke={resultSurfaceBg}
+                                strokeWidth={2}
+                              />
+                            </g>
+                          ))}
 
-                    <polyline
-                      fill="none"
-                      stroke="#6AA882"
-                      strokeWidth={3}
-                      points={bipolarMultiAxisSvgChart.moodPolylinePoints}
-                    />
-
-                    <polyline
-                      fill="none"
-                      stroke="#797298"
-                      strokeWidth={2.5}
-                      strokeDasharray="5 3"
-                      points={bipolarMultiAxisSvgChart.energyPolylinePoints}
-                    />
-
-                    {bipolarMultiAxisSvgChart.points.map((pt) => (
-                      <g key={`node-${pt.dateLabel}`}>
-                        <circle
-                          cx={pt.x}
-                          cy={pt.moodY}
-                          r={pt.isMixedRisk || pt.isManiaProdromeRisk ? 6 : 4}
-                          fill={pt.isMixedRisk ? '#C56548' : '#6AA882'}
-                        />
-                        <circle cx={pt.x} cy={pt.energyY} r={4} fill="#797298" />
-                      </g>
-                    ))}
+                          <text x={c.plotLeft - 8} y={c.sleepPanelTop - 8} textAnchor="start" fill={mutedText} fontSize="11" fontWeight={600}>
+                            {lang === 'vi' ? 'Số giờ ngủ' : 'Sleep hours'}
+                          </text>
+                          <line x1={c.plotLeft} y1={c.sleepPanelBottom} x2={c.plotRight} y2={c.sleepPanelBottom} stroke={resultSurfaceBorder} strokeWidth={1} />
+                          <line x1={c.plotLeft} y1={c.sleepReferenceY} x2={c.plotRight} y2={c.sleepReferenceY} stroke="#6AA882" strokeWidth={1} strokeDasharray="3 4" opacity={0.7} />
+                          <text x={c.plotLeft - 8} y={c.sleepReferenceY + 4} textAnchor="end" fill={mutedText} fontSize="10">
+                            {`${c.sleepReferenceHours}h`}
+                          </text>
+                          {c.points.map((pt) => (
+                            <g key={pt.dateLabel}>
+                              <rect
+                                x={pt.x - 14}
+                                y={pt.sleepBarY}
+                                width={28}
+                                height={Math.max(2, pt.sleepBarHeight)}
+                                rx={6}
+                                fill={pt.isShortSleep ? 'rgba(217, 140, 60, 0.75)' : 'rgba(106, 168, 130, 0.6)'}
+                              />
+                              <text x={pt.x} y={pt.sleepBarY - 5} textAnchor="middle" fill={resultSurfaceText} fontSize="10.5" fontWeight={600}>
+                                {`${pt.sleepHours}h`}
+                              </text>
+                              <text x={pt.x} y={c.dayLabelY} textAnchor="middle" fill={resultSurfaceText} fontSize="11">
+                                {pt.dateLabel}
+                              </text>
+                            </g>
+                          ))}
+                        </>
+                      );
+                    })()}
                   </svg>
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', marginTop: '16px', fontSize: '0.92rem' }}>
@@ -4889,7 +5024,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               )}
 
               {/* VIEW 2: 5 IPSRT Social Rhythm Anchors (Interactive Live Score) */}
-              {tab3SubView === 'ipsrt-rhythm' && (
+              {activeBipolarHubSubView === 'ipsrt-rhythm' && (
                 <section
                   style={{
                     padding: '16px',
@@ -4941,8 +5076,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 </section>
               )}
 
-              {/* VIEW 3: 48-Hour Impulse Vault & Ulysses Care Plan (SAFE-01 Clean & Interactive) */}
-              {tab3SubView === 'safety-plan' && (
+              {/* VIEW 3: 48-Hour Decision Vault & Ulysses Contract (SAFE-01 Clean & Interactive) */}
+              {activeBipolarHubSubView === 'decision-vault' && (
                 <section
                   style={{
                     padding: '16px',
@@ -4953,8 +5088,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 >
                   <h3 style={{ marginTop: 0 }}>
                     {lang === 'vi'
-                      ? 'Khoang Trì Hoãn Quyết Định 48 Giờ & Kế Hoạch Bình Ổn Ulysses'
-                      : '48-Hour Decision Delay Vault & Ulysses Care Plan'}
+                      ? 'Khoang Chờ 48 Giờ & Giao Ước Bình Ổn (Ulysses)'
+                      : '48-Hour Decision Vault & Ulysses Contract'}
                   </h3>
                   <p style={{ fontSize: '0.84rem', color: theme.palette.textSecondary, marginTop: 0 }}>
                     {lang === 'vi'
@@ -5101,7 +5236,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 </section>
               )}
 
-              {tab3SubView === 'sleep-meditation' && (
+              {activeBipolarHubSubView === 'sleep-meditation' && (
                 <SleepMeditationPlayer lang={lang} />
               )}
             </div>

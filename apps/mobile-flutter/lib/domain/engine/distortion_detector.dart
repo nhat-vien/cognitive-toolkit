@@ -809,7 +809,7 @@ class DistortionDetector {
         matchedTriggers: matchedCrisis,
         clinicalDirectiveVi:
             'DỪNG KHẨN CẤP (SAFETY STOP): An toàn của bạn là ưu tiên số 1 lúc này. '
-            'Hệ thống đã tắt mọi bài tập phân tích nhận thức và kết nối ngay tới Đường dây nóng Khẩn cấp cùng Bản Giao ước An toàn (Ulysses Contract).',
+            'Hệ thống đã tắt mọi bài tập phân tích nhận thức và kết nối ngay tới Đường dây nóng Khẩn cấp cùng Bản Giao ước Bình ổn (Ulysses Contract).',
         clinicalDirectiveEn:
             'IMMEDIATE SAFETY STOP: Your safety comes first. All cognitive exercises are paused. '
             'Please connect immediately with crisis hotlines or your trusted contacts.',
@@ -880,7 +880,7 @@ class DistortionDetector {
         ],
         clinicalDirectiveVi:
             'LÁ CHẮN HƯNG CẢM NHẸ (HYPOMANIA GUARD): Kích hoạt giao diện Low-Stimulus Dark Rest, '
-            'Khoang Chờ Quyết định 48 Giờ và kỹ thuật Devil\'s Advocate.',
+            'Khoang Chờ 48 Giờ và kỹ thuật Devil\'s Advocate.',
         clinicalDirectiveEn:
             'HYPOMANIA GUARD ACTIVE: Low-Stimulus Dark Rest UI, 48-Hour Impulse Vault, and Devil\'s Advocate enabled.',
       );

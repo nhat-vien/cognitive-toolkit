@@ -232,6 +232,7 @@ class TestEquilibriaBackend(unittest.TestCase):
             ("DBT Chain Analysis phân tích chuỗi hành vi, Hard Stops và Shame Protocol", "chain-analysis"),
             ("Kỹ năng giao tiếp DBT DEAR MAN từ chối và tập dượt AI Roleplay", "dear-man"),
             ("Rối loạn lưỡng cực Hypomania Guard, Khoang trì hoãn 48 giờ Impulse Vault và nhịp sinh học IPSRT", "hypomania-guard"),
+            ("Rối loạn lưỡng cực Hypomania Guard, Khoang chờ 48 giờ Impulse Vault và nhịp sinh học IPSRT", "hypomania-guard"),
             ("TEAM-CBT Paradoxical Agenda Setting, Magic Button và 5 bí quyết giao tiếp EAR của David Burns", "paradoxical-agenda-setting"),
             ("Hộp lo âu Worry Box trì hoãn lo lắng và thang tiếp xúc Exposure Hierarchy SUDS", "worry-postponement"),
             ("DBT ABC PLEASE chăm sóc sinh học và bảng Crisis Pros and Cons", "abc-please"),

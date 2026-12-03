@@ -85,7 +85,7 @@ PROTOCOL_STEPS: Dict[str, List[Dict[str, str]]] = {
     ],
     "hypomania-guard": [
         {"step": "1", "name": "Positive Distortion Check & Devil's Advocate", "zone": "Core", "prompt": "Ý tưởng/quyết định lớn bạn đang muốn làm ngay lúc này là gì? Hãy đóng vai Devil's Advocate: nếu có 1 rủi ro thực tế bị che khuất bởi sự hưng phấn, đó là gì?"},
-        {"step": "2", "name": "48-Hour Impulse Vault & Two-Person Reality Check", "zone": "Closing", "prompt": "Chúng ta sẽ cất quyết định này vào Khoang Trì hoãn 48 Giờ (48h Impulse Vault) và tham khảo 2 người tin cậy sau khi bạn đã ngủ đủ giấc."},
+        {"step": "2", "name": "48-Hour Impulse Vault & Two-Person Reality Check", "zone": "Closing", "prompt": "Chúng ta sẽ cất quyết định này vào Khoang Chờ 48 Giờ (48h Impulse Vault) và tham khảo 2 người tin cậy sau khi bạn đã ngủ đủ giấc."},
     ],
 }
 
@@ -651,7 +651,7 @@ class MultiAgentOrchestrator:
             (r"\b(thought record|nhật ký suy nghĩ|bằng chứng phản bác)\b", "CBT 7-Step Thought Record"),
             (r"\b(wise mind|tâm trí tuệ)\b", "DBT Wise Mind"),
             (r"\b(dear man|ear empathy)\b", "DBT DEAR MAN & EAR"),
-            (r"\b(48h|impulse vault|khoang trì hoãn|ipsrt)\b", "Bipolar 48h Impulse Vault & IPSRT"),
+            (r"\b(48h|impulse vault|khoang chờ|khoang trì hoãn|ipsrt)\b", "Bipolar 48h Impulse Vault & IPSRT"),
         ]
         for pat, label in skill_rules:
             if re.search(pat, text, flags=re.IGNORECASE):
