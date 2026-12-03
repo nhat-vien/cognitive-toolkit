@@ -19,6 +19,7 @@ enum BipolarHubView { moodChart, planTools }
 
 class BipolarHubScreen extends StatefulWidget {
   final BipolarHubView view;
+  final bool showBipolarAlerts;
   final List<DailyMoodAndRhythmLog> moodLogs;
   final List<ImpulseVaultItem> impulseVaultItems;
   final UlyssesContract ulyssesContract;
@@ -30,6 +31,7 @@ class BipolarHubScreen extends StatefulWidget {
   const BipolarHubScreen({
     super.key,
     this.view = BipolarHubView.planTools,
+    this.showBipolarAlerts = true,
     required this.moodLogs,
     required this.impulseVaultItems,
     required this.ulyssesContract,
@@ -122,8 +124,10 @@ class _BipolarHubScreenState extends State<BipolarHubScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _buildProdromeAndMixedStateAlertCard(eval),
-        const SizedBox(height: 12),
+        if (widget.showBipolarAlerts) ...[
+          _buildProdromeAndMixedStateAlertCard(eval),
+          const SizedBox(height: 12),
+        ],
         if (widget.view == BipolarHubView.moodChart)
           _buildDualPoleMoodAndEnergyChartCard()
         else ...[

@@ -1570,6 +1570,9 @@ class _MainShellScreenState extends State<MainShellScreen> {
             'Biểu đồ Khí sắc & Năng lượng',
             BipolarHubScreen(
               view: BipolarHubView.moodChart,
+              showBipolarAlerts:
+                  widget.accountProfile.disorderFocus.conditionCode == 'RLLC' ||
+                      widget.accountProfile.authMode == 'guest-local-only',
               moodLogs: widget.moodLogs,
               impulseVaultItems: widget.impulseVaultItems,
               ulyssesContract: widget.ulyssesContract,
