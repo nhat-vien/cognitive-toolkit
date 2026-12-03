@@ -2565,7 +2565,7 @@ test('Guest data migration: only consented categories move, only to the requeste
   // Contacts move only with explicit consent for that category.
   seed();
   m.setPendingGuestMigration({ guestStorageNamespace: guestNs, categories: ['safety_plan', 'contacts'], email: '' }, t0, storage);
-  res = m.applyPendingGuestMigration({ storageNamespace: 'acct-c', email: 'c@x.vn', isAuthenticated: true }, t0 + 1000, storage);
+  res = m.applyPendingGuestMigration({ storageNamespace: 'acct-c', email: 'c@x.vn', isAuthenticated: true, viaOAuthReturn: true }, t0 + 1000, storage);
   assert.equal(parseLocalSafetyPlan(mem.get(localSafetyPlanStorageKey('acct-c')) ?? null)?.trustedContactName, 'Lan');
   assert.equal(mem.has(localCheckInHistoryStorageKey('acct-c')), false);
 
@@ -2575,7 +2575,7 @@ test('Guest data migration: only consented categories move, only to the requeste
   res = m.applyPendingGuestMigration({ storageNamespace: 'acct-d', email: '', isAuthenticated: false }, t0 + 1000, storage);
   assert.equal(res.applied, false);
   res = m.applyPendingGuestMigration(
-    { storageNamespace: 'acct-d', email: '', isAuthenticated: true },
+    { storageNamespace: 'acct-d', email: '', isAuthenticated: true, viaOAuthReturn: true },
     t0 + m.PENDING_MIGRATION_TTL_OAUTH_MS + 1,
     storage,
   );
@@ -2585,8 +2585,23 @@ test('Guest data migration: only consented categories move, only to the requeste
   seed();
   mem.set(localCheckInHistoryStorageKey('acct-e'), '[{"date":"2026-11-01"}]');
   m.setPendingGuestMigration({ guestStorageNamespace: guestNs, categories: ['checkins'], email: '' }, t0, storage);
-  m.applyPendingGuestMigration({ storageNamespace: 'acct-e', email: '', isAuthenticated: true }, t0 + 1, storage);
+  res = m.applyPendingGuestMigration(
+    { storageNamespace: 'acct-e', email: '', isAuthenticated: true, viaOAuthReturn: true },
+    t0 + 1,
+    storage,
+  );
   assert.equal(mem.get(localCheckInHistoryStorageKey('acct-e')), '[{"date":"2026-11-01"}]');
+  // The records that could not be carried over stay with the guest instead of being deleted.
+  assert.equal(mem.has(localCheckInHistoryStorageKey(guestNs)), true);
+  assert.equal(res.guestUserId, undefined);
+
+  // A Google upgrade only completes on the return from Google, never on some other sign-in.
+  seed();
+  m.setPendingGuestMigration({ guestStorageNamespace: guestNs, categories: ['checkins'], email: '' }, t0, storage);
+  res = m.applyPendingGuestMigration({ storageNamespace: 'acct-f', email: 'f@x.vn', isAuthenticated: true }, t0 + 1, storage);
+  assert.equal(res.applied, false);
+  assert.equal(mem.has(localCheckInHistoryStorageKey('acct-f')), false);
+  assert.equal(mem.has(m.PENDING_GUEST_MIGRATION_STORAGE_KEY), false);
 
   // Only guest namespaces can be wiped.
   mem.set(localCheckInHistoryStorageKey('acct-e'), 'x');

@@ -125,7 +125,7 @@ export function wipeGuestLocalNamespace(storageNamespace: string, storage: KV | 
  * never overwrites data the account already has on this device.
  */
 export function applyPendingGuestMigration(
-  target: { storageNamespace: string; email: string; isAuthenticated: boolean },
+  target: { storageNamespace: string; email: string; isAuthenticated: boolean; viaOAuthReturn?: boolean },
   nowMs: number = Date.now(),
   storage: KV | null = browserStorage(),
 ): { applied: boolean; categories: GuestMigrationCategory[]; guestUserId?: string } {
@@ -146,8 +146,15 @@ export function applyPendingGuestMigration(
     return none;
   }
   if (pending.email && pending.email !== target.email.trim().toLowerCase()) return none;
+  // A Google upgrade has no email to match, so it only completes on the return from that Google sign-in.
+  // Any other sign-in on this browser cancels it instead of receiving the guest's records.
+  if (!pending.email && !target.viaOAuthReturn) {
+    clearPendingGuestMigration(storage);
+    return none;
+  }
 
   const moved: GuestMigrationCategory[] = [];
+  let blockedByExistingAccountData = false;
   try {
     const guestNs = pending.guestStorageNamespace;
     if (pending.categories.includes('checkins')) {
@@ -156,6 +163,8 @@ export function applyPendingGuestMigration(
       if (from && !storage.getItem(toKey)) {
         storage.setItem(toKey, from);
         moved.push('checkins');
+      } else if (from) {
+        blockedByExistingAccountData = true;
       }
     }
     if (pending.categories.includes('safety_plan')) {
@@ -166,11 +175,19 @@ export function applyPendingGuestMigration(
         storage.setItem(toKey, serializeLocalSafetyPlan({ ...draft, explicitContactConsent: keepContacts }));
         moved.push('safety_plan');
         if (keepContacts) moved.push('contacts');
+      } else if (draft) {
+        blockedByExistingAccountData = true;
       }
     }
     const need = loadSupportNeed(guestNs, storage);
     if (need && !loadSupportNeed(target.storageNamespace, storage)) {
       saveSupportNeed(target.storageNamespace, need, storage);
+    }
+    // The account already had its own copy of something the guest asked to keep: leave the guest copy
+    // (and the guest session) in place rather than deleting records that were never carried over.
+    if (blockedByExistingAccountData) {
+      clearPendingGuestMigration(storage);
+      return { applied: true, categories: moved };
     }
     wipeGuestLocalNamespace(guestNs, storage);
   } catch {
