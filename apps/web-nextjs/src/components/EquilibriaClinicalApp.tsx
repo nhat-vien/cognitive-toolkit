@@ -389,7 +389,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       return;
     }
     const sess = getActiveAccountSession();
-    if (sess) adoptSession(sess);
+    // A reload while the "move data to this account?" question is open must ask it again, not drop it.
+    if (sess) adoptSession(sess, sess.isAuthenticated && hasPendingOAuthGuestMigration());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -432,6 +433,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
     setOauthMigrationPromptOpen(false);
     if (!move || !accountSession?.isAuthenticated) {
       clearPendingGuestMigration();
+      // Not their account: leave it, so the app does not carry on under an account they rejected.
+      // The guest session is still on this device and reopens from "Start now".
+      finishSignOut();
       return;
     }
     const migrated = applyPendingGuestMigration({
@@ -7663,7 +7667,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           )}
           </main>
 
-          {oauthMigrationPromptOpen && accountSession.isAuthenticated && (
+          {oauthMigrationPromptOpen && !sosOpen && accountSession.isAuthenticated && (
             <div
               role="alertdialog"
               aria-modal="true"
@@ -7672,7 +7676,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               style={{
                 position: 'fixed',
                 inset: 0,
-                zIndex: 120,
+                // Below the sticky header (50) so the SOS button stays reachable.
+                zIndex: 40,
                 backgroundColor: 'rgba(0, 0, 0, 0.45)',
                 display: 'flex',
                 alignItems: 'center',
