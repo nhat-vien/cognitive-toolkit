@@ -1563,11 +1563,11 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
         _buildVisualToolBanner(
           icon: Icons.show_chart,
-          title: 'Biểu đồ Khí sắc & Năng lượng',
-          subtitle: 'Xem lại khí sắc 2 cực (-5..+5) và năng lượng qua các lần ghi nhận',
+          title: 'Biểu đồ Tâm trạng & Giấc ngủ',
+          subtitle: 'Xem lại tâm trạng, năng lượng và số giờ ngủ 7 ngày gần nhất',
           colors: const [Color(0xFF36535E), Color(0xFF1A2C34)],
           onTap: () => _pushToolScreen(
-            'Biểu đồ Khí sắc & Năng lượng',
+            'Biểu đồ Tâm trạng & Giấc ngủ',
             BipolarHubScreen(
               view: BipolarHubView.moodChart,
               showBipolarAlerts:
