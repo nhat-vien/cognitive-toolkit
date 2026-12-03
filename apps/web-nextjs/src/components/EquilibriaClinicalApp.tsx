@@ -1936,7 +1936,19 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           palette={theme.palette}
           initialStep={resetFlowActive ? 'reset' : undefined}
           guestUpgrade={guestUpgradeOpen && !!accountSession}
-          onStartAsGuest={() => handleSelectQuickDemo('guest-local-only')}
+          onStartAsGuest={() => {
+            // Leaving guest mode wipes it, so a guest still stored here was kept on purpose: reopen it
+            // rather than starting a new one that would leave those records unreachable.
+            const stored = getActiveAccountSession();
+            if (stored?.user.authMode === 'guest-local-only') {
+              adoptSession(stored);
+              setV2PrimaryTab('today');
+              setTodaySubMode('overview');
+              setActiveTab('session-player');
+            } else {
+              handleSelectQuickDemo('guest-local-only');
+            }
+          }}
           onLogin={handleEmailLogin}
           onRegister={handleEmailRegister}
           onGoogle={handleGoogleSignIn}
