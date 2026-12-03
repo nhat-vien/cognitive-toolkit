@@ -1044,7 +1044,18 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   const [selectedToolCategory, setSelectedToolCategory] = useState<Web36ToolCategory | 'ALL'>('ALL');
   const [selectedToolId, setSelectedToolId] = useState<string>('pleasure-predicting-mp-sheet');
   const [toolUserInput, setToolUserInput] = useState<string>('');
+  const [toolSavedNotice, setToolSavedNotice] = useState<string>('');
+  const [completedToolsHistory, setCompletedToolsHistory] = useState<
+    Array<{ id: string; title: string; input: string; savedAt: string }>
+  >([]);
+  const [toolReturnContext, setToolReturnContext] = useState<{
+    condition: ClinicalConditionCode;
+    stepNumber: 1 | 2 | 3 | 4;
+    stepTitle: string;
+  } | null>(null);
+  const toolPracticePanelRef = useRef<HTMLDivElement | null>(null);
   const [showAll36Tools, setShowAll36Tools] = useState<boolean>(false);
+  const stripCatalogNumberPrefix = (text: string) => text.replace(/^\s*#?\d+\.\s*/, '').trim();
   const [urgeSurfSeconds, setUrgeSurfSeconds] = useState<number>(38);
   const [mpAloneCompanion, setMpAloneCompanion] = useState<CompanionContext>('alone_self');
   const [mpPredPleasure, setMpPredPleasure] = useState<number>(25);
@@ -2827,7 +2838,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           : `Practice Session • ${activeUnifiedSession.status}`}
                       </span>
                       <h3 style={{ margin: '4px 0', fontSize: '1.05rem', color: V2_LIGHT_DESIGN_TOKENS.text }}>
-                        {activeUnifiedSession.itemTitleSnapshot}
+                        {stripCatalogNumberPrefix(activeUnifiedSession.itemTitleSnapshot)}
                       </h3>
                     </div>
                     <button
@@ -3139,7 +3150,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                                   <ConditionSuitabilityBadges codes={item.applicableConditions} lang={lang} />
                                 </div>
                                 <div style={{ fontWeight: 700, fontSize: '0.94rem', marginTop: '6px', color: theme.palette.textPrimary }}>
-                                  {lang === 'vi' ? item.title : item.titleEn}
+                                  {stripCatalogNumberPrefix(lang === 'vi' ? item.title : item.titleEn)}
                                 </div>
                               </div>
                               <button
@@ -5830,6 +5841,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   pathwayRequestedStep,
                 );
                 const currentStep = pathwayState.activeStep;
+                const isPathwayFullyDone = pathwayState.completedSteps.length >= 4;
+                const isCurrentStepDone = pathwayState.completedSteps.includes(currentStep.stepNumber);
 
                 return (
                   <section
@@ -6010,6 +6023,20 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         <button
                           type="button"
                           onClick={() => {
+                            if (isPathwayFullyDone && currentStep.stepNumber === 4) {
+                              setPathwayStatusNote(
+                                lang === 'vi'
+                                  ? `🎉 Bạn đã hoàn thành trọn vẹn 4/4 bước của lộ trình ${pathwayCondition}. Bạn có thể xem Tiến trình hoặc bấm "Thực hành lại từ Bước 1" để luyện tập thêm một vòng mới.`
+                                  : `🎉 All 4/4 steps of ${pathwayCondition} are complete. View your Progress or restart from Step 1 anytime.`,
+                              );
+                              return;
+                            }
+                            if (isCurrentStepDone && currentStep.stepNumber < 4) {
+                              const nextStep = (currentStep.stepNumber + 1) as 1 | 2 | 3 | 4;
+                              setPathwayRequestedStep(nextStep);
+                              setPathwayStatusNote('');
+                              return;
+                            }
                             const res = completeProgressivePathwayStep(
                               pathwayCondition,
                               pathwayCompletedSteps[pathwayCondition] ?? [],
@@ -6025,7 +6052,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                               setPathwayStatusNote(
                                 res.data.isPathwayCompleted
                                   ? lang === 'vi'
-                                    ? `🎉 Tuyệt vời! Bạn đã hoàn thành trọn vẹn cả 4/4 bước của lộ trình ${pathwayCondition}.`
+                                    ? `🎉 Tuyệt vời! Bạn đã hoàn thành trọn vẹn cả 4/4 bước của lộ trình ${pathwayCondition}. Bạn có thể xem lại Tiến trình hoặc thực hành lại từ Bước 1 bất cứ lúc nào.`
                                     : `🎉 Completed all 4/4 steps of the ${pathwayCondition} pathway!`
                                   : lang === 'vi'
                                     ? `✓ Đã hoàn thành Bước ${currentStep.stepNumber}/4! Hệ thống đã mở khóa Bước ${res.data.activeStep.stepNumber}/4 cho bạn.`
@@ -6039,28 +6066,65 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                             minHeight: '46px',
                             padding: '10px 18px',
                             borderRadius: '12px',
-                            border: 'none',
-                            backgroundColor: theme.palette.primary,
+                            border: isPathwayFullyDone && currentStep.stepNumber === 4
+                              ? '2px solid #166534'
+                              : isCurrentStepDone
+                                ? '2px solid #15803d'
+                                : 'none',
+                            backgroundColor:
+                              isPathwayFullyDone && currentStep.stepNumber === 4
+                                ? '#15803d'
+                                : isCurrentStepDone
+                                  ? '#16a34a'
+                                  : theme.palette.primary,
                             color: '#FFFFFF',
                             fontWeight: 700,
                             fontSize: '0.9rem',
                             cursor: 'pointer',
+                            boxShadow:
+                              isPathwayFullyDone && currentStep.stepNumber === 4
+                                ? '0 4px 12px rgba(21, 128, 61, 0.28)'
+                                : 'none',
                           }}
                         >
-                          {currentStep.stepNumber < 4
+                          {isPathwayFullyDone && currentStep.stepNumber === 4
                             ? (lang === 'vi'
-                                ? `✓ Hoàn thành Bước ${currentStep.stepNumber} & Mở khóa Bước ${currentStep.stepNumber + 1} →`
-                                : `✓ Complete Step ${currentStep.stepNumber} & Unlock Step ${currentStep.stepNumber + 1} →`)
-                            : (lang === 'vi'
-                                ? '🏁 Hoàn thành Bước 4/4 (Trọn vẹn lộ trình)'
-                                : '🏁 Complete Step 4/4')}
+                                ? '🎉 Đã hoàn thành trọn vẹn 4/4 bước'
+                                : '🎉 All 4/4 Steps Completed')
+                            : currentStep.stepNumber < 4
+                              ? isCurrentStepDone
+                                ? (lang === 'vi'
+                                    ? `✓ Đã xong Bước ${currentStep.stepNumber} — Sang Bước ${currentStep.stepNumber + 1} →`
+                                    : `✓ Step ${currentStep.stepNumber} Done — Go to Step ${currentStep.stepNumber + 1} →`)
+                                : (lang === 'vi'
+                                    ? `✓ Hoàn thành Bước ${currentStep.stepNumber} & Mở khóa Bước ${currentStep.stepNumber + 1} →`
+                                    : `✓ Complete Step ${currentStep.stepNumber} & Unlock Step ${currentStep.stepNumber + 1} →`)
+                              : (lang === 'vi'
+                                  ? '🏁 Hoàn thành Bước 4/4 (Trọn vẹn lộ trình)'
+                                  : '🏁 Complete Step 4/4')}
                         </button>
 
                         <button
                           type="button"
+                          title={
+                            lang === 'vi'
+                              ? 'Mở bài tập thực hành chi tiết tương ứng với bước này (có nút quay lại lộ trình)'
+                              : 'Open the detailed interactive exercise for this step (with a button to return)'
+                          }
                           onClick={() => {
                             setSelectedToolId(currentStep.legacyWebToolId);
+                            setToolSavedNotice('');
+                            setToolReturnContext({
+                              condition: pathwayCondition,
+                              stepNumber: currentStep.stepNumber as 1 | 2 | 3 | 4,
+                              stepTitle: lang === 'vi' ? currentStep.titleVi : currentStep.titleEn,
+                            });
                             setActiveToolkitSubTab('catalog-36');
+                            if (typeof window !== 'undefined') {
+                              window.setTimeout(() => {
+                                toolPracticePanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                              }, 80);
+                            }
                           }}
                           style={{
                             minHeight: '46px',
@@ -6074,8 +6138,61 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                             cursor: 'pointer',
                           }}
                         >
-                          {lang === 'vi' ? '🔍 Mở bảng công cụ chi tiết của bước này' : '🔍 Open Detailed Worksheet'}
+                          {lang === 'vi'
+                            ? `📝 Thực hành sâu hơn (Bài tập Bước ${currentStep.stepNumber})`
+                            : `📝 Practice Detailed Worksheet (Step ${currentStep.stepNumber})`}
                         </button>
+
+                        {isPathwayFullyDone && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleSwitchV2Tab('progress')}
+                              style={{
+                                minHeight: '46px',
+                                padding: '10px 14px',
+                                borderRadius: '12px',
+                                border: '1px solid #15803d',
+                                backgroundColor: '#f0fdf4',
+                                color: '#166534',
+                                fontWeight: 700,
+                                fontSize: '0.85rem',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              {lang === 'vi' ? '📊 Xem Tiến trình của bạn →' : '📊 View Your Progress →'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setPathwayCompletedSteps((prev) => ({
+                                  ...prev,
+                                  [pathwayCondition]: [],
+                                }));
+                                setPathwayRequestedStep(1);
+                                setPathwayStepNote('');
+                                setPathwayStatusNote(
+                                  lang === 'vi'
+                                    ? '↻ Đã đặt lại lộ trình về Bước 1/4 để bạn thực hành vòng mới.'
+                                    : '↻ Pathway reset to Step 1/4 for a fresh practice round.',
+                                );
+                              }}
+                              style={{
+                                minHeight: '46px',
+                                padding: '10px 14px',
+                                borderRadius: '12px',
+                                border: `1px solid ${theme.palette.border}`,
+                                backgroundColor: theme.palette.surface,
+                                color: theme.palette.textSecondary,
+                                fontWeight: 600,
+                                fontSize: '0.84rem',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              {lang === 'vi' ? '↻ Thực hành lại từ Bước 1' : '↻ Practice Again from Step 1'}
+                            </button>
+                          </>
+                        )}
                       </div>
                     </div>
                   </section>
@@ -6699,6 +6816,56 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     marginBottom: '16px',
                   }}
                 >
+                  {toolReturnContext && (
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: '10px',
+                        padding: '12px 14px',
+                        marginBottom: '14px',
+                        borderRadius: '12px',
+                        backgroundColor: activeContainerBg,
+                        border: `1px solid ${theme.palette.primary}`,
+                      }}
+                    >
+                      <div style={{ fontSize: '0.86rem', color: theme.palette.textPrimary, lineHeight: 1.45, flex: '1 1 240px' }}>
+                        <strong>
+                          {lang === 'vi'
+                            ? `🧭 Đang thực hành bài tập chi tiết cho Bước ${toolReturnContext.stepNumber}/4:`
+                            : `🧭 Practicing worksheet for Step ${toolReturnContext.stepNumber}/4:`}
+                        </strong>{' '}
+                        {toolReturnContext.stepTitle}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPathwayCondition(toolReturnContext.condition);
+                          setPathwayRequestedStep(toolReturnContext.stepNumber);
+                          setActiveToolkitSubTab('pathway-4-step');
+                          setToolReturnContext(null);
+                        }}
+                        style={{
+                          minHeight: '42px',
+                          padding: '8px 14px',
+                          borderRadius: '10px',
+                          border: `1px solid ${theme.palette.primary}`,
+                          backgroundColor: theme.palette.surface,
+                          color: theme.palette.primary,
+                          fontWeight: 700,
+                          fontSize: '0.84rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {lang === 'vi'
+                          ? `← Quay lại Lộ trình (Bước ${toolReturnContext.stepNumber}/4)`
+                          : `← Back to Pathway (Step ${toolReturnContext.stepNumber}/4)`}
+                      </button>
+                    </div>
+                  )}
+
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
                     <h3 style={{ margin: 0 }}>
                       {lang === 'vi'
@@ -6772,13 +6939,22 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       ? filtered36Tools.slice(0, 9)
                       : filtered36Tools
                     ).map((tool) => {
-                      const cleanTitleVi = tool.titleVi.replace(/\s*\([^)]*\)/g, '').trim();
+                      const cleanTitleVi = stripCatalogNumberPrefix(tool.titleVi.replace(/\s*\([^)]*\)/g, ''));
+                      const cleanTitleEn = stripCatalogNumberPrefix(tool.titleEn);
                       const condBadges = resolveApplicableConditionCodes(tool.id);
                       return (
                         <button
                           key={tool.id}
                           type="button"
-                          onClick={() => setSelectedToolId(tool.id)}
+                          onClick={() => {
+                            setSelectedToolId(tool.id);
+                            setToolSavedNotice('');
+                            if (typeof window !== 'undefined') {
+                              window.setTimeout(() => {
+                                toolPracticePanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                              }, 50);
+                            }
+                          }}
                           style={{
                             textAlign: 'left',
                             padding: '12px 14px',
@@ -6795,7 +6971,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         >
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px', marginBottom: '5px' }}>
                             <strong style={{ fontSize: '0.92rem', display: 'block' }}>
-                              {lang === 'vi' ? cleanTitleVi : tool.titleEn}
+                              {lang === 'vi' ? cleanTitleVi : cleanTitleEn}
                             </strong>
                             <ConditionSuitabilityBadges codes={condBadges} lang={lang} />
                           </div>
@@ -6818,16 +6994,19 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     })}
                   </div>
 
-                  <div style={{ paddingTop: '14px', borderTop: `1px solid ${theme.palette.border}` }}>
+                  <div ref={toolPracticePanelRef} style={{ paddingTop: '14px', borderTop: `1px solid ${theme.palette.border}` }}>
                     <label style={{ display: 'block', fontSize: '0.92rem', fontWeight: 600, marginBottom: '8px' }}>
                       {lang === 'vi'
-                        ? `🌱 Thực hành bài tập "${toolExecutionResult.tool.titleVi.replace(/\s*\([^)]*\)/g, '')}":`
-                        : `🌱 Practice "${toolExecutionResult.tool.titleEn}":`}
+                        ? `🌱 Thực hành bài tập "${stripCatalogNumberPrefix(toolExecutionResult.tool.titleVi.replace(/\s*\([^)]*\)/g, ''))}":`
+                        : `🌱 Practice "${stripCatalogNumberPrefix(toolExecutionResult.tool.titleEn)}":`}
                     </label>
                     <textarea
                       rows={2}
                       value={toolUserInput}
-                      onChange={(e) => setToolUserInput((e.target as HTMLTextAreaElement).value)}
+                      onChange={(e) => {
+                        setToolUserInput((e.target as HTMLTextAreaElement).value);
+                        if (toolSavedNotice) setToolSavedNotice('');
+                      }}
                       className="sanctuary-input"
                       placeholder={
                         lang === 'vi'
@@ -6855,7 +7034,10 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           <button
                             key={sample}
                             type="button"
-                            onClick={() => setToolUserInput(sample)}
+                            onClick={() => {
+                              setToolUserInput(sample);
+                              setToolSavedNotice('');
+                            }}
                             style={{
                               padding: '6px 12px',
                               borderRadius: '16px',
@@ -6871,32 +7053,166 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         ))}
                       </div>
                     ) : (
+                      <>
+                        <div
+                          style={{
+                            padding: '14px 16px',
+                            borderRadius: '14px',
+                            backgroundColor: resultSurfaceBg,
+                            color: resultSurfaceText,
+                            border: `1px solid ${resultSurfaceBorder}`,
+                            fontSize: '0.92rem',
+                            lineHeight: 1.55,
+                            marginBottom: '12px',
+                          }}
+                        >
+                          <p style={{ margin: '0 0 8px 0' }}>
+                            <strong style={{ color: resultAccentColor }}>
+                              {lang === 'vi' ? '🌿 Góc nhìn gợi mở: ' : '🌿 Gentle Reframe: '}
+                            </strong>
+                            {(lang === 'vi'
+                              ? toolExecutionResult.reframeOrActionCardVi
+                              : toolExecutionResult.reframeOrActionCardEn
+                            ).replace(/^\[#\d+[^\]]*\]\s*/g, '')}
+                          </p>
+                          <p style={{ margin: 0, color: theme.palette.accent, fontWeight: 600 }}>
+                            <strong>{lang === 'vi' ? '🌱 Bước nhỏ tiếp theo (5 phút): ' : '🌱 Next 5-Minute Step: '}</strong>
+                            {lang === 'vi'
+                              ? 'Hãy thử bắt đầu chỉ trong 5 phút với một hành động nhỏ nhất, không áp lực phải hoàn hảo.'
+                              : toolExecutionResult.nextMicroStepEn}
+                          </p>
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const cleanToolTitle = stripCatalogNumberPrefix(
+                                lang === 'vi'
+                                  ? toolExecutionResult.tool.titleVi.replace(/\s*\([^)]*\)/g, '')
+                                  : toolExecutionResult.tool.titleEn,
+                              );
+                              setCompletedToolsHistory((prev) => [
+                                {
+                                  id: toolExecutionResult.tool.id,
+                                  title: cleanToolTitle,
+                                  input: toolUserInput.trim(),
+                                  savedAt: new Date().toLocaleTimeString(lang === 'vi' ? 'vi-VN' : 'en-US', {
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                  }),
+                                },
+                                ...prev.slice(0, 19),
+                              ]);
+                              setToolSavedNotice(
+                                lang === 'vi'
+                                  ? `✓ Đã lưu & hoàn thành bài tập "${cleanToolTitle}" (${completedToolsHistory.length + 1} bài đã tập hôm nay).`
+                                  : `✓ Saved & completed "${cleanToolTitle}" (${completedToolsHistory.length + 1} practiced today).`,
+                              );
+                            }}
+                            style={{
+                              minHeight: '44px',
+                              padding: '10px 16px',
+                              borderRadius: '12px',
+                              border: 'none',
+                              backgroundColor: toolSavedNotice ? '#15803d' : theme.palette.primary,
+                              color: '#FFFFFF',
+                              fontWeight: 700,
+                              fontSize: '0.88rem',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {toolSavedNotice
+                              ? (lang === 'vi' ? '✓ Đã lưu bài tập hôm nay' : '✓ Saved for Today')
+                              : (lang === 'vi' ? '✓ Lưu & Hoàn thành bài tập' : '✓ Save & Complete Exercise')}
+                          </button>
+
+                          {toolReturnContext && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const res = completeProgressivePathwayStep(
+                                  toolReturnContext.condition,
+                                  pathwayCompletedSteps[toolReturnContext.condition] ?? [],
+                                  toolReturnContext.stepNumber,
+                                );
+                                if (res.valid && res.data) {
+                                  setPathwayCompletedSteps((prev) => ({
+                                    ...prev,
+                                    [toolReturnContext.condition]: res.data!.completedSteps,
+                                  }));
+                                  setPathwayCondition(toolReturnContext.condition);
+                                  setPathwayRequestedStep(res.data.activeStep.stepNumber);
+                                  setPathwayStatusNote(
+                                    res.data.isPathwayCompleted
+                                      ? lang === 'vi'
+                                        ? `🎉 Tuyệt vời! Bạn đã hoàn thành trọn vẹn cả 4/4 bước của lộ trình ${toolReturnContext.condition}.`
+                                        : `🎉 Completed all 4/4 steps of ${toolReturnContext.condition}!`
+                                      : lang === 'vi'
+                                        ? `✓ Đã xong Bước ${toolReturnContext.stepNumber}/4 từ bảng thực hành! Hệ thống đã mở khóa Bước ${res.data.activeStep.stepNumber}/4.`
+                                        : `✓ Step ${toolReturnContext.stepNumber}/4 complete! Step ${res.data.activeStep.stepNumber}/4 unlocked.`,
+                                  );
+                                }
+                                setActiveToolkitSubTab('pathway-4-step');
+                                setToolReturnContext(null);
+                              }}
+                              style={{
+                                minHeight: '44px',
+                                padding: '10px 16px',
+                                borderRadius: '12px',
+                                border: '1px solid #15803d',
+                                backgroundColor: '#f0fdf4',
+                                color: '#166534',
+                                fontWeight: 700,
+                                fontSize: '0.86rem',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              {lang === 'vi'
+                                ? `← Quay lại & Đánh dấu xong Bước ${toolReturnContext.stepNumber}/4`
+                                : `← Return & Mark Step ${toolReturnContext.stepNumber}/4 Done`}
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setToolUserInput('');
+                              setToolSavedNotice('');
+                            }}
+                            style={{
+                              minHeight: '44px',
+                              padding: '10px 14px',
+                              borderRadius: '12px',
+                              border: `1px solid ${theme.palette.border}`,
+                              backgroundColor: theme.palette.surface,
+                              color: theme.palette.textSecondary,
+                              fontWeight: 600,
+                              fontSize: '0.84rem',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {lang === 'vi' ? '↻ Xóa nhập lại' : '↻ Clear'}
+                          </button>
+                        </div>
+                      </>
+                    )}
+
+                    {toolSavedNotice && (
                       <div
+                        role="status"
                         style={{
-                          padding: '14px 16px',
-                          borderRadius: '14px',
-                          backgroundColor: resultSurfaceBg,
-                          color: resultSurfaceText,
-                          border: `1px solid ${resultSurfaceBorder}`,
-                          fontSize: '0.92rem',
-                          lineHeight: 1.55,
+                          marginTop: '10px',
+                          padding: '10px 12px',
+                          borderRadius: '10px',
+                          backgroundColor: '#f0fdf4',
+                          border: '1px solid #86efac',
+                          color: '#166534',
+                          fontSize: '0.86rem',
+                          fontWeight: 700,
                         }}
                       >
-                        <p style={{ margin: '0 0 8px 0' }}>
-                          <strong style={{ color: resultAccentColor }}>
-                            {lang === 'vi' ? '🌿 Góc nhìn gợi mở: ' : '🌿 Gentle Reframe: '}
-                          </strong>
-                          {(lang === 'vi'
-                            ? toolExecutionResult.reframeOrActionCardVi
-                            : toolExecutionResult.reframeOrActionCardEn
-                          ).replace(/^\[#\d+[^\]]*\]\s*/g, '')}
-                        </p>
-                        <p style={{ margin: 0, color: theme.palette.accent, fontWeight: 600 }}>
-                          <strong>{lang === 'vi' ? '🌱 Bước nhỏ tiếp theo (5 phút): ' : '🌱 Next 5-Minute Step: '}</strong>
-                          {lang === 'vi'
-                            ? 'Hãy thử bắt đầu chỉ trong 5 phút với một hành động nhỏ nhất, không áp lực phải hoàn hảo.'
-                            : toolExecutionResult.nextMicroStepEn}
-                        </p>
+                        {toolSavedNotice}
                       </div>
                     )}
                   </div>
