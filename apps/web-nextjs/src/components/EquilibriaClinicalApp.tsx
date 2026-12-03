@@ -2375,6 +2375,22 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       })}
                     </div>
                   </div>
+                      {(bipolarAnalysis.isMixedState || bipolarAnalysis.isManiaProdrome) && (
+                        <div
+                          role="alert"
+                          style={{
+                            marginTop: '12px',
+                            padding: '12px 14px',
+                            borderRadius: '12px',
+                            backgroundColor: warnAlertBg,
+                            color: warnAlertText,
+                            fontSize: '0.9rem',
+                            lineHeight: 1.5,
+                          }}
+                        >
+                          {lang === 'vi' ? bipolarAnalysis.clinicalAlertVi : bipolarAnalysis.clinicalAlertEn}
+                        </div>
+                      )}
                     </div>
                   )}
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
@@ -2459,7 +2475,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         : accountSession.user.disorderFocus === 'anxiety'
                           ? (lang === 'vi' ? 'Hộp Lo Âu: Cất Nỗi Lo, Hẹn Giờ Xử Lý • 5 phút' : 'Worry Box: Park the Worry for Later • 5 min')
                           : accountSession.user.disorderFocus === 'depression'
-                            ? (lang === 'vi' ? 'Khởi Động 5 Phút: Một Bước Nhỏ • 5 phút' : '5-Minute Starter: One Small Step • 5 min')
+                            ? (lang === 'vi' ? 'Tiếp Tục Lộ Trình Từng Bước Nhỏ (TC)' : 'Continue Your Small-Steps Pathway (TC)')
                             : (lang === 'vi' ? 'Nhật Ký Gỡ Rối Một Suy Nghĩ Tự Động • 5 phút' : 'Quick Automatic Thought Record • 5 min')}
                   </div>
                 </div>
@@ -2472,6 +2488,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       setV2PrimaryTab('practice');
                       setPracticeViewMode('pathway');
                       setActiveTab('anxiety-hub');
+                      setTab2SubView('worry-box');
                     } else if (accountSession.user.disorderFocus) {
                       setV2PrimaryTab('practice');
                       setPracticeViewMode('pathway');
@@ -2678,6 +2695,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 {(
                   [
                     ['sleep-meditation', lang === 'vi' ? '🌙 Thiền buông thư giấc ngủ' : '🌙 Sleep body-scan meditation'],
+                    ['mp-sheet', lang === 'vi' ? '☀️ Bài tập theo ngày' : '☀️ Daily exercises'],
+                    ['practice-7', lang === 'vi' ? '🧭 7 bài tập cốt lõi' : '🧭 7 core exercises'],
+                    ['catalog-36', lang === 'vi' ? '🧰 Kho kỹ năng mở rộng' : '🧰 Quick skill library'],
                     ...(accountSession.user.disorderFocus === 'anxiety'
                       ? ([['anxiety-hub', lang === 'vi' ? '🌊 Hộp Lo âu & Thang Tiếp xúc' : '🌊 Worry Box & Exposure']] as const)
                       : []),
@@ -2690,6 +2710,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       setPracticeViewMode('pathway');
                       if (target === 'anxiety-hub') {
                         setActiveTab('anxiety-hub');
+                      } else if (target === 'mp-sheet' || target === 'practice-7' || target === 'catalog-36') {
+                        setActiveTab('tools-36-team-cbt');
+                        setActiveToolkitSubTab(target);
                       } else {
                         setActiveTab('bipolar-ipsrt-hub');
                         setTab3SubView('sleep-meditation');
