@@ -2483,3 +2483,31 @@ test('Safety plan persists locally; trusted contacts are stored only with explic
   assert.equal(parseLocalSafetyPlan('not json'), null);
   assert.equal(loadLocalSafetyPlan('user-a', null), null);
 });
+
+test('check-in history: real days only, one entry per day, last 7 days', async () => {
+  const {
+    lastSevenDayChartPoints,
+    parseCheckInHistory,
+    upsertCheckInEntry,
+    saveCheckInEntry,
+    loadCheckInHistory,
+  } = await import('../src/clinical/index.ts');
+  const base = { energyLevel: 0, feltNeedForSleep: 'normal', distressIntensity: 2 } as const;
+  let h = upsertCheckInEntry([], { ...base, date: '2026-11-20', moodPolarity: 1, sleepHours: 7 });
+  h = upsertCheckInEntry(h, { ...base, date: '2026-12-02', moodPolarity: 2, sleepHours: 5 });
+  h = upsertCheckInEntry(h, { ...base, date: '2026-12-03', moodPolarity: 0, sleepHours: 6 });
+  h = upsertCheckInEntry(h, { ...base, date: '2026-12-03', moodPolarity: 3, sleepHours: 3 });
+  assert.equal(h.length, 3);
+  const pts = lastSevenDayChartPoints(h, new Date(2026, 11, 3), 'vi');
+  assert.deepEqual(pts.map((p) => p.dateLabel), ['02/12', 'Hôm nay']);
+  assert.equal(pts[1]?.sleepHours, 3);
+  assert.deepEqual(lastSevenDayChartPoints([], new Date(2026, 11, 3)), []);
+  assert.deepEqual(parseCheckInHistory('not json'), []);
+  assert.deepEqual(parseCheckInHistory('[{"date":"bad","moodPolarity":1,"energyLevel":0,"sleepHours":7}]'), []);
+
+  const mem = new Map<string, string>();
+  const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
+  saveCheckInEntry('ns-a', { ...base, date: '2026-12-03', moodPolarity: 1, sleepHours: 8 }, storage);
+  assert.equal(loadCheckInHistory('ns-a', storage).length, 1);
+  assert.equal(loadCheckInHistory('ns-b', storage).length, 0);
+});

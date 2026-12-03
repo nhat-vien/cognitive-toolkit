@@ -15,3 +15,4 @@ export * from './master-plan-governance.ts';
 export * from './unified-practice-library.ts';
 export * from './v2-data-sync-and-grants.ts';
 export * from './safety-plan-storage.ts';
+export * from './checkin-history-storage.ts';

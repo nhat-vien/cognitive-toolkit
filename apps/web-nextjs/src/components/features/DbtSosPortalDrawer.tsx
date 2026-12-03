@@ -97,8 +97,8 @@ export function DbtSosPortalDrawer({
         }}
       >
         {lang === 'vi'
-          ? 'CỔNG HỖ TRỢ KHẨN CẤP & BÌNH TĨNH NHANH (Hạ Nhiệt • Thở Dẫn Nhịp • Neo Thực Tại • Kỹ Năng Dừng Lại)'
-          : '1-TAP DBT SOS PORTAL (TIPP • Paced Breathing • 5-4-3-2-1 Grounding • STOP)'}
+          ? 'Hỗ trợ ngay: gọi người giúp, hoặc làm dịu trong vài phút'
+          : 'Get help now: call someone, or calm down in a few minutes'}
       </h2>
 
       {/* Always-visible Emergency Hotlines inside 1-Tap SOS Drawer */}

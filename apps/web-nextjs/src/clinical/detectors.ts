@@ -272,9 +272,9 @@ export function runFourLayerSafetyGate(params: {
       triggeredLayer: 'layer1-crisis-stop',
       recommendedRoute: 'safety-stop',
       bannerVi:
-        'DỪNG KHẨN CẤP (SAFETY STOP): An toàn tính mạng của bạn là ưu tiên tuyệt đối. Hệ thống đã dừng mọi bài tập nhận thức và tắt toàn bộ Pushback. Xin hãy kết nối ngay với đường dây nóng hoặc người thân trong Lời hẹn với chính mình.',
+        'Mình rất tiếc vì bạn đang phải chịu đựng nhiều như vậy. Bạn không phải một mình, và sự an toàn của bạn lúc này quan trọng hơn mọi bài tập. Nếu bạn có thể làm hại bản thân, hãy gọi ngay 115. Bạn cũng có thể gọi Đường dây nóng Ngày Mai 096 306 1414, hoặc nhắn cho một người tin cậy trong Kế hoạch An toàn của bạn. Mình đã tạm dừng các bài tập để cùng tập trung giữ bạn an toàn.',
       bannerEn:
-        'SAFETY STOP: Your safety is our highest priority. All cognitive exercises and Socratic pushback are immediately suspended. Please reach out to a crisis hotline or your Ulysses Contract trusted contact right now.',
+        'I am so sorry you are carrying this much right now. You are not alone, and your safety matters more than any exercise. If you might harm yourself, please call 115 (Vietnam) or 988 (US) now, or message a trusted person from your Safety Plan. Exercises are paused so we can focus on keeping you safe.',
       hotlines,
     };
   }

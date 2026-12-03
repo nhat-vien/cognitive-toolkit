@@ -158,10 +158,10 @@ class BipolarIpsrtEngine {
 
     if (isManiaProdrome) {
       warnings.add(
-        'CẢNH BÁO TIỀN TRIỆU HƯNG CẢM (MANIA PRODROME): Giấc ngủ < 5 giờ kèm giảm nhu cầu ngủ hoặc khí sắc tăng cao (+${latest.moodPolarity}).',
+        'Cần để ý: bạn ngủ ít mà không thấy mệt, hoặc tâm trạng đang lên cao (+${latest.moodPolarity}). Đây có thể là dấu hiệu sớm của giai đoạn hưng phấn.',
       );
       actions.add(
-        'Kích hoạt Giao diện Giảm Kích thích (Low-Stimulus Dark Rest), khóa mọi quyết định tài chính/công việc vào mục Chờ 48 giờ rồi quyết và giữ nguyên liều thuốc ổn định khí sắc.',
+        'Hôm nay hãy đi ngủ đúng giờ, hoãn các quyết định hay khoản chi lớn 48 giờ (Chờ 48 giờ rồi quyết), giữ đúng liều thuốc và báo bác sĩ hoặc người tin cậy nếu tình trạng này lặp lại.',
       );
     }
 

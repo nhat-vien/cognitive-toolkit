@@ -725,7 +725,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'GIAO THỨC DỪNG KHẨN CẤP (OUTCOME: SAFETY-STOP)',
+                    'An toàn của bạn quan trọng nhất lúc này',
                     style: TextStyle(
                       color: Colors.amberAccent,
                       fontSize: 18,

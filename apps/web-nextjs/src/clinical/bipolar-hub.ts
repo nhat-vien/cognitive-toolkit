@@ -63,9 +63,9 @@ export function analyzeBipolarMoodAndSleepLogs(
       activate48hImpulseVault: true,
       recommendedImmediateProtocol: 'tipp',
       clinicalAlertVi:
-        'CẢNH BÁO ĐỎ PHA HỖN HỢP (MIXED STATE — Khí sắc trầm <= -2 kèm Năng lượng kích động >= +2): Đây là trạng thái nhạy cảm và rủi ro cao nhất. Bắt buộc ưu tiên DBT TIPP để hạ kích động thần kinh và liên hệ bác sĩ tâm thần theo Lời hẹn với chính mình.',
+        'Tâm trạng đang xuống thấp nhưng người lại bồn chồn, nhiều năng lượng. Đây là lúc cần cẩn thận nhất. Hãy làm một bài làm dịu cơ thể ngay, và báo cho bác sĩ hoặc người tin cậy trong hôm nay.',
       clinicalAlertEn:
-        'RED ALERT — MIXED STATE (Depressed Mood <= -2 with Agitated Energy >= +2): Highest-risk dysphoric arousal state. Prioritizing DBT TIPP physiological down-regulation and alerting clinician per Ulysses Contract.',
+        'Your mood is low but your body feels restless and energized. This is the time to be most careful. Do a body-calming exercise now and tell your doctor or a trusted person today.',
     };
   }
 
@@ -78,9 +78,9 @@ export function analyzeBipolarMoodAndSleepLogs(
       activate48hImpulseVault: true,
       recommendedImmediateProtocol: 'hypomania-devils-advocate',
       clinicalAlertVi:
-        'CẢNH BÁO TIỀN TRIỆU HƯNG CẢM (MANIA PRODROME / HYPOMANIA GUARD): Phát hiện ngủ ít (< 5h) kèm giảm nhu cầu ngủ hoặc khí sắc >= +2 / ASRM >= 6. Đã bật giao diện Giảm Kích Thích (Low-Stimulus Dark Rest), Chờ 48 giờ rồi quyết và bảo vệ giấc ngủ IPSRT.',
+        'Cần để ý: bạn ngủ ít mà không thấy mệt, hoặc tâm trạng đang lên cao. Đây có thể là dấu hiệu sớm của giai đoạn hưng phấn. App đã chuyển sang nền tối, dịu mắt. Hôm nay hãy đi ngủ đúng giờ, hoãn các quyết định hay khoản chi lớn 48 giờ, và báo bác sĩ hoặc người tin cậy nếu tình trạng này lặp lại.',
       clinicalAlertEn:
-        'MANIA PRODROME / HYPOMANIA GUARD: Short sleep (< 5h) with reduced felt need for sleep or Mood >= +2 / ASRM >= 6 detected. Low-Stimulus Dark Rest UI, 48-Hour Impulse Vault, and IPSRT Dark Therapy are now active.',
+        'Worth watching: you slept little without feeling tired, or your mood is running high. This can be an early sign of an elevated phase. The app switched to a dim, calm screen. Today, go to bed on time, hold big decisions or purchases for 48 hours, and tell your doctor or a trusted person if this keeps happening.',
     };
   }
 
@@ -93,7 +93,7 @@ export function analyzeBipolarMoodAndSleepLogs(
       activate48hImpulseVault: false,
       recommendedImmediateProtocol: 'micro-behavioral-activation',
       clinicalAlertVi:
-        'Pha Trầm cảm Lưỡng cực (Bipolar Depression): Áp dụng Kích hoạt Hành vi Vi mô Có Trần Năng lượng (Activity Pacing — tránh kích hoạt quá đà gây chuyển pha Manic Switch) kết hợp giữ vững giờ thức dậy IPSRT.',
+        'Tâm trạng đang xuống. Hãy làm từng việc nhỏ vừa sức, đừng ép mình làm nhiều một lúc, và giữ giờ thức dậy cố định.',
       clinicalAlertEn:
         'Bipolar Depression Phase: Apply paced Micro-Behavioral Activation (avoiding over-activation to prevent Manic Switch) while anchoring IPSRT wake time.',
     };
@@ -106,7 +106,7 @@ export function analyzeBipolarMoodAndSleepLogs(
     activateLowStimulusDarkUI: false,
     activate48hImpulseVault: false,
     recommendedImmediateProtocol: 'maintain-ipsrt',
-    clinicalAlertVi: 'Khí sắc Bình ổn (Euthymia): Duy trì đều đặn 5 mốc nhịp sinh học IPSRT và lịch thuốc.',
+    clinicalAlertVi: 'Tâm trạng đang ổn định. Tiếp tục giữ giờ ngủ, giờ thức và lịch uống thuốc đều đặn.',
     clinicalAlertEn: 'Euthymic State: Continue maintaining your 5 IPSRT circadian anchors and medication schedule.',
   };
 }

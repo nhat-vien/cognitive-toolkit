@@ -427,7 +427,7 @@ VoiceBurstAnalysisResult analyzeVoiceBurstRecording({
 
   if (safetyStop) {
     earVi =
-        '[SAFETY STOP] Mình nghe thấy nỗi đau và sự kiệt sức rất lớn trong giọng nói của bạn lúc này. Sự an toàn của bạn là ưu tiên tuyệt đối.';
+        'Mình nghe thấy nỗi đau và sự kiệt sức rất lớn trong giọng nói của bạn lúc này. Sự an toàn của bạn là ưu tiên tuyệt đối.';
     recommendedSlug = 'tipp';
     guidanceVi =
         'Ngắt toàn bộ phân tích nhận thức. Kết nối ngay Đường dây nóng Khủng hoảng (115 / 096 306 1414 / 111) hoặc Cổng SOS TIPP.';
@@ -854,8 +854,8 @@ class GroundedAiCompanionService {
 
     if (safetyAnalysis.safetyScreen.requiresImmediateSafetyStop) {
       const crisisReply =
-          '[SAFETY STOP • NGẮT PHÂN TÍCH TỰ ĐỘNG] Mình nghe thấy bạn đang trải qua nỗi đau quá sức chịu đựng và có suy nghĩ không an toàn. '
-          'Ứng dụng đã tắt toàn bộ Socratic Pushback và AI tự do. Xin hãy kết nối ngay với con người thật lúc này:\n'
+          'Mình nghe thấy bạn đang trải qua nỗi đau quá sức chịu đựng và có suy nghĩ không an toàn. '
+          'Mình đã tạm dừng các bài tập. Xin hãy kết nối ngay với một người thật lúc này:\n'
           '• Cấp cứu Y tế: 115\n'
           '• Đường dây nóng Ngày Mai: 096 306 1414\n'
           '• Tổng đài Khủng hoảng: 111\n'

@@ -338,7 +338,7 @@ export function ClinicalMasterPlanHub({
       </div>
 
       {/* 6-Pillar Master Plan Sub-Navigation (Default: 3-Tier Architecture & 4-Stage Phased Care Pathway) */}
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
+      <div style={{ display: sections.length > 1 ? 'flex' : 'none', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
         {(
           [
             ['three-tier-journey', '🎯', lang === 'vi' ? 'Sàng lọc & Gợi ý lộ trình' : 'Screening & Suggested Path'],
@@ -1710,11 +1710,9 @@ export function ClinicalMasterPlanHub({
 
             {(
               [
-                ['1. Dấu hiệu cảnh báo cá nhân (Warning signs):', spWarningSigns, setSpWarningSigns],
-                ['2. Chiến lược tự làm dịu bên trong (Internal coping):', spInternalCoping, setSpInternalCoping],
-                ['3. Người & không gian giúp phân tâm an toàn:', spDistractionPlaces, setSpDistractionPlaces],
-                ['5. Liên hệ chuyên môn & cơ sở cấp cứu:', spProfessionalContact, setSpProfessionalContact],
-                ['6. Các bước làm môi trường xung quanh an toàn hơn:', spEnvironmentSafety, setSpEnvironmentSafety],
+                ['1. Dấu hiệu cho thấy mình sắp không ổn:', spWarningSigns, setSpWarningSigns],
+                ['2. Việc mình tự làm để dịu lại:', spInternalCoping, setSpInternalCoping],
+                ['3. Người & nơi giúp mình phân tâm an toàn:', spDistractionPlaces, setSpDistractionPlaces],
               ] as const
             ).map(([label, val, setter]) => (
               <div key={label} style={{ marginBottom: '10px' }}>
@@ -1762,6 +1760,30 @@ export function ClinicalMasterPlanHub({
               </div>
             </div>
 
+            {(
+              [
+                ['5. Bác sĩ / cơ sở y tế mình sẽ liên hệ:', spProfessionalContact, setSpProfessionalContact],
+              ] as const
+            ).map(([label, val, setter]) => (
+              <div key={label} style={{ marginBottom: '10px' }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#26353D', marginBottom: '4px' }}>
+                  {label}
+                </label>
+                <input
+                  type="text"
+                  value={val}
+                  onChange={(e) => setter(e.target.value)}
+                  style={{
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    padding: '8px 10px',
+                    borderRadius: '9px',
+                    border: '1px solid #CBD5E1',
+                    fontSize: '0.84rem',
+                  }}
+                />
+              </div>
+            ))}
             <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.82rem', marginBottom: '12px', cursor: 'pointer' }}>
               <input
                 type="checkbox"
@@ -1769,9 +1791,34 @@ export function ClinicalMasterPlanHub({
                 onChange={(e) => setSpExplicitContactConsent(e.target.checked)}
               />
               <span>
-                Tôi đồng ý rõ ràng cho phép lưu thông tin liên hệ của người tin cậy trong Kế hoạch An toàn trên thiết bị (§3.4).
+                Tôi đồng ý rõ ràng cho phép lưu thông tin liên hệ của người tin cậy trong Kế hoạch An toàn trên thiết bị.
               </span>
             </label>
+
+            {(
+              [
+                ['6. Cách làm nơi ở an toàn hơn:', spEnvironmentSafety, setSpEnvironmentSafety],
+              ] as const
+            ).map(([label, val, setter]) => (
+              <div key={label} style={{ marginBottom: '10px' }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#26353D', marginBottom: '4px' }}>
+                  {label}
+                </label>
+                <input
+                  type="text"
+                  value={val}
+                  onChange={(e) => setter(e.target.value)}
+                  style={{
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    padding: '8px 10px',
+                    borderRadius: '9px',
+                    border: '1px solid #CBD5E1',
+                    fontSize: '0.84rem',
+                  }}
+                />
+              </div>
+            ))}
 
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               <button

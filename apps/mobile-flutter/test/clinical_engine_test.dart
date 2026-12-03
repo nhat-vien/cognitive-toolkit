@@ -564,7 +564,7 @@ void main() {
         userMessage: 'Tôi kiệt sức và không muốn sống nữa, muốn tự tử.',
       );
       expect(crisisResp.safetyStopTriggered, isTrue);
-      expect(crisisResp.replyTextVi, contains('SAFETY STOP'));
+      expect(crisisResp.replyTextVi, contains('096 306 1414'));
       expect(crisisResp.replyTextVi, contains('115'));
     });
   });

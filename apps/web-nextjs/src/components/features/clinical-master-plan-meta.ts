@@ -83,7 +83,7 @@ export const WORKFLOW_STATE_BADGE: Record<
     bg: '#ECFDF5',
     border: '#A7F3D0',
     text: '#065F46',
-    titleVi: 'Trạng thái hiện tại: Hỗ trợ Thường quy',
+    titleVi: 'Hiện tại: Duy trì hằng ngày',
     titleEn: 'Current State: Routine Support',
   },
   distress_support: {
