@@ -239,7 +239,6 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   const [activeToolkitSubTab, setActiveToolkitSubTab] = useState<
     'pathway-4-step' | 'practice-7' | 'catalog-36' | 'mp-sheet' | 'anti-procrastination' | 'downward-arrow' | 'abc-please' | 'cbti-sleep' | 'all'
   >('pathway-4-step');
-  const [tab1SubView, setTab1SubView] = useState<'companion' | 'emotions'>('companion');
   const [tab2SubView, setTab2SubView] = useState<'worry-box' | 'wave-90s' | 'exposure' | 'prediction'>('worry-box');
   const [tab3SubView, setTab3SubView] = useState<BipolarHubSubView>('mood-chart');
   const [planSection, setPlanSection] = useState<'safety-plan-directory' | 'meds-and-bipolar'>('safety-plan-directory');
@@ -2281,6 +2280,12 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               <button
                 type="button"
                 onClick={() => {
+                  if (todaySubMode === 'reflection') {
+                    setTodaySubMode('ai');
+                    setTab6SubView('ai-chat');
+                    setActiveTab('ai-companion-biometrics');
+                    return;
+                  }
                   setTodaySubMode('overview');
                   setActiveTab('session-player');
                 }}
@@ -2296,7 +2301,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   cursor: 'pointer',
                 }}
               >
-                {lang === 'vi' ? '← Về Hôm nay' : '← Back to Today'}
+                {todaySubMode === 'reflection' ? (lang === 'vi' ? '← Về Trò chuyện' : '← Back to chat') : (lang === 'vi' ? '← Về Hôm nay' : '← Back to Today')}
               </button>
             </div>
           )}
@@ -2618,8 +2623,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       type="button"
                       onClick={() => {
                         if (chip.id === 'thoughts') {
-                          setTodaySubMode('reflection');
-                          setActiveTab('session-player');
+                          setTodaySubMode('ai');
+                          setTab6SubView('ai-chat');
+                          setActiveTab('ai-companion-biometrics');
                           return;
                         }
                         setV2PrimaryTab('practice');
@@ -2675,15 +2681,14 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   </div>
                   <div style={{ fontSize: '0.84rem', color: theme.palette.textSecondary, marginTop: '2px' }}>
                     {lang === 'vi'
-                      ? 'Viết ra và gọi tên cảm xúc, hoặc trò chuyện với Bạn Đồng Hành AI.'
-                      : 'Write it down and name the feeling, or chat with the AI companion.'}
+                      ? 'Viết ra điều bạn đang nghĩ. Haven lắng nghe, và gợi ý bước tiếp theo nếu bạn muốn.'
+                      : 'Write what is on your mind. Haven listens, and suggests a next step if you want one.'}
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                   {(
                     [
-                      ['reflection', lang === 'vi' ? '💭 Viết & gọi tên cảm xúc' : '💭 Write & name feelings'],
-                      ['ai', lang === 'vi' ? '💬 Trò chuyện với AI' : '💬 Chat with AI'],
+                      ['ai', lang === 'vi' ? '💬 Mở Trò chuyện' : '💬 Open chat'],
                     ] as const
                   ).map(([modeId, label]) => (
                     <button
@@ -2691,7 +2696,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       type="button"
                       onClick={() => {
                         setTodaySubMode(modeId);
-                        setActiveTab(modeId === 'ai' ? 'ai-companion-biometrics' : 'session-player');
+                        setTab6SubView('ai-chat');
+                        setActiveTab('ai-companion-biometrics');
                       }}
                       style={{
                         minHeight: '44px',
@@ -3483,498 +3489,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           {/* TAB 1: DBT-FIRST, CBT-SECOND INTERACTIVE SESSION PLAYER (Shown only when user selects "Tâm sự & Gọi tên cảm xúc") */}
           {activeTab === 'session-player' && v2PrimaryTab === 'today' && todaySubMode === 'reflection' && (
             <div className="v2-tab-panel" style={{ maxWidth: '940px', margin: '0 auto', padding: '0 16px' }}>
-              <SanctuaryHeroBanner
-                scene="sunrise-hills"
-                isDark={theme.mode === 'low-stimulus-mania'}
-                title={
-                  lang === 'vi'
-                    ? `Xin chào ${accountSession.user.displayName}, hôm nay tâm trí bạn thế nào?`
-                    : `Hello ${accountSession.user.displayName}, how is your mind feeling today?`
-                }
-                subtitle={
-                  lang === 'vi'
-                    ? 'Hãy chọn một hoạt động nhẹ nhàng bên dưới. Mỗi lần chỉ mở một không gian duy nhất để bạn thật sự thư thái.'
-                    : 'Choose one gentle activity below. Only one focused card opens at a time so your mind stays calm and uncluttered.'
-                }
-              />
-
-              {/* 3-Mode Pill Switcher for Tab 1 (Only 1 panel rendered below!) */}
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
-                {(
-                  [
-                    ['companion', '💬', lang === 'vi' ? 'Chia sẻ tâm sự & Sắc thái cảm xúc' : 'Share & Mood Spectrum'],
-                    ['emotions', '🎨', lang === 'vi' ? 'Gọi tên 7 Sắc thái Cảm xúc' : '7 Full-Spectrum Emotion Cards'],
-                  ] as const
-                ).map(([viewId, icon, label]) => (
-                  <button
-                    key={viewId}
-                    type="button"
-                    onClick={() => setTab1SubView(viewId)}
-                    style={{
-                      padding: '8px 16px',
-                      borderRadius: '12px',
-                      border: tab1SubView === viewId ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
-                      backgroundColor: tab1SubView === viewId ? theme.palette.surface : 'transparent',
-                      color: tab1SubView === viewId ? theme.palette.primary : theme.palette.textSecondary,
-                      fontWeight: 700,
-                      fontSize: '0.9rem',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {icon} {label}
-                  </button>
-                ))}
-              </div>
-
-              {/* VIEW 1: Expressive vs Instrumental + Voice Burst + Mood Palette (Single Focused Card) */}
-              {tab1SubView === 'companion' && (
-                <section
-                  style={{
-                    padding: '20px',
-                    borderRadius: '18px',
-                    backgroundColor: theme.palette.surface,
-                    border: `1px solid ${theme.palette.border}`,
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
-                    <h3 style={{ margin: 0 }}>
-                      {lang === 'vi'
-                        ? 'Chia sẻ tâm sự & Nhận diện sắc thái cảm xúc'
-                        : 'Share Your Thoughts & Mood Reflection'}
-                    </h3>
-                    <div style={{ display: 'flex', gap: '6px' }}>
-                      <button
-                        type="button"
-                        onClick={() => setPhase0Mode('expressive')}
-                        style={{
-                          padding: '6px 12px',
-                          borderRadius: '10px',
-                          backgroundColor: phase0Mode === 'expressive' ? theme.palette.primary : 'transparent',
-                          color: phase0Mode === 'expressive' ? '#fff' : theme.palette.textSecondary,
-                          border: `1px solid ${theme.palette.border}`,
-                          cursor: 'pointer',
-                          fontSize: '0.85rem',
-                          fontWeight: 600,
-                        }}
-                      >
-                        {lang === 'vi' ? '💛 Chỉ cần lắng nghe thấu cảm' : '💛 Just Empathy & Listening'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setPhase0Mode('instrumental')}
-                        style={{
-                          padding: '6px 12px',
-                          borderRadius: '10px',
-                          backgroundColor: phase0Mode === 'instrumental' ? theme.palette.primary : 'transparent',
-                          color: phase0Mode === 'instrumental' ? '#fff' : theme.palette.textSecondary,
-                          border: `1px solid ${theme.palette.border}`,
-                          cursor: 'pointer',
-                          fontSize: '0.85rem',
-                          fontWeight: 600,
-                        }}
-                      >
-                        {lang === 'vi' ? '🌱 Gợi ý bài tập gỡ rối' : '🌱 Suggest Helpful Skills'}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Immediate Active Mode Indicator so clicking either button always gives instant, clear feedback */}
-                  <div
-                    style={{
-                      marginBottom: '12px',
-                      padding: '10px 14px',
-                      borderRadius: '12px',
-                      backgroundColor: phase0Mode === 'expressive' ? calmAlertBg : resultSurfaceBg,
-                      border: `1px solid ${phase0Mode === 'expressive' ? theme.palette.border : resultSurfaceBorder}`,
-                      color: phase0Mode === 'expressive' ? calmAlertText : resultSurfaceText,
-                      fontSize: '0.86rem',
-                      lineHeight: 1.5,
-                    }}
-                  >
-                    {phase0Mode === 'expressive' ? (
-                      <span>
-                        <strong>{lang === 'vi' ? '💛 Đang ở chế độ Lắng nghe Thấu cảm: ' : '💛 Empathy & Listening Mode Active: '}</strong>
-                        {lang === 'vi'
-                          ? 'Mình ở đây chỉ để lắng nghe và thấu hiểu bạn — không thúc ép làm bài tập hay khuyên vội. Bạn cứ thoải mái viết điều đang giữ trong lòng nhé.'
-                          : 'I am here simply to listen and validate your feelings without pushing exercises. Write freely whenever you are ready.'}
-                      </span>
-                    ) : (
-                      <span>
-                        <strong>{lang === 'vi' ? '🌱 Đang ở chế độ Gợi ý Bài tập Gỡ rối: ' : '🌱 Skill Suggestion Mode Active: '}</strong>
-                        {lang === 'vi'
-                          ? 'Viết vài dòng tâm sự ở khung dưới (hoặc chạm vào một gợi ý), Haven sẽ chọn đúng bài tập CBT/DBT phù hợp nhất để bạn mở ngay bằng 1 chạm.'
-                          : 'Write a few lines below (or tap a prompt), and Haven will match you with the best CBT/DBT exercise to open in 1 tap.'}
-                      </span>
-                    )}
-                  </div>
-
-                  <textarea
-                    rows={3}
-                    value={voiceBurstText}
-                    onChange={(e) => setVoiceBurstText((e.target as HTMLTextAreaElement).value)}
-                    className="sanctuary-input"
-                    placeholder={
-                      lang === 'vi'
-                        ? phase0Mode === 'expressive'
-                          ? 'Ghi lại cảm nhận hôm nay của bạn — dù đang ổn, đang vui hay đang có điều bận lòng...'
-                          : 'Chia sẻ điều bạn đang nghĩ hoặc cảm thấy để Haven gợi ý bước tiếp theo...'
-                        : 'Share how you feel today — whether calm and steady, energized, or facing a difficult moment...'
-                    }
-                    style={{ width: '100%', boxSizing: 'border-box', fontSize: '0.96rem', lineHeight: 1.55 }}
-                  />
-
-                  {/* Balanced Full-Spectrum Starter Prompt Chips (Default Euthymic/Calm + Elevated + Distress) */}
-                  {voiceBurstText.trim().length === 0 ? (
-                    <div style={{ marginTop: '12px' }}>
-                      <span style={{ fontSize: '0.84rem', color: theme.palette.textSecondary, display: 'block', marginBottom: '8px' }}>
-                        {lang === 'vi'
-                          ? '💡 Hoặc chạm vào câu gần nhất với bạn hôm nay:'
-                          : '💡 Or tap the state closest to how you feel today (Calm/Steady, Energized, or Difficult):'}
-                      </span>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        {(
-                          [
-                            {
-                              groupLabelVi: '🌿 Đang ổn:',
-                              groupLabelEn: '🌿 Calm & Steady (Maintenance):',
-                              samples:
-                                lang === 'vi'
-                                  ? [
-                                      isBipolarFocus
-                                        ? 'Hôm nay tâm trạng mình bình ổn, đã uống thuốc đúng giờ và muốn duy trì nhịp sinh hoạt tốt.'
-                                        : 'Hôm nay mình thấy khá ổn và muốn giữ nhịp sinh hoạt đều.',
-                                      'Mình ngủ khá ngon, tâm trí thư thái và nhẹ nhàng.',
-                                    ]
-                                  : [
-                                      'Today I feel calm and steady, took my medication on time, and want to keep a healthy routine.',
-                                      'I slept well and my mind feels peaceful and grounded.',
-                                    ],
-                            },
-                            {
-                              groupLabelVi: '✨ Vui vẻ / Nhiều năng lượng:',
-                              groupLabelEn: '✨ Joyful / Energized / Elevated:',
-                              samples:
-                                lang === 'vi'
-                                  ? [
-                                      'Hôm nay mình thấy vui vẻ, hào hứng và tràn trề năng lượng tích cực.',
-                                      isBipolarFocus
-                                        ? 'Mình đang rất hưng phấn, có nhiều ý tưởng muốn làm ngay và thấy ít cần ngủ hơn.'
-                                        : 'Hôm nay mình làm được một việc nhỏ và thấy nhẹ nhõm hơn.',
-                                    ]
-                                  : [
-                                      'Today I feel joyful, enthusiastic, and full of positive energy.',
-                                      'I feel intensely energized, full of big ideas, and feel reduced need for sleep.',
-                                    ],
-                            },
-                            {
-                              groupLabelVi: '🌧️ Khi có cảm xúc khó khăn cần gỡ rối:',
-                              groupLabelEn: '🌧️ Difficult Moments:',
-                              samples:
-                                lang === 'vi'
-                                  ? [
-                                      'Mình cứ lo nghĩ mãi về những chuyện chưa xảy ra.',
-                                      'Hôm nay mình cảm thấy kiệt sức, buồn và không có động lực làm gì cả.',
-                                    ]
-                                  : [
-                                      'I keep worrying about things that might go wrong.',
-                                      'I feel exhausted, sad, and lacking motivation today.',
-                                    ],
-                            },
-                          ] as const
-                        ).map((grp) => (
-                          <div key={grp.groupLabelVi} style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
-                            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: theme.palette.textPrimary, minWidth: '230px' }}>
-                              {lang === 'vi' ? grp.groupLabelVi : grp.groupLabelEn}
-                            </span>
-                            {grp.samples.map((sample) => (
-                              <button
-                                key={sample}
-                                type="button"
-                                onClick={() => setVoiceBurstText(sample)}
-                                style={{
-                                  padding: '6px 12px',
-                                  borderRadius: '16px',
-                                  border: `1px solid ${theme.palette.border}`,
-                                  backgroundColor: theme.palette.background,
-                                  color: theme.palette.textPrimary,
-                                  fontSize: '0.83rem',
-                                  cursor: 'pointer',
-                                  textAlign: 'left',
-                                }}
-                              >
-                                {sample}
-                              </button>
-                            ))}
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Quick-start sequential pathway shortcut */}
-                      {phase0Mode === 'instrumental' && (
-                        <div
-                          style={{
-                            marginTop: '14px',
-                            padding: '12px 14px',
-                            borderRadius: '12px',
-                            backgroundColor: theme.palette.background,
-                            border: `1px dashed ${theme.palette.border}`,
-                          }}
-                        >
-                          <div style={{ fontSize: '0.84rem', fontWeight: 600, color: theme.palette.textPrimary, marginBottom: '8px' }}>
-                            {lang === 'vi'
-                              ? '🪜 Hoặc đi thẳng vào Lộ trình Rèn luyện Từng Bước theo nhóm của bạn (xong Bước 1 mới mở Bước 2):'
-                              : '🪜 Or enter your Step-by-Step Guided Pathway (RLLA • TC • RLLC):'}
-                          </div>
-                          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                            {(
-                              [
-                                ['RLLA', '🌊', lang === 'vi' ? 'Lộ trình RLLA (Lo âu)' : 'RLLA Pathway (Anxiety)'],
-                                ['TC', '🌱', lang === 'vi' ? 'Lộ trình TC (Trầm cảm)' : 'TC Pathway (Depression)'],
-                                ['RLLC', '🌙', lang === 'vi' ? 'Lộ trình RLLC (Lưỡng cực)' : 'RLLC Pathway (Bipolar)'],
-                              ] as const
-                            )
-                              .filter(([condCode]) =>
-                                accountSession.user.authMode === 'guest-local-only'
-                                  ? true
-                                  : condCode === disorderFocusToConditionCode(accountSession.user.disorderFocus)
-                              )
-                              .map(([condCode, icon, label]) => (
-                              <button
-                                key={condCode}
-                                type="button"
-                                onClick={() => {
-                                  setPathwayCondition(condCode);
-                                  setPathwayRequestedStep(undefined);
-                                  setV2PrimaryTab('practice');
-                                  setActiveTab('tools-36-team-cbt');
-                                  setActiveToolkitSubTab('pathway-4-step');
-                                }}
-                                style={{
-                                  padding: '7px 12px',
-                                  borderRadius: '10px',
-                                  border: `1px solid ${theme.palette.primary}`,
-                                  backgroundColor: theme.palette.surface,
-                                  color: theme.palette.primary,
-                                  fontWeight: 700,
-                                  fontSize: '0.83rem',
-                                  cursor: 'pointer',
-                                }}
-                              >
-                                {icon} {label} →
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <>
-                      {/* Soft Pastel Mood Reflection Card supporting Calm, Elevated, and Distress */}
-                      <div
-                        style={{
-                          marginTop: '14px',
-                          padding: '14px 16px',
-                          borderRadius: '14px',
-                          backgroundColor: resultSurfaceBg,
-                          border: `1px solid ${resultSurfaceBorder}`,
-                          color: resultSurfaceText,
-                          fontSize: '0.93rem',
-                          lineHeight: 1.55,
-                        }}
-                      >
-                        <strong style={{ color: resultAccentColor }}>
-                          {lang === 'vi' ? '🌿 Sắc thái cảm xúc Haven ghi nhận: ' : '🌿 Mood Spectrum Detected: '}
-                        </strong>
-                        {lang === 'vi'
-                          ? voiceBurstAnalysis.moodPalette.dominantEmotion === 'Calm'
-                            ? 'Tâm trạng của bạn đang ở trạng thái Bình ổn & Thư thái. Đây là tín hiệu rất tích cực (đặc biệt khi bạn đang đáp ứng tốt với thuốc và giữ nhịp ngủ đều đặn). Hãy nhẹ nhàng duy trì nhịp sinh hoạt hiện tại nhé.'
-                            : voiceBurstAnalysis.moodPalette.dominantEmotion === 'Elevated'
-                              ? voiceBurstAnalysis.moodPalette.summaryVi
-                              : voiceBurstAnalysis.moodPalette.dominantEmotion === 'Sadness'
-                                ? 'Bạn đang mang nhiều cảm giác trầm lắng và mệt mỏi. Cơ thể và tâm trí bạn đang lên tiếng cần được vỗ về, nghỉ ngơi và bắt đầu từ những bước thật nhỏ.'
-                                : voiceBurstAnalysis.moodPalette.dominantEmotion === 'Anxiety'
-                                  ? 'Tâm trí bạn đang căng lên vì nhiều nỗi lo. Hãy thả lỏng vai, hít thở chậm lại — bạn không cần phải giải quyết tất cả ngay trong một lúc.'
-                                  : voiceBurstAnalysis.moodPalette.summaryVi
-                          : voiceBurstAnalysis.moodPalette.summaryEn}
-                      </div>
-
-                      {phase0Mode === 'expressive' ? (
-                        <div
-                          style={{
-                            marginTop: '12px',
-                            padding: '14px 16px',
-                            borderLeft: `4px solid ${theme.palette.primary}`,
-                            backgroundColor: calmAlertBg,
-                            color: calmAlertText,
-                            borderRadius: '10px',
-                            fontSize: '0.93rem',
-                            lineHeight: 1.55,
-                          }}
-                        >
-                          <div style={{ fontWeight: 700, marginBottom: '6px' }}>
-                            {lang === 'vi' ? '💛 Lời lắng nghe dành cho bạn:' : '💛 Empathetic Reflection:'}
-                          </div>
-                          <p style={{ margin: '0 0 12px' }}>
-                            {lang === 'vi'
-                              ? voiceBurstAnalysis.earEmpathyReplyVi
-                              : voiceBurstAnalysis.earEmpathyReplyEn}
-                          </p>
-                          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                            <button
-                              type="button"
-                              onClick={() => setActiveTab('ai-companion-biometrics')}
-                              style={{
-                                padding: '7px 13px',
-                                borderRadius: '10px',
-                                border: `1px solid ${theme.palette.primary}`,
-                                backgroundColor: theme.palette.surface,
-                                color: theme.palette.primary,
-                                fontWeight: 600,
-                                fontSize: '0.84rem',
-                                cursor: 'pointer',
-                              }}
-                            >
-                              {lang === 'vi' ? '💬 Tâm sự sâu hơn với Trợ lý AI →' : '💬 Continue with AI Companion →'}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setPhase0Mode('instrumental')}
-                              style={{
-                                padding: '7px 13px',
-                                borderRadius: '10px',
-                                border: `1px solid ${theme.palette.border}`,
-                                backgroundColor: 'transparent',
-                                color: theme.palette.textSecondary,
-                                fontWeight: 600,
-                                fontSize: '0.84rem',
-                                cursor: 'pointer',
-                              }}
-                            >
-                              {lang === 'vi' ? '🌱 Xem gợi ý bài tập gỡ rối' : '🌱 See Suggested Exercises'}
-                            </button>
-                          </div>
-                        </div>
-                      ) : (
-                        (() => {
-                          const dominant = voiceBurstAnalysis.moodPalette.dominantEmotion;
-                          const recommendedStep: 1 | 2 | 5 =
-                            distressIntensity >= 7
-                              ? 5
-                              : dominant === 'Sadness'
-                                ? 2
-                                : dominant === 'Anxiety'
-                                  ? 1
-                                  : 5;
-                          const recommendedTitleVi =
-                            recommendedStep === 2
-                              ? '2. Kích hoạt Hành vi (Gỡ kiệt sức & lấy lại động lực từng bước nhỏ)'
-                              : recommendedStep === 1
-                                ? '1. Nhật ký Suy nghĩ CBT (Gỡ rối vòng lặp lo âu)'
-                                : '5. Trí tuệ Wise Mind DBT (Làm dịu & cân bằng cảm xúc)';
-                          const recommendedTitleEn =
-                            recommendedStep === 2
-                              ? '2. Behavioral Activation (Gentle Small Steps)'
-                              : recommendedStep === 1
-                                ? '1. CBT Thought Record (Untangle Worry Loops)'
-                                : '5. DBT Wise Mind (Emotional Balance)';
-                          return (
-                            <div
-                              style={{
-                                marginTop: '12px',
-                                padding: '14px 16px',
-                                backgroundColor: calmAlertBg,
-                                color: calmAlertText,
-                                borderRadius: '12px',
-                                border: `1px solid ${theme.palette.border}`,
-                                fontSize: '0.93rem',
-                                lineHeight: 1.55,
-                              }}
-                            >
-                              <div style={{ fontWeight: 700, marginBottom: '6px' }}>
-                                {lang === 'vi' ? '🌱 Bài tập gỡ rối phù hợp nhất lúc này:' : '🌱 Best Matched Skill for Right Now:'}
-                              </div>
-                              <p style={{ margin: '0 0 12px' }}>
-                                {lang === 'vi'
-                                  ? distressIntensity >= 7
-                                    ? 'Cảm xúc lúc này đang khá mạnh. Trước khi phân tích sâu, bạn nên làm dịu cơ thể 60 giây hoặc thực hành Trí tuệ Wise Mind nhé.'
-                                    : `Dựa trên chia sẻ của bạn, Haven gợi ý bài: ${recommendedTitleVi}.`
-                                  : dbtFirstRouter.rationaleEn}
-                              </p>
-                              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                                {distressIntensity >= 7 && (
-                                  <button
-                                    type="button"
-                                    onClick={() => setSosOpen(true)}
-                                    style={{
-                                      padding: '8px 14px',
-                                      borderRadius: '10px',
-                                      border: 'none',
-                                      backgroundColor: '#E11D48',
-                                      color: '#fff',
-                                      fontWeight: 700,
-                                      fontSize: '0.86rem',
-                                      cursor: 'pointer',
-                                    }}
-                                  >
-                                    {lang === 'vi' ? '🚨 Mở Bình Tĩnh Ngay (60 giây)' : '🚨 Open Calm Now (60s SOS)'}
-                                  </button>
-                                )}
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (recommendedStep === 1 && trSituation.trim().length === 0) {
-                                      setTrSituation(voiceBurstText.trim());
-                                    }
-                                    setActiveTab('tools-36-team-cbt');
-                                    setActiveToolkitSubTab('practice-7');
-                                    setActiveProtocolStep(recommendedStep);
-                                  }}
-                                  style={{
-                                    padding: '8px 14px',
-                                    borderRadius: '10px',
-                                    border: 'none',
-                                    backgroundColor: theme.palette.primary,
-                                    color: '#fff',
-                                    fontWeight: 700,
-                                    fontSize: '0.86rem',
-                                    cursor: 'pointer',
-                                  }}
-                                >
-                                  {lang === 'vi'
-                                    ? `🌱 Mở ngay: ${recommendedTitleVi.split(' (')[0]} →`
-                                    : `🌱 Open Now: ${recommendedTitleEn.split(' (')[0]} →`}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setActiveTab('tools-36-team-cbt');
-                                    setActiveToolkitSubTab('catalog-36');
-                                  }}
-                                  style={{
-                                    padding: '8px 14px',
-                                    borderRadius: '10px',
-                                    border: `1px solid ${theme.palette.border}`,
-                                    backgroundColor: theme.palette.surface,
-                                    color: theme.palette.textPrimary,
-                                    fontWeight: 600,
-                                    fontSize: '0.84rem',
-                                    cursor: 'pointer',
-                                  }}
-                                >
-                                  {lang === 'vi' ? '🧰 Xem Thư viện 36 Công cụ' : '🧰 Browse 36 Quick Tools'}
-                                </button>
-                              </div>
-                            </div>
-                          );
-                        })()
-                      )}
-                    </>
-                  )}
-                </section>
-              )}
-
               {/* VIEW 3: 7-State Full-Spectrum Affect Labeling & Socratic Gentle Prompt */}
-              {tab1SubView === 'emotions' && (
+              {(
                 <section
                   style={{
                     padding: '20px',
@@ -7418,44 +6934,26 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 isDark={theme.mode === 'low-stimulus-mania'}
                 title={
                   lang === 'vi'
-                    ? 'Người Bạn Đồng Hành Tâm Trí Haven'
-                    : 'Haven Empathetic Mind Companion'
+                    ? 'Trò chuyện'
+                    : 'Chat'
                 }
                 subtitle={
                   lang === 'vi'
-                    ? 'Không gian trò chuyện thấu cảm, luôn lắng nghe không phán xét và đồng hành cùng bạn gỡ rối từng bước nhỏ.'
+                    ? 'Viết ra điều bạn đang nghĩ hay cảm thấy. Haven lắng nghe, không phán xét.'
                     : 'A warm, judgment-free dialogue space that listens with empathy and gently guides you step by step.'
                 }
               />
 
 
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
-                {(
-                  [
-                    ['ai-chat', '💬', lang === 'vi' ? 'Trò chuyện cùng Haven' : 'Chat with Haven'],
-                    ['voice-palette', '🎙️', lang === 'vi' ? 'Nhật ký Giọng nói & Cảm xúc' : 'Voice & Emotion Reflection'],
-                    ['hrv-memory', '💓', lang === 'vi' ? 'Nhịp cơ thể & Quyền riêng tư' : 'Body Rhythm & Memory Privacy'],
-                  ] as const
-                ).map(([subId, icon, label]) => (
-                  <button
-                    key={subId}
-                    type="button"
-                    onClick={() => setTab6SubView(subId)}
-                    style={{
-                      padding: '8px 16px',
-                      borderRadius: '12px',
-                      border: tab6SubView === subId ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
-                      backgroundColor: tab6SubView === subId ? theme.palette.surface : 'transparent',
-                      color: tab6SubView === subId ? theme.palette.primary : theme.palette.textSecondary,
-                      fontWeight: 700,
-                      fontSize: '0.9rem',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {icon} {label}
-                  </button>
-                ))}
-              </div>
+              {tab6SubView !== 'ai-chat' && (
+                <button
+                  type="button"
+                  onClick={() => setTab6SubView('ai-chat')}
+                  style={{ minHeight: '44px', padding: '8px 14px', borderRadius: '11px', border: `1px solid ${theme.palette.border}`, backgroundColor: theme.palette.surface, color: theme.palette.textPrimary, fontWeight: 600, fontSize: '0.86rem', cursor: 'pointer', marginBottom: '12px' }}
+                >
+                  {lang === 'vi' ? '← Về Trò chuyện' : '← Back to chat'}
+                </button>
+              )}
 
               <div>
                 {/* 1. Conversational Empathetic AI Companion (Real Chat Bubbles, No Dev Toggles) */}
@@ -7471,8 +6969,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '14px' }}>
                       <h3 style={{ margin: 0 }}>
                         {lang === 'vi'
-                          ? 'Trò Chuyện Cùng Người Bạn Đồng Hành Haven'
-                          : 'Dialogue with Your Haven Companion'}
+                          ? 'Bạn muốn kể điều gì?'
+                          : 'What is on your mind?'}
                       </h3>
                       <span
                         style={{
@@ -7562,6 +7060,34 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       ))}
                     </div>
 
+                    <div role="group" aria-label={lang === 'vi' ? 'Bạn cần gì từ Haven' : 'What you need from Haven'} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
+                      {(
+                        [
+                          ['expressive', lang === 'vi' ? 'Chỉ cần được lắng nghe' : 'Just listen'],
+                          ['instrumental', lang === 'vi' ? 'Gợi ý giúp mình bước tiếp theo' : 'Suggest a next step'],
+                        ] as const
+                      ).map(([modeId, label]) => (
+                        <button
+                          key={modeId}
+                          type="button"
+                          aria-pressed={phase0Mode === modeId}
+                          onClick={() => setPhase0Mode(modeId)}
+                          style={{
+                            minHeight: '44px',
+                            padding: '6px 13px',
+                            borderRadius: '11px',
+                            border: phase0Mode === modeId ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
+                            backgroundColor: phase0Mode === modeId ? activeContainerBg : 'transparent',
+                            color: theme.palette.textPrimary,
+                            fontWeight: phase0Mode === modeId ? 700 : 600,
+                            fontSize: '0.84rem',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
                     <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
                       <textarea
                         rows={2}
@@ -7590,8 +7116,34 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           whiteSpace: 'nowrap',
                         }}
                       >
-                        {lang === 'vi' ? 'Gửi tin nhắn →' : 'Send →'}
+                        {lang === 'vi' ? 'Gửi →' : 'Send →'}
                       </button>
+                    </div>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', marginTop: '14px', paddingTop: '12px', borderTop: `1px solid ${theme.palette.border}`, fontSize: '0.82rem', color: theme.palette.textSecondary }}>
+                      <span>{lang === 'vi' ? 'Cách khác:' : 'Other ways:'}</span>
+                      {(
+                        [
+                          ['emotions', lang === 'vi' ? '🎨 Gọi tên cảm xúc' : '🎨 Name the feeling'],
+                          ['voice-palette', lang === 'vi' ? '🎙️ Nhật ký giọng nói' : '🎙️ Voice journal'],
+                          ['hrv-memory', lang === 'vi' ? '💓 Nhịp cơ thể & quyền riêng tư' : '💓 Body rhythm & privacy'],
+                        ] as const
+                      ).map(([id, label]) => (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => {
+                            if (id === 'emotions') {
+                              setTodaySubMode('reflection');
+                              setActiveTab('session-player');
+                            } else {
+                              setTab6SubView(id);
+                            }
+                          }}
+                          style={{ minHeight: '44px', padding: '6px 12px', borderRadius: '11px', border: `1px solid ${theme.palette.border}`, backgroundColor: 'transparent', color: theme.palette.textPrimary, fontSize: '0.82rem', cursor: 'pointer' }}
+                        >
+                          {label}
+                        </button>
+                      ))}
                     </div>
                   </section>
                 )}
