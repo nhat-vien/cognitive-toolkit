@@ -341,12 +341,13 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
     }
   };
 
-  const adoptSession = (sess: UserAccountSession) => {
+  const adoptSession = (sess: UserAccountSession, viaOAuthReturn = false) => {
     if (sess.isAuthenticated) {
       const migrated = applyPendingGuestMigration({
         storageNamespace: sess.user.storageNamespace,
         email: sess.user.email,
         isAuthenticated: true,
+        viaOAuthReturn,
       });
       if (migrated.applied && migrated.guestUserId) wipeGuestLocalData(migrated.guestUserId);
     }
@@ -375,7 +376,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       }
       void verifySupabaseOAuthHash(hash).then((oauthSess) => {
         if (oauthSess) {
-          adoptSession(oauthSess);
+          adoptSession(oauthSess, true);
           window.history.replaceState(null, '', window.location.pathname);
         }
       });
@@ -477,7 +478,6 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       email: params.email,
       password: params.password,
       displayName: params.displayName.trim() || (lang === 'vi' ? 'Bạn' : 'You'),
-      disorderFocus: accountSession?.user.disorderFocus,
       preferredPushbackLevel: pushbackLevel,
     });
     if (res.ok) rememberGuestDataToKeep(keep, params.email);
