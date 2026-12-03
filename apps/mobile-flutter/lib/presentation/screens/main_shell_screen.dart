@@ -1561,27 +1561,25 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
         const SizedBox(height: 14),
 
-        if (widget.accountProfile.disorderFocus.conditionCode == 'RLLC' ||
-            widget.accountProfile.authMode == 'guest-local-only')
-          _buildVisualToolBanner(
-            icon: Icons.show_chart,
-            title: 'Biểu đồ Tâm trạng & Giấc ngủ',
-            subtitle: 'Xem lại khí sắc 2 cực (-5..+5), năng lượng và giấc ngủ 7 ngày',
-            colors: const [Color(0xFF36535E), Color(0xFF1A2C34)],
-            onTap: () => _pushToolScreen(
-              'Biểu đồ Tâm trạng & Giấc ngủ',
-              BipolarHubScreen(
-                view: BipolarHubView.moodChart,
-                moodLogs: widget.moodLogs,
-                impulseVaultItems: widget.impulseVaultItems,
-                ulyssesContract: widget.ulyssesContract,
-                latestAsrmScore: widget.latestAsrmScore,
-                onAddMoodLog: (_) {},
-                onAddImpulseVaultItem: widget.onAddImpulseVaultItem,
-                onUpdateUlyssesContract: widget.onUpdateUlyssesContract,
-              ),
+        _buildVisualToolBanner(
+          icon: Icons.show_chart,
+          title: 'Biểu đồ Khí sắc & Năng lượng',
+          subtitle: 'Xem lại khí sắc 2 cực (-5..+5) và năng lượng qua các lần ghi nhận',
+          colors: const [Color(0xFF36535E), Color(0xFF1A2C34)],
+          onTap: () => _pushToolScreen(
+            'Biểu đồ Khí sắc & Năng lượng',
+            BipolarHubScreen(
+              view: BipolarHubView.moodChart,
+              moodLogs: widget.moodLogs,
+              impulseVaultItems: widget.impulseVaultItems,
+              ulyssesContract: widget.ulyssesContract,
+              latestAsrmScore: widget.latestAsrmScore,
+              onAddMoodLog: (_) {},
+              onAddImpulseVaultItem: widget.onAddImpulseVaultItem,
+              onUpdateUlyssesContract: widget.onUpdateUlyssesContract,
             ),
           ),
+        ),
 
         // Warm Gentle Haven Reminder Card
         Container(
