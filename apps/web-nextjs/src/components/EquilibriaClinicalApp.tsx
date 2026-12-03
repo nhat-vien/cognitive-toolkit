@@ -2470,6 +2470,10 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   onClick={() => {
                     if (distressIntensity >= 7) {
                       setSosOpen(true);
+                    } else if (accountSession.user.disorderFocus === 'bipolar') {
+                      setV2PrimaryTab('plan');
+                      setActiveTab('bipolar-ipsrt-hub');
+                      setTab3SubView('ipsrt-rhythm');
                     } else if (accountSession.user.disorderFocus === 'anxiety') {
                       setV2PrimaryTab('practice');
                       setPracticeViewMode('pathway');
