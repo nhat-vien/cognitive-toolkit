@@ -2437,3 +2437,42 @@ test('21. Sprint 6 Rate Limiting (SEC-015): enforces 429 + Retry-After burst pro
 
 
 
+
+import {
+  localSafetyPlanStorageKey,
+  loadLocalSafetyPlan,
+  parseLocalSafetyPlan,
+  saveLocalSafetyPlan,
+} from '../src/clinical/index.ts';
+
+test('Safety plan persists locally; trusted contacts are stored only with explicit consent', () => {
+  const store = new Map<string, string>();
+  const storage = {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, v),
+  };
+  const draft = {
+    warningSigns: 'Ngủ ít mà vẫn thấy khỏe',
+    internalCoping: 'Thở 4-6',
+    distractionPlaces: 'Công viên',
+    trustedContactName: 'Lan',
+    trustedContactPhone: '0900000000',
+    professionalContact: 'BS. Minh',
+    environmentSafety: 'Gửi thuốc cho người thân giữ',
+    explicitContactConsent: false,
+  };
+
+  assert.equal(saveLocalSafetyPlan('user-a', draft, storage), true);
+  const withoutConsent = loadLocalSafetyPlan('user-a', storage);
+  assert.equal(withoutConsent?.internalCoping, 'Thở 4-6');
+  assert.equal(withoutConsent?.trustedContactPhone, '');
+  assert.equal(withoutConsent?.professionalContact, '');
+  assert.ok(!(store.get(localSafetyPlanStorageKey('user-a')) ?? '').includes('0900000000'));
+  assert.equal(loadLocalSafetyPlan('user-b', storage), null);
+
+  saveLocalSafetyPlan('user-a', { ...draft, explicitContactConsent: true }, storage);
+  assert.equal(loadLocalSafetyPlan('user-a', storage)?.trustedContactName, 'Lan');
+
+  assert.equal(parseLocalSafetyPlan('not json'), null);
+  assert.equal(loadLocalSafetyPlan('user-a', null), null);
+});
