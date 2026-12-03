@@ -107,6 +107,18 @@ function readPending(storage: KV): PendingGuestMigration | null {
   }
 }
 
+/** True while a guest's "continue with Google" upgrade is still waiting for its account. */
+export function hasPendingOAuthGuestMigration(
+  nowMs: number = Date.now(),
+  storage: KV | null = browserStorage(),
+): boolean {
+  if (!storage) return false;
+  const pending = readPending(storage);
+  if (!pending || pending.email) return false;
+  const age = nowMs - pending.createdAtMs;
+  return age >= 0 && age <= PENDING_MIGRATION_TTL_OAUTH_MS;
+}
+
 /** Removes everything a guest stored on this device under their namespace. */
 export function wipeGuestLocalNamespace(storageNamespace: string, storage: KV | null = browserStorage()): void {
   if (!storage || !storageNamespace.startsWith('equilibria_guest_vault_')) return;

@@ -32,7 +32,7 @@ export interface WelcomeAuthScreenProps {
     keep: GuestMigrationCategory[],
   ) => Promise<AuthResult>;
   onGoogle: (keep: GuestMigrationCategory[]) => Promise<AuthResult>;
-  onForgotPassword: (email: string) => Promise<AuthResult>;
+  onForgotPassword: (email: string, keep: GuestMigrationCategory[]) => Promise<AuthResult>;
   onResetPassword: (newPassword: string) => Promise<AuthResult>;
   /** Leaves the upgrade flow and returns to the app. */
   onCancelUpgrade?: () => void;
@@ -125,7 +125,7 @@ export function WelcomeAuthScreen(props: WelcomeAuthScreenProps) {
       await run(() => props.onRegister({ email, password, displayName }, keep));
     } else if (step === 'forgot') {
       if (!validate(false, false)) return;
-      await run(() => props.onForgotPassword(email));
+      await run(() => props.onForgotPassword(email, keep));
     } else if (step === 'reset') {
       if (!validate(true, true)) return;
       const res = await run(() => props.onResetPassword(password));

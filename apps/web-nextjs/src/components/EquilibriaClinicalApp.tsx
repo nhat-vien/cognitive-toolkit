@@ -174,6 +174,7 @@ import {
   lastSevenDayChartPoints,
   loadCheckInHistory,
   applyPendingGuestMigration,
+  hasPendingOAuthGuestMigration,
   clearPendingGuestMigration,
   completePasswordReset,
   loadSupportNeed,
@@ -274,6 +275,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   const guestKeepRef = useRef<GuestMigrationCategory[]>([]);
   const [guestUpgradeOpen, setGuestUpgradeOpen] = useState<boolean>(false);
   const [guestExitConfirmOpen, setGuestExitConfirmOpen] = useState<boolean>(false);
+  const [oauthMigrationPromptOpen, setOauthMigrationPromptOpen] = useState<boolean>(false);
   const [recoveryToken, setRecoveryToken] = useState<string>('');
   const [demoMode, setDemoMode] = useState<boolean>(false);
   const [authStatusMessage, setAuthStatusMessage] = useState<{ text: string; ok: boolean } | null>(null);
@@ -342,7 +344,11 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   };
 
   const adoptSession = (sess: UserAccountSession, viaOAuthReturn = false) => {
-    if (sess.isAuthenticated) {
+    if (sess.isAuthenticated && viaOAuthReturn && hasPendingOAuthGuestMigration()) {
+      // The guest could not name the Google account in advance, so show which account signed in
+      // and let them confirm before any record moves.
+      setOauthMigrationPromptOpen(true);
+    } else if (sess.isAuthenticated) {
       const migrated = applyPendingGuestMigration({
         storageNamespace: sess.user.storageNamespace,
         email: sess.user.email,
@@ -421,6 +427,23 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
     setPathwayCondition(code);
     setUnifiedConditionFilter(isNeutralProfile ? undefined : code);
   }, [sessionDisorderFocus, isNeutralProfile]);
+
+  const handleAnswerOAuthMigrationPrompt = (move: boolean) => {
+    setOauthMigrationPromptOpen(false);
+    if (!move || !accountSession?.isAuthenticated) {
+      clearPendingGuestMigration();
+      return;
+    }
+    const migrated = applyPendingGuestMigration({
+      storageNamespace: accountSession.user.storageNamespace,
+      email: accountSession.user.email,
+      isAuthenticated: true,
+      viaOAuthReturn: true,
+    });
+    if (migrated.applied && migrated.guestUserId) wipeGuestLocalData(migrated.guestUserId);
+    // Reload so check-ins, the Safety Plan and the chosen need are read again from the account's storage.
+    if (migrated.applied && typeof window !== 'undefined') window.location.reload();
+  };
 
   const handleChooseSupportNeed = (need: SupportNeed) => {
     if (!accountSession) return;
@@ -1952,8 +1975,10 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           onLogin={handleEmailLogin}
           onRegister={handleEmailRegister}
           onGoogle={handleGoogleSignIn}
-          onForgotPassword={async (email) => {
+          onForgotPassword={async (email, keep) => {
             const res = await requestPasswordReset({ email });
+            // Keep the guest's choice so the records move once they sign in with this email after the reset.
+            if (res.ok) rememberGuestDataToKeep(keep, email);
             return { ok: res.ok, text: lang === 'vi' ? res.messageVi : res.messageEn };
           }}
           onResetPassword={async (newPassword) => {
@@ -1999,7 +2024,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
             ) : undefined
           }
         />
-      ) : needsSupportNeedQuestion ? (
+      ) : needsSupportNeedQuestion && !oauthMigrationPromptOpen ? (
         <SupportNeedQuestion lang={lang} palette={theme.palette} onChoose={handleChooseSupportNeed} />
       ) : (
         <>
@@ -7637,6 +7662,82 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
             </div>
           )}
           </main>
+
+          {oauthMigrationPromptOpen && accountSession.isAuthenticated && (
+            <div
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="oauth-migration-title"
+              aria-describedby="oauth-migration-desc"
+              style={{
+                position: 'fixed',
+                inset: 0,
+                zIndex: 120,
+                backgroundColor: 'rgba(0, 0, 0, 0.45)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '16px',
+              }}
+            >
+              <div
+                style={{
+                  width: '100%',
+                  maxWidth: '400px',
+                  backgroundColor: theme.palette.surface,
+                  color: theme.palette.textPrimary,
+                  borderRadius: '20px',
+                  border: `1px solid ${theme.palette.border}`,
+                  padding: '22px',
+                  textAlign: 'center',
+                }}
+              >
+                <h2 id="oauth-migration-title" style={{ margin: '0 0 8px', fontSize: '1.15rem' }}>
+                  {lang === 'vi' ? 'Chuyển dữ liệu sang tài khoản này?' : 'Move your data to this account?'}
+                </h2>
+                <p id="oauth-migration-desc" style={{ margin: '0 0 16px', fontSize: '0.92rem', lineHeight: 1.5, color: theme.palette.textSecondary }}>
+                  {lang === 'vi' ? 'Bạn đang đăng nhập bằng ' : 'You are signed in as '}
+                  <strong style={{ color: theme.palette.textPrimary, wordBreak: 'break-all' }}>{accountSession.user.email}</strong>
+                  {lang === 'vi'
+                    ? '. Dữ liệu bạn đã chọn ở chế độ khách sẽ được gắn với tài khoản này.'
+                    : '. The guest data you chose will be attached to this account.'}
+                </p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <button
+                    type="button"
+                    autoFocus
+                    onClick={() => handleAnswerOAuthMigrationPrompt(true)}
+                    style={{
+                      minHeight: '48px',
+                      borderRadius: '12px',
+                      backgroundColor: theme.palette.primary,
+                      color: '#ffffff',
+                      border: 'none',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {lang === 'vi' ? 'Chuyển dữ liệu' : 'Move my data'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleAnswerOAuthMigrationPrompt(false)}
+                    style={{
+                      minHeight: '48px',
+                      borderRadius: '12px',
+                      backgroundColor: 'transparent',
+                      color: theme.palette.textPrimary,
+                      border: `1px solid ${theme.palette.border}`,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {lang === 'vi' ? 'Không, đây không phải tài khoản của mình' : 'No, this is not my account'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
           {guestExitConfirmOpen && (
             <div
