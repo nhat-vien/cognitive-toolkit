@@ -2537,6 +2537,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       type="button"
                       onClick={() => {
                         setV2PrimaryTab('practice');
+                        setPracticeViewMode('pathway');
                         if (chip.id === 'calm') {
                           setActiveTab('anxiety-hub');
                         } else if (chip.id === 'sleep') {
