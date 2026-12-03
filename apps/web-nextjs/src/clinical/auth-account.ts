@@ -1620,3 +1620,99 @@ export function signOutUserAccount(options?: {
       : 'You have signed out safely. Account session cleared while preserving separate local guest storage.',
   };
 }
+
+/**
+ * Asks Supabase Auth to email a password-reset link. The reply is the same whether or not the email
+ * has an account, so the form cannot be used to find out which emails are registered.
+ */
+export async function requestPasswordReset(params: {
+  email: string;
+  redirectTo?: string;
+}): Promise<{ ok: boolean; notConfigured?: boolean; messageVi: string; messageEn: string }> {
+  const emailNormalized = params.email.trim().toLowerCase();
+  if (!emailNormalized || !emailNormalized.includes('@')) {
+    return {
+      ok: false,
+      messageVi: 'Vui lòng nhập địa chỉ email hợp lệ.',
+      messageEn: 'Please enter a valid email address.',
+    };
+  }
+  const supa = getSupabaseConfig();
+  if (!supa.supabaseUrl || !supa.supabaseAnonKey) {
+    return {
+      ok: false,
+      notConfigured: true,
+      messageVi: 'Chức năng đặt lại mật khẩu chưa được bật trên máy chủ này.',
+      messageEn: 'Password reset is not enabled on this server yet.',
+    };
+  }
+  const redirectTo =
+    params.redirectTo ||
+    (typeof window !== 'undefined' && window.location?.origin ? `${window.location.origin}/welcome` : '');
+  const query = redirectTo && isAllowedAuthRedirectUrl(redirectTo) ? `?redirect_to=${encodeURIComponent(redirectTo)}` : '';
+  try {
+    const res = await fetch(`${supa.supabaseUrl}/auth/v1/recover${query}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: supa.supabaseAnonKey },
+      body: JSON.stringify({ email: emailNormalized }),
+    });
+    if (res.status === 429) {
+      return {
+        ok: false,
+        messageVi: 'Bạn vừa yêu cầu gần đây. Vui lòng đợi vài phút rồi thử lại.',
+        messageEn: 'You asked recently. Please wait a few minutes and try again.',
+      };
+    }
+  } catch {
+    return {
+      ok: false,
+      messageVi: 'Không kết nối được máy chủ. Vui lòng thử lại sau.',
+      messageEn: 'Could not reach the server. Please try again later.',
+    };
+  }
+  return {
+    ok: true,
+    messageVi: 'Nếu email này có tài khoản, bạn sẽ nhận được thư hướng dẫn trong vài phút.',
+    messageEn: 'If this email has an account, you will receive instructions within a few minutes.',
+  };
+}
+
+/** Sets a new password using the recovery access token from the emailed link. */
+export async function completePasswordReset(params: {
+  recoveryAccessToken: string;
+  newPassword: string;
+}): Promise<{ ok: boolean; messageVi: string; messageEn: string }> {
+  if (!params.newPassword || params.newPassword.length < 6) {
+    return {
+      ok: false,
+      messageVi: 'Mật khẩu cần có ít nhất 6 ký tự.',
+      messageEn: 'Password must be at least 6 characters long.',
+    };
+  }
+  const supa = getSupabaseConfig();
+  const failed = {
+    ok: false,
+    messageVi: 'Đường dẫn đặt lại đã hết hạn hoặc không hợp lệ. Vui lòng yêu cầu lại.',
+    messageEn: 'This reset link has expired or is invalid. Please request a new one.',
+  };
+  if (!supa.supabaseUrl || !supa.supabaseAnonKey || !params.recoveryAccessToken) return failed;
+  try {
+    const res = await fetch(`${supa.supabaseUrl}/auth/v1/user`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: supa.supabaseAnonKey,
+        Authorization: `Bearer ${params.recoveryAccessToken}`,
+      },
+      body: JSON.stringify({ password: params.newPassword }),
+    });
+    if (!res.ok) return failed;
+  } catch {
+    return failed;
+  }
+  return {
+    ok: true,
+    messageVi: 'Đã đổi mật khẩu. Bạn có thể đăng nhập bằng mật khẩu mới.',
+    messageEn: 'Password updated. You can now sign in with your new password.',
+  };
+}

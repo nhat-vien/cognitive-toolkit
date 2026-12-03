@@ -33,7 +33,7 @@ class _Tools36AndTeamCbtScreenState extends State<Tools36AndTeamCbtScreen> {
   // 1. 36 Tools Hub state
   String _searchQuery = '';
   String _selectedCategory = 'ALL';
-  String _selectedCondition = 'ALL'; // 'ALL' | 'RLLA' | 'TC' | 'RLLC'
+  final String _selectedCondition = 'ALL'; // 'ALL' | 'RLLA' | 'TC' | 'RLLC'
   String _selectedToolSlug = kFlutter36ClinicalTools.first.slug;
   final TextEditingController _toolInputCtrl = TextEditingController(
     text: 'Một lỗi nhỏ làm hỏng hết, tôi sợ mọi người sẽ đánh giá tôi thất bại.',
@@ -181,13 +181,6 @@ class _Tools36AndTeamCbtScreenState extends State<Tools36AndTeamCbtScreen> {
       'Bipolar-IPSRT',
     ];
 
-    const conditionOptions = <Map<String, String>>[
-      {'code': 'ALL', 'label': 'Tất cả nhóm'},
-      {'code': 'RLLA', 'label': '[RLLA] Lo âu'},
-      {'code': 'TC', 'label': '[TC] Trầm cảm'},
-      {'code': 'RLLC', 'label': '[RLLC] Lưỡng cực'},
-    ];
-
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -209,26 +202,7 @@ class _Tools36AndTeamCbtScreenState extends State<Tools36AndTeamCbtScreen> {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Lọc theo Nhóm bệnh chuẩn đoán:',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: conditionOptions
-                  .map(
-                    (cond) => ChoiceChip(
-                      label: Text(cond['label']!),
-                      selected: _selectedCondition == cond['code'],
-                      onSelected: (_) => setState(() => _selectedCondition = cond['code']!),
-                    ),
-                  )
-                  .toList(),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Lọc theo Nhóm kỹ năng trị liệu:',
+              'Lọc theo nhóm kỹ năng:',
               style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
