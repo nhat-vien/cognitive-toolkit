@@ -778,17 +778,6 @@ class _MainShellScreenState extends State<MainShellScreen> {
         ),
 
         // Quick bridge to Tools inside Thực hành
-        _buildVisualToolBanner(
-          icon: Icons.handyman_outlined,
-          title: 'Mở Thư viện Công cụ Tâm trí',
-          subtitle:
-              'Chuyển nhanh sang khu Thực hành → Công cụ Tâm trí (CBT, DBT, AI & 36 Kỹ thuật)',
-          colors: const [Color(0xFF3E6359), Color(0xFF213A34)],
-          onTap: () => setState(() {
-            _navIndex = 1;
-            _practiceSubTab = 1;
-          }),
-        ),
       ],
     );
   }
@@ -1195,20 +1184,6 @@ class _MainShellScreenState extends State<MainShellScreen> {
           ),
         ),
 
-        _buildVisualToolBanner(
-          icon: Icons.verified_user_outlined,
-          title: '68 Phác đồ Lâm sàng Chuẩn & Kế hoạch An toàn 6 Mục',
-          subtitle: 'Đầy đủ 7 liệu pháp (CBT, TEAM-CBT, DBT, IPSRT, MBCT, Giáo dục Tâm lý, FFT), Thuốc, WHO-5 & Ẩn Báo cáo',
-          colors: const [Color(0xFF1F5C4B), Color(0xFF12382D)],
-          onTap: () => _pushToolScreen(
-            '68 Phác đồ Lâm sàng & Kế hoạch An toàn',
-            ClinicalMasterPlanScreen(
-              currentMoodPolarity: widget.moodPolarity,
-              currentEnergyLevel: widget.energyLevel,
-              onOpenEmergencySos: _openSosPortal,
-            ),
-          ),
-        ),
 
         _buildVisualToolBanner(
           icon: Icons.route_outlined,
@@ -1252,37 +1227,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
         ),
         const SizedBox(height: 12),
 
-        _buildVisualToolBanner(
-          icon: Icons.assignment_outlined,
-          title: 'Tự kiểm tra Sức khỏe Tâm trí',
-          subtitle: '6 thang đo chuẩn y khoa (BMS, PHQ-9, GAD-7, ISI, ASRM, MDQ)',
-          colors: const [Color(0xFF6B5B84), Color(0xFF392E4D)],
-          onTap: () => _pushToolScreen(
-            'Tự kiểm tra Sức khỏe Tâm trí',
-            _buildCleanScalesListScreen(),
-          ),
-        ),
 
-        if (widget.accountProfile.disorderFocus.conditionCode == 'RLLC' ||
-            widget.accountProfile.authMode == 'guest-local-only')
-          _buildVisualToolBanner(
-            icon: Icons.nights_stay_outlined,
-            title: 'Nhịp sinh hoạt & Khoang chờ 48h',
-            subtitle: '5 mốc giờ sinh hoạt IPSRT, Khoang chờ 48 giờ & Giao ước Bình ổn',
-            colors: const [Color(0xFF36535E), Color(0xFF1A2C34)],
-            onTap: () => _pushToolScreen(
-              'Nhịp sinh hoạt & Khoang chờ 48h',
-              BipolarHubScreen(
-                moodLogs: widget.moodLogs,
-                impulseVaultItems: widget.impulseVaultItems,
-                ulyssesContract: widget.ulyssesContract,
-                latestAsrmScore: widget.latestAsrmScore,
-                onAddMoodLog: (_) {},
-                onAddImpulseVaultItem: widget.onAddImpulseVaultItem,
-                onUpdateUlyssesContract: widget.onUpdateUlyssesContract,
-              ),
-            ),
-          ),
 
         _buildVisualToolBanner(
           icon: Icons.auto_awesome_outlined,
@@ -1298,35 +1243,6 @@ class _MainShellScreenState extends State<MainShellScreen> {
           ),
         ),
 
-        _buildVisualToolBanner(
-          icon: Icons.medical_information_outlined,
-          title: 'Báo cáo Bác sĩ PDF & Mã hóa E2EE',
-          subtitle: 'Xuất tóm tắt chuẩn A4 & liên kết Zero-Knowledge',
-          colors: const [Color(0xFF3A5C57), Color(0xFF1C302D)],
-          onTap: () => _pushToolScreen(
-            'Báo cáo Bác sĩ & Bảo mật E2EE',
-            ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                FilledButton.icon(
-                  onPressed: _exportPrintableA4ClinicianPdf,
-                  icon: const Icon(Icons.picture_as_pdf_outlined),
-                  label: const Text('Xuất & In Báo Cáo Bác Sĩ PDF (A4)'),
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  height: 620,
-                  child: E2eeClinicianQaScreen(
-                    moodLogs: widget.moodLogs,
-                    sessions: widget.sessions,
-                    assessments: widget.assessments,
-                    onExportClinicianPdf: _exportPrintableA4ClinicianPdf,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ],
     );
   }
@@ -1580,6 +1496,45 @@ class _MainShellScreenState extends State<MainShellScreen> {
               onAddMoodLog: (_) {},
               onAddImpulseVaultItem: widget.onAddImpulseVaultItem,
               onUpdateUlyssesContract: widget.onUpdateUlyssesContract,
+            ),
+          ),
+        ),
+        _buildVisualToolBanner(
+          icon: Icons.assignment_outlined,
+          title: 'Tự kiểm tra Sức khỏe Tâm trí',
+          subtitle: '6 thang đo chuẩn y khoa (BMS, PHQ-9, GAD-7, ISI, ASRM, MDQ)',
+          colors: const [Color(0xFF6B5B84), Color(0xFF392E4D)],
+          onTap: () => _pushToolScreen(
+            'Tự kiểm tra Sức khỏe Tâm trí',
+            _buildCleanScalesListScreen(),
+          ),
+        ),
+        _buildVisualToolBanner(
+          icon: Icons.medical_information_outlined,
+          title: 'Báo cáo Bác sĩ PDF & Mã hóa E2EE',
+          subtitle: 'Xuất tóm tắt chuẩn A4 & liên kết Zero-Knowledge',
+          colors: const [Color(0xFF3A5C57), Color(0xFF1C302D)],
+          onTap: () => _pushToolScreen(
+            'Báo cáo Bác sĩ & Bảo mật E2EE',
+            ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                FilledButton.icon(
+                  onPressed: _exportPrintableA4ClinicianPdf,
+                  icon: const Icon(Icons.picture_as_pdf_outlined),
+                  label: const Text('Xuất & In Báo Cáo Bác Sĩ PDF (A4)'),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  height: 620,
+                  child: E2eeClinicianQaScreen(
+                    moodLogs: widget.moodLogs,
+                    sessions: widget.sessions,
+                    assessments: widget.assessments,
+                    onExportClinicianPdf: _exportPrintableA4ClinicianPdf,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
