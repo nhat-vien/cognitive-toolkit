@@ -370,8 +370,7 @@ export function resolveV2RouteAndTabRedirect(legacyOrV2Identifier: string): {
     clean === 'safety-plan-directory' ||
     clean === 'meds-and-bipolar' ||
     clean === 'fft-caregiver' ||
-    clean === 'bipolar-ipsrt-hub' ||
-    clean === 'mood-rhythm-journal'
+    clean === 'bipolar-ipsrt-hub'
   ) {
     const route =
       clean === 'safety-plan-directory' || clean === '/plan/safety'
@@ -386,7 +385,8 @@ export function resolveV2RouteAndTabRedirect(legacyOrV2Identifier: string): {
     clean === '/progress' ||
     clean === 'assessments-report' ||
     clean === 'assessments-doctor-report' ||
-    clean === 'who5-and-redaction'
+    clean === 'who5-and-redaction' ||
+    clean === 'mood-rhythm-journal'
   ) {
     return { v2Tab: 'progress', v2Route: '/progress', mappedSubSection: clean, isGlobalOverlay: null };
   }

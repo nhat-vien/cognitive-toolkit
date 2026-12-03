@@ -1523,6 +1523,8 @@ test('15. V2 Design Tokens, AppShell 4-Tab Navigation, Route Redirects & Today S
   assert.equal(resolveV2RouteAndTabRedirect('safety-plan-directory').v2Route, '/plan/safety');
   assert.equal(resolveV2RouteAndTabRedirect('fft-caregiver').v2Route, '/plan/support');
   assert.equal(resolveV2RouteAndTabRedirect('who5-and-redaction').v2Tab, 'progress');
+  assert.equal(resolveV2RouteAndTabRedirect('mood-rhythm-journal').v2Tab, 'progress');
+  assert.equal(resolveV2RouteAndTabRedirect('bipolar-ipsrt-hub').v2Tab, 'plan');
   assert.equal(resolveV2RouteAndTabRedirect('/help/urgent').isGlobalOverlay, 'sos');
 });
 

@@ -14,7 +14,11 @@ import '../../domain/engine/bipolar_ipsrt_engine.dart';
 import '../../domain/engine/distortion_detector.dart';
 import '../../domain/models/clinical_models.dart';
 
+/// IA V2: mood chart belongs to Tiến trình, rhythm/48h vault/Ulysses to Kế hoạch.
+enum BipolarHubView { moodChart, planTools }
+
 class BipolarHubScreen extends StatefulWidget {
+  final BipolarHubView view;
   final List<DailyMoodAndRhythmLog> moodLogs;
   final List<ImpulseVaultItem> impulseVaultItems;
   final UlyssesContract ulyssesContract;
@@ -25,6 +29,7 @@ class BipolarHubScreen extends StatefulWidget {
 
   const BipolarHubScreen({
     super.key,
+    this.view = BipolarHubView.planTools,
     required this.moodLogs,
     required this.impulseVaultItems,
     required this.ulyssesContract,
@@ -119,15 +124,17 @@ class _BipolarHubScreenState extends State<BipolarHubScreen> {
       children: [
         _buildProdromeAndMixedStateAlertCard(eval),
         const SizedBox(height: 12),
-        _buildDualPoleMoodAndEnergyChartCard(),
-        const SizedBox(height: 12),
-        _buildIpsrtFiveAnchorsCard(eval.ipsrtStabilityScore),
-        const SizedBox(height: 12),
-        _build48HourImpulseVaultCard(),
-        const SizedBox(height: 12),
-        _buildMedicationAdherenceCbtCard(),
-        const SizedBox(height: 12),
-        _buildUlyssesContractCard(),
+        if (widget.view == BipolarHubView.moodChart)
+          _buildDualPoleMoodAndEnergyChartCard()
+        else ...[
+          _buildIpsrtFiveAnchorsCard(eval.ipsrtStabilityScore),
+          const SizedBox(height: 12),
+          _build48HourImpulseVaultCard(),
+          const SizedBox(height: 12),
+          _buildMedicationAdherenceCbtCard(),
+          const SizedBox(height: 12),
+          _buildUlyssesContractCard(),
+        ],
       ],
     );
   }
