@@ -38,7 +38,25 @@ interface ClinicalMasterPlanHubProps {
   moodPolarity: number;
   energyLevel: number;
   onOpenEmergencySos: () => void;
+  sections?: readonly MasterPlanSection[];
 }
+
+export type MasterPlanSection =
+  | 'three-tier-journey'
+  | 'protocols-68'
+  | 'safety-plan-directory'
+  | 'meds-and-bipolar'
+  | 'fft-caregiver'
+  | 'who5-and-redaction';
+
+const ALL_MASTER_PLAN_SECTIONS: readonly MasterPlanSection[] = [
+  'three-tier-journey',
+  'protocols-68',
+  'safety-plan-directory',
+  'meds-and-bipolar',
+  'fft-caregiver',
+  'who5-and-redaction',
+];
 
 export function ClinicalMasterPlanHub({
   lang,
@@ -46,15 +64,9 @@ export function ClinicalMasterPlanHub({
   moodPolarity,
   energyLevel,
   onOpenEmergencySos,
+  sections = ALL_MASTER_PLAN_SECTIONS,
 }: ClinicalMasterPlanHubProps) {
-  const [subTab, setSubTab] = useState<
-    | 'three-tier-journey'
-    | 'protocols-68'
-    | 'safety-plan-directory'
-    | 'meds-and-bipolar'
-    | 'fft-caregiver'
-    | 'who5-and-redaction'
-  >('three-tier-journey');
+  const [subTab, setSubTab] = useState<MasterPlanSection>(sections[0] ?? 'three-tier-journey');
 
   // 0. 3-Tier Architecture & 4-Screen Onboarding Routing State (T04 SAFE-01: Clean unanswered defaults!)
   const cleanDefaults = useMemo(() => createCleanInitialClinicalDefaults(), []);
@@ -292,22 +304,6 @@ export function ClinicalMasterPlanHub({
                 : 'Core Safeguards: Safety before engagement • Tools do not replace medical diagnosis • Never change medication without your doctor.'}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onOpenEmergencySos}
-            style={{
-              padding: '8px 14px',
-              borderRadius: '10px',
-              border: 'none',
-              backgroundColor: '#BE123C',
-              color: '#ffffff',
-              fontWeight: 700,
-              fontSize: '0.84rem',
-              cursor: 'pointer',
-            }}
-          >
-            {lang === 'vi' ? '🚨 Hỗ trợ Khẩn cấp & SOS (Không cần khảo sát)' : '🚨 Immediate Emergency Help'}
-          </button>
         </div>
       </div>
 
@@ -315,14 +311,14 @@ export function ClinicalMasterPlanHub({
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
         {(
           [
-            ['three-tier-journey', '🎯', lang === 'vi' ? 'Bắt đầu từng bước' : 'Getting Started'],
+            ['three-tier-journey', '🎯', lang === 'vi' ? 'Sàng lọc & Gợi ý lộ trình' : 'Screening & Suggested Path'],
             ['protocols-68', '🧭', lang === 'vi' ? 'Thư viện Bài tập' : 'Exercise Library'],
             ['safety-plan-directory', '🛡️', lang === 'vi' ? 'Kế hoạch An toàn & 115' : 'Safety Plan & Urgent Help'],
             ['meds-and-bipolar', '💊', lang === 'vi' ? 'Theo dõi Thuốc & Dấu hiệu' : 'Medication & Early Signs'],
             ['fft-caregiver', '🤝', lang === 'vi' ? 'Chia sẻ với Người thân' : 'Family & Support'],
             ['who5-and-redaction', '📋', lang === 'vi' ? 'Sức khỏe & Tóm tắt Bác sĩ' : 'Well-being & Doctor Summary'],
           ] as const
-        ).map(([id, icon, label]) => {
+        ).filter(([id]) => sections.includes(id)).map(([id, icon, label]) => {
           const active = subTab === id;
           return (
             <button
@@ -428,7 +424,7 @@ export function ClinicalMasterPlanHub({
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
               <div>
                 <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#3E6359', textTransform: 'uppercase' }}>
-                  TẦNG 1: SÀNG LỌC & PHÂN LUỒNG AN TOÀN (SAFETY & TRIAGE)
+                  SÀNG LỌC AN TOÀN & GỢI Ý LỘ TRÌNH
                 </div>
                 <h3 style={{ margin: '3px 0 0', fontSize: '1.1rem', color: '#1A272D' }}>
                   Quy trình Phân luồng 4 Màn hình Ngắn (3–4 phút • Tự động định tuyến lộ trình phù hợp)
@@ -854,13 +850,13 @@ export function ClinicalMasterPlanHub({
             }}
           >
             <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#3E6359', textTransform: 'uppercase' }}>
-              TẦNG 2: LỘ TRÌNH TRỊ LIỆU THEO 4 CHẶNG (PHASED CARE PATHWAY)
+              LỘ TRÌNH 4 CHẶNG
             </div>
             <h3 style={{ margin: '3px 0 6px', fontSize: '1.1rem', color: '#1A272D' }}>
               1. Ổn định cấp tính → 2. Gỡ rào cản → 3. Can thiệp lõi → 4. Duy trì & Phòng tái phát
             </h3>
             <p style={{ margin: '0 0 12px', fontSize: '0.84rem', color: '#475569', lineHeight: 1.5 }}>
-              💡 <strong>Ý nghĩa của Tầng 2:</strong> Thay vì bắt bạn làm ngay bài tập phân tích sâu khi đang kiệt sức hay hoảng loạn, hệ thống chia hành trình hồi phục thành <strong>4 bước đi tuần tự vừa sức</strong>. Hãy bấm vào nút <strong>&ldquo;Bắt đầu Chặng...&rdquo;</strong> ở bất kỳ chặng nào để mở ngay bài tập thực hành của chặng đó.
+              💡 <strong>Cách dùng:</strong> Thay vì bắt bạn làm ngay bài tập phân tích sâu khi đang kiệt sức hay hoảng loạn, hệ thống chia hành trình hồi phục thành <strong>4 bước đi tuần tự vừa sức</strong>. Hãy bấm vào nút <strong>&ldquo;Bắt đầu Chặng...&rdquo;</strong> ở bất kỳ chặng nào để mở ngay bài tập thực hành của chặng đó.
             </p>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
@@ -938,61 +934,6 @@ export function ClinicalMasterPlanHub({
             </div>
           </section>
 
-          {/* TIER 3: ON-DEMAND 1-TAP TOOLKIT & SOS */}
-          <section
-            style={{
-              padding: '20px',
-              borderRadius: '18px',
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #D8E3DF',
-              boxShadow: '0 4px 14px rgba(0,0,0,0.03)',
-            }}
-          >
-            <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#BE123C', textTransform: 'uppercase' }}>
-              TẦNG 3: KHO CÔNG CỤ TỨC THỜI 1 CHẠM (ON-DEMAND TOOLKIT & SOS)
-            </div>
-            <h3 style={{ margin: '3px 0 12px', fontSize: '1.08rem', color: '#1A272D' }}>
-              Truy cập ngay lập tức khi đang lên cơn hoảng loạn, mất ngủ đêm hoặc suy nghĩ tiêu cực dữ dội
-            </h3>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(215px, 1fr))', gap: '10px' }}>
-              {threeTierEval.tier3OnDemandToolkit.map((tool) => (
-                <button
-                  key={tool.id}
-                  type="button"
-                  onClick={() => {
-                    if (tool.id === 'ondemand-panic-sos') {
-                      onOpenEmergencySos();
-                    } else if (tool.id === 'ondemand-safety-plan') {
-                      setSubTab('safety-plan-directory');
-                    } else {
-                      const found = MASTER_PROTOCOL_CATALOG.find((p) => p.protocol_id === tool.targetProtocolId);
-                      if (found) {
-                        setSelectedModel(found.therapy_model);
-                        setActiveProtocolId(found.protocol_id);
-                      }
-                      setSubTab('protocols-68');
-                    }
-                  }}
-                  style={{
-                    textAlign: 'left',
-                    padding: '13px',
-                    borderRadius: '13px',
-                    border: tool.id === 'ondemand-panic-sos' ? '2px solid #F43F5E' : '1px solid #D5E0DC',
-                    backgroundColor: tool.id === 'ondemand-panic-sos' ? '#FFF1F2' : '#F8FAF9',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <div style={{ fontWeight: 800, fontSize: '0.89rem', color: '#1E293B', marginBottom: '4px' }}>
-                    {tool.icon} {tool.titleVi}
-                  </div>
-                  <div style={{ fontSize: '0.79rem', color: '#475569', lineHeight: 1.4 }}>
-                    {tool.whenToTapVi}
-                  </div>
-                </button>
-              ))}
-            </div>
-          </section>
         </div>
       )}
 

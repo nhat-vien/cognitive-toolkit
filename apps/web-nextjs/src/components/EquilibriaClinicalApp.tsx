@@ -1627,61 +1627,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 </div>
               </button>
 
-              {/* Gentle 1-Tap Ambiance / Energy Mode Switcher */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  padding: '3px 6px',
-                  borderRadius: '12px',
-                  backgroundColor: theme.palette.background,
-                  border: `1px solid ${theme.palette.border}`,
-                }}
-              >
-                <span style={{ fontSize: '0.75rem', color: theme.palette.textSecondary, padding: '0 4px', fontWeight: 500 }}>
-                  {lang === 'vi' ? 'Chế độ:' : 'Mode:'}
-                </span>
-                {(
-                  [
-                    [-3 as MoodPole, '🌱', lang === 'vi' ? 'Dịu nhẹ' : 'Low Energy'],
-                    [0 as MoodPole, '🌿', lang === 'vi' ? 'Cân bằng' : 'Balanced'],
-                    [3 as MoodPole, '🌙', lang === 'vi' ? 'Ban đêm' : 'Wind-Down'],
-                  ] as const
-                ).map(([poleVal, icon, label]) => {
-                  const isCurrentMode =
-                    (poleVal <= -3 && moodPolarity <= -3) ||
-                    (poleVal === 0 && moodPolarity > -3 && moodPolarity < 2) ||
-                    (poleVal >= 2 && moodPolarity >= 2);
-                  return (
-                    <button
-                      key={poleVal}
-                      type="button"
-                      aria-pressed={isCurrentMode}
-                      onClick={() => setMoodPolarity(poleVal)}
-                      title={
-                        lang === 'vi'
-                          ? 'Chuyển chế độ giao diện theo trạng thái năng lượng của bạn'
-                          : 'Switch sanctuary interface mode to match your energy level'
-                      }
-                      style={{
-                        minHeight: '48px',
-                        padding: '6px 12px',
-                        borderRadius: '9px',
-                        border: 'none',
-                        backgroundColor: isCurrentMode ? theme.palette.primary : 'transparent',
-                        color: isCurrentMode ? '#ffffff' : theme.palette.textSecondary,
-                        fontSize: '0.78rem',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {icon} {label}
-                    </button>
-                  );
-                })}
-              </div>
-            </>
+                          </>
           )}
 
           {/* Language Switcher */}
@@ -2231,56 +2177,31 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
 
           <main id="haven-main-content" tabIndex={-1} className="v2-main-landmark">
 
-          {/* Contextual Pill Bar for HÔM NAY (Prevents stacking Today Check-in + Session Player!) */}
-          {v2PrimaryTab === 'today' && (
+          {v2PrimaryTab === 'today' && todaySubMode !== 'overview' && (
             <div
               className="no-print"
-              style={{
-                maxWidth: `${V2_LIGHT_DESIGN_TOKENS.mainMaxWidthPx}px`,
-                margin: '0 auto 12px',
-                padding: '0 16px',
-                display: 'flex',
-                gap: '8px',
-                flexWrap: 'wrap',
-              }}
+              style={{ maxWidth: `${V2_LIGHT_DESIGN_TOKENS.mainMaxWidthPx}px`, margin: '0 auto 12px', padding: '0 16px' }}
             >
-              {(
-                [
-                  ['overview', '☀️', lang === 'vi' ? 'Tổng quan hôm nay' : 'Today Overview'],
-                  ['reflection', '💭', lang === 'vi' ? 'Tâm sự & Gọi tên cảm xúc' : 'Share & Name Feelings'],
-                  ['ai', '💬', lang === 'vi' ? 'Bạn Đồng Hành AI' : 'AI Companion'],
-                ] as const
-              ).map(([modeId, icon, label]) => {
-                const active = todaySubMode === modeId;
-                return (
-                  <button
-                    key={modeId}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => {
-                      setTodaySubMode(modeId);
-                      if (modeId === 'ai') {
-                        setActiveTab('ai-companion-biometrics');
-                      } else {
-                        setActiveTab('session-player');
-                      }
-                    }}
-                    style={{
-                      minHeight: '48px',
-                      padding: '8px 14px',
-                      borderRadius: '11px',
-                      border: active ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
-                      backgroundColor: active ? activeContainerBg : theme.palette.surface,
-                      color: theme.palette.textPrimary,
-                      fontWeight: active ? 700 : 600,
-                      fontSize: '0.84rem',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {icon} {label}
-                  </button>
-                );
-              })}
+              <button
+                type="button"
+                onClick={() => {
+                  setTodaySubMode('overview');
+                  setActiveTab('session-player');
+                }}
+                style={{
+                  minHeight: '44px',
+                  padding: '8px 14px',
+                  borderRadius: '11px',
+                  border: `1px solid ${theme.palette.border}`,
+                  backgroundColor: theme.palette.surface,
+                  color: theme.palette.textPrimary,
+                  fontWeight: 600,
+                  fontSize: '0.86rem',
+                  cursor: 'pointer',
+                }}
+              >
+                {lang === 'vi' ? '← Về Hôm nay' : '← Back to Today'}
+              </button>
             </div>
           )}
 
@@ -2303,8 +2224,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 <div>
                   <h2 style={{ margin: 0, fontSize: '1.25rem', color: theme.palette.textPrimary }}>
                     {lang === 'vi'
-                      ? `Chào ${accountSession.user.displayName}, hôm nay bạn cảm thấy thế nào?`
-                      : `Hello ${accountSession.user.displayName}, how are you feeling today?`}
+                      ? `Chào ${accountSession.user.authMode === 'guest-local-only' || accountSession.user.authMode === 'quick-demo' ? 'bạn' : accountSession.user.displayName}, hôm nay bạn cảm thấy thế nào?`
+                      : `Hello ${accountSession.user.authMode === 'guest-local-only' || accountSession.user.authMode === 'quick-demo' ? 'there' : accountSession.user.displayName}, how are you feeling today?`}
                   </h2>
                   <p style={{ margin: '4px 0 0', fontSize: '0.88rem', color: theme.palette.textSecondary }}>
                     {lang === 'vi'
@@ -2313,82 +2234,6 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   </p>
                 </div>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-                  {accountSession.user.disorderFocus === 'bipolar' && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setV2PrimaryTab('progress');
-                        setActiveTab('bipolar-ipsrt-hub');
-                        setTab3SubView('mood-chart');
-                      }}
-                      style={{
-                        minHeight: '44px',
-                        padding: '8px 14px',
-                        borderRadius: '12px',
-                        border: `1px solid ${theme.palette.primary}`,
-                        backgroundColor: activeContainerBg,
-                        color: theme.palette.textPrimary,
-                        fontWeight: 700,
-                        fontSize: '0.86rem',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {lang === 'vi'
-                        ? '📊 Xem Biểu đồ Tâm trạng & Giấc ngủ'
-                        : '📊 View Mood & Sleep Chart'}
-                    </button>
-                  )}
-                  {accountSession.user.disorderFocus === 'anxiety' && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setV2PrimaryTab('practice');
-                        setActiveTab('anxiety-hub');
-                        setTab2SubView('worry-box');
-                      }}
-                      style={{
-                        minHeight: '44px',
-                        padding: '8px 14px',
-                        borderRadius: '12px',
-                        border: `1px solid ${theme.palette.primary}`,
-                        backgroundColor: activeContainerBg,
-                        color: theme.palette.textPrimary,
-                        fontWeight: 700,
-                        fontSize: '0.86rem',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {lang === 'vi'
-                        ? '🌊 Mở Không gian RLLA (Hộp Lo âu • Tiếp xúc ERP)'
-                        : '🌊 Open Anxiety RLLA Hub'}
-                    </button>
-                  )}
-                  {accountSession.user.disorderFocus === 'depression' && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setV2PrimaryTab('practice');
-                        setActiveTab('tools-36-team-cbt');
-                        setActiveToolkitSubTab('pathway-4-step');
-                        setPathwayCondition('TC');
-                      }}
-                      style={{
-                        minHeight: '44px',
-                        padding: '8px 14px',
-                        borderRadius: '12px',
-                        border: `1px solid ${theme.palette.primary}`,
-                        backgroundColor: activeContainerBg,
-                        color: theme.palette.textPrimary,
-                        fontWeight: 700,
-                        fontSize: '0.86rem',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {lang === 'vi'
-                        ? '🌱 Mở Không gian TC (1 Bước Nhỏ • Dự đoán Niềm vui)'
-                        : '🌱 Open Depression TC Pathway'}
-                    </button>
-                  )}
                   {!todayCheckInSkipped && !todayCheckInCompleted && (
                     <button
                       type="button"
@@ -2420,6 +2265,118 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     marginBottom: '16px',
                   }}
                 >
+                  {accountSession.user.disorderFocus === 'bipolar' && (
+                    <div style={{ marginBottom: '14px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', marginTop: '4px', fontSize: '0.92rem' }}>
+                    <label>
+                      <span style={{ fontWeight: 600 }}>
+                        {lang === 'vi'
+                          ? `Tâm trạng hôm nay: ${moodPolarity === 0
+                            ? 'Bình ổn (0)'
+                            : moodPolarity > 0
+                              ? `Vui vẻ / Hưng phấn (+${moodPolarity})`
+                              : `Trầm lắng (${moodPolarity})`
+                          }`
+                          : `Today's Mood: ${moodPolarity}`}
+                      </span>
+                      <input
+                        type="range"
+                        min={-5}
+                        max={5}
+                        value={moodPolarity}
+                        onChange={(e) => setMoodPolarity(Number((e.target as HTMLInputElement).value) as MoodPole)}
+                        style={{ width: '100%', marginTop: '6px' }}
+                      />
+                    </label>
+                    <label>
+                      <span style={{ fontWeight: 600 }}>
+                        {lang === 'vi'
+                          ? `Mức năng lượng: ${energyLevel === 0
+                            ? 'Vừa phải (0)'
+                            : energyLevel > 0
+                              ? `Dồi dào (+${energyLevel})`
+                              : `Mệt mỏi (${energyLevel})`
+                          }`
+                          : `Energy Level: ${energyLevel}`}
+                      </span>
+                      <input
+                        type="range"
+                        min={-5}
+                        max={5}
+                        value={energyLevel}
+                        onChange={(e) => setEnergyLevel(Number((e.target as HTMLInputElement).value) as MoodPole)}
+                        style={{ width: '100%', marginTop: '6px' }}
+                      />
+                    </label>
+                    <label style={{ display: 'flex', alignItems: 'center', fontWeight: 600 }}>
+                      {lang === 'vi' ? `Số giờ ngủ đêm qua:` : `Sleep hours last night:`}
+                      <input
+                        type="number"
+                        min={0}
+                        max={14}
+                        step={0.5}
+                        value={sleepHours}
+                        onChange={(e) => setSleepHours(Number((e.target as HTMLInputElement).value))}
+                        className="sanctuary-input"
+                        style={{ width: '76px', marginLeft: '10px', padding: '6px 10px' }}
+                      />
+                    </label>
+                    <label style={{ fontWeight: 600 }}>
+                      {lang === 'vi'
+                        ? `Mức cáu gắt / kích động: ${irritability}/10`
+                        : `Irritability / Agitation: ${irritability}/10`}
+                      <input
+                        type="range"
+                        min={0}
+                        max={10}
+                        value={irritability}
+                        onChange={(e) => setIrritability(Number((e.target as HTMLInputElement).value) as IntensityScore)}
+                        style={{ width: '100%', marginTop: '6px' }}
+                      />
+                    </label>
+                  </div>
+
+                  {/* Felt Need for Sleep Selector (Critical for Mania Prodrome vs Insomnia) */}
+                  <div style={{ marginTop: '14px' }}>
+                    <div style={{ fontSize: '0.86rem', fontWeight: 700, marginBottom: '6px', color: theme.palette.textPrimary }}>
+                      {lang === 'vi'
+                        ? 'Cảm giác cần ngủ sáng nay (Phân biệt mất ngủ thường vs Tiền triệu hưng cảm):'
+                        : 'Felt Need for Sleep Today (Insomnia vs Mania Prodrome):'}
+                    </div>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      {(
+                        [
+                          ['normal', lang === 'vi' ? '🌿 Đủ giấc / Bình thường' : '🌿 Normal'],
+                          ['exhausted', lang === 'vi' ? '😴 Mệt vì thiếu ngủ' : '😴 Exhausted (Need sleep)'],
+                          ['reduced_need', lang === 'vi' ? '⚡ Ngủ ít vẫn dư năng lượng' : '⚡ Reduced need for sleep'],
+                          ['no_need_at_all', lang === 'vi' ? '🚨 Không thấy cần ngủ' : '🚨 No need at all'],
+                        ] as const
+                      ).map(([val, label]) => {
+                        const selected = feltNeedForSleep === val;
+                        return (
+                          <button
+                            key={val}
+                            type="button"
+                            onClick={() => setFeltNeedForSleep(val)}
+                            style={{
+                              padding: '6px 12px',
+                              borderRadius: '10px',
+                              border: selected ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
+                              backgroundColor: selected ? activeContainerBg : theme.palette.background,
+                              color: theme.palette.textPrimary,
+                              fontWeight: selected ? 700 : 500,
+                              fontSize: '0.82rem',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                    </div>
+                  )}
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
                     <label style={{ flex: '1 1 220px', fontSize: '0.88rem', fontWeight: 600 }}>
                       {lang === 'vi' ? `Mức độ căng thẳng hiện tại (${distressIntensity}/10):` : `Current Distress (${distressIntensity}/10):`}
@@ -2497,7 +2454,13 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   <div style={{ fontWeight: 700, fontSize: '1.02rem', color: V2_LIGHT_DESIGN_TOKENS.text, marginTop: '2px' }}>
                     {distressIntensity >= 7
                       ? (lang === 'vi' ? 'Thở Điều Hòa Mũi – Miệng 4-6 & Hạ Nhiệt Sinh Lý • 3 phút' : '4-6 Nose-Mouth Paced Breathing & Cooling • 3 min')
-                      : (lang === 'vi' ? 'Nhật Ký Gỡ Rối Một Suy Nghĩ Tự Động • 5 phút' : 'Quick Automatic Thought Record • 5 min')}
+                      : accountSession.user.disorderFocus === 'bipolar'
+                        ? (lang === 'vi' ? 'Neo Giấc Ngủ & Nhịp Sinh Hoạt (IPSRT) • 4 phút' : 'Sleep & Daily Rhythm Anchor (IPSRT) • 4 min')
+                        : accountSession.user.disorderFocus === 'anxiety'
+                          ? (lang === 'vi' ? 'Hộp Lo Âu: Cất Nỗi Lo, Hẹn Giờ Xử Lý • 5 phút' : 'Worry Box: Park the Worry for Later • 5 min')
+                          : accountSession.user.disorderFocus === 'depression'
+                            ? (lang === 'vi' ? 'Khởi Động 5 Phút: Một Bước Nhỏ • 5 phút' : '5-Minute Starter: One Small Step • 5 min')
+                            : (lang === 'vi' ? 'Nhật Ký Gỡ Rối Một Suy Nghĩ Tự Động • 5 phút' : 'Quick Automatic Thought Record • 5 min')}
                   </div>
                 </div>
                 <button
@@ -2505,6 +2468,15 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   onClick={() => {
                     if (distressIntensity >= 7) {
                       setSosOpen(true);
+                    } else if (accountSession.user.disorderFocus === 'anxiety') {
+                      setV2PrimaryTab('practice');
+                      setPracticeViewMode('pathway');
+                      setActiveTab('anxiety-hub');
+                    } else if (accountSession.user.disorderFocus) {
+                      setV2PrimaryTab('practice');
+                      setPracticeViewMode('pathway');
+                      setActiveTab('tools-36-team-cbt');
+                      setActiveToolkitSubTab('pathway-4-step');
                     } else {
                       setV2PrimaryTab('practice');
                       setActiveTab('session-player');
@@ -2575,58 +2547,58 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 </div>
               </div>
 
-              {/* 4. "Kế hoạch hôm nay" + Global Urgent Help Shortcut */}
+              {/* 4. Talk it through: reflection journal or AI companion */}
               <div
                 style={{
+                  padding: '14px 16px',
+                  borderRadius: '12px',
+                  border: `1px dashed ${theme.palette.border}`,
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   flexWrap: 'wrap',
                   gap: '10px',
-                  paddingTop: '12px',
-                  borderTop: `1px solid ${theme.palette.border}`,
                 }}
               >
-                <div style={{ fontSize: '0.88rem', color: theme.palette.textSecondary }}>
-                  <strong>{lang === 'vi' ? 'Kế hoạch hôm nay:' : 'Today Plan:'}</strong>{' '}
-                  {lang === 'vi' ? 'Bạn có thể chọn bài tập phù hợp hoặc xem Kế hoạch An toàn.' : 'Select an eligible practice or review your Safety Plan.'}
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '0.94rem', color: theme.palette.textPrimary }}>
+                    {lang === 'vi' ? 'Bạn muốn kể điều gì?' : 'Want to talk something through?'}
+                  </div>
+                  <div style={{ fontSize: '0.84rem', color: theme.palette.textSecondary, marginTop: '2px' }}>
+                    {lang === 'vi'
+                      ? 'Viết ra và gọi tên cảm xúc, hoặc trò chuyện với Bạn Đồng Hành AI.'
+                      : 'Write it down and name the feeling, or chat with the AI companion.'}
+                  </div>
                 </div>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setV2PrimaryTab('plan');
-                      setActiveTab('clinical-master-plan');
-                    }}
-                    style={{
-                      minHeight: '44px',
-                      padding: '8px 14px',
-                      borderRadius: '10px',
-                      border: `1px solid ${theme.palette.border}`,
-                      backgroundColor: theme.palette.surface,
-                      color: theme.palette.textPrimary,
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {lang === 'vi' ? 'Mở Kế hoạch Cá nhân' : 'Open Personal Plan'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSosOpen(true)}
-                    style={{
-                      minHeight: '44px',
-                      padding: '8px 14px',
-                      borderRadius: '10px',
-                      border: 'none',
-                      backgroundColor: V2_LIGHT_DESIGN_TOKENS.emergency,
-                      color: '#FFFFFF',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {lang === 'vi' ? '🚨 Hỗ trợ khẩn cấp' : '🚨 Urgent Help'}
-                  </button>
+                  {(
+                    [
+                      ['reflection', lang === 'vi' ? '💭 Viết & gọi tên cảm xúc' : '💭 Write & name feelings'],
+                      ['ai', lang === 'vi' ? '💬 Trò chuyện với AI' : '💬 Chat with AI'],
+                    ] as const
+                  ).map(([modeId, label]) => (
+                    <button
+                      key={modeId}
+                      type="button"
+                      onClick={() => {
+                        setTodaySubMode(modeId);
+                        setActiveTab(modeId === 'ai' ? 'ai-companion-biometrics' : 'session-player');
+                      }}
+                      style={{
+                        minHeight: '44px',
+                        padding: '8px 14px',
+                        borderRadius: '11px',
+                        border: `1px solid ${theme.palette.border}`,
+                        backgroundColor: theme.palette.background,
+                        color: theme.palette.textPrimary,
+                        fontWeight: 600,
+                        fontSize: '0.84rem',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
                 </div>
               </div>
             </section>
@@ -2647,69 +2619,25 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
             >
               <button
                 type="button"
-                aria-pressed={practiceViewMode === 'pathway' && activeTab === 'tools-36-team-cbt'}
+                aria-pressed={practiceViewMode === 'pathway'}
                 onClick={() => {
                   setPracticeViewMode('pathway');
                   setActiveTab('tools-36-team-cbt');
+                  setActiveToolkitSubTab('pathway-4-step');
                 }}
                 style={{
                   minHeight: '48px',
                   padding: '8px 14px',
                   borderRadius: '11px',
-                  border: practiceViewMode === 'pathway' && activeTab === 'tools-36-team-cbt' ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
-                  backgroundColor: practiceViewMode === 'pathway' && activeTab === 'tools-36-team-cbt' ? activeContainerBg : theme.palette.surface,
+                  border: practiceViewMode === 'pathway' ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
+                  backgroundColor: practiceViewMode === 'pathway' ? activeContainerBg : theme.palette.surface,
                   color: theme.palette.textPrimary,
-                  fontWeight: practiceViewMode === 'pathway' && activeTab === 'tools-36-team-cbt' ? 700 : 600,
+                  fontWeight: practiceViewMode === 'pathway' ? 700 : 600,
                   fontSize: '0.84rem',
                   cursor: 'pointer',
                 }}
               >
-                {lang === 'vi' ? '🪜 Rèn luyện Từng Bước & Kỹ năng' : '🪜 Step-by-Step Practice'}
-              </button>
-              {accountSession.user.disorderFocus === 'anxiety' && (
-                <button
-                  type="button"
-                  aria-pressed={practiceViewMode === 'pathway' && activeTab === 'anxiety-hub'}
-                  onClick={() => {
-                    setPracticeViewMode('pathway');
-                    setActiveTab('anxiety-hub');
-                  }}
-                  style={{
-                    minHeight: '48px',
-                    padding: '8px 14px',
-                    borderRadius: '11px',
-                    border: practiceViewMode === 'pathway' && activeTab === 'anxiety-hub' ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
-                    backgroundColor: practiceViewMode === 'pathway' && activeTab === 'anxiety-hub' ? activeContainerBg : theme.palette.surface,
-                    color: theme.palette.textPrimary,
-                    fontWeight: practiceViewMode === 'pathway' && activeTab === 'anxiety-hub' ? 700 : 600,
-                    fontSize: '0.84rem',
-                    cursor: 'pointer',
-                  }}
-                >
-                  {lang === 'vi' ? '🌊 Hộp Lo âu & Thang Tiếp xúc' : '🌊 Worry Box & Exposure'}
-                </button>
-              )}
-              <button
-                type="button"
-                aria-pressed={practiceViewMode === 'pathway' && activeTab === 'bipolar-ipsrt-hub'}
-                onClick={() => {
-                  setPracticeViewMode('pathway');
-                  setActiveTab('bipolar-ipsrt-hub');
-                  setTab3SubView('sleep-meditation');
-                }}
-                style={{
-                  minHeight: '48px',
-                  padding: '8px 14px',
-                  borderRadius: '11px',
-                  border: practiceViewMode === 'pathway' && activeTab === 'bipolar-ipsrt-hub' ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
-                  backgroundColor: practiceViewMode === 'pathway' && activeTab === 'bipolar-ipsrt-hub' ? activeContainerBg : theme.palette.surface,
-                  color: theme.palette.textPrimary,
-                  fontWeight: practiceViewMode === 'pathway' && activeTab === 'bipolar-ipsrt-hub' ? 700 : 600,
-                  fontSize: '0.84rem',
-                  cursor: 'pointer',
-                }}
-              >
-                {lang === 'vi' ? '🌊 Thiền Buông Thư Giấc Ngủ' : '🌊 Sleep Body-Scan Meditation'}
+                {lang === 'vi' ? '🪜 Lộ trình của bạn' : '🪜 Your Pathway'}
               </button>
               <button
                 type="button"
@@ -2727,7 +2655,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   cursor: 'pointer',
                 }}
               >
-                {lang === 'vi' ? '🧰 Tra cứu Thư viện Bài tập' : '🧰 Browse Exercise Library'}
+                {lang === 'vi' ? '🧰 Thư viện' : '🧰 Library'}
               </button>
             </div>
           )}
@@ -2746,6 +2674,43 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 border: `1px solid ${theme.palette.border}`,
               }}
             >
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
+                {(
+                  [
+                    ['sleep-meditation', lang === 'vi' ? '🌙 Thiền buông thư giấc ngủ' : '🌙 Sleep body-scan meditation'],
+                    ...(accountSession.user.disorderFocus === 'anxiety'
+                      ? ([['anxiety-hub', lang === 'vi' ? '🌊 Hộp Lo âu & Thang Tiếp xúc' : '🌊 Worry Box & Exposure']] as const)
+                      : []),
+                  ] as const
+                ).map(([target, label]) => (
+                  <button
+                    key={target}
+                    type="button"
+                    onClick={() => {
+                      setPracticeViewMode('pathway');
+                      if (target === 'anxiety-hub') {
+                        setActiveTab('anxiety-hub');
+                      } else {
+                        setActiveTab('bipolar-ipsrt-hub');
+                        setTab3SubView('sleep-meditation');
+                      }
+                    }}
+                    style={{
+                      minHeight: '44px',
+                      padding: '8px 14px',
+                      borderRadius: '11px',
+                      border: `1px solid ${theme.palette.border}`,
+                      backgroundColor: theme.palette.background,
+                      color: theme.palette.textPrimary,
+                      fontWeight: 600,
+                      fontSize: '0.84rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
                 <div>
                   <h2 style={{ margin: 0, fontSize: '1.18rem', color: theme.palette.textPrimary }}>
@@ -3279,6 +3244,24 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               )}
               <button
                 type="button"
+                aria-pressed={activeTab === 'clinical-master-plan'}
+                onClick={() => setActiveTab('clinical-master-plan')}
+                style={{
+                  minHeight: '48px',
+                  padding: '8px 14px',
+                  borderRadius: '11px',
+                  border: activeTab === 'clinical-master-plan' ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
+                  backgroundColor: activeTab === 'clinical-master-plan' ? activeContainerBg : theme.palette.surface,
+                  color: theme.palette.textPrimary,
+                  fontWeight: activeTab === 'clinical-master-plan' ? 700 : 600,
+                  fontSize: '0.84rem',
+                  cursor: 'pointer',
+                }}
+              >
+                {lang === 'vi' ? '🤝 Người thân & Tóm tắt' : '🤝 Family & Summary'}
+              </button>
+              <button
+                type="button"
                 aria-pressed={activeTab === 'account-privacy-vault' || activeTab === 'phase4-e2ee-clinician-qa'}
                 onClick={() => setActiveTab('account-privacy-vault')}
                 style={{
@@ -3293,7 +3276,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   cursor: 'pointer',
                 }}
               >
-                {lang === 'vi' ? '👤 Hồ sơ, Bảo mật & Người thân' : '👤 Profile, Privacy & Family'}
+                {lang === 'vi' ? '👤 Hồ sơ & Bảo mật' : '👤 Profile & Privacy'}
               </button>
             </div>
           )}
@@ -3329,7 +3312,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   cursor: 'pointer',
                 }}
               >
-                {lang === 'vi' ? '🛡️ Kế hoạch An toàn & Phác đồ' : '🛡️ Safety Plan & Protocols'}
+                {lang === 'vi' ? '🛡️ Kế hoạch An toàn & Thuốc' : '🛡️ Safety Plan & Medication'}
               </button>
               <button
                 type="button"
@@ -3358,91 +3341,13 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           {/* TAB: CLINICAL PROTOCOL MASTER PLAN HUB (68 Protocols, 7 Models, 6-Step Safety Plan, Meds, FFT, WHO-5, Redaction) */}
           {activeTab === 'clinical-master-plan' && (
             <>
-              <div
-                className="no-print"
-                style={{
-                  maxWidth: '940px',
-                  margin: '0 auto 12px',
-                  padding: '0 16px',
-                  display: 'flex',
-                  justifyContent: 'flex-end',
-                }}
-              >
-                {accountSession.user.disorderFocus === 'bipolar' && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setV2PrimaryTab('plan');
-                      setActiveTab('bipolar-ipsrt-hub');
-                      setTab3SubView('ipsrt-rhythm');
-                    }}
-                    style={{
-                      padding: '8px 14px',
-                      borderRadius: '12px',
-                      border: `1px solid ${theme.palette.primary}`,
-                      backgroundColor: activeContainerBg,
-                      color: theme.palette.textPrimary,
-                      fontWeight: 700,
-                      fontSize: '0.85rem',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {lang === 'vi'
-                      ? '🕰️ Nhịp sinh hoạt & Khoang chờ 48 giờ →'
-                      : '🕰️ Daily Rhythm & 48h Decision Vault →'}
-                  </button>
-                )}
-                {accountSession.user.disorderFocus === 'anxiety' && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setV2PrimaryTab('practice');
-                      setActiveTab('anxiety-hub');
-                      setTab2SubView('worry-box');
-                    }}
-                    style={{
-                      padding: '8px 14px',
-                      borderRadius: '12px',
-                      border: `1px solid ${theme.palette.primary}`,
-                      backgroundColor: activeContainerBg,
-                      color: theme.palette.textPrimary,
-                      fontWeight: 700,
-                      fontSize: '0.85rem',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {lang === 'vi'
-                      ? '🌊 Không gian RLLA: Hộp Lo âu • Thang Tiếp xúc →'
-                      : '🌊 Anxiety RLLA Hub: Worry Box • Exposure →'}
-                  </button>
-                )}
-                {accountSession.user.disorderFocus === 'depression' && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setV2PrimaryTab('practice');
-                      setActiveTab('tools-36-team-cbt');
-                      setActiveToolkitSubTab('pathway-4-step');
-                      setPathwayCondition('TC');
-                    }}
-                    style={{
-                      padding: '8px 14px',
-                      borderRadius: '12px',
-                      border: `1px solid ${theme.palette.primary}`,
-                      backgroundColor: activeContainerBg,
-                      color: theme.palette.textPrimary,
-                      fontWeight: 700,
-                      fontSize: '0.85rem',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {lang === 'vi'
-                      ? '🌱 Lộ trình TC: Từng Bước Nhỏ →'
-                      : '🌱 Depression TC Pathway →'}
-                  </button>
-                )}
-              </div>
               <ClinicalMasterPlanHub
+                key={v2PrimaryTab === 'progress' ? 'progress' : 'plan'}
+                sections={
+                  v2PrimaryTab === 'progress'
+                    ? ['fft-caregiver', 'who5-and-redaction', 'three-tier-journey']
+                    : ['safety-plan-directory', 'meds-and-bipolar']
+                }
                 lang={lang}
                 distressIntensity={distressIntensity}
                 moodPolarity={moodPolarity}
@@ -4057,43 +3962,6 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 }
               />
 
-              {/* Direct 1-Click Banner to the Full 68-Protocol Clinical Master Plan & 6-Section Safety Plan */}
-              <div
-                style={{
-                  padding: '10px 14px',
-                  borderRadius: '12px',
-                  backgroundColor: theme.palette.surface,
-                  border: `1px solid ${theme.palette.border}`,
-                  marginBottom: '12px',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: '10px',
-                }}
-              >
-                <span style={{ fontSize: '0.84rem', color: theme.palette.textSecondary }}>
-                  {lang === 'vi'
-                    ? '🛡️ Cần xem kế hoạch an toàn cá nhân hoặc thư viện hướng dẫn?'
-                    : '🛡️ Need your personal safety plan or guided exercise library?'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('clinical-master-plan')}
-                  style={{
-                    padding: '7px 13px',
-                    borderRadius: '10px',
-                    border: `1px solid ${theme.palette.primary}`,
-                    backgroundColor: activeContainerBg,
-                    color: theme.palette.textPrimary,
-                    fontWeight: 700,
-                    fontSize: '0.82rem',
-                    cursor: 'pointer',
-                  }}
-                >
-                  {lang === 'vi' ? '🛡️ Kế hoạch An toàn & Thư viện →' : '🛡️ Safety Plan & Library →'}
-                </button>
-              </div>
 
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
                 {(
@@ -4676,68 +4544,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           {/* TAB 3: BIPOLAR & IPSRT HUB (Clean 1-Card-Per-View with Moon & Starlight Illustration) */}
           {activeTab === 'bipolar-ipsrt-hub' && !(v2PrimaryTab === 'practice' && practiceViewMode === 'library') && (
             <div className="v2-tab-panel" style={{ maxWidth: '940px', margin: '0 auto', padding: '0 16px' }}>
-              <SanctuaryHeroBanner
-                scene="moon-stars"
-                isDark={theme.mode === 'low-stimulus-mania'}
-                title={
-                  v2PrimaryTab === 'progress'
-                    ? (lang === 'vi' ? 'Nhìn Lại Khí Sắc & Giấc Ngủ' : 'Mood & Sleep Review')
-                    : v2PrimaryTab === 'practice'
-                      ? (lang === 'vi' ? 'Thiền Buông Thư Giấc Ngủ' : 'Sleep Body-Scan Meditation')
-                      : (lang === 'vi' ? 'Nhịp Sinh Hoạt & Khoang Chờ 48 Giờ' : 'Daily Rhythm & 48h Decision Vault')
-                }
-                subtitle={
-                  v2PrimaryTab === 'progress'
-                    ? (lang === 'vi'
-                      ? 'Xem lại xu hướng tâm trạng, năng lượng và giấc ngủ trong 7 ngày gần nhất.'
-                      : 'Review your mood, energy and sleep trends over the last 7 days.')
-                    : v2PrimaryTab === 'practice'
-                      ? (lang === 'vi'
-                        ? 'Thả lỏng cơ thể từng vùng và chuẩn bị cho một giấc ngủ sâu, yên bình.'
-                        : 'Relax your body region by region and prepare for deep, restful sleep.')
-                      : (lang === 'vi'
-                        ? 'Giữ nhịp sinh học ổn định và tạm hoãn các quyết định lớn khi cảm xúc đang dâng cao.'
-                        : 'Keep daily rhythm anchors steady and pause major decisions while emotions run high.')
-                }
-              />
 
-              {/* Direct 1-Click Banner to the Full 68-Protocol Clinical Master Plan & 6-Section Safety Plan */}
-              <div
-                style={{
-                  padding: '10px 14px',
-                  borderRadius: '12px',
-                  backgroundColor: theme.palette.surface,
-                  border: `1px solid ${theme.palette.border}`,
-                  marginBottom: '12px',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: '10px',
-                }}
-              >
-                <span style={{ fontSize: '0.84rem', color: theme.palette.textSecondary }}>
-                  {lang === 'vi'
-                    ? '🛡️ Cần xem kế hoạch an toàn cá nhân hoặc thư viện hướng dẫn?'
-                    : '🛡️ Need your personal safety plan or guided exercise library?'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('clinical-master-plan')}
-                  style={{
-                    padding: '7px 13px',
-                    borderRadius: '10px',
-                    border: `1px solid ${theme.palette.primary}`,
-                    backgroundColor: activeContainerBg,
-                    color: theme.palette.textPrimary,
-                    fontWeight: 700,
-                    fontSize: '0.82rem',
-                    cursor: 'pointer',
-                  }}
-                >
-                  {lang === 'vi' ? '🛡️ Kế hoạch An toàn & Thư viện →' : '🛡️ Safety Plan & Library →'}
-                </button>
-              </div>
 
               {bipolarHubSubViews.length > 1 && (
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
@@ -4893,114 +4700,6 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     })()}
                   </svg>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', marginTop: '16px', fontSize: '0.92rem' }}>
-                    <label>
-                      <span style={{ fontWeight: 600 }}>
-                        {lang === 'vi'
-                          ? `Tâm trạng hôm nay: ${moodPolarity === 0
-                            ? 'Bình ổn (0)'
-                            : moodPolarity > 0
-                              ? `Vui vẻ / Hưng phấn (+${moodPolarity})`
-                              : `Trầm lắng (${moodPolarity})`
-                          }`
-                          : `Today's Mood: ${moodPolarity}`}
-                      </span>
-                      <input
-                        type="range"
-                        min={-5}
-                        max={5}
-                        value={moodPolarity}
-                        onChange={(e) => setMoodPolarity(Number((e.target as HTMLInputElement).value) as MoodPole)}
-                        style={{ width: '100%', marginTop: '6px' }}
-                      />
-                    </label>
-                    <label>
-                      <span style={{ fontWeight: 600 }}>
-                        {lang === 'vi'
-                          ? `Mức năng lượng: ${energyLevel === 0
-                            ? 'Vừa phải (0)'
-                            : energyLevel > 0
-                              ? `Dồi dào (+${energyLevel})`
-                              : `Mệt mỏi (${energyLevel})`
-                          }`
-                          : `Energy Level: ${energyLevel}`}
-                      </span>
-                      <input
-                        type="range"
-                        min={-5}
-                        max={5}
-                        value={energyLevel}
-                        onChange={(e) => setEnergyLevel(Number((e.target as HTMLInputElement).value) as MoodPole)}
-                        style={{ width: '100%', marginTop: '6px' }}
-                      />
-                    </label>
-                    <label style={{ display: 'flex', alignItems: 'center', fontWeight: 600 }}>
-                      {lang === 'vi' ? `Số giờ ngủ đêm qua:` : `Sleep hours last night:`}
-                      <input
-                        type="number"
-                        min={0}
-                        max={14}
-                        step={0.5}
-                        value={sleepHours}
-                        onChange={(e) => setSleepHours(Number((e.target as HTMLInputElement).value))}
-                        className="sanctuary-input"
-                        style={{ width: '76px', marginLeft: '10px', padding: '6px 10px' }}
-                      />
-                    </label>
-                    <label style={{ fontWeight: 600 }}>
-                      {lang === 'vi'
-                        ? `Mức cáu gắt / kích động: ${irritability}/10`
-                        : `Irritability / Agitation: ${irritability}/10`}
-                      <input
-                        type="range"
-                        min={0}
-                        max={10}
-                        value={irritability}
-                        onChange={(e) => setIrritability(Number((e.target as HTMLInputElement).value) as IntensityScore)}
-                        style={{ width: '100%', marginTop: '6px' }}
-                      />
-                    </label>
-                  </div>
-
-                  {/* Felt Need for Sleep Selector (Critical for Mania Prodrome vs Insomnia) */}
-                  <div style={{ marginTop: '14px' }}>
-                    <div style={{ fontSize: '0.86rem', fontWeight: 700, marginBottom: '6px', color: theme.palette.textPrimary }}>
-                      {lang === 'vi'
-                        ? 'Cảm giác cần ngủ sáng nay (Phân biệt mất ngủ thường vs Tiền triệu hưng cảm):'
-                        : 'Felt Need for Sleep Today (Insomnia vs Mania Prodrome):'}
-                    </div>
-                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                      {(
-                        [
-                          ['normal', lang === 'vi' ? '🌿 Đủ giấc / Bình thường' : '🌿 Normal'],
-                          ['exhausted', lang === 'vi' ? '😴 Mệt vì thiếu ngủ' : '😴 Exhausted (Need sleep)'],
-                          ['reduced_need', lang === 'vi' ? '⚡ Ngủ ít vẫn dư năng lượng' : '⚡ Reduced need for sleep'],
-                          ['no_need_at_all', lang === 'vi' ? '🚨 Không thấy cần ngủ' : '🚨 No need at all'],
-                        ] as const
-                      ).map(([val, label]) => {
-                        const selected = feltNeedForSleep === val;
-                        return (
-                          <button
-                            key={val}
-                            type="button"
-                            onClick={() => setFeltNeedForSleep(val)}
-                            style={{
-                              padding: '6px 12px',
-                              borderRadius: '10px',
-                              border: selected ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
-                              backgroundColor: selected ? activeContainerBg : theme.palette.background,
-                              color: theme.palette.textPrimary,
-                              fontWeight: selected ? 700 : 500,
-                              fontSize: '0.82rem',
-                              cursor: 'pointer',
-                            }}
-                          >
-                            {label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
                   <div
                     style={{
                       marginTop: '14px',
@@ -5853,84 +5552,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           {/* TAB 5: 36 INTERACTIVE CBT/TEAM-CBT/DBT TOOLS & DEPRESSION GOLD-STANDARD SUITE */}
           {activeTab === 'tools-36-team-cbt' && !(v2PrimaryTab === 'practice' && practiceViewMode === 'library') && (
             <div className="v2-tab-panel" style={{ maxWidth: '940px', margin: '0 auto', padding: '0 16px' }}>
-              <SanctuaryHeroBanner
-                scene="botanical-garden"
-                isDark={theme.mode === 'low-stimulus-mania'}
-                title={lang === 'vi' ? 'Thực Hành Từng Bước Nhẹ Nhàng' : 'Gentle Step-by-Step Practice'}
-                subtitle={
-                  lang === 'vi'
-                    ? 'Đi từng bước nhỏ vừa sức hôm nay, hoặc tra cứu nhanh kỹ năng bạn đang cần.'
-                    : 'Take one manageable step at a time today, or browse a quick skill whenever you need.'
-                }
-              />
 
-              {/* Direct 1-Click Banner to the Full 68-Protocol Clinical Master Plan & 6-Section Safety Plan */}
-              <div
-                style={{
-                  padding: '10px 14px',
-                  borderRadius: '12px',
-                  backgroundColor: theme.palette.surface,
-                  border: `1px solid ${theme.palette.border}`,
-                  marginBottom: '12px',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: '10px',
-                }}
-              >
-                <span style={{ fontSize: '0.84rem', color: theme.palette.textSecondary }}>
-                  {lang === 'vi'
-                    ? '🛡️ Cần xem kế hoạch an toàn cá nhân hoặc thư viện hướng dẫn?'
-                    : '🛡️ Need your personal safety plan or guided exercise library?'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('clinical-master-plan')}
-                  style={{
-                    padding: '7px 13px',
-                    borderRadius: '10px',
-                    border: `1px solid ${theme.palette.primary}`,
-                    backgroundColor: activeContainerBg,
-                    color: theme.palette.textPrimary,
-                    fontWeight: 700,
-                    fontSize: '0.82rem',
-                    cursor: 'pointer',
-                  }}
-                >
-                  {lang === 'vi' ? '🛡️ Kế hoạch An toàn & Thư viện →' : '🛡️ Safety Plan & Library →'}
-                </button>
-              </div>
-
-              {/* Clean 4-Button Primary Sub-Navigation (Anti-Clutter) */}
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
-                {(
-                  [
-                    ['pathway-4-step', '🪜', lang === 'vi' ? 'Lộ trình Từng Bước' : 'Step-by-Step Pathway', activeToolkitSubTab === 'pathway-4-step'],
-                    ['mp-sheet', '☀️', lang === 'vi' ? 'Bài tập Theo Ngày' : 'Daily Exercises', ['mp-sheet', 'anti-procrastination', 'downward-arrow', 'abc-please', 'cbti-sleep'].includes(activeToolkitSubTab)],
-                    ['practice-7', '🧭', lang === 'vi' ? '7 Bài tập Cốt lõi' : '7 Core Exercises', activeToolkitSubTab === 'practice-7'],
-                    ['catalog-36', '🧰', lang === 'vi' ? 'Kho Kỹ năng Mở rộng' : 'Quick Skill Library', activeToolkitSubTab === 'catalog-36'],
-                  ] as const
-                ).map(([subId, icon, label, isSelected]) => (
-                  <button
-                    key={subId}
-                    type="button"
-                    onClick={() => setActiveToolkitSubTab(subId)}
-                    style={{
-                      padding: '8px 14px',
-                      borderRadius: '12px',
-                      border: isSelected ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
-                      backgroundColor: isSelected ? theme.palette.surface : 'transparent',
-                      color: isSelected ? theme.palette.primary : theme.palette.textSecondary,
-                      fontWeight: 700,
-                      fontSize: '0.88rem',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {icon} {label}
-                  </button>
-                ))}
-              </div>
 
               {/* Secondary switcher shown only when user selects "Bài tập Theo Ngày" */}
               {['mp-sheet', 'anti-procrastination', 'downward-arrow', 'abc-please', 'cbti-sleep'].includes(activeToolkitSubTab) && (
@@ -7645,43 +7267,6 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 }
               />
 
-              {/* Direct 1-Click Banner to the Full 68-Protocol Clinical Master Plan & 6-Section Safety Plan */}
-              <div
-                style={{
-                  padding: '10px 14px',
-                  borderRadius: '12px',
-                  backgroundColor: theme.palette.surface,
-                  border: `1px solid ${theme.palette.border}`,
-                  marginBottom: '12px',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: '10px',
-                }}
-              >
-                <span style={{ fontSize: '0.84rem', color: theme.palette.textSecondary }}>
-                  {lang === 'vi'
-                    ? '🛡️ Cần xem kế hoạch an toàn cá nhân hoặc thư viện hướng dẫn?'
-                    : '🛡️ Need your personal safety plan or guided exercise library?'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('clinical-master-plan')}
-                  style={{
-                    padding: '7px 13px',
-                    borderRadius: '10px',
-                    border: `1px solid ${theme.palette.primary}`,
-                    backgroundColor: activeContainerBg,
-                    color: theme.palette.textPrimary,
-                    fontWeight: 700,
-                    fontSize: '0.82rem',
-                    cursor: 'pointer',
-                  }}
-                >
-                  {lang === 'vi' ? '🛡️ Kế hoạch An toàn & Thư viện →' : '🛡️ Safety Plan & Library →'}
-                </button>
-              </div>
 
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
                 {(
