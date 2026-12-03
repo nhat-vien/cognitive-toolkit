@@ -997,7 +997,7 @@ export function loginWithQuickDemoProfile(
   const profile: UserAccountProfile = {
     userId,
     email: preset.email,
-    displayName: lang === 'vi' ? preset.displayNameVi : preset.displayNameEn,
+    displayName: lang === 'vi' ? 'Bạn' : 'You',
     role: 'patient',
     avatarMoodColor: preset.avatarMoodColor,
     disorderFocus: preset.disorderFocus,

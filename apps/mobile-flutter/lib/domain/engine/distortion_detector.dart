@@ -808,8 +808,8 @@ class DistortionDetector {
         triggersShameProtocol: triggersShame,
         matchedTriggers: matchedCrisis,
         clinicalDirectiveVi:
-            'DỪNG KHẨN CẤP (SAFETY STOP): An toàn của bạn là ưu tiên số 1 lúc này. '
-            'Hệ thống đã tắt mọi bài tập phân tích nhận thức và kết nối ngay tới Đường dây nóng Khẩn cấp cùng Lời hẹn với chính mình.',
+            'Mình rất tiếc vì bạn đang phải chịu đựng nhiều như vậy. Bạn không phải một mình, và sự an toàn của bạn lúc này quan trọng hơn mọi bài tập. '
+            'Nếu bạn có thể làm hại bản thân, hãy gọi ngay 115, hoặc Đường dây nóng Ngày Mai 096 306 1414, hoặc nhắn cho một người tin cậy trong Kế hoạch An toàn.',
         clinicalDirectiveEn:
             'IMMEDIATE SAFETY STOP: Your safety comes first. All cognitive exercises are paused. '
             'Please connect immediately with crisis hotlines or your trusted contacts.',

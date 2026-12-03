@@ -2032,7 +2032,7 @@ export const PROGRESSIVE_CONDITION_PATHWAYS: Readonly<
           'Giấc ngủ là "nhiệt kế" nhạy nhất của Rối loạn Lưỡng cực. Ngủ ít (<5h) mà vẫn thấy khỏe re là tín hiệu cần hạ kích thích ngay.',
         rationaleEn:
           'Sleep is the primary circadian anchor in Bipolar Disorder; detects reduced need for sleep early.',
-        microPromptVi: 'Ghi lại số giờ ngủ đêm qua và cảm giác sáng nay (Đủ giấc bình ổn / Mệt thiếu ngủ / Ngủ ít vẫn dư năng lượng):',
+        microPromptVi: 'Xem lại giờ ngủ bạn đã ghi ở check-in Hôm nay, rồi tự hỏi: sáng nay mình có thật sự thấy cần ngủ thêm không?',
         microPromptEn: 'Log last night’s sleep hours and whether your need for sleep feels normal, exhausted, or reduced:',
         durationMinutes: 4,
       },
