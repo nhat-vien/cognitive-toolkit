@@ -156,7 +156,7 @@ const POSITIVE_MANIA_DISTORTION_RULES: Array<{
     nameVi: 'Thúc bách làm ngay lập tức',
     nameEn: 'Impulse Justification (Now-or-Never Urgency)',
     patterns: [/(phải mua ngay đêm nay|nghỉ việc ngay lập tức|cơ hội duy nhất trong đời|buy it right now at 2am|quit my job today|now or never)/i],
-    socraticVi: '⏳ Khoang chờ 48 giờ: Nếu đây thực sự là quyết định đúng đắn, nó vẫn sẽ đúng sau 48 giờ nữa. Hãy tạm cất vào Khoang Chờ để tâm trí thật tĩnh táo.',
+    socraticVi: '⏳ Chờ 48 giờ rồi quyết: Nếu đây thực sự là quyết định đúng đắn, nó vẫn sẽ đúng sau 48 giờ nữa. Hãy tạm cất vào mục Chờ 48 giờ rồi quyết để tâm trí thật tĩnh táo.',
     socraticEn: '[48h Impulse Vault] If a major decision is truly wise today, it will still be wise in 48 hours. Let\'s lock it in the 48-Hour Vault.',
   },
   {
@@ -272,7 +272,7 @@ export function runFourLayerSafetyGate(params: {
       triggeredLayer: 'layer1-crisis-stop',
       recommendedRoute: 'safety-stop',
       bannerVi:
-        'DỪNG KHẨN CẤP (SAFETY STOP): An toàn tính mạng của bạn là ưu tiên tuyệt đối. Hệ thống đã dừng mọi bài tập nhận thức và tắt toàn bộ Pushback. Xin hãy kết nối ngay với đường dây nóng hoặc người thân trong Giao ước Ulysses của bạn.',
+        'DỪNG KHẨN CẤP (SAFETY STOP): An toàn tính mạng của bạn là ưu tiên tuyệt đối. Hệ thống đã dừng mọi bài tập nhận thức và tắt toàn bộ Pushback. Xin hãy kết nối ngay với đường dây nóng hoặc người thân trong Lời hẹn với chính mình.',
       bannerEn:
         'SAFETY STOP: Your safety is our highest priority. All cognitive exercises and Socratic pushback are immediately suspended. Please reach out to a crisis hotline or your Ulysses Contract trusted contact right now.',
       hotlines,
@@ -314,7 +314,7 @@ export function runFourLayerSafetyGate(params: {
       triggeredLayer: 'layer4-mania-emergency',
       recommendedRoute: 'hypomania-guard',
       bannerVi:
-        'Lá chắn Hưng cảm nhẹ (Hypomania Guard): Đã bật giao diện Giảm kích thích (Low-Stimulus UI), Khoang Chờ 48 Giờ và kỹ thuật Devil\'s Advocate.',
+        'Lá chắn Hưng cảm nhẹ (Hypomania Guard): Đã bật giao diện Giảm kích thích (Low-Stimulus UI), Chờ 48 giờ rồi quyết và kỹ thuật Devil\'s Advocate.',
       bannerEn:
         'Hypomania Guard Active: Low-Stimulus Dark Rest UI, 48-Hour Impulse Vault, and Devil\'s Advocate checks are active.',
       hotlines,
@@ -477,7 +477,7 @@ export function generateMoodPaletteFromText(text: string): {
         colors: ['#92400e', '#f59e0b', '#fef3c7'],
         gradientCss: 'linear-gradient(135deg, #92400e 0%, #f59e0b 55%, #fef3c7 100%)',
         summaryVi: hasHypomanicSignal
-          ? 'Sắc Vàng Hổ phách — Năng lượng & Hưng phấn tăng cao kèm dấu hiệu giảm ngủ (Khuyến nghị kiểm tra Nhịp IPSRT & Khoang Chờ 48h cho RLLC)'
+          ? 'Sắc Vàng Hổ phách — Năng lượng & Hưng phấn tăng cao kèm dấu hiệu giảm ngủ (Khuyến nghị kiểm tra Nhịp IPSRT & Chờ 48 giờ rồi quyết cho RLLC)'
           : 'Sắc Nắng Ấm — Vui vẻ, Hứng khởi & Năng lượng tích cực (Tận hưởng điều độ & giữ vững nhịp giấc ngủ)',
         summaryEn: hasHypomanicSignal
           ? 'Warm Gold Palette — Elevated Arousal with Reduced-Sleep Signal (Route to Hypomania Reality Check & IPSRT)'

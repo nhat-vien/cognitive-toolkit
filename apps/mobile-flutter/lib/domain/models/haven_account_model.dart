@@ -133,7 +133,7 @@ const List<HavenSanctuaryPreset> kHavenSanctuaryPresets = [
     titleVi: 'Cân Bằng Cảm Xúc & Giấc Ngủ [RLLC]',
     badgeVi: 'RLLC • Nhịp sinh học IPSRT',
     descriptionVi:
-        'Theo dõi khí sắc hai cực, 5 mốc nhịp sinh học IPSRT, Khoang chờ 48 giờ và Giao ước Bình ổn (Ulysses) bảo vệ giấc ngủ.',
+        'Theo dõi khí sắc hai cực, 5 mốc nhịp sinh học IPSRT, Chờ 48 giờ rồi quyết và Lời hẹn với chính mình bảo vệ giấc ngủ.',
     disorderFocus: DisorderFocus.bipolar1,
     defaultMoodPolarity: 0,
     defaultEnergyLevel: 0,

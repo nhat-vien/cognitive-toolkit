@@ -2673,7 +2673,7 @@ export function evaluateThreeTierOnboardingAndPathway(
       protocols: ['IPSRT_DAILY_RHYTHM_LOG', 'DBT_PROS_CONS', 'CBT_BEHAVIORAL_ACTIVATION', 'IPSRT_EARLY_WARNING_PLAN'],
       labels: [
         'Theo dõi 5 mốc nhịp sinh học IPSRT & tách biệt cảm giác cần ngủ',
-        'Khoang Chờ 48 Giờ & Bảng Lợi/Hại Khủng hoảng (DBT)',
+        'Chờ 48 giờ rồi quyết & Bảng Lợi/Hại Khủng hoảng (DBT)',
         'Kích hoạt Hành vi Vi mô (có giới hạn chống chuyển pha hưng cảm)',
       ],
     },
@@ -2760,7 +2760,7 @@ export function evaluateThreeTierOnboardingAndPathway(
       protocolIds: ['MBCT_AUTOMATIC_PILOT', 'MBCT_THOUGHTS_ARE_NOT_FACTS', 'CBT_RELAPSE_PREVENTION', 'IPSRT_EARLY_WARNING_PLAN'],
       activitiesVi: [
         'Chuỗi 8 bài Chánh niệm MBCT (Suy nghĩ không phải là sự thật tuyệt đối — có chế độ Mở mắt tiếp đất)',
-        'Bản đồ Dấu hiệu Cảnh báo Sớm Cá nhân & Bản Giao ước Bình ổn (Ulysses Plan)',
+        'Bản đồ Dấu hiệu Cảnh báo Sớm Cá nhân & Lời hẹn với chính mình',
         '10 Chuyên đề Giáo dục Tâm lý & Xuất Báo cáo (có bước ẩn thông tin nhạy cảm) cho bác sĩ',
       ],
     },

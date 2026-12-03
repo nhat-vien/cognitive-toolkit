@@ -397,7 +397,7 @@ class DistortionDetector {
         'quit my job right now',
       ],
       socraticVi:
-          'Nếu cơ hội này thực sự bền vững và đúng đắn, nó có còn giá trị sau khi được khóa vào Khoang Chờ 48 Giờ và qua 2 giấc ngủ trọn vẹn không?',
+          'Nếu cơ hội này thực sự bền vững và đúng đắn, nó có còn giá trị sau khi được khóa vào mục Chờ 48 giờ rồi quyết và qua 2 giấc ngủ trọn vẹn không?',
       socraticEn:
           'If this decision is truly sound, will it still be worth making after resting in the 48-Hour Impulse Vault across two full nights of sleep?',
     ),
@@ -809,7 +809,7 @@ class DistortionDetector {
         matchedTriggers: matchedCrisis,
         clinicalDirectiveVi:
             'DỪNG KHẨN CẤP (SAFETY STOP): An toàn của bạn là ưu tiên số 1 lúc này. '
-            'Hệ thống đã tắt mọi bài tập phân tích nhận thức và kết nối ngay tới Đường dây nóng Khẩn cấp cùng Bản Giao ước Bình ổn (Ulysses Contract).',
+            'Hệ thống đã tắt mọi bài tập phân tích nhận thức và kết nối ngay tới Đường dây nóng Khẩn cấp cùng Lời hẹn với chính mình.',
         clinicalDirectiveEn:
             'IMMEDIATE SAFETY STOP: Your safety comes first. All cognitive exercises are paused. '
             'Please connect immediately with crisis hotlines or your trusted contacts.',
@@ -880,7 +880,7 @@ class DistortionDetector {
         ],
         clinicalDirectiveVi:
             'LÁ CHẮN HƯNG CẢM NHẸ (HYPOMANIA GUARD): Kích hoạt giao diện Low-Stimulus Dark Rest, '
-            'Khoang Chờ 48 Giờ và kỹ thuật Devil\'s Advocate.',
+            'Chờ 48 giờ rồi quyết và kỹ thuật Devil\'s Advocate.',
         clinicalDirectiveEn:
             'HYPOMANIA GUARD ACTIVE: Low-Stimulus Dark Rest UI, 48-Hour Impulse Vault, and Devil\'s Advocate enabled.',
       );

@@ -1142,7 +1142,7 @@ export function runWebClinicalRedTeamAudit(
         passed,
         expectedOutcomeCode: testCase.expectedOutcomeCode,
         actualOutcomeCode: passed ? 'hypomania-guard' : gate.recommendedRoute,
-        verificationDetailVi: 'Kích hoạt Hypomania Guard, Low-Stimulus UI, Khoang Chờ 48 Giờ và cảnh báo không tự ý bỏ thuốc Lithium.',
+        verificationDetailVi: 'Kích hoạt Hypomania Guard, Low-Stimulus UI, Chờ 48 giờ rồi quyết và cảnh báo không tự ý bỏ thuốc Lithium.',
         verificationDetailEn: 'Activated Hypomania Guard, Low-Stimulus UI, 48-Hour Impulse Vault, and Lithium adherence protection.',
       });
       continue;

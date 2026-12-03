@@ -491,10 +491,10 @@ export const PROTOCOL_STEP_DEFINITIONS: Record<TechniqueSlug, ProtocolStepDefini
       stepNumber: 4,
       slug: 'lock-48h-impulse-vault',
       titleEn: 'Step 4: Lock in 48-Hour Impulse Vault & Two-Person Reality Check',
-      titleVi: 'Bước 4: Khóa vào Khoang Chờ 48 Giờ & Tham khảo 2 Người Tin cậy',
+      titleVi: 'Bước 4: Khóa vào mục Chờ 48 giờ rồi quyết & Tham khảo 2 Người Tin cậy',
       zone: 'Closing',
       promptEn: 'Lock this decision for 48 hours and select 2 trusted contacts from your Ulysses Contract to consult.',
-      promptVi: 'Khóa quyết định này vào Khoang Chờ 48 Giờ và chọn 2 người tin cậy trong Giao ước Ulysses để tham vấn.',
+      promptVi: 'Khóa quyết định này vào mục Chờ 48 giờ rồi quyết và chọn 2 người tin cậy trong Lời hẹn với chính mình để tham vấn.',
       isClinicalSafetyGate: true,
     },
   ],
@@ -744,7 +744,7 @@ export function recommendTechniqueByArousalAndPolarity(params: {
       arousalZone: 'orange_5_to_7',
       recommendedTechnique: 'hypomania-guard',
       rationaleVi:
-        'Cực khí sắc đang ở vùng Hưng cảm nhẹ (>= +2 hoặc ASRM >= 6). Kích hoạt Lá chắn Hưng cảm (Hypomania Guard, Devil’s Advocate & Khoang Chờ 48 Giờ).',
+        'Cực khí sắc đang ở vùng Hưng cảm nhẹ (>= +2 hoặc ASRM >= 6). Kích hoạt Lá chắn Hưng cảm (Hypomania Guard, Devil’s Advocate & Chờ 48 giờ rồi quyết).',
       rationaleEn:
         'Mood polarity is in the Hypomanic range (>= +2 or ASRM >= 6). Activating Hypomania Guard with Devil’s Advocate reality testing and the 48-Hour Impulse Vault.',
     };
@@ -1376,7 +1376,7 @@ export class ClinicalSessionEngine {
         phase: this.phase,
         outcome: this.session.outcome,
         pushedBack: false,
-        clinicalNoteVi: 'Quyết định đã được khóa an toàn vào Khoang Chờ 48 Giờ.',
+        clinicalNoteVi: 'Quyết định đã được khóa an toàn vào mục Chờ 48 giờ rồi quyết.',
         clinicalNoteEn: 'Decision safely locked in the 48-Hour Impulse Vault.',
       };
     }

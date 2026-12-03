@@ -132,7 +132,7 @@ export function scoreClinicalAssessment(params: {
         ? `ASRM Mania Scale: ${total}/20 (>= 6: Positive Screen for Hypomania / Mania)`
         : `ASRM Mania Scale: ${total}/20 (< 6: Within normal baseline)`,
       clinicalRecommendationVi: triggersHypomaniaGuard
-        ? 'ASRM >= 6: Tự động kích hoạt Lá chắn Hưng cảm (Hypomania Guard), chuyển sang Giao diện Giảm Kích Thích (Low-Stimulus Dark Rest), bật Khoang Chờ 48 Giờ và nhắc liên hệ bác sĩ.'
+        ? 'ASRM >= 6: Tự động kích hoạt Lá chắn Hưng cảm (Hypomania Guard), chuyển sang Giao diện Giảm Kích Thích (Low-Stimulus Dark Rest), bật Chờ 48 giờ rồi quyết và nhắc liên hệ bác sĩ.'
         : 'Khí sắc không có dấu hiệu leo thang hưng cảm.',
       clinicalRecommendationEn: triggersHypomaniaGuard
         ? 'ASRM >= 6: Auto-activating Hypomania Guard, Low-Stimulus Dark Rest UI, 48-Hour Impulse Vault, and clinician check-in alert.'

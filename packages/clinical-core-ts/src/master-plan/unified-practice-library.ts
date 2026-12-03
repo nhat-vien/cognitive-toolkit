@@ -2015,7 +2015,7 @@ export const PROGRESSIVE_CONDITION_PATHWAYS: Readonly<
     titleVi: 'Lộ trình 4 Bước Ổn Định Khí Sắc & Nhịp Sinh Học Lưỡng Cực (RLLC)',
     titleEn: '4-Step Pathway for Bipolar Mood & Circadian Stability (RLLC)',
     subtitleVi:
-      'Đồng hành cả khi đang bình ổn nhờ thuốc lẫn khi dao động: Neo giấc ngủ IPSRT ➔ Bảo vệ tuân thủ điều trị ➔ Khoang chờ 48h ➔ Phản biện hưng cảm nhẹ.',
+      'Đồng hành cả khi đang bình ổn nhờ thuốc lẫn khi dao động: Neo giấc ngủ IPSRT ➔ Bảo vệ tuân thủ điều trị ➔ Chờ 48 giờ rồi quyết ➔ Phản biện hưng cảm nhẹ.',
     subtitleEn:
       'Supports medicated euthymia and mood shifts: IPSRT sleep anchor ➔ Treatment consistency ➔ 48h Impulse Vault ➔ Hypomania reality check.',
     steps: [
@@ -2060,13 +2060,13 @@ export const PROGRESSIVE_CONDITION_PATHWAYS: Readonly<
         legacyFlutterSlug: 'bipolar-48h-impulse-vault-crisis-pros-cons',
         stageLabelVi: 'Bước 3 • Lá chắn Tài chính & Quyết định Lớn',
         stageLabelEn: 'Step 3 • 48-Hour Impulse Protection',
-        titleVi: 'Khoang Chờ 48 Giờ & Bàn Cân 4 Ô',
+        titleVi: 'Chờ 48 giờ rồi quyết & Bàn Cân 4 Ô',
         titleEn: '48-Hour Impulse Vault & Crisis Pros/Cons',
         rationaleVi:
           'Khi năng lượng hoặc hưng phấn tăng cao, việc khóa các quyết định chi tiêu/công việc lớn qua 2 đêm ngủ đủ giấc giúp bảo vệ thành quả cuộc sống.',
         rationaleEn:
           'Pauses high-stakes financial, career, or relationship impulses for 48 hours and 2 full nights of sleep.',
-        microPromptVi: 'Có kế hoạch mua sắm, đầu tư hay quyết định gấp nào bạn muốn gửi tạm vào Khoang Chờ 48 Giờ không (hoặc ghi "Hôm nay bình ổn")?',
+        microPromptVi: 'Có kế hoạch mua sắm, đầu tư hay quyết định gấp nào bạn muốn gửi tạm vào mục Chờ 48 giờ rồi quyết không (hoặc ghi "Hôm nay bình ổn")?',
         microPromptEn: 'Any urgent purchase or big decision to place in the 48h Vault today (or note "Steady today")?',
         durationMinutes: 4,
       },

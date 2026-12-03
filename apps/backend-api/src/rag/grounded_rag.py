@@ -93,9 +93,9 @@ BILINGUAL_CLINICAL_CONCEPTS: Dict[str, List[str]] = {
     "CONCEPT_BIPOLAR_HYPOMANIA": [
         "hypomania-guard", "bipolar", "lưỡng cực", "hypomania", "hưng cảm", "mania", "prodrome",
         "tiền triệu", "asrm", "impulse vault", "khoang chờ 48 giờ", "khoang chờ quyết định",
-        "khoang trì hoãn 48 giờ", "48-hour",
+        "khoang trì hoãn 48 giờ", "chờ 48 giờ rồi quyết", "48-hour",
         "48h", "devil's advocate", "positive distortion", "biến dạng dương tính",
-        "grandiosity", "low-stimulus", "dark rest", "ulysses contract", "giao ước bình ổn",
+        "grandiosity", "low-stimulus", "dark rest", "ulysses contract", "giao ước bình ổn", "lời hẹn với chính mình",
         "mixed state", "pha hỗn hợp", "ipsrt", "nhịp sinh học", "social rhythm",
         "reduced need for sleep", "giảm nhu cầu ngủ",
     ],
@@ -276,7 +276,7 @@ BUILTIN_CLINICAL_CHUNKS: List[Dict[str, str]] = [
             "(giờ ra khỏi giường, tiếp xúc đầu tiên, bắt đầu làm việc, ăn tối, đi ngủ). Khi ASRM >= 6 hoặc ngủ < 5h kèm giảm nhu cầu ngủ "
             "(Mania Prodrome), hệ thống bật Low-Stimulus Dark Rest UI, kiểm tra 5 Biến dạng Nhận thức Dương tính "
             "(Grandiosity, Invulnerability, Hyper-optimism, Impulse Justification, Magical Energy) bằng kỹ thuật Devil's Advocate, "
-            "khóa quyết định lớn vào Khoang Chờ 48 Giờ (48-Hour Impulse Vault) và kích hoạt Ulysses Contract."
+            "khóa quyết định lớn vào mục Chờ 48 giờ rồi quyết và kích hoạt Ulysses Contract."
         ),
     },
     {

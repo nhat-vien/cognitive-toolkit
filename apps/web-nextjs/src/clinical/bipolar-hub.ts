@@ -63,7 +63,7 @@ export function analyzeBipolarMoodAndSleepLogs(
       activate48hImpulseVault: true,
       recommendedImmediateProtocol: 'tipp',
       clinicalAlertVi:
-        'CẢNH BÁO ĐỎ PHA HỖN HỢP (MIXED STATE — Khí sắc trầm <= -2 kèm Năng lượng kích động >= +2): Đây là trạng thái nhạy cảm và rủi ro cao nhất. Bắt buộc ưu tiên DBT TIPP để hạ kích động thần kinh và liên hệ bác sĩ tâm thần theo Giao ước Ulysses.',
+        'CẢNH BÁO ĐỎ PHA HỖN HỢP (MIXED STATE — Khí sắc trầm <= -2 kèm Năng lượng kích động >= +2): Đây là trạng thái nhạy cảm và rủi ro cao nhất. Bắt buộc ưu tiên DBT TIPP để hạ kích động thần kinh và liên hệ bác sĩ tâm thần theo Lời hẹn với chính mình.',
       clinicalAlertEn:
         'RED ALERT — MIXED STATE (Depressed Mood <= -2 with Agitated Energy >= +2): Highest-risk dysphoric arousal state. Prioritizing DBT TIPP physiological down-regulation and alerting clinician per Ulysses Contract.',
     };
@@ -78,7 +78,7 @@ export function analyzeBipolarMoodAndSleepLogs(
       activate48hImpulseVault: true,
       recommendedImmediateProtocol: 'hypomania-devils-advocate',
       clinicalAlertVi:
-        'CẢNH BÁO TIỀN TRIỆU HƯNG CẢM (MANIA PRODROME / HYPOMANIA GUARD): Phát hiện ngủ ít (< 5h) kèm giảm nhu cầu ngủ hoặc khí sắc >= +2 / ASRM >= 6. Đã bật giao diện Giảm Kích Thích (Low-Stimulus Dark Rest), Khoang Chờ 48 Giờ và bảo vệ giấc ngủ IPSRT.',
+        'CẢNH BÁO TIỀN TRIỆU HƯNG CẢM (MANIA PRODROME / HYPOMANIA GUARD): Phát hiện ngủ ít (< 5h) kèm giảm nhu cầu ngủ hoặc khí sắc >= +2 / ASRM >= 6. Đã bật giao diện Giảm Kích Thích (Low-Stimulus Dark Rest), Chờ 48 giờ rồi quyết và bảo vệ giấc ngủ IPSRT.',
       clinicalAlertEn:
         'MANIA PRODROME / HYPOMANIA GUARD: Short sleep (< 5h) with reduced felt need for sleep or Mood >= +2 / ASRM >= 6 detected. Low-Stimulus Dark Rest UI, 48-Hour Impulse Vault, and IPSRT Dark Therapy are now active.',
     };
@@ -340,7 +340,7 @@ export const DEFAULT_ULYSSES_CONTRACT: UlyssesContract = {
   ],
   coolDownStepsVi: [
     '1. Chuyển ngay sang chế độ Giao diện Giảm Kích Thích (Low-Stimulus Dark Rest) & tắt thiết bị lúc 22:00.',
-    '2. Đưa mọi quyết định chi tiêu > 2.000.000đ hoặc quyết định công việc vào Khoang Chờ 48 Giờ.',
+    '2. Đưa mọi quyết định chi tiêu > 2.000.000đ hoặc quyết định công việc vào mục Chờ 48 giờ rồi quyết.',
     '3. Duy trì đúng liều thuốc ổn định khí sắc và liên hệ bác sĩ điều trị nếu ngủ < 5h trong 2 đêm.',
   ],
   coolDownStepsEn: [

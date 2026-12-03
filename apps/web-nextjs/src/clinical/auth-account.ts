@@ -63,7 +63,7 @@ export const SANCTUARY_NAVIGATION_ITEMS: SanctuaryNavigationItem[] = [
     iconSymbol: '🌙',
     titleVi: 'Nhật ký Khí sắc & Nhịp Sinh học',
     titleEn: 'Mood, Sleep & Rhythm',
-    subtitleVi: 'Biểu đồ khí sắc hai cực, 5 mốc nhịp sinh học IPSRT, Khoang chờ 48h & Giao ước Bình ổn (Ulysses)',
+    subtitleVi: 'Biểu đồ khí sắc hai cực, 5 mốc nhịp sinh học IPSRT, Chờ 48 giờ rồi quyết & Lời hẹn với chính mình',
     subtitleEn: 'Dual-Pole Mood Chart, IPSRT 5 Anchors, 48h Impulse Vault & Ulysses Contract',
   },
   {
@@ -186,7 +186,7 @@ export const QUICK_DEMO_PROFILES: QuickDemoProfilePreset[] = [
     badgeEn: 'RLLC • Bipolar & IPSRT Rhythm (Demo)',
     displayNameVi: 'Bạn (Không gian RLLC • Lưỡng Cực)',
     displayNameEn: 'You (Bipolar & Rhythm RLLC • Demo)',
-    descriptionVi: 'Phù hợp cho Rối loạn Lưỡng cực (RLLC) & ổn định giấc ngủ: Lộ trình từng bước từ Neo giấc ngủ IPSRT ➔ Duy trì thuốc ➔ Khoang chờ 48h ➔ Phản biện hưng cảm.',
+    descriptionVi: 'Phù hợp cho Rối loạn Lưỡng cực (RLLC) & ổn định giấc ngủ: Lộ trình từng bước từ Neo giấc ngủ IPSRT ➔ Duy trì thuốc ➔ Chờ 48 giờ rồi quyết ➔ Phản biện hưng cảm.',
     descriptionEn: 'Tailored for Bipolar Disorder (RLLC) & circadian balance: IPSRT sleep anchors, maintenance consistency, 48h Impulse Vault, and hypomania guard.',
     email: 'bipolar.demo@sandbox.local',
     avatarMoodColor: '#D97706',

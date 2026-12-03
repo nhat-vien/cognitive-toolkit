@@ -265,7 +265,7 @@ class UlyssesContract {
     this.autoEnable48hImpulseVaultAtPole = 2,
     this.trustedContacts = const [],
     this.agreedDeescalationSteps = const [
-      'Khóa mọi quyết định chi tiêu / đầu tư / nghỉ việc vào Khoang Chờ 48 Giờ',
+      'Khóa mọi quyết định chi tiêu / đầu tư / nghỉ việc vào mục Chờ 48 giờ rồi quyết',
       'Bật giao diện Dark Rest giảm kích thích và tắt thiết bị lúc 22:30',
       'Duy trì đúng liều thuốc ổn định khí sắc và liên hệ bác sĩ điều trị',
     ],

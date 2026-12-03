@@ -658,7 +658,7 @@ export function analyzeMultimodalVoiceBurst(params: {
     wpmSpikePercent > 30 && (hasElevatedEnergyOrReducedSleep || wordsPerMinute >= 165);
 
   const pressuredSpeechBannerVi = bipolarPressuredSpeechAlert
-    ? `CẢNH BÁO NHỊP NÓI DỒN DẬP HƯNG CẢM (Pressured Speech: ${wordsPerMinute} WPM, tăng +${wpmSpikePercent}% so với nền ${baselineWpm} WPM): Phát hiện tốc độ nói tăng vọt > 30% kèm dấu hiệu năng lượng cao/giảm nhu cầu ngủ. Đề xuất kích hoạt Lá chắn Hưng cảm (Hypomania Guard), Khoang Chờ 48 Giờ và Hạ nhiệt Sinh lý.`
+    ? `CẢNH BÁO NHỊP NÓI DỒN DẬP HƯNG CẢM (Pressured Speech: ${wordsPerMinute} WPM, tăng +${wpmSpikePercent}% so với nền ${baselineWpm} WPM): Phát hiện tốc độ nói tăng vọt > 30% kèm dấu hiệu năng lượng cao/giảm nhu cầu ngủ. Đề xuất kích hoạt Lá chắn Hưng cảm (Hypomania Guard), Chờ 48 giờ rồi quyết và Hạ nhiệt Sinh lý.`
     : `Nhịp độ giọng nói ổn định (${wordsPerMinute} WPM vs. nền cá nhân ${baselineWpm} WPM, biến thiên ${wpmSpikePercent >= 0 ? `+${wpmSpikePercent}` : wpmSpikePercent}%).`;
 
   const pressuredSpeechBannerEn = bipolarPressuredSpeechAlert
