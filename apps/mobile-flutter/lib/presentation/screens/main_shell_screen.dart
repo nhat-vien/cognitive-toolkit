@@ -761,7 +761,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
           icon: Icons.nights_stay_outlined,
           title: 'Nhịp sinh hoạt & Khoang chờ 48h',
           subtitle:
-              'Giữ đều 5 mốc thức – ngủ IPSRT, Khoang chờ quyết định 48 giờ & Giao ước Bình ổn',
+              'Giữ đều 5 mốc thức – ngủ IPSRT, Khoang chờ 48 giờ & Giao ước Bình ổn',
           colors: const [Color(0xFF36535E), Color(0xFF1A2C34)],
           onTap: () => _pushToolScreen(
             'Nhịp sinh hoạt & Khoang chờ 48h',
@@ -1268,7 +1268,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
           _buildVisualToolBanner(
             icon: Icons.nights_stay_outlined,
             title: 'Nhịp sinh hoạt & Khoang chờ 48h',
-            subtitle: '5 mốc giờ sinh hoạt IPSRT, Khoang chờ quyết định 48 giờ & Giao ước Bình ổn',
+            subtitle: '5 mốc giờ sinh hoạt IPSRT, Khoang chờ 48 giờ & Giao ước Bình ổn',
             colors: const [Color(0xFF36535E), Color(0xFF1A2C34)],
             onTap: () => _pushToolScreen(
               'Nhịp sinh hoạt & Khoang chờ 48h',

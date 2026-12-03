@@ -774,7 +774,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
     {
       category: 'action',
       description: 'Mở trang thương mại điện tử và bấm thanh toán lúc 02:30 sáng',
-      replacementSkill: 'Kỹ năng Dừng lại STOP + Khoang Chờ Quyết định 48 Giờ',
+      replacementSkill: 'Kỹ năng Dừng lại STOP + Khoang Chờ 48 Giờ',
     },
   ];
   const chainAnalysisEval = useMemo(
@@ -5082,7 +5082,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 >
                   <h3 style={{ marginTop: 0 }}>
                     {lang === 'vi'
-                      ? 'Khoang Chờ Quyết Định 48 Giờ & Giao Ước Bình Ổn (Ulysses)'
+                      ? 'Khoang Chờ 48 Giờ & Giao Ước Bình Ổn (Ulysses)'
                       : '48-Hour Decision Vault & Ulysses Contract'}
                   </h3>
                   <p style={{ fontSize: '0.84rem', color: theme.palette.textSecondary, marginTop: 0 }}>

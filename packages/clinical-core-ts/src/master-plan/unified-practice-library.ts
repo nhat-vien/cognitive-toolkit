@@ -2060,7 +2060,7 @@ export const PROGRESSIVE_CONDITION_PATHWAYS: Readonly<
         legacyFlutterSlug: 'bipolar-48h-impulse-vault-crisis-pros-cons',
         stageLabelVi: 'Bước 3 • Lá chắn Tài chính & Quyết định Lớn',
         stageLabelEn: 'Step 3 • 48-Hour Impulse Protection',
-        titleVi: 'Khoang Chờ Quyết Định 48 Giờ & Bàn Cân 4 Ô',
+        titleVi: 'Khoang Chờ 48 Giờ & Bàn Cân 4 Ô',
         titleEn: '48-Hour Impulse Vault & Crisis Pros/Cons',
         rationaleVi:
           'Khi năng lượng hoặc hưng phấn tăng cao, việc khóa các quyết định chi tiêu/công việc lớn qua 2 đêm ngủ đủ giấc giúp bảo vệ thành quả cuộc sống.',

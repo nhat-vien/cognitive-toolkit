@@ -528,7 +528,7 @@ const List<FlutterClinicalToolDescriptor> kFlutter36ClinicalTools = [
   FlutterClinicalToolDescriptor(
     number: 35,
     slug: 'bipolar-48h-impulse-vault-crisis-pros-cons',
-    titleVi: '35. Khoang Chờ Quyết định 48 Giờ & Bàn cân 4 Ô (48h Impulse Vault & Crisis Pros/Cons)',
+    titleVi: '35. Khoang Chờ 48 Giờ & Bàn cân 4 Ô (48h Impulse Vault & Crisis Pros/Cons)',
     titleEn: '48-Hour Impulse Vault & DBT Crisis Pros/Cons',
     category: 'Bipolar-IPSRT',
     modality: 'Bipolar-CBT',

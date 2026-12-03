@@ -279,7 +279,7 @@ export function evaluateBipolarProdromeAndMixedState(params: {
 }
 
 /**
- * 3. 48-Hour Impulse Vault Manager (Khoang Chờ Quyết định 48 Giờ)
+ * 3. 48-Hour Impulse Vault Manager (Khoang Chờ 48 Giờ)
  */
 export const FORTY_EIGHT_HOURS_MS = 48 * 60 * 60 * 1000;
 

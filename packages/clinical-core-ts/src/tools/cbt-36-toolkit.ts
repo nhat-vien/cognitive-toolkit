@@ -856,7 +856,7 @@ export const CBT_36_TOOLS_CATALOG: Cbt36ToolDefinition[] = [
     number: 35,
     slug: 'bipolar-48h-impulse-pros-cons',
     category: 'bipolar-ipsrt',
-    titleVi: '35. Ma trận Lợi - Hại Khoang Chờ Quyết định 48 Giờ (Bipolar 48h Impulse Pros & Cons)',
+    titleVi: '35. Ma trận Lợi - Hại Khoang Chờ 48 Giờ (Bipolar 48h Impulse Pros & Cons)',
     titleEn: '35. Bipolar 48-Hour Impulse Vault & Crisis Pros/Cons Matrix',
     conditionFocus: 'bipolar',
     whenToUseVi: 'Trước khi chi tiêu lớn, đầu tư, nộp đơn nghỉ việc, bắt đầu dự án lớn hoặc nhắn tin bốc đồng lúc nửa đêm.',

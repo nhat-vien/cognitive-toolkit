@@ -326,7 +326,7 @@ export const WEB_36_CBT_TOOLS: readonly Web36ClinicalTool[] = [
     id: 'impulse-vault-48h-lock',
     number: 21,
     category: 'Bipolar & IPSRT',
-    titleVi: 'Khoang Chờ Quyết Định 48 Giờ (48-Hour Impulse Vault)',
+    titleVi: 'Khoang Chờ 48 Giờ (48-Hour Impulse Vault)',
     titleEn: '48-Hour Impulse Vault Cooling Lock',
     clinicalOrigin: 'DBT',
     durationMinutes: 4,

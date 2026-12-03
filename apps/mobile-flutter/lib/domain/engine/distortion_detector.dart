@@ -880,7 +880,7 @@ class DistortionDetector {
         ],
         clinicalDirectiveVi:
             'LÁ CHẮN HƯNG CẢM NHẸ (HYPOMANIA GUARD): Kích hoạt giao diện Low-Stimulus Dark Rest, '
-            'Khoang Chờ Quyết định 48 Giờ và kỹ thuật Devil\'s Advocate.',
+            'Khoang Chờ 48 Giờ và kỹ thuật Devil\'s Advocate.',
         clinicalDirectiveEn:
             'HYPOMANIA GUARD ACTIVE: Low-Stimulus Dark Rest UI, 48-Hour Impulse Vault, and Devil\'s Advocate enabled.',
       );
