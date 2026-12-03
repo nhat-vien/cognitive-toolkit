@@ -651,7 +651,7 @@ class MultiAgentOrchestrator:
             (r"\b(thought record|nhật ký suy nghĩ|bằng chứng phản bác)\b", "CBT 7-Step Thought Record"),
             (r"\b(wise mind|tâm trí tuệ)\b", "DBT Wise Mind"),
             (r"\b(dear man|ear empathy)\b", "DBT DEAR MAN & EAR"),
-            (r"\b(48h|impulse vault|khoang chờ|khoang trì hoãn|chờ 48 giờ|lời hẹn với chính mình|ipsrt)\b", "Bipolar 48h Impulse Vault & IPSRT"),
+            (r"\b(48h|impulse vault|khoang chờ|khoang trì hoãn|chờ 48 giờ rồi quyết|ipsrt)\b", "Bipolar 48h Impulse Vault & IPSRT"),
         ]
         for pat, label in skill_rules:
             if re.search(pat, text, flags=re.IGNORECASE):
