@@ -371,26 +371,12 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       setMoodPolarity(sess.user.defaultMoodPolarity);
     }
     setPushbackLevel(sess.user.preferredPushbackLevel);
-    if (profileId === 'bipolar-balance') {
-      setV2PrimaryTab('progress');
-      setActiveTab('bipolar-ipsrt-hub');
-      setTab3SubView('mood-chart');
-    } else if (profileId === 'anxiety-calm') {
-      setV2PrimaryTab('practice');
-      setPracticeViewMode('pathway');
-      setActiveTab('anxiety-hub');
-      setTab2SubView('worry-box');
-    } else if (profileId === 'depression-gentle') {
-      setV2PrimaryTab('practice');
-      setPracticeViewMode('pathway');
-      setActiveTab('tools-36-team-cbt');
-      setActiveToolkitSubTab('pathway-4-step');
+    if (profileId === 'depression-gentle') {
       setPathwayCondition('TC');
-    } else {
-      setV2PrimaryTab('today');
-      setTodaySubMode('overview');
-      setActiveTab('session-player');
     }
+    setV2PrimaryTab('today');
+    setTodaySubMode('overview');
+    setActiveTab('session-player');
     setAuthStatusMessage({
       ok: true,
       text: lang === 'vi'
