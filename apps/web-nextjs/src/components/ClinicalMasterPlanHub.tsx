@@ -71,6 +71,11 @@ export function ClinicalMasterPlanHub({
   storageNamespace,
 }: ClinicalMasterPlanHubProps) {
   const [subTab, setSubTab] = useState<MasterPlanSection>(sections[0] ?? 'three-tier-journey');
+  const sectionsKey = sections.join(',');
+  useEffect(() => {
+    if (!sections.includes(subTab)) setSubTab(sections[0] ?? 'three-tier-journey');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sectionsKey]);
 
   // 0. 3-Tier Architecture & 4-Screen Onboarding Routing State (T04 SAFE-01: Clean unanswered defaults!)
   const cleanDefaults = useMemo(() => createCleanInitialClinicalDefaults(), []);

@@ -1217,6 +1217,13 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
 
   const checkInStorageNamespace = accountSession?.user.storageNamespace ?? '';
   useEffect(() => {
+    setMoodPolarity(0);
+    setEnergyLevel(0);
+    setIrritability(0);
+    setSleepHours(7.0);
+    setFeltNeedForSleep('normal');
+    setDistressIntensity(2);
+    setTodayCheckInCompleted(false);
     if (!checkInStorageNamespace) {
       setCheckInHistory([]);
       return;
@@ -1230,6 +1237,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       setSleepHours(today.sleepHours);
       setFeltNeedForSleep(today.feltNeedForSleep);
       setDistressIntensity(Math.round(today.distressIntensity) as IntensityScore);
+      setIrritability(Math.round(today.irritability ?? 0) as IntensityScore);
       setTodayCheckInCompleted(true);
     }
   }, [checkInStorageNamespace]);
@@ -1242,6 +1250,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       sleepHours,
       feltNeedForSleep,
       distressIntensity,
+      irritability,
     };
     if (checkInStorageNamespace) {
       setCheckInHistory(saveCheckInEntry(checkInStorageNamespace, entry));
@@ -1509,6 +1518,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               [
                 lang === 'vi' ? 'Mở Kế hoạch An toàn' : 'Open Safety Plan',
                 () => {
+                  setPlanSection('safety-plan-directory');
                   setV2PrimaryTab('plan');
                   setActiveTab('clinical-master-plan');
                 },
@@ -3449,7 +3459,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           {activeTab === 'clinical-master-plan' && (
             <>
               <ClinicalMasterPlanHub
-                key={v2PrimaryTab === 'progress' ? `progress-${isGuestSession ? 'guest' : 'user'}` : isBipolarFocus ? `plan-${planSection}` : 'plan'}
+                key={v2PrimaryTab === 'progress' ? `progress-${isGuestSession ? 'guest' : 'user'}` : 'plan'}
                 storageNamespace={accountSession.user.storageNamespace}
                 sections={
                   v2PrimaryTab === 'progress'
@@ -4737,7 +4747,11 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       </div>
                       <button
                         type="button"
-                        onClick={() => handleSwitchV2Tab('today')}
+                        onClick={() => {
+                          tabSubStateRef.current.todaySubMode = 'overview';
+                          setTodayCheckInCompleted(false);
+                          handleSwitchV2Tab('today');
+                        }}
                         style={{ minHeight: '44px', padding: '8px 16px', borderRadius: '12px', border: 'none', backgroundColor: theme.palette.primary, color: '#FFFFFF', fontWeight: 700, cursor: 'pointer' }}
                       >
                         {lang === 'vi' ? 'Check-in hôm nay' : 'Check in today'}

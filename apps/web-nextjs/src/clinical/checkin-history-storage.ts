@@ -12,6 +12,7 @@ export interface DailyCheckInEntry {
   sleepHours: number;
   feltNeedForSleep: FeltNeedForSleep;
   distressIntensity: number;
+  irritability?: number;
 }
 
 type ReadableStorage = Pick<Storage, 'getItem'>;
@@ -58,6 +59,7 @@ export function parseCheckInHistory(raw: string | null): DailyCheckInEntry[] {
         ? (r.feltNeedForSleep as FeltNeedForSleep)
         : 'normal',
       distressIntensity: Math.max(0, Math.min(10, num(r.distressIntensity) ?? 0)),
+      irritability: Math.max(0, Math.min(10, num(r.irritability) ?? 0)),
     });
   }
   return out.sort((a, b) => a.date.localeCompare(b.date));
