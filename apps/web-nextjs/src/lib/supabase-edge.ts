@@ -227,11 +227,12 @@ export const BUILTIN_CLINICAL_KB_CHUNKS: ClinicalKbChunk[] = [
     therapyModality: 'IPSRT',
     sectionPath: 'Bipolar Hypomania Guard > Positive Distortions, 48h Impulse Vault & IPSRT',
     contentMarkdown:
-      'Bipolar Hypomania Guard & IPSRT: Tracks Dual-Pole Mood (-5..+5), Energy (-5..+5), Sleep Duration & Felt Need for Sleep, and 5 IPSRT circadian anchors. Detects Mania Prodrome (<5h sleep + reduced need or ASRM >= 6) and Mixed State (Mood <= -2 & Energy >= +2 -> DBT TIPP). Enforces 48-Hour Impulse Vault, Devil’s Advocate for Positive Distortions, Two-Person Reality Check, Low-Stimulus Dark Rest UI, and Ulysses Contract.',
+      'Bipolar Hypomania Guard & IPSRT: Tracks Dual-Pole Mood (-5..+5), Energy (-5..+5), Sleep Duration & Felt Need for Sleep, and 5 IPSRT circadian anchors. Detects Mania Prodrome (<5h sleep + reduced need or ASRM >= 6) and Mixed State (Mood <= -2 & Energy >= +2 -> DBT TIPP). Enforces 48-Hour Impulse Vault, Devil’s Advocate for Positive Distortions, Two-Person Reality Check, Low-Stimulus Dark Rest UI, and Ulysses Contract. Tên hiển thị: Chờ 48 giờ rồi quyết (48-Hour Impulse Vault), Lời hẹn với chính mình (Ulysses Contract).',
     keywords: [
       'lưỡng cực', 'bipolar', 'hưng cảm', 'hypomania', 'mania', 'ipsrt',
       'impulse vault', '48h', 'bốc đồng', 'mua sắm', 'ngủ ít', 'mixed state',
       'pha hỗn hợp', 'ulysses contract', 'asrm', 'lithium',
+      'chờ 48 giờ rồi quyết', 'khoang chờ 48 giờ', 'lời hẹn với chính mình', 'giao ước bình ổn',
     ],
   },
   {
