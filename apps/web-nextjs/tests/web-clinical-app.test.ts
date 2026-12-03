@@ -2439,7 +2439,7 @@ test('21. Sprint 6 Rate Limiting (SEC-015): enforces 429 + Retry-After burst pro
 
 
 import {
-  LOCAL_SAFETY_PLAN_STORAGE_KEY,
+  localSafetyPlanStorageKey,
   loadLocalSafetyPlan,
   parseLocalSafetyPlan,
   saveLocalSafetyPlan,
@@ -2462,15 +2462,17 @@ test('Safety plan persists locally; trusted contacts are stored only with explic
     explicitContactConsent: false,
   };
 
-  assert.equal(saveLocalSafetyPlan(draft, storage), true);
-  const withoutConsent = loadLocalSafetyPlan(storage);
+  assert.equal(saveLocalSafetyPlan('user-a', draft, storage), true);
+  const withoutConsent = loadLocalSafetyPlan('user-a', storage);
   assert.equal(withoutConsent?.internalCoping, 'Thở 4-6');
   assert.equal(withoutConsent?.trustedContactPhone, '');
-  assert.ok(!(store.get(LOCAL_SAFETY_PLAN_STORAGE_KEY) ?? '').includes('0900000000'));
+  assert.equal(withoutConsent?.professionalContact, '');
+  assert.ok(!(store.get(localSafetyPlanStorageKey('user-a')) ?? '').includes('0900000000'));
+  assert.equal(loadLocalSafetyPlan('user-b', storage), null);
 
-  saveLocalSafetyPlan({ ...draft, explicitContactConsent: true }, storage);
-  assert.equal(loadLocalSafetyPlan(storage)?.trustedContactName, 'Lan');
+  saveLocalSafetyPlan('user-a', { ...draft, explicitContactConsent: true }, storage);
+  assert.equal(loadLocalSafetyPlan('user-a', storage)?.trustedContactName, 'Lan');
 
   assert.equal(parseLocalSafetyPlan('not json'), null);
-  assert.equal(loadLocalSafetyPlan(null), null);
+  assert.equal(loadLocalSafetyPlan('user-a', null), null);
 });

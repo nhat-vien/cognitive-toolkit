@@ -14,13 +14,18 @@ export interface LocalSafetyPlanDraft {
 type ReadableStorage = Pick<Storage, 'getItem'>;
 type WritableStorage = Pick<Storage, 'setItem'>;
 
-/** Contact name/phone are only kept on the device when the user explicitly consented. */
+export function localSafetyPlanStorageKey(storageNamespace: string): string {
+  return `${LOCAL_SAFETY_PLAN_STORAGE_KEY}:${storageNamespace}`;
+}
+
+/** Trusted and professional contacts are only kept on the device when the user explicitly consented. */
 export function serializeLocalSafetyPlan(draft: LocalSafetyPlanDraft): string {
   const consent = draft.explicitContactConsent === true;
   return JSON.stringify({
     ...draft,
     trustedContactName: consent ? draft.trustedContactName : '',
     trustedContactPhone: consent ? draft.trustedContactPhone : '',
+    professionalContact: consent ? draft.professionalContact : '',
     explicitContactConsent: consent,
   });
 }
@@ -43,7 +48,7 @@ export function parseLocalSafetyPlan(raw: string | null): LocalSafetyPlanDraft |
     distractionPlaces: str(r.distractionPlaces),
     trustedContactName: consent ? str(r.trustedContactName) : '',
     trustedContactPhone: consent ? str(r.trustedContactPhone) : '',
-    professionalContact: str(r.professionalContact),
+    professionalContact: consent ? str(r.professionalContact) : '',
     environmentSafety: str(r.environmentSafety),
     explicitContactConsent: consent,
   };
@@ -57,22 +62,26 @@ function browserStorage(): Storage | null {
   }
 }
 
-export function loadLocalSafetyPlan(storage: ReadableStorage | null = browserStorage()): LocalSafetyPlanDraft | null {
+export function loadLocalSafetyPlan(
+  storageNamespace: string,
+  storage: ReadableStorage | null = browserStorage(),
+): LocalSafetyPlanDraft | null {
   if (!storage) return null;
   try {
-    return parseLocalSafetyPlan(storage.getItem(LOCAL_SAFETY_PLAN_STORAGE_KEY));
+    return parseLocalSafetyPlan(storage.getItem(localSafetyPlanStorageKey(storageNamespace)));
   } catch {
     return null;
   }
 }
 
 export function saveLocalSafetyPlan(
+  storageNamespace: string,
   draft: LocalSafetyPlanDraft,
   storage: WritableStorage | null = browserStorage(),
 ): boolean {
   if (!storage) return false;
   try {
-    storage.setItem(LOCAL_SAFETY_PLAN_STORAGE_KEY, serializeLocalSafetyPlan(draft));
+    storage.setItem(localSafetyPlanStorageKey(storageNamespace), serializeLocalSafetyPlan(draft));
     return true;
   } catch {
     return false;

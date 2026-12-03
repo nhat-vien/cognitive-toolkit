@@ -41,6 +41,7 @@ interface ClinicalMasterPlanHubProps {
   energyLevel: number;
   onOpenEmergencySos: () => void;
   sections?: readonly MasterPlanSection[];
+  storageNamespace: string;
 }
 
 export type MasterPlanSection =
@@ -67,6 +68,7 @@ export function ClinicalMasterPlanHub({
   energyLevel,
   onOpenEmergencySos,
   sections = ALL_MASTER_PLAN_SECTIONS,
+  storageNamespace,
 }: ClinicalMasterPlanHubProps) {
   const [subTab, setSubTab] = useState<MasterPlanSection>(sections[0] ?? 'three-tier-journey');
 
@@ -141,7 +143,7 @@ export function ClinicalMasterPlanHub({
   const [spSavedMessage, setSpSavedMessage] = useState<string>('');
 
   useEffect(() => {
-    const saved = loadLocalSafetyPlan();
+    const saved = loadLocalSafetyPlan(storageNamespace);
     if (!saved) return;
     setSpWarningSigns(saved.warningSigns);
     setSpInternalCoping(saved.internalCoping);
@@ -153,7 +155,7 @@ export function ClinicalMasterPlanHub({
     setSpProfessionalContact(saved.professionalContact);
     setSpEnvironmentSafety(saved.environmentSafety);
     setSpExplicitContactConsent(saved.explicitContactConsent);
-  }, []);
+  }, [storageNamespace]);
 
   const buildLocalSafetyPlanDraft = (overrides: { trustedContactName?: string; trustedContactPhone?: string } = {}) => ({
     warningSigns: spWarningSigns,
@@ -1784,13 +1786,13 @@ export function ClinicalMasterPlanHub({
                     section4TrustedPeopleToAskForHelp: spTrustedContactPhone
                       ? [{ name: spTrustedContactName, relationship: 'Trusted', phone: spTrustedContactPhone }]
                       : [],
-                    section5ProfessionalAndEmergencyContacts: [
-                      { name: spProfessionalContact, roleOrService: 'Emergency', phone: '115' },
-                    ],
+                    section5ProfessionalAndEmergencyContacts: spProfessionalContact.trim()
+                      ? [{ name: spProfessionalContact, roleOrService: 'Emergency', phone: '115' }]
+                      : [],
                     section6EnvironmentSafetySteps: [spEnvironmentSafety],
                     explicitConsentForStoringContacts: spExplicitContactConsent,
                   });
-                  const storedLocally = res.valid && saveLocalSafetyPlan(buildLocalSafetyPlanDraft());
+                  const storedLocally = res.valid && saveLocalSafetyPlan(storageNamespace, buildLocalSafetyPlanDraft());
                   setSpSavedMessage(
                     storedLocally
                       ? '✓ Đã kiểm tra hợp lệ và lưu Kế hoạch An toàn 6 mục trên thiết bị này (sẵn sàng truy cập cả khi mất mạng).'
@@ -1817,7 +1819,10 @@ export function ClinicalMasterPlanHub({
                 onClick={() => {
                   setSpTrustedContactName('');
                   setSpTrustedContactPhone('');
-                  saveLocalSafetyPlan(buildLocalSafetyPlanDraft({ trustedContactName: '', trustedContactPhone: '' }));
+                  const lastSaved = loadLocalSafetyPlan(storageNamespace);
+                  if (lastSaved) {
+                    saveLocalSafetyPlan(storageNamespace, { ...lastSaved, trustedContactName: '', trustedContactPhone: '' });
+                  }
                   setSpSavedMessage('🗑️ Đã xóa thông tin liên hệ nhạy cảm khỏi Kế hoạch An toàn.');
                 }}
                 style={{

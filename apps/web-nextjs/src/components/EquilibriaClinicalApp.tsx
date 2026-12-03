@@ -3366,6 +3366,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
             <>
               <ClinicalMasterPlanHub
                 key={v2PrimaryTab === 'progress' ? 'progress' : 'plan'}
+                storageNamespace={accountSession.user.storageNamespace}
                 sections={
                   v2PrimaryTab === 'progress'
                     ? ['fft-caregiver', 'who5-and-redaction', 'three-tier-journey']
