@@ -2673,7 +2673,7 @@ export function evaluateThreeTierOnboardingAndPathway(
       protocols: ['IPSRT_DAILY_RHYTHM_LOG', 'DBT_PROS_CONS', 'CBT_BEHAVIORAL_ACTIVATION', 'IPSRT_EARLY_WARNING_PLAN'],
       labels: [
         'Theo dõi 5 mốc nhịp sinh học IPSRT & tách biệt cảm giác cần ngủ',
-        'Khoang Trì hoãn Quyết định 48 Giờ & Bảng Lợi/Hại Khủng hoảng (DBT)',
+        'Khoang Chờ Quyết định 48 Giờ & Bảng Lợi/Hại Khủng hoảng (DBT)',
         'Kích hoạt Hành vi Vi mô (có giới hạn chống chuyển pha hưng cảm)',
       ],
     },

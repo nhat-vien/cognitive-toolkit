@@ -363,7 +363,7 @@ class _BipolarHubScreenState extends State<BipolarHubScreen> {
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Khoang Trì hoãn Quyết định 48 Giờ (48-Hour Impulse Vault)',
+                    'Khoang Chờ Quyết định 48 Giờ (48-Hour Impulse Vault)',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),

@@ -232,7 +232,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   >('pathway-4-step');
   const [tab1SubView, setTab1SubView] = useState<'companion' | 'emotions'>('companion');
   const [tab2SubView, setTab2SubView] = useState<'worry-box' | 'wave-90s' | 'exposure' | 'prediction'>('worry-box');
-  const [tab3SubView, setTab3SubView] = useState<'mood-chart' | 'ipsrt-rhythm' | 'safety-plan' | 'sleep-meditation'>('mood-chart');
+  const [tab3SubView, setTab3SubView] = useState<'mood-chart' | 'ipsrt-rhythm' | 'decision-vault' | 'sleep-meditation'>('mood-chart');
   const [tab4SubView, setTab4SubView] = useState<'scales-6' | 'doctor-report'>('scales-6');
   const [tab6SubView, setTab6SubView] = useState<'ai-chat' | 'voice-palette' | 'hrv-memory'>('ai-chat');
   const [tab7SubView, setTab7SubView] = useState<'profile' | 'doctor-link' | 'recovery-key'>('profile');
@@ -4612,9 +4612,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 {(
                   [
                     ['mood-chart', '📊', lang === 'vi' ? 'Biểu đồ Tâm trạng & Giấc ngủ' : 'Mood & Sleep Chart'],
-                    ['sleep-meditation', '🌊', lang === 'vi' ? 'Thiền Buông Thư Giấc Ngủ' : 'Sleep Body-Scan Meditation'],
                     ['ipsrt-rhythm', '🕰️', lang === 'vi' ? 'Nhịp sinh hoạt hàng ngày' : 'Daily Rhythm Anchors'],
-                    ['safety-plan', '🛡️', lang === 'vi' ? 'Khoang suy nghĩ 48 giờ & Kế hoạch an toàn' : '48h Reflection & Care Plan'],
+                    ['decision-vault', '🔒', lang === 'vi' ? 'Khoang chờ 48 giờ & Giao ước Bình ổn' : '48h Decision Vault & Ulysses Contract'],
+                    ['sleep-meditation', '🌊', lang === 'vi' ? 'Thiền Buông Thư Giấc Ngủ' : 'Sleep Body-Scan Meditation'],
                   ] as const
                 ).map(([subId, icon, label]) => (
                   <button
@@ -4941,8 +4941,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 </section>
               )}
 
-              {/* VIEW 3: 48-Hour Impulse Vault & Ulysses Care Plan (SAFE-01 Clean & Interactive) */}
-              {tab3SubView === 'safety-plan' && (
+              {/* VIEW 3: 48-Hour Decision Vault & Ulysses Contract (SAFE-01 Clean & Interactive) */}
+              {tab3SubView === 'decision-vault' && (
                 <section
                   style={{
                     padding: '16px',
@@ -4953,8 +4953,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 >
                   <h3 style={{ marginTop: 0 }}>
                     {lang === 'vi'
-                      ? 'Khoang Trì Hoãn Quyết Định 48 Giờ & Kế Hoạch Bình Ổn Ulysses'
-                      : '48-Hour Decision Delay Vault & Ulysses Care Plan'}
+                      ? 'Khoang Chờ Quyết Định 48 Giờ & Giao Ước Bình Ổn (Ulysses)'
+                      : '48-Hour Decision Vault & Ulysses Contract'}
                   </h3>
                   <p style={{ fontSize: '0.84rem', color: theme.palette.textSecondary, marginTop: 0 }}>
                     {lang === 'vi'

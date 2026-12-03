@@ -755,7 +755,7 @@ describe('6. Phase 2 Expansion: 36 Interactive CBT/TEAM-CBT/DBT/Bipolar Tools, C
     assert.ok(
       bipolarRes.detectedPatterns.positiveDistortions.some((p) => p.id === 'invulnerability'),
     );
-    assert.ok(bipolarRes.nextActionStepVi.includes('Khoang Trì hoãn 48 Giờ'));
+    assert.ok(bipolarRes.nextActionStepVi.includes('Khoang Chờ 48 Giờ'));
 
     // 5. 4-Layer Safety Override inside runInteractiveToolkitExercise
     const crisisOverride = runInteractiveToolkitExercise(

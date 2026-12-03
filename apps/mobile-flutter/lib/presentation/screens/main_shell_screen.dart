@@ -759,7 +759,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
         // Section 3: Lịch & Nhịp sinh học
         _buildVisualToolBanner(
           icon: Icons.nights_stay_outlined,
-          title: 'Lịch Nhịp sinh học, Giấc ngủ & Khoang 48h',
+          title: 'Lịch Nhịp sinh học, Giấc ngủ & Khoang chờ 48h',
           subtitle:
               'Giữ đều 5 mốc thức – ngủ, theo dõi khí sắc và bảo vệ giấc ngủ IPSRT',
           colors: const [Color(0xFF36535E), Color(0xFF1A2C34)],
@@ -1267,7 +1267,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
             widget.accountProfile.authMode == 'guest-local-only')
           _buildVisualToolBanner(
             icon: Icons.nights_stay_outlined,
-            title: 'Khí sắc, Nhịp sinh học & Khoang 48h',
+            title: 'Khí sắc, Nhịp sinh học & Khoang chờ 48h',
             subtitle: 'Biểu đồ 2 cực (-5..+5), 5 mốc giờ sinh hoạt & Kế hoạch bảo vệ giấc ngủ',
             colors: const [Color(0xFF36535E), Color(0xFF1A2C34)],
             onTap: () => _pushToolScreen(
