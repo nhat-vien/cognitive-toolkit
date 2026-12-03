@@ -2437,3 +2437,40 @@ test('21. Sprint 6 Rate Limiting (SEC-015): enforces 429 + Retry-After burst pro
 
 
 
+
+import {
+  LOCAL_SAFETY_PLAN_STORAGE_KEY,
+  loadLocalSafetyPlan,
+  parseLocalSafetyPlan,
+  saveLocalSafetyPlan,
+} from '../src/clinical/index.ts';
+
+test('Safety plan persists locally; trusted contacts are stored only with explicit consent', () => {
+  const store = new Map<string, string>();
+  const storage = {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, v),
+  };
+  const draft = {
+    warningSigns: 'Ngủ ít mà vẫn thấy khỏe',
+    internalCoping: 'Thở 4-6',
+    distractionPlaces: 'Công viên',
+    trustedContactName: 'Lan',
+    trustedContactPhone: '0900000000',
+    professionalContact: 'BS. Minh',
+    environmentSafety: 'Gửi thuốc cho người thân giữ',
+    explicitContactConsent: false,
+  };
+
+  assert.equal(saveLocalSafetyPlan(draft, storage), true);
+  const withoutConsent = loadLocalSafetyPlan(storage);
+  assert.equal(withoutConsent?.internalCoping, 'Thở 4-6');
+  assert.equal(withoutConsent?.trustedContactPhone, '');
+  assert.ok(!(store.get(LOCAL_SAFETY_PLAN_STORAGE_KEY) ?? '').includes('0900000000'));
+
+  saveLocalSafetyPlan({ ...draft, explicitContactConsent: true }, storage);
+  assert.equal(loadLocalSafetyPlan(storage)?.trustedContactName, 'Lan');
+
+  assert.equal(parseLocalSafetyPlan('not json'), null);
+  assert.equal(loadLocalSafetyPlan(null), null);
+});

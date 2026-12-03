@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   MASTER_PROTOCOL_CATALOG,
   INSTRUMENT_GOVERNANCE_REGISTRY,
@@ -24,6 +24,8 @@ import {
   type CaregiverAccessGrantRecord,
   type ThreeTierUserRole,
   type EmotionalStylePreference,
+  loadLocalSafetyPlan,
+  saveLocalSafetyPlan,
 } from '../clinical/index';
 import {
   THERAPY_MODEL_META,
@@ -137,6 +139,32 @@ export function ClinicalMasterPlanHub({
   const [spEnvironmentSafety, setSpEnvironmentSafety] = useState<string>('');
   const [spExplicitContactConsent, setSpExplicitContactConsent] = useState<boolean>(cleanDefaults.explicitContactStorageConsent);
   const [spSavedMessage, setSpSavedMessage] = useState<string>('');
+
+  useEffect(() => {
+    const saved = loadLocalSafetyPlan();
+    if (!saved) return;
+    setSpWarningSigns(saved.warningSigns);
+    setSpInternalCoping(saved.internalCoping);
+    setSpDistractionPlaces(saved.distractionPlaces);
+    if (saved.explicitContactConsent) {
+      setSpTrustedContactName(saved.trustedContactName);
+      setSpTrustedContactPhone(saved.trustedContactPhone);
+    }
+    setSpProfessionalContact(saved.professionalContact);
+    setSpEnvironmentSafety(saved.environmentSafety);
+    setSpExplicitContactConsent(saved.explicitContactConsent);
+  }, []);
+
+  const buildLocalSafetyPlanDraft = (overrides: { trustedContactName?: string; trustedContactPhone?: string } = {}) => ({
+    warningSigns: spWarningSigns,
+    internalCoping: spInternalCoping,
+    distractionPlaces: spDistractionPlaces,
+    trustedContactName: overrides.trustedContactName ?? spTrustedContactName,
+    trustedContactPhone: overrides.trustedContactPhone ?? spTrustedContactPhone,
+    professionalContact: spProfessionalContact,
+    environmentSafety: spEnvironmentSafety,
+    explicitContactConsent: spExplicitContactConsent,
+  });
 
   // 3. Medication Support (§7) & Multi-Signal Bipolar (§3.5) State (T04 SAFE-01: Empty regimen & unanswered status!)
   const [medName, setMedName] = useState<string>('');
@@ -1762,9 +1790,12 @@ export function ClinicalMasterPlanHub({
                     section6EnvironmentSafetySteps: [spEnvironmentSafety],
                     explicitConsentForStoringContacts: spExplicitContactConsent,
                   });
+                  const storedLocally = res.valid && saveLocalSafetyPlan(buildLocalSafetyPlanDraft());
                   setSpSavedMessage(
-                    res.valid
-                      ? '✓ Đã kiểm tra hợp lệ và lưu Kế hoạch An toàn 6 mục (sẵn sàng truy cập cả khi mất mạng).'
+                    storedLocally
+                      ? '✓ Đã kiểm tra hợp lệ và lưu Kế hoạch An toàn 6 mục trên thiết bị này (sẵn sàng truy cập cả khi mất mạng).'
+                      : res.valid
+                      ? '⚠️ Kế hoạch hợp lệ nhưng trình duyệt không cho lưu trên thiết bị.'
                       : `⚠️ Không thể lưu: ${res.errors.join(' ')}`,
                   );
                 }}
@@ -1786,6 +1817,7 @@ export function ClinicalMasterPlanHub({
                 onClick={() => {
                   setSpTrustedContactName('');
                   setSpTrustedContactPhone('');
+                  saveLocalSafetyPlan(buildLocalSafetyPlanDraft({ trustedContactName: '', trustedContactPhone: '' }));
                   setSpSavedMessage('🗑️ Đã xóa thông tin liên hệ nhạy cảm khỏi Kế hoạch An toàn.');
                 }}
                 style={{
