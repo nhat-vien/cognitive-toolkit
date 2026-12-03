@@ -2028,7 +2028,75 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
             ) : undefined
           }
         />
-      ) : needsSupportNeedQuestion && !oauthMigrationPromptOpen ? (
+      ) : oauthMigrationPromptOpen && accountSession.isAuthenticated ? (
+            <div
+              role="alertdialog"
+              aria-labelledby="oauth-migration-title"
+              aria-describedby="oauth-migration-desc"
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                padding: '32px 16px',
+              }}
+            >
+              <div
+                style={{
+                  width: '100%',
+                  maxWidth: '400px',
+                  backgroundColor: theme.palette.surface,
+                  color: theme.palette.textPrimary,
+                  borderRadius: '20px',
+                  border: `1px solid ${theme.palette.border}`,
+                  padding: '22px',
+                  textAlign: 'center',
+                }}
+              >
+                <h2 id="oauth-migration-title" style={{ margin: '0 0 8px', fontSize: '1.15rem' }}>
+                  {lang === 'vi' ? 'Chuyển dữ liệu sang tài khoản này?' : 'Move your data to this account?'}
+                </h2>
+                <p id="oauth-migration-desc" style={{ margin: '0 0 16px', fontSize: '0.92rem', lineHeight: 1.5, color: theme.palette.textSecondary }}>
+                  {lang === 'vi' ? 'Bạn đang đăng nhập bằng ' : 'You are signed in as '}
+                  <strong style={{ color: theme.palette.textPrimary, wordBreak: 'break-all' }}>{accountSession?.user.email}</strong>
+                  {lang === 'vi'
+                    ? '. Dữ liệu bạn đã chọn ở chế độ khách sẽ được gắn với tài khoản này.'
+                    : '. The guest data you chose will be attached to this account.'}
+                </p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <button
+                    type="button"
+                    autoFocus
+                    onClick={() => handleAnswerOAuthMigrationPrompt(true)}
+                    style={{
+                      minHeight: '48px',
+                      borderRadius: '12px',
+                      backgroundColor: theme.palette.primary,
+                      color: '#ffffff',
+                      border: 'none',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {lang === 'vi' ? 'Chuyển dữ liệu' : 'Move my data'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleAnswerOAuthMigrationPrompt(false)}
+                    style={{
+                      minHeight: '48px',
+                      borderRadius: '12px',
+                      backgroundColor: 'transparent',
+                      color: theme.palette.textPrimary,
+                      border: `1px solid ${theme.palette.border}`,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {lang === 'vi' ? 'Không, đây không phải tài khoản của mình' : 'No, this is not my account'}
+                  </button>
+                </div>
+              </div>
+            </div>
+      ) : needsSupportNeedQuestion ? (
         <SupportNeedQuestion lang={lang} palette={theme.palette} onChoose={handleChooseSupportNeed} />
       ) : (
         <>
@@ -7666,83 +7734,6 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
             </div>
           )}
           </main>
-
-          {oauthMigrationPromptOpen && !sosOpen && accountSession.isAuthenticated && (
-            <div
-              role="alertdialog"
-              aria-modal="true"
-              aria-labelledby="oauth-migration-title"
-              aria-describedby="oauth-migration-desc"
-              style={{
-                position: 'fixed',
-                inset: 0,
-                // Below the sticky header (50) so the SOS button stays reachable.
-                zIndex: 40,
-                backgroundColor: 'rgba(0, 0, 0, 0.45)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: '16px',
-              }}
-            >
-              <div
-                style={{
-                  width: '100%',
-                  maxWidth: '400px',
-                  backgroundColor: theme.palette.surface,
-                  color: theme.palette.textPrimary,
-                  borderRadius: '20px',
-                  border: `1px solid ${theme.palette.border}`,
-                  padding: '22px',
-                  textAlign: 'center',
-                }}
-              >
-                <h2 id="oauth-migration-title" style={{ margin: '0 0 8px', fontSize: '1.15rem' }}>
-                  {lang === 'vi' ? 'Chuyển dữ liệu sang tài khoản này?' : 'Move your data to this account?'}
-                </h2>
-                <p id="oauth-migration-desc" style={{ margin: '0 0 16px', fontSize: '0.92rem', lineHeight: 1.5, color: theme.palette.textSecondary }}>
-                  {lang === 'vi' ? 'Bạn đang đăng nhập bằng ' : 'You are signed in as '}
-                  <strong style={{ color: theme.palette.textPrimary, wordBreak: 'break-all' }}>{accountSession.user.email}</strong>
-                  {lang === 'vi'
-                    ? '. Dữ liệu bạn đã chọn ở chế độ khách sẽ được gắn với tài khoản này.'
-                    : '. The guest data you chose will be attached to this account.'}
-                </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  <button
-                    type="button"
-                    autoFocus
-                    onClick={() => handleAnswerOAuthMigrationPrompt(true)}
-                    style={{
-                      minHeight: '48px',
-                      borderRadius: '12px',
-                      backgroundColor: theme.palette.primary,
-                      color: '#ffffff',
-                      border: 'none',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {lang === 'vi' ? 'Chuyển dữ liệu' : 'Move my data'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleAnswerOAuthMigrationPrompt(false)}
-                    style={{
-                      minHeight: '48px',
-                      borderRadius: '12px',
-                      backgroundColor: 'transparent',
-                      color: theme.palette.textPrimary,
-                      border: `1px solid ${theme.palette.border}`,
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {lang === 'vi' ? 'Không, đây không phải tài khoản của mình' : 'No, this is not my account'}
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
 
           {guestExitConfirmOpen && (
             <div
