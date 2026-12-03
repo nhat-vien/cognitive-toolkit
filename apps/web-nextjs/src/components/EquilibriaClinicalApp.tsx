@@ -4797,7 +4797,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         {lang === 'vi' ? 'Năng lượng' : 'Energy'}
                       </span>
                       <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                        <span style={{ width: '12px', height: '10px', backgroundColor: 'rgba(106, 168, 130, 0.35)', display: 'inline-block', borderRadius: '2px' }} />
+                        <span style={{ width: '12px', height: '10px', backgroundColor: 'rgba(106, 168, 130, 0.6)', display: 'inline-block', borderRadius: '3px' }} />
                         {lang === 'vi' ? 'Số giờ ngủ' : 'Sleep hours'}
                       </span>
                     </div>
@@ -4806,89 +4806,91 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     viewBox={`0 0 ${bipolarMultiAxisSvgChart.width} ${bipolarMultiAxisSvgChart.height}`}
                     style={{
                       width: '100%',
-                      maxHeight: '220px',
+                      height: 'auto',
+                      display: 'block',
                       backgroundColor: resultSurfaceBg,
                       border: `1px solid ${resultSurfaceBorder}`,
                       borderRadius: '14px',
                     }}
                     role="img"
-                    aria-label="SVG Multi-Axis Dual-Pole (-5..+5) Mood, Energy and Sleep Chart"
+                    aria-label={lang === 'vi' ? 'Biểu đồ 7 ngày: tâm trạng, năng lượng và số giờ ngủ' : '7-day mood, energy and sleep chart'}
                   >
-                    <line
-                      x1={44}
-                      y1={bipolarMultiAxisSvgChart.maniaThresholdY}
-                      x2={bipolarMultiAxisSvgChart.width - 44}
-                      y2={bipolarMultiAxisSvgChart.maniaThresholdY}
-                      stroke="#f59e0b"
-                      strokeDasharray="4 4"
-                      strokeWidth={1}
-                    />
-                    <line
-                      x1={44}
-                      y1={bipolarMultiAxisSvgChart.zeroLineY}
-                      x2={bipolarMultiAxisSvgChart.width - 44}
-                      y2={bipolarMultiAxisSvgChart.zeroLineY}
-                      stroke="#64748b"
-                      strokeWidth={1.5}
-                    />
-                    <line
-                      x1={44}
-                      y1={bipolarMultiAxisSvgChart.depressionThresholdY}
-                      x2={bipolarMultiAxisSvgChart.width - 44}
-                      y2={bipolarMultiAxisSvgChart.depressionThresholdY}
-                      stroke="#38bdf8"
-                      strokeDasharray="4 4"
-                      strokeWidth={1}
-                    />
+                    {(() => {
+                      const c = bipolarMultiAxisSvgChart;
+                      const plotW = c.plotRight - c.plotLeft;
+                      const mutedText = theme.mode === 'low-stimulus-mania' ? '#BFB4A3' : '#7A7590';
+                      return (
+                        <>
+                          <rect x={c.plotLeft} y={c.moodPanelTop} width={plotW} height={c.maniaThresholdY - c.moodPanelTop} fill="rgba(245, 158, 11, 0.08)" />
+                          <rect x={c.plotLeft} y={c.depressionThresholdY} width={plotW} height={c.moodPanelBottom - c.depressionThresholdY} fill="rgba(56, 189, 248, 0.08)" />
+                          <text x={c.plotRight - 6} y={c.moodPanelTop + 12} textAnchor="end" fill="#B7791F" fontSize="10">
+                            {lang === 'vi' ? 'Vùng hưng phấn' : 'Elevated'}
+                          </text>
+                          <text x={c.plotRight - 6} y={c.moodPanelBottom - 6} textAnchor="end" fill="#2B7A9B" fontSize="10">
+                            {lang === 'vi' ? 'Vùng trầm' : 'Low'}
+                          </text>
+                          {c.poleTicks.map((t) => (
+                            <g key={`tick-${t.value}`}>
+                              <line
+                                x1={c.plotLeft}
+                                y1={t.y}
+                                x2={c.plotRight}
+                                y2={t.y}
+                                stroke={t.value === 0 ? '#94A3B8' : resultSurfaceBorder}
+                                strokeWidth={t.value === 0 ? 1.5 : 1}
+                                strokeDasharray={t.value === 0 ? undefined : '3 4'}
+                              />
+                              <text x={c.plotLeft - 8} y={t.y + 4} textAnchor="end" fill={mutedText} fontSize="11">
+                                {t.value > 0 ? `+${t.value}` : t.value}
+                              </text>
+                            </g>
+                          ))}
 
-                    {bipolarMultiAxisSvgChart.points.map((pt) => (
-                      <g key={pt.dateLabel}>
-                        <rect
-                          x={pt.x - 10}
-                          y={bipolarMultiAxisSvgChart.height - 24 - pt.sleepBarHeight}
-                          width={20}
-                          height={pt.sleepBarHeight}
-                          fill="rgba(106, 168, 130, 0.25)"
-                          rx={3}
-                        />
-                        <text
-                          x={pt.x}
-                          y={bipolarMultiAxisSvgChart.height - 8}
-                          textAnchor="middle"
-                          fill={resultSurfaceText}
-                          fontSize="11"
-                        >
-                          {pt.dateLabel} ({pt.sleepHours}h)
-                        </text>
-                      </g>
-                    ))}
+                          <polyline fill="none" stroke="#797298" strokeWidth={2.5} strokeDasharray="6 4" strokeLinejoin="round" points={c.energyPolylinePoints} />
+                          <polyline fill="none" stroke="#6AA882" strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" points={c.moodPolylinePoints} />
+                          {c.points.map((pt) => (
+                            <g key={`node-${pt.dateLabel}`}>
+                              <circle cx={pt.x} cy={pt.energyY} r={3.5} fill={resultSurfaceBg} stroke="#797298" strokeWidth={2} />
+                              <circle
+                                cx={pt.x}
+                                cy={pt.moodY}
+                                r={pt.isMixedRisk ? 6 : 4.5}
+                                fill={pt.isMixedRisk ? '#C56548' : '#6AA882'}
+                                stroke={resultSurfaceBg}
+                                strokeWidth={2}
+                              />
+                            </g>
+                          ))}
 
-                    <polyline
-                      fill="none"
-                      stroke="#6AA882"
-                      strokeWidth={3}
-                      points={bipolarMultiAxisSvgChart.moodPolylinePoints}
-                    />
-
-                    <polyline
-                      fill="none"
-                      stroke="#797298"
-                      strokeWidth={2.5}
-                      strokeDasharray="5 3"
-                      points={bipolarMultiAxisSvgChart.energyPolylinePoints}
-                    />
-
-                    {bipolarMultiAxisSvgChart.points.map((pt) => (
-                      <g key={`node-${pt.dateLabel}`}>
-                        <circle
-                          cx={pt.x}
-                          cy={pt.moodY}
-                          r={pt.isMixedRisk || pt.isManiaProdromeRisk ? 6 : 4}
-                          fill={pt.isMixedRisk ? '#C56548' : '#6AA882'}
-                        />
-                        <circle cx={pt.x} cy={pt.energyY} r={4} fill="#797298" />
-                      </g>
-                    ))}
+                          <text x={c.plotLeft - 8} y={c.sleepPanelTop - 8} textAnchor="start" fill={mutedText} fontSize="11" fontWeight={600}>
+                            {lang === 'vi' ? 'Số giờ ngủ' : 'Sleep hours'}
+                          </text>
+                          <line x1={c.plotLeft} y1={c.sleepPanelBottom} x2={c.plotRight} y2={c.sleepPanelBottom} stroke={resultSurfaceBorder} strokeWidth={1} />
+                          <line x1={c.plotLeft} y1={c.sleepReferenceY} x2={c.plotRight} y2={c.sleepReferenceY} stroke="#6AA882" strokeWidth={1} strokeDasharray="3 4" opacity={0.7} />
+                          <text x={c.plotLeft - 8} y={c.sleepReferenceY + 4} textAnchor="end" fill={mutedText} fontSize="10">
+                            {`${c.sleepReferenceHours}h`}
+                          </text>
+                          {c.points.map((pt) => (
+                            <g key={pt.dateLabel}>
+                              <rect
+                                x={pt.x - 14}
+                                y={pt.sleepBarY}
+                                width={28}
+                                height={Math.max(2, pt.sleepBarHeight)}
+                                rx={6}
+                                fill={pt.isShortSleep ? 'rgba(217, 140, 60, 0.75)' : 'rgba(106, 168, 130, 0.6)'}
+                              />
+                              <text x={pt.x} y={pt.sleepBarY - 5} textAnchor="middle" fill={resultSurfaceText} fontSize="10.5" fontWeight={600}>
+                                {`${pt.sleepHours}h`}
+                              </text>
+                              <text x={pt.x} y={c.dayLabelY} textAnchor="middle" fill={resultSurfaceText} fontSize="11">
+                                {pt.dateLabel}
+                              </text>
+                            </g>
+                          ))}
+                        </>
+                      );
+                    })()}
                   </svg>
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', marginTop: '16px', fontSize: '0.92rem' }}>

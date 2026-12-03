@@ -656,6 +656,10 @@ test('8. Phase 2 Expansion: Full 36 Interactive CBT/TEAM-CBT/DBT Tools, Pleasure
   ]);
   assert.equal(chart.points.length, 2);
   assert.equal(chart.points[0]?.isMixedRisk, true);
+  assert.equal(chart.points[0]?.isShortSleep, true);
+  assert.equal(chart.points[1]?.isShortSleep, false);
+  assert.ok(chart.moodPanelBottom < chart.sleepPanelTop);
+  assert.ok((chart.points[0]?.sleepBarY ?? 0) > chart.sleepReferenceY);
 });
 
 import {
