@@ -1047,6 +1047,7 @@ test('11. V2 Auth & Security Refactor (T02 & T03): Real Auth, Guest/Demo Isolati
   // 3. AUTH-02: Redirect allowlist rejects external tampering
   assert.equal(isAllowedAuthRedirectUrl('https://evil-attacker.example.com/callback'), false);
   assert.equal(isAllowedAuthRedirectUrl('//evil.example.com'), false);
+  assert.equal(isAllowedAuthRedirectUrl('https://haven.enaif.com/auth/callback'), true);
   assert.equal(isAllowedAuthRedirectUrl('/auth/callback'), true);
   assert.equal(isAllowedAuthRedirectUrl('http://localhost:3000/auth/callback'), true);
 

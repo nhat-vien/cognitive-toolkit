@@ -1033,7 +1033,7 @@ export function loginWithQuickDemoProfile(
  */
 export function isAllowedAuthRedirectUrl(
   redirectUrl: string,
-  allowedOrigins: string[] = ['http://localhost:3000', 'https://cognitive-toolkit.vercel.app']
+  allowedOrigins: string[] = ['http://localhost:3000', 'https://cognitive-toolkit.vercel.app', 'https://haven.enaif.com']
 ): boolean {
   if (!redirectUrl || typeof redirectUrl !== 'string') return false;
   if (redirectUrl.startsWith('/') && !redirectUrl.startsWith('//')) {
