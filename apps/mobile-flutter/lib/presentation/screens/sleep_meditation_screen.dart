@@ -38,7 +38,7 @@ class SleepMeditationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 168),
       children: [
         const Text(
           'Thiền / Thở',

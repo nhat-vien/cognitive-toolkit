@@ -97,11 +97,29 @@ class MainShellScreen extends StatefulWidget {
 }
 
 class _MainShellScreenState extends State<MainShellScreen> {
-  int _navIndex = 0; // 0: Cảm xúc, 1: Thiền/Thở, 2: Công cụ, 3: Lịch sử & Bạn
+  int _navIndex = 0; // 0: Hôm nay, 1: Thực hành, 2: Kế hoạch, 3: Tiến trình
+  int _practiceSubTab = 0; // 0: Thiền & Thở, 1: Công cụ Tâm trí
   bool _isCheckingOta = false;
   String? _lastEmotionLabel;
   String? _biometricStatusVi;
   final OtaUpdateService _otaService = const OtaUpdateService();
+  final List<({String title, String note, bool done})> _planItems = [
+    (
+      title: 'Hít thở chậm 4-6 trong 3 phút',
+      note: 'Nhẹ nhàng, có thể bỏ qua bất cứ lúc nào',
+      done: false,
+    ),
+    (
+      title: 'Ghi nhận cảm xúc hôm nay (tùy chọn)',
+      note: '1 chạm để theo dõi xu hướng tuần',
+      done: false,
+    ),
+    (
+      title: 'Giữ giờ đi ngủ ổn định tối nay',
+      note: 'Nhịp sinh học IPSRT — không áp lực hoàn hảo',
+      done: false,
+    ),
+  ];
 
   @override
   void initState() {
@@ -312,11 +330,13 @@ class _MainShellScreenState extends State<MainShellScreen> {
               // Main Tab Content
               Positioned.fill(child: _buildTabContent()),
 
-              // Soft Pastel "Bình tâm ngay" SOS Pill (Home & Tools)
-              if (_navIndex == 0 || _navIndex == 2)
-                Positioned(
-                  right: 20,
-                  bottom: 92,
+              // Persistent Soft Pastel "Bình tâm ngay" SOS Pill (Always accessible on all 4 tabs)
+              Positioned(
+                right: 20,
+                bottom: 94 + MediaQuery.paddingOf(context).bottom,
+                child: Semantics(
+                  button: true,
+                  label: 'Bình tâm ngay — Mở cổng hỗ trợ khẩn cấp SOS',
                   child: Material(
                     color: const Color(0xFFF4BACB),
                     borderRadius: BorderRadius.circular(999),
@@ -325,21 +345,29 @@ class _MainShellScreenState extends State<MainShellScreen> {
                     child: InkWell(
                       borderRadius: BorderRadius.circular(999),
                       onTap: () => _openSosPortal(intensity: 9),
-                      child: const Padding(
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                        child: Text(
-                          'Bình tâm ngay',
-                          style: TextStyle(
-                            color: Color(0xFF5D2637),
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 12,
+                          ),
+                          child: Center(
+                            child: Text(
+                              'Bình tâm ngay',
+                              style: TextStyle(
+                                color: Color(0xFF5D2637),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
+              ),
 
               // Floating Pill Bottom Navigation Bar (4 Clean Tabs)
               Positioned(
@@ -410,20 +438,22 @@ class _MainShellScreenState extends State<MainShellScreen> {
                         items[i].$1,
                         size: 22,
                         color: _navIndex == i
-                            ? const Color(0xFF5A8A73)
-                            : const Color(0xFF7B8A92),
+                            ? const Color(0xFF355E4B)
+                            : const Color(0xFF54646D),
                       ),
                       const SizedBox(height: 3),
                       Text(
                         items[i].$2,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: _navIndex == i
                               ? FontWeight.w700
                               : FontWeight.w500,
                           color: _navIndex == i
-                              ? const Color(0xFF4F7A65)
-                              : const Color(0xFF7B8A92),
+                              ? const Color(0xFF355E4B)
+                              : const Color(0xFF54646D),
                         ),
                       ),
                     ],
@@ -442,14 +472,325 @@ class _MainShellScreenState extends State<MainShellScreen> {
       case 0:
         return _buildSereneHomeTab();
       case 1:
-        return SleepMeditationScreen(
-          onOpenBreathing: () => _openSosPortal(intensity: 6),
-        );
+        return _buildPracticeTab();
       case 2:
-        return _buildCleanToolsHubTab();
+        return _buildPlanTab();
       default:
         return _buildHistoryAndProfileTab();
     }
+  }
+
+  // ===========================================================================
+  // TAB 1: THỰC HÀNH (Thiền & Thở + Công cụ Tâm trí as labeled sub-sections)
+  // ===========================================================================
+  Widget _buildPracticeTab() {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: _buildPracticeSubTabButton(
+                  index: 0,
+                  icon: Icons.self_improvement_rounded,
+                  label: 'Thiền & Thở',
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildPracticeSubTabButton(
+                  index: 1,
+                  icon: Icons.handyman_outlined,
+                  label: 'Công cụ Tâm trí',
+                ),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: _practiceSubTab == 0
+              ? SleepMeditationScreen(
+                  onOpenBreathing: () => _openSosPortal(intensity: 6),
+                )
+              : _buildCleanToolsHubTab(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPracticeSubTabButton({
+    required int index,
+    required IconData icon,
+    required String label,
+  }) {
+    final selected = _practiceSubTab == index;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => setState(() => _practiceSubTab = index),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: selected ? const Color(0xFF426B57) : Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected
+                  ? const Color(0xFF426B57)
+                  : const Color(0xFFDCE5DF),
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 18,
+                color: selected ? Colors.white : const Color(0xFF355E4B),
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: selected ? Colors.white : const Color(0xFF263B33),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showAddPlanItemDialog() async {
+    final controller = TextEditingController();
+    final added = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Thêm một việc nhỏ hôm nay'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(
+            hintText: 'Ví dụ: Uống một ly nước ấm, đi bộ 5 phút...',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Hủy'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final text = controller.text.trim();
+              Navigator.of(ctx).pop(text.isEmpty ? null : text);
+            },
+            child: const Text('Thêm vào kế hoạch'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (added != null && mounted) {
+      setState(() {
+        _planItems.add((
+          title: added,
+          note: 'Mục tiêu cá nhân — không áp lực hoàn hảo',
+          done: false,
+        ));
+      });
+    }
+  }
+
+  // ===========================================================================
+  // TAB 2: KẾ HOẠCH (V2 Screen Contract: Mục tiêu, Lịch, Việc đã chọn, An toàn)
+  // ===========================================================================
+  Widget _buildPlanTab() {
+    final completedCount = _planItems.where((e) => e.done).length;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 168),
+      children: [
+        const Text(
+          'Kế hoạch',
+          style: TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF1D292F),
+            letterSpacing: -0.4,
+          ),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Mục tiêu nhỏ, lịch nhịp sinh học và kế hoạch an toàn. Chưa hoàn thành cũng không sao — bạn luôn có thể dời sang lúc khác.',
+          style: TextStyle(fontSize: 13.5, color: Color(0xFF54646D), height: 1.4),
+        ),
+        const SizedBox(height: 16),
+
+        // Section 1: Mục tiêu & Việc đã chọn hôm nay
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFFDCE5DF)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Việc đã chọn hôm nay',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF263B33),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '$completedCount / ${_planItems.length} bước nhỏ đã hoàn thành',
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            color: Color(0xFF54646D),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  FilledButton.tonalIcon(
+                    onPressed: _showAddPlanItemDialog,
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: const Text('Thêm mục'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              if (_planItems.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: Text(
+                    'Chưa có mục tiêu nào hôm nay. Nghỉ ngơi cũng là một lựa chọn tốt, hoặc bạn có thể thêm một việc thật nhỏ.',
+                    style: TextStyle(fontSize: 13, color: Color(0xFF54646D)),
+                  ),
+                )
+              else
+                for (int i = 0; i < _planItems.length; i++)
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    activeColor: const Color(0xFF426B57),
+                    value: _planItems[i].done,
+                    onChanged: (val) {
+                      setState(() {
+                        final item = _planItems[i];
+                        _planItems[i] = (
+                          title: item.title,
+                          note: item.note,
+                          done: val ?? false,
+                        );
+                      });
+                    },
+                    title: Text(
+                      _planItems[i].title,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        decoration: _planItems[i].done
+                            ? TextDecoration.lineThrough
+                            : null,
+                        color: const Color(0xFF263B33),
+                      ),
+                    ),
+                    subtitle: Text(
+                      _planItems[i].note,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF54646D),
+                      ),
+                    ),
+                  ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // Section 2: Kế hoạch An toàn 6 Mục
+        const Text(
+          'An toàn & Phác đồ Cá nhân',
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF1F2C33),
+          ),
+        ),
+        const SizedBox(height: 10),
+        _buildVisualToolBanner(
+          icon: Icons.verified_user_outlined,
+          title: 'Kế hoạch An toàn 6 Mục & 68 Phác đồ Lâm sàng',
+          subtitle:
+              'Dấu hiệu cảnh báo sớm, danh bạ tin cậy ngoại tuyến và 7 liệu pháp chuẩn',
+          colors: const [Color(0xFF1F5C4B), Color(0xFF12382D)],
+          onTap: () => _pushToolScreen(
+            'Kế hoạch An toàn & 68 Phác đồ Lâm sàng',
+            ClinicalMasterPlanScreen(
+              currentMoodPolarity: widget.moodPolarity,
+              currentEnergyLevel: widget.energyLevel,
+              onOpenEmergencySos: _openSosPortal,
+            ),
+          ),
+        ),
+
+        // Section 3: Lịch & Nhịp sinh học
+        _buildVisualToolBanner(
+          icon: Icons.nights_stay_outlined,
+          title: 'Lịch Nhịp sinh học, Giấc ngủ & Khoang 48h',
+          subtitle:
+              'Giữ đều 5 mốc thức – ngủ, theo dõi khí sắc và bảo vệ giấc ngủ IPSRT',
+          colors: const [Color(0xFF36535E), Color(0xFF1A2C34)],
+          onTap: () => _pushToolScreen(
+            'Lịch Nhịp sinh học & Giấc ngủ',
+            BipolarHubScreen(
+              moodLogs: widget.moodLogs,
+              impulseVaultItems: widget.impulseVaultItems,
+              ulyssesContract: widget.ulyssesContract,
+              latestAsrmScore: widget.latestAsrmScore,
+              onAddMoodLog: (_) {},
+              onAddImpulseVaultItem: widget.onAddImpulseVaultItem,
+              onUpdateUlyssesContract: widget.onUpdateUlyssesContract,
+            ),
+          ),
+        ),
+
+        // Quick bridge to Tools inside Thực hành
+        _buildVisualToolBanner(
+          icon: Icons.handyman_outlined,
+          title: 'Mở Thư viện Công cụ Tâm trí',
+          subtitle:
+              'Chuyển nhanh sang khu Thực hành → Công cụ Tâm trí (CBT, DBT, AI & 36 Kỹ thuật)',
+          colors: const [Color(0xFF3E6359), Color(0xFF213A34)],
+          onTap: () => setState(() {
+            _navIndex = 1;
+            _practiceSubTab = 1;
+          }),
+        ),
+      ],
+    );
   }
 
   // ===========================================================================
@@ -459,7 +800,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
     final featuredTrack = kStudioMeditationTracks[1]; // Vita — Nữ dịu ấm
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 150),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 168),
       children: [
         // Subtle top brand row (zero clutter)
         Row(
@@ -792,7 +1133,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
   // ===========================================================================
   Widget _buildCleanToolsHubTab() {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 150),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 168),
       children: [
         const Text(
           'Công cụ Tâm trí',
@@ -1119,7 +1460,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
     const dayLabels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 110),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 168),
       children: [
         const Text(
           'Lịch sử',

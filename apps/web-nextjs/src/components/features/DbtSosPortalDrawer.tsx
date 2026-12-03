@@ -72,17 +72,30 @@ export function DbtSosPortalDrawer({
   return (
     <section
       aria-label="DBT SOS Portal"
+      className="v2-sos-portal"
       style={{
-        maxWidth: '1200px',
+        width: 'min(1200px, calc(100% - 24px))',
+        maxWidth: '100%',
         margin: '16px auto',
-        padding: '24px',
+        padding: 'clamp(14px, 3vw, 24px)',
         borderRadius: '16px',
         backgroundColor: '#0f172a',
         color: '#f8fafc',
         border: '2px solid #e11d48',
+        boxSizing: 'border-box',
+        minWidth: 0,
+        overflowWrap: 'anywhere',
       }}
     >
-      <h2 style={{ marginTop: 0, color: '#fb7185' }}>
+      <h2
+        style={{
+          marginTop: 0,
+          color: '#fb7185',
+          overflowWrap: 'anywhere',
+          wordBreak: 'break-word',
+          lineHeight: 1.35,
+        }}
+      >
         {lang === 'vi'
           ? 'CỔNG HỖ TRỢ KHẨN CẤP & BÌNH TĨNH NHANH (Hạ Nhiệt • Thở Dẫn Nhịp • Neo Thực Tại • Kỹ Năng Dừng Lại)'
           : '1-TAP DBT SOS PORTAL (TIPP • Paced Breathing • 5-4-3-2-1 Grounding • STOP)'}
@@ -93,7 +106,7 @@ export function DbtSosPortalDrawer({
         role="region"
         aria-label={lang === 'vi' ? 'Đường dây nóng hỗ trợ khẩn cấp' : 'Emergency Crisis Hotlines'}
         style={{
-          padding: '14px 16px',
+          padding: 'clamp(12px, 3vw, 16px)',
           marginBottom: '16px',
           borderRadius: '12px',
           backgroundColor: 'rgba(225, 29, 72, 0.16)',
@@ -101,14 +114,25 @@ export function DbtSosPortalDrawer({
           display: 'flex',
           flexDirection: 'column',
           gap: '10px',
+          minWidth: 0,
+          maxWidth: '100%',
         }}
       >
-        <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#fecdd3' }}>
+        <div
+          style={{
+            fontSize: '0.92rem',
+            fontWeight: 700,
+            color: '#fecdd3',
+            overflowWrap: 'anywhere',
+            wordBreak: 'break-word',
+            lineHeight: 1.45,
+          }}
+        >
           {lang === 'vi'
             ? '📞 Cần hỗ trợ y tế hoặc tâm lý khẩn cấp ngay lập tức? Ứng dụng không có nhân sự trực cấp cứu 24/7 — hãy gọi ngay:'
             : '📞 Need urgent human crisis help now? This app is not monitored 24/7 — call immediately:'}
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', minWidth: 0, maxWidth: '100%' }}>
           {(lang === 'vi'
             ? [
                 { href: 'tel:115', label: '🚑 Cấp cứu Y tế: 115' },
@@ -124,6 +148,7 @@ export function DbtSosPortalDrawer({
             <a
               key={hotline.href}
               href={hotline.href}
+              className="v2-sos-hotline-link"
               style={{
                 minHeight: '48px',
                 padding: '10px 14px',
@@ -135,6 +160,12 @@ export function DbtSosPortalDrawer({
                 textDecoration: 'none',
                 display: 'inline-flex',
                 alignItems: 'center',
+                maxWidth: '100%',
+                boxSizing: 'border-box',
+                whiteSpace: 'normal',
+                overflowWrap: 'anywhere',
+                wordBreak: 'break-word',
+                lineHeight: 1.35,
               }}
             >
               {hotline.label}
@@ -149,9 +180,20 @@ export function DbtSosPortalDrawer({
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
           gap: '20px',
+          minWidth: 0,
+          maxWidth: '100%',
         }}
       >
-        <div style={{ padding: '16px', backgroundColor: '#1e293b', borderRadius: '12px' }}>
+        <div
+          style={{
+            padding: '16px',
+            backgroundColor: '#1e293b',
+            borderRadius: '12px',
+            minWidth: 0,
+            maxWidth: '100%',
+            overflow: 'hidden',
+          }}
+        >
           <h3>
             {lang === 'vi'
               ? '1. Thở Dẫn Nhịp (4-6 & 4-7-8) kèm Âm Thanh Thư Giãn Tần Số'
@@ -278,7 +320,16 @@ export function DbtSosPortalDrawer({
         </div>
 
         {/* DBT TIPP Cold Water Mandatory Medical Exclusion Screen */}
-        <div style={{ padding: '16px', backgroundColor: '#1e293b', borderRadius: '12px' }}>
+        <div
+          style={{
+            padding: '16px',
+            backgroundColor: '#1e293b',
+            borderRadius: '12px',
+            minWidth: 0,
+            maxWidth: '100%',
+            overflowWrap: 'anywhere',
+          }}
+        >
           <h3>
             {lang === 'vi'
               ? '2. Sàng Lọc An Toàn Trước Khi Dùng Nước Mát (Kỹ Thuật Hạ Nhiệt TIPP)'
@@ -368,7 +419,16 @@ export function DbtSosPortalDrawer({
         </div>
 
         {/* 5-4-3-2-1 Grounding & DBT STOP */}
-        <div style={{ padding: '16px', backgroundColor: '#1e293b', borderRadius: '12px' }}>
+        <div
+          style={{
+            padding: '16px',
+            backgroundColor: '#1e293b',
+            borderRadius: '12px',
+            minWidth: 0,
+            maxWidth: '100%',
+            overflowWrap: 'anywhere',
+          }}
+        >
           <h3>
             {lang === 'vi'
               ? '3. Kỹ Thuật Neo Thực Tại 5-4-3-2-1 & Dừng Lại (DBT STOP)'

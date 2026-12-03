@@ -1433,13 +1433,12 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
 
   return (
     <div
-      className={`theme-${theme.mode}`}
+      className={`theme-${theme.mode} v2-app-root`}
       style={{
         position: 'relative',
         minHeight: '100vh',
         color: theme.palette.textPrimary,
         paddingBottom: '56px',
-        overflowX: 'hidden',
       }}
     >
       <a href="#haven-main-content" className="v2-skip-link no-print">
@@ -1739,14 +1738,22 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
 
       {/* WELCOME & SIGN-IN GATE ON APP STARTUP WHEN NOT AUTHENTICATED */}
       {!accountSession ? (
-        <main style={{ maxWidth: '1060px', margin: '32px auto', padding: '0 20px' }}>
+        <main
+          id="haven-main-content"
+          tabIndex={-1}
+          style={{ width: '100%', maxWidth: '1060px', margin: '32px auto', padding: '0 20px', boxSizing: 'border-box' }}
+        >
           <section
             style={{
-              padding: '32px',
+              width: '100%',
+              maxWidth: '100%',
+              padding: 'clamp(16px, 3vw, 32px)',
               borderRadius: '24px',
               backgroundColor: theme.palette.surface,
               border: `1px solid ${theme.palette.border}`,
               boxShadow: '0 12px 32px rgba(47, 47, 43, 0.06)',
+              boxSizing: 'border-box',
+              minWidth: 0,
             }}
           >
             <div style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 24px' }}>
@@ -1791,15 +1798,19 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               </div>
             )}
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '20px' }}>
+            <div className="v2-welcome-grid">
               {/* Left Column: Email & Password Sign In / Sign Up */}
               <div
+                className="v2-welcome-card"
                 style={{
                   padding: 'clamp(14px, 3vw, 24px)',
                   borderRadius: '18px',
                   backgroundColor: theme.palette.background,
                   border: `1px solid ${theme.palette.border}`,
                   minWidth: 0,
+                  width: '100%',
+                  maxWidth: '100%',
+                  boxSizing: 'border-box',
                 }}
               >
                 {/* 1-Tap Google Sign-In Button */}
@@ -1849,12 +1860,13 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   <div style={{ flex: 1, height: '1px', backgroundColor: theme.palette.border }} />
                 </div>
 
-                <div style={{ display: 'flex', gap: '8px', marginBottom: '18px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '18px', minWidth: 0 }}>
                   <button
                     type="button"
                     onClick={() => setAuthView('login')}
                     style={{
-                      flex: 1,
+                      flex: '1 1 120px',
+                      minWidth: 0,
                       padding: '10px 14px',
                       borderRadius: '10px',
                       backgroundColor: authView !== 'register' ? theme.palette.primary : 'transparent',
@@ -1871,7 +1883,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     type="button"
                     onClick={() => setAuthView('register')}
                     style={{
-                      flex: 1,
+                      flex: '1 1 120px',
+                      minWidth: 0,
                       padding: '10px 14px',
                       borderRadius: '10px',
                       backgroundColor: authView === 'register' ? theme.palette.primary : 'transparent',
@@ -1888,11 +1901,11 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
 
                 <form
                   onSubmit={authView === 'register' ? handleEmailRegister : handleEmailLogin}
-                  style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}
+                  style={{ display: 'flex', flexDirection: 'column', gap: '14px', minWidth: 0, maxWidth: '100%' }}
                 >
                   {authView === 'register' && (
                     <>
-                      <label style={{ fontSize: '0.9rem', fontWeight: 500 }}>
+                      <label style={{ fontSize: '0.9rem', fontWeight: 500, display: 'block', minWidth: 0, maxWidth: '100%' }}>
                         {lang === 'vi' ? 'Tên gọi hoặc biệt danh của bạn:' : 'Your Name or Preferred Nickname:'}
                         <input
                           type="text"
@@ -1900,10 +1913,10 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           onChange={(e) => setAuthDisplayName((e.target as HTMLInputElement).value)}
                           placeholder={lang === 'vi' ? 'Ví dụ: Minh Anh' : 'e.g., Minh Anh'}
                           className="sanctuary-input"
-                          style={{ width: '100%', marginTop: '6px', boxSizing: 'border-box' }}
+                          style={{ width: '100%', maxWidth: '100%', minWidth: 0, marginTop: '6px', boxSizing: 'border-box' }}
                         />
                       </label>
-                      <label style={{ fontSize: '0.9rem', fontWeight: 500 }}>
+                      <label style={{ fontSize: '0.9rem', fontWeight: 500, display: 'block', minWidth: 0, maxWidth: '100%' }}>
                         {lang === 'vi' ? 'Mục tiêu đồng hành ưu tiên:' : 'Primary Therapeutic Focus:'}
                         <select
                           value={authDisorderFocus}
@@ -1913,7 +1926,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                             )
                           }
                           className="sanctuary-input"
-                          style={{ width: '100%', marginTop: '6px', boxSizing: 'border-box' }}
+                          style={{ width: '100%', maxWidth: '100%', minWidth: 0, marginTop: '6px', boxSizing: 'border-box' }}
                         >
                           <option value="anxiety">
                             {lang === 'vi'
@@ -1991,6 +2004,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
 
               {/* Right Column: Instant Entry by Emotional Needs & Anonymous Mode */}
               <div
+                className="v2-welcome-card"
                 style={{
                   padding: 'clamp(14px, 3vw, 24px)',
                   borderRadius: '18px',
@@ -2000,6 +2014,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   flexDirection: 'column',
                   justifyContent: 'space-between',
                   minWidth: 0,
+                  width: '100%',
+                  maxWidth: '100%',
+                  boxSizing: 'border-box',
                 }}
               >
                 <div>
@@ -2046,8 +2063,12 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           type="button"
                           onClick={() => handleSelectQuickDemo(p.id)}
                           style={{
+                            width: '100%',
+                            maxWidth: '100%',
+                            minWidth: 0,
+                            boxSizing: 'border-box',
                             textAlign: 'left',
-                            padding: '12px 16px',
+                            padding: '12px 14px',
                             borderRadius: '14px',
                             border: `1px solid ${theme.palette.border}`,
                             backgroundColor: theme.palette.surface,
@@ -2056,10 +2077,10 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
-                            gap: '12px',
+                            gap: '10px',
                           }}
                         >
-                          <div>
+                          <div style={{ minWidth: 0, flex: 1 }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                               <span style={{ fontSize: '1.05rem' }}>{icon}</span>
                               <strong style={{ fontSize: '0.92rem', color: theme.palette.textPrimary }}>
@@ -2162,8 +2183,6 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
 
           {/* V2 APP SHELL: 4 PRIMARY TABS (Hôm nay | Thực hành | Kế hoạch | Tiến trình) — INFORMATION_ARCHITECTURE.md & UI_UX_V2_DESIGN_SPEC.md */}
           <nav
-            id="haven-main-content"
-            tabIndex={-1}
             aria-label={lang === 'vi' ? 'Điều hướng chính 4 mục V2' : 'V2 Primary 4-Tab Navigation'}
             className="v2-primary-nav no-print"
           >
@@ -2188,6 +2207,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               );
             })}
           </nav>
+
+          <main id="haven-main-content" tabIndex={-1} className="v2-main-landmark">
 
           {/* Contextual Pill Bar for HÔM NAY (Prevents stacking Today Check-in + Session Player!) */}
           {v2PrimaryTab === 'today' && (
@@ -3305,7 +3326,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
 
           {/* TAB 1: DBT-FIRST, CBT-SECOND INTERACTIVE SESSION PLAYER (Shown only when user selects "Tâm sự & Gọi tên cảm xúc") */}
           {activeTab === 'session-player' && v2PrimaryTab === 'today' && todaySubMode === 'reflection' && (
-            <main style={{ maxWidth: '940px', margin: '0 auto', padding: '0 16px' }}>
+            <div className="v2-tab-panel" style={{ maxWidth: '940px', margin: '0 auto', padding: '0 16px' }}>
               <SanctuaryHeroBanner
                 scene="sunrise-hills"
                 isDark={theme.mode === 'low-stimulus-mania'}
@@ -3891,12 +3912,12 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 </section>
               )}
 
-            </main>
+            </div>
           )}
 
           {/* TAB 2: ANXIETY GOLD-STANDARD HUB (Clean 1-Card-Per-View with Calm Waves Illustration) */}
           {activeTab === 'anxiety-hub' && !(v2PrimaryTab === 'practice' && practiceViewMode === 'library') && (
-            <main style={{ maxWidth: '940px', margin: '0 auto', padding: '0 16px' }}>
+            <div className="v2-tab-panel" style={{ maxWidth: '940px', margin: '0 auto', padding: '0 16px' }}>
               <SanctuaryHeroBanner
                 scene="calm-waves"
                 isDark={theme.mode === 'low-stimulus-mania'}
@@ -4521,12 +4542,12 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   </section>
                 )}
               </div>
-            </main>
+            </div>
           )}
 
           {/* TAB 3: BIPOLAR & IPSRT HUB (Clean 1-Card-Per-View with Moon & Starlight Illustration) */}
           {activeTab === 'bipolar-ipsrt-hub' && (
-            <main style={{ maxWidth: '940px', margin: '0 auto', padding: '0 16px' }}>
+            <div className="v2-tab-panel" style={{ maxWidth: '940px', margin: '0 auto', padding: '0 16px' }}>
               <SanctuaryHeroBanner
                 scene="moon-stars"
                 isDark={theme.mode === 'low-stimulus-mania'}
@@ -5072,12 +5093,12 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               {tab3SubView === 'sleep-meditation' && (
                 <SleepMeditationPlayer lang={lang} />
               )}
-            </main>
+            </div>
           )}
 
           {/* TAB 4: CLINICAL SELF-ASSESSMENTS & A4 REPORT (Clean 1-Card-Per-View) */}
           {activeTab === 'assessments-report' && (
-            <main style={{ maxWidth: '940px', margin: '0 auto', padding: '0 16px' }}>
+            <div className="v2-tab-panel" style={{ maxWidth: '940px', margin: '0 auto', padding: '0 16px' }}>
               <SanctuaryHeroBanner
                 scene="care-notebook"
                 isDark={theme.mode === 'low-stimulus-mania'}
@@ -5680,12 +5701,12 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   </details>
                 </section>
               )}
-            </main>
+            </div>
           )}
 
           {/* TAB 5: 36 INTERACTIVE CBT/TEAM-CBT/DBT TOOLS & DEPRESSION GOLD-STANDARD SUITE */}
           {activeTab === 'tools-36-team-cbt' && !(v2PrimaryTab === 'practice' && practiceViewMode === 'library') && (
-            <main style={{ maxWidth: '940px', margin: '0 auto', padding: '0 16px' }}>
+            <div className="v2-tab-panel" style={{ maxWidth: '940px', margin: '0 auto', padding: '0 16px' }}>
               <SanctuaryHeroBanner
                 scene="botanical-garden"
                 isDark={theme.mode === 'low-stimulus-mania'}
@@ -7152,12 +7173,12 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   </section>
                 )}
               </div>
-            </main>
+            </div>
           )}
 
           {/* TAB 6: GROUNDED AI COMPANION, VOICE MOOD STUDIO & BASELINE HRV CONTEXT (Clean 1-Card-Per-View) */}
           {(activeTab === 'ai-companion-biometrics' || activeTab === 'phase3-ai-biometrics-voice') && (
-            <main style={{ maxWidth: '940px', margin: '0 auto', padding: '0 16px' }}>
+            <div className="v2-tab-panel" style={{ maxWidth: '940px', margin: '0 auto', padding: '0 16px' }}>
               <SanctuaryHeroBanner
                 scene="sunrise-hills"
                 isDark={theme.mode === 'low-stimulus-mania'}
@@ -7577,12 +7598,12 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   </section>
                 )}
               </div>
-            </main>
+            </div>
           )}
 
           {/* TAB 7: ACCOUNT SANCTUARY, DOCTOR SHARE LINK & E2EE RECOVERY KEY (Clean 1-Card-Per-View) */}
           {(activeTab === 'account-privacy-vault' || activeTab === 'phase4-e2ee-clinician-qa') && (
-            <main style={{ maxWidth: '940px', margin: '0 auto', padding: '0 16px' }}>
+            <div className="v2-tab-panel" style={{ maxWidth: '940px', margin: '0 auto', padding: '0 16px' }}>
               <SanctuaryHeroBanner
                 scene="care-notebook"
                 isDark={theme.mode === 'low-stimulus-mania'}
@@ -8041,8 +8062,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   </p>
                 </section>
               )}
-            </main>
+            </div>
           )}
+          </main>
 
           {/* Patient Account Sanctuary Quick Modal */}
           {accountModalOpen && (
