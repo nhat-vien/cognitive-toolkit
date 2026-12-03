@@ -1826,7 +1826,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-          {accountSession && (
+          {accountSession && !oauthMigrationPromptOpen && (
             <>
               {/* Patient Account Quick Profile Pill */}
               <button
@@ -2030,6 +2030,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
         />
       ) : oauthMigrationPromptOpen && accountSession.isAuthenticated ? (
             <div
+              id="haven-main-content"
+              tabIndex={-1}
               role="alertdialog"
               aria-labelledby="oauth-migration-title"
               aria-describedby="oauth-migration-desc"
