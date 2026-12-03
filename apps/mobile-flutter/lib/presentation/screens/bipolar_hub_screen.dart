@@ -243,7 +243,7 @@ class _BipolarHubScreenState extends State<BipolarHubScreen> {
       for (final l in logs)
         '${l.loggedAt.day.toString().padLeft(2, '0')}/${l.loggedAt.month.toString().padLeft(2, '0')}',
     ];
-    final maxX = (logs.length - 1).clamp(0, 6).toDouble();
+    final maxX = (logs.length - 1).toDouble();
 
     Widget dayTitle(double value, TitleMeta meta) {
       final i = value.round();
