@@ -759,12 +759,12 @@ class _MainShellScreenState extends State<MainShellScreen> {
         // Section 3: Lịch & Nhịp sinh học
         _buildVisualToolBanner(
           icon: Icons.nights_stay_outlined,
-          title: 'Nhịp sinh hoạt & Khoang chờ 48h',
+          title: 'Nhịp sinh hoạt & Chờ 48 giờ rồi quyết',
           subtitle:
-              'Giữ đều 5 mốc thức – ngủ IPSRT, Khoang chờ 48 giờ & Giao ước Bình ổn',
+              'Giữ đều 5 mốc thức – ngủ IPSRT, Chờ 48 giờ rồi quyết & Lời hẹn với chính mình',
           colors: const [Color(0xFF36535E), Color(0xFF1A2C34)],
           onTap: () => _pushToolScreen(
-            'Nhịp sinh hoạt & Khoang chờ 48h',
+            'Nhịp sinh hoạt & Chờ 48 giờ rồi quyết',
             BipolarHubScreen(
               moodLogs: widget.moodLogs,
               impulseVaultItems: widget.impulseVaultItems,

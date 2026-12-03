@@ -252,7 +252,7 @@ export const CBT_36_TOOLS_CATALOG: Cbt36ToolDefinition[] = [
     conditionFocus: 'anxiety',
     whenToUseVi: 'Trước khi bước vào cuộc họp, bài thi hoặc sự kiện khiến bạn tiên tri kết cục xấu.',
     whenToUseEn: 'Before entering a feared meeting, exam, or event to test fortune-telling against reality.',
-    whenNotToUseVi: 'Không dùng cho các quyết định bốc đồng hưng cảm (hãy dùng Khoang Chờ 48 Giờ).',
+    whenNotToUseVi: 'Không dùng cho các quyết định bốc đồng hưng cảm (hãy dùng Chờ 48 giờ rồi quyết).',
     whenNotToUseEn: 'Do not use to justify hypomanic risk-taking (use the 48h Impulse Vault instead).',
     interactivePromptsVi: [
       'Dự đoán cụ thể có thể kiểm chứng của bạn là gì (Mức độ chắc chắn 0-100%)?',
@@ -856,12 +856,12 @@ export const CBT_36_TOOLS_CATALOG: Cbt36ToolDefinition[] = [
     number: 35,
     slug: 'bipolar-48h-impulse-pros-cons',
     category: 'bipolar-ipsrt',
-    titleVi: '35. Ma trận Lợi - Hại Khoang Chờ 48 Giờ (Bipolar 48h Impulse Pros & Cons)',
+    titleVi: '35. Ma trận Lợi - Hại Chờ 48 giờ rồi quyết (Bipolar 48h Impulse Pros & Cons)',
     titleEn: '35. Bipolar 48-Hour Impulse Vault & Crisis Pros/Cons Matrix',
     conditionFocus: 'bipolar',
     whenToUseVi: 'Trước khi chi tiêu lớn, đầu tư, nộp đơn nghỉ việc, bắt đầu dự án lớn hoặc nhắn tin bốc đồng lúc nửa đêm.',
     whenToUseEn: 'Before major spending, investing, quitting a job, launching a project, or sending impulsive late-night messages.',
-    whenNotToUseVi: 'Luôn khóa tối thiểu 48 giờ và kiểm chứng với 2 người tin cậy trong Giao ước Ulysses khi khí sắc >= +2.',
+    whenNotToUseVi: 'Luôn khóa tối thiểu 48 giờ và kiểm chứng với 2 người tin cậy trong Lời hẹn với chính mình khi khí sắc >= +2.',
     whenNotToUseEn: 'Enforce the full 48-hour cool-down and Two-Person Reality Check whenever mood polarity >= +2.',
     interactivePromptsVi: [
       'Quyết định lớn nào bạn đang muốn thực hiện ngay lập tức và chi phí/tác động của nó là bao nhiêu?',
@@ -1071,7 +1071,7 @@ export function runInteractiveToolkitExercise(
       instantAnalysisVi =
         posNamesVi.length > 0
           ? `[Lá chắn Hưng cảm nhẹ - 0ms] Phát hiện Biến dạng Dương tính: ${posNamesVi.join(', ')}.`
-          : `[Lá chắn Hưng cảm nhẹ - 0ms] Đang kích hoạt quy trình Devil's Advocate & Khoang Chờ 48 Giờ.`;
+          : `[Lá chắn Hưng cảm nhẹ - 0ms] Đang kích hoạt quy trình Devil's Advocate & Chờ 48 giờ rồi quyết.`;
       instantAnalysisEn =
         posNamesEn.length > 0
           ? `[Hypomania Guard - 0ms] Detected Bipolar Positive Distortions: ${posNamesEn.join(', ')}.`
@@ -1081,7 +1081,7 @@ export function runInteractiveToolkitExercise(
       guidedReframeEn =
         'When dopamine is elevated or mood polarity >= +2, the feeling of "zero-risk urgency tonight" is a neurobiological surge rather than objective urgency. A genuinely sound decision will still be sound after a 48-hour cool-down and two full nights of sleep.';
       nextActionStepVi =
-        'Khóa quyết định này vào Khoang Chờ 48 Giờ và gửi yêu cầu Kiểm chứng Thực tế 2 Người (Two-Person Reality Check) trong Giao ước Ulysses.';
+        'Khóa quyết định này vào mục Chờ 48 giờ rồi quyết và gửi yêu cầu Kiểm chứng Thực tế 2 Người (Two-Person Reality Check) trong Lời hẹn với chính mình.';
       nextActionStepEn =
         'Lock this decision in the 48-Hour Impulse Vault and trigger a Two-Person Reality Check with your Ulysses Contract contacts.';
       break;

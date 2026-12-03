@@ -530,7 +530,7 @@ class _BipolarHubScreenState extends State<BipolarHubScreen> {
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Khoang Chờ 48 Giờ (48-Hour Impulse Vault)',
+                    'Chờ 48 giờ rồi quyết',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -621,7 +621,7 @@ class _BipolarHubScreenState extends State<BipolarHubScreen> {
               child: FilledButton.icon(
                 onPressed: _lockImpulseIn48hVault,
                 icon: const Icon(Icons.lock),
-                label: const Text('Khóa Quyết Định Vào Khoang Chờ 48 Giờ'),
+                label: const Text('Khóa Quyết Định Vào Chờ 48 giờ rồi quyết'),
               ),
             ),
             if (widget.impulseVaultItems.isNotEmpty) ...[
@@ -695,7 +695,7 @@ class _BipolarHubScreenState extends State<BipolarHubScreen> {
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Bản Giao ước Bình ổn (Ulysses Contract — Lập khi Khí sắc = 0)',
+                    'Lời hẹn với chính mình (Lập khi Khí sắc = 0)',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),

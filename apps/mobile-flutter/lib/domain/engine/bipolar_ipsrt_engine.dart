@@ -88,7 +88,7 @@ class BipolarIpsrtEngine {
             ? ['Điểm ASRM >= 6: Cảnh báo sớm pha Hưng cảm nhẹ / Hưng cảm.']
             : const [],
         recommendedActionsVi: asrmTrigger
-            ? ['Bật giao diện Dark Rest, khóa quyết định lớn vào Khoang Chờ 48 Giờ.']
+            ? ['Bật giao diện Dark Rest, khóa quyết định lớn vào mục Chờ 48 giờ rồi quyết.']
             : const [],
       );
     }
@@ -161,7 +161,7 @@ class BipolarIpsrtEngine {
         'CẢNH BÁO TIỀN TRIỆU HƯNG CẢM (MANIA PRODROME): Giấc ngủ < 5 giờ kèm giảm nhu cầu ngủ hoặc khí sắc tăng cao (+${latest.moodPolarity}).',
       );
       actions.add(
-        'Kích hoạt Giao diện Giảm Kích thích (Low-Stimulus Dark Rest), khóa mọi quyết định tài chính/công việc vào Khoang Chờ 48 Giờ và giữ nguyên liều thuốc ổn định khí sắc.',
+        'Kích hoạt Giao diện Giảm Kích thích (Low-Stimulus Dark Rest), khóa mọi quyết định tài chính/công việc vào mục Chờ 48 giờ rồi quyết và giữ nguyên liều thuốc ổn định khí sắc.',
       );
     }
 

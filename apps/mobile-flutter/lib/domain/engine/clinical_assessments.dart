@@ -720,7 +720,7 @@ class ClinicalAssessmentsEngine {
       severityCode:
           triggersHypomania ? 'hypomania_or_mania_alert' : 'euthymic_range',
       interpretationVi: triggersHypomania
-          ? 'ASRM = $total/20 (>= 6): Dấu hiệu Hưng cảm nhẹ / Hưng cảm xác suất cao. Tự động kích hoạt Lá chắn Hypomania Guard, giao diện Dark Rest và Khoang Chờ 48 Giờ.'
+          ? 'ASRM = $total/20 (>= 6): Dấu hiệu Hưng cảm nhẹ / Hưng cảm xác suất cao. Tự động kích hoạt Lá chắn Hypomania Guard, giao diện Dark Rest và Chờ 48 giờ rồi quyết.'
           : 'ASRM = $total/20 (< 6): Nằm trong ngưỡng bình ổn.',
       interpretationEn: triggersHypomania
           ? 'ASRM = $total/20 (>= 6): High probability of Hypomania/Mania. Hypomania Guard, Low-Stimulus Dark Rest UI, and 48h Impulse Vault activated.'

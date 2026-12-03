@@ -279,7 +279,7 @@ export function evaluateBipolarProdromeAndMixedState(params: {
 }
 
 /**
- * 3. 48-Hour Impulse Vault Manager (Khoang Chờ 48 Giờ)
+ * 3. 48-Hour Impulse Vault Manager (Chờ 48 giờ rồi quyết)
  */
 export const FORTY_EIGHT_HOURS_MS = 48 * 60 * 60 * 1000;
 
@@ -305,7 +305,7 @@ export function createImpulseVaultEntry(params: {
   const devilsAdvocateReflections = [
     'Nếu ý tưởng/quyết định này thực sự xuất sắc hôm nay, sau 48 giờ và 2 đêm ngủ đủ 7 tiếng nó vẫn sẽ còn nguyên giá trị.',
     'Đâu là 2 rủi ro tài chính, sức khỏe hoặc mối quan hệ mà trạng thái hưng phấn đang tạm thời che khuất?',
-    'Hai người tin cậy trong Giao ước Ulysses của bạn sẽ nhận xét thế nào về quyết định này?',
+    'Hai người tin cậy trong Lời hẹn với chính mình sẽ nhận xét thế nào về quyết định này?',
   ];
 
   return {
@@ -357,7 +357,7 @@ export function evaluateImpulseVaultStatus(
   let recommendationEn = '';
 
   if (!timeElapsed) {
-    recommendationVi = `Khoang Chờ 48 Giờ đang khóa bảo vệ bạn (còn ${remainingHours} giờ). Hãy thực hành Dark Rest và ngủ đủ giấc trước khi xem lại.`;
+    recommendationVi = `Chờ 48 giờ rồi quyết đang khóa bảo vệ bạn (còn ${remainingHours} giờ). Hãy thực hành Dark Rest và ngủ đủ giấc trước khi xem lại.`;
     recommendationEn = `48-Hour Impulse Vault is actively protecting this decision (${remainingHours}h remaining). Practice Dark Rest and get full sleep first.`;
   } else if (!twoPersonCheckSatisfied) {
     recommendationVi =

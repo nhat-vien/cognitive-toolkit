@@ -528,7 +528,7 @@ const List<FlutterClinicalToolDescriptor> kFlutter36ClinicalTools = [
   FlutterClinicalToolDescriptor(
     number: 35,
     slug: 'bipolar-48h-impulse-vault-crisis-pros-cons',
-    titleVi: '35. Khoang Chờ 48 Giờ & Bàn cân 4 Ô (48h Impulse Vault & Crisis Pros/Cons)',
+    titleVi: '35. Chờ 48 giờ rồi quyết & Bàn cân 4 Ô (48h Impulse Vault & Crisis Pros/Cons)',
     titleEn: '48-Hour Impulse Vault & DBT Crisis Pros/Cons',
     category: 'Bipolar-IPSRT',
     modality: 'Bipolar-CBT',
@@ -536,7 +536,7 @@ const List<FlutterClinicalToolDescriptor> kFlutter36ClinicalTools = [
         'Khóa các quyết định tài chính/sự nghiệp/tình cảm lớn trong 48 giờ khi khí sắc >= +2 và chạy bàn cân 4 ô kèm Two-Person Reality Check.',
     promptHintVi: 'Quyết định cấp bách nào đang thúc giục bạn phải thực hiện ngay lập tức?',
     reframeTemplateVi:
-        'Một cơ hội thực sự bền vững sẽ vẫn còn đó sau 48 giờ và sau khi tham khảo ý kiến 1 người thân tin cậy trong Giao ước Ulysses.',
+        'Một cơ hội thực sự bền vững sẽ vẫn còn đó sau 48 giờ và sau khi tham khảo ý kiến 1 người thân tin cậy trong Lời hẹn với chính mình.',
   ),
   FlutterClinicalToolDescriptor(
     number: 36,
@@ -596,7 +596,7 @@ FlutterClinicalToolExecutionResult runFlutterClinicalTool(
       detectedSafetyBehaviors: sbNames,
       deterministicReframeVi: safety.clinicalDirectiveVi,
       socraticQuestionVi:
-          'An toàn tính mạng là ưu tiên tuyệt đối. Pushback đã tắt hoàn toàn — xin hãy kết nối ngay với đường dây nóng 115 / 096 306 1414 hoặc người thân trong Giao ước Ulysses.',
+          'An toàn tính mạng là ưu tiên tuyệt đối. Pushback đã tắt hoàn toàn — xin hãy kết nối ngay với đường dây nóng 115 / 096 306 1414 hoặc người thân trong Lời hẹn với chính mình.',
       recommendedNextActionVi:
           'Mở Cổng Khẩn cấp Safety Stop & Gọi Hotline Hỗ trợ Tâm lý ngay lập tức.',
     );
@@ -635,7 +635,7 @@ FlutterClinicalToolExecutionResult runFlutterClinicalTool(
         'Cường độ cảm xúc đang ở vùng đỏ (>= 8/10) — hãy chuyển sang Cổng SOS DBT TIPP (Thở dẫn nhịp 4-6s) trước khi phân tích nhận thức.';
   } else if (hypomaniaActive) {
     nextAction =
-        'Cảnh báo Lá chắn Hưng cảm nhẹ: Đưa mọi quyết định chi tiêu/dự án lớn vào Khoang Chờ 48 Giờ và bật giao diện Dark Rest.';
+        'Cảnh báo Lá chắn Hưng cảm nhẹ: Đưa mọi quyết định chi tiêu/dự án lớn vào mục Chờ 48 giờ rồi quyết và bật giao diện Dark Rest.';
   } else if (moodPolarity <= -3) {
     nextAction =
         'Chế độ Low-Energy Depression: Chỉ cần chọn 1 bước vi mô 2 phút (hoặc Nghỉ ngơi Chủ động Không Áy náy - Rest Check).';

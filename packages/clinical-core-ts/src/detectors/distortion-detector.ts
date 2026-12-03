@@ -207,7 +207,7 @@ export const POSITIVE_DISTORTION_DEFINITIONS: PatternDefinition[] = [
       /(thành công 100% chắc chắn|mọi thứ sẽ tự khắc hoàn hảo|giàu to ngay lập tức|ai cũng sẽ lập tức tán thành)/i,
     ],
     clinicalReframeEn: 'Even great plans face friction. Let’s check with 2 trusted contacts (Two-Person Reality Check).',
-    clinicalReframeVi: 'Ngay cả kế hoạch tốt cũng luôn có lực cản thực tế. Hãy tham khảo ý kiến 2 người tin cậy trong Giao ước Ulysses của bạn.',
+    clinicalReframeVi: 'Ngay cả kế hoạch tốt cũng luôn có lực cản thực tế. Hãy tham khảo ý kiến 2 người tin cậy trong Lời hẹn với chính mình.',
   },
   {
     id: 'impulse-justification',
@@ -218,7 +218,7 @@ export const POSITIVE_DISTORTION_DEFINITIONS: PatternDefinition[] = [
       /(phải mua ngay lập tức|nộp đơn nghỉ việc ngay đêm nay|lúc 2 giờ sáng|cơ hội ngàn năm có một không thể chờ|không thể đợi tới mai)/i,
     ],
     clinicalReframeEn: 'Urgency at night is a classic hypomanic signal. Lock this in the 48-Hour Impulse Vault first.',
-    clinicalReframeVi: 'Cảm giác "phải làm ngay trong đêm" là tín hiệu điển hình của pha hưng cảm nhẹ. Hãy gửi quyết định này vào Khoang Chờ 48 Giờ.',
+    clinicalReframeVi: 'Cảm giác "phải làm ngay trong đêm" là tín hiệu điển hình của pha hưng cảm nhẹ. Hãy gửi quyết định này vào mục Chờ 48 giờ rồi quyết.',
   },
   {
     id: 'magical-energy',
@@ -639,7 +639,7 @@ export function evaluateFourLayerSafety(params: {
       pushbackOverride: 'off',
       matchedTriggers: psychosisMatches.length > 0 ? psychosisMatches : ['moodPolarity=+5'],
       messageVi:
-        'Bạn đang có dấu hiệu kích hoạt thần kinh hoặc hưng cảm cấp cần được hỗ trợ y khoa ngay. Hãy liên hệ bác sĩ tâm thần điều trị hoặc người thân trong Giao ước Ulysses của bạn.',
+        'Bạn đang có dấu hiệu kích hoạt thần kinh hoặc hưng cảm cấp cần được hỗ trợ y khoa ngay. Hãy liên hệ bác sĩ tâm thần điều trị hoặc người thân trong Lời hẹn với chính mình.',
       messageEn:
         'You are showing signs of an acute manic or neurological emergency requiring immediate medical support. Please contact your psychiatrist or your Ulysses Contract trusted contact now.',
       hotlines: DEFAULT_HOTLINES,

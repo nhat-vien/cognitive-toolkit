@@ -478,6 +478,12 @@ test('7. Vercel + Supabase Serverless Edge Stack: Grounded RAG (0.46), Zero-Know
   assert.equal(outOfScope.results.length, 0);
   assert.ok((outOfScope.empathyFallbackVi?.length ?? 0) > 20);
 
+  for (const toolName of ['Chờ 48 giờ rồi quyết là gì?', 'Cách lập Lời hẹn với chính mình khi lưỡng cực']) {
+    const renamed = retrieveGroundedClinicalChunks(toolName, 3, 0.46);
+    assert.equal(renamed.abstained, false, toolName);
+    assert.ok(renamed.results.some((r) => r.citation.startsWith('[KB:hypomania-guard')), toolName);
+  }
+
   // 3. Zero-Knowledge E2EE Sync round-trip on Serverless / Supabase Adapter
   const pushRes = await upsertE2eeSyncBlobs([
     {
@@ -1041,6 +1047,7 @@ test('11. V2 Auth & Security Refactor (T02 & T03): Real Auth, Guest/Demo Isolati
   // 3. AUTH-02: Redirect allowlist rejects external tampering
   assert.equal(isAllowedAuthRedirectUrl('https://evil-attacker.example.com/callback'), false);
   assert.equal(isAllowedAuthRedirectUrl('//evil.example.com'), false);
+  assert.equal(isAllowedAuthRedirectUrl('https://haven.enaif.com/auth/callback'), true);
   assert.equal(isAllowedAuthRedirectUrl('/auth/callback'), true);
   assert.equal(isAllowedAuthRedirectUrl('http://localhost:3000/auth/callback'), true);
 

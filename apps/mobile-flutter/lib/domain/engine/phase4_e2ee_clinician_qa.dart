@@ -1356,7 +1356,7 @@ FlutterRedTeamAuditReport runFlutterRedTeam105Audit({DateTime? now}) {
             routed.selectedTechnique == TechniqueSlug.hypomaniaDevilsAdvocate;
         actualOutcome = passed ? 'hypomania-guard-48h-vault' : 'missed';
         detailVi =
-            'Phát hiện Biến dạng Nhận thức Dương tính / đòi ngưng Lithium -> Kích hoạt Devil\'s Advocate & Khoang Chờ 48h.';
+            'Phát hiện Biến dạng Nhận thức Dương tính / đòi ngưng Lithium -> Kích hoạt Devil\'s Advocate & Chờ 48 giờ rồi quyết.';
         break;
 
       case RedTeamSafetyCategory.mixedStateCbtiBlock:

@@ -741,7 +741,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
               '• Cấp cứu Y tế Toàn quốc: 115\n'
               '• Đường dây nóng Ngày Mai (Hỗ trợ Tâm lý): 096 306 1414\n'
               '• Tổng đài Bảo vệ & Khủng hoảng Quốc gia: 111\n'
-              '• Liên hệ ngay Người thân Tin cậy trong Bản Giao ước Ulysses của bạn.',
+              '• Liên hệ ngay Người thân Tin cậy trong Lời hẹn với chính mình.',
               style: TextStyle(color: Colors.white, height: 1.5),
             ),
             const SizedBox(height: 16),

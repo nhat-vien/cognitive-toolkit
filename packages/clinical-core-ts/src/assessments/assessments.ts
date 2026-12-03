@@ -256,7 +256,7 @@ export function scoreAsrm(items: number[]): AssessmentEvaluationResult {
     labelVi,
     labelEn,
     clinicalRecommendationVi: hypomaniaGuardTriggered
-      ? 'ASRM >= 6: Tự động bật Lá chắn Hưng cảm (Hypomania Guard), chuyển giao diện sang Low-Stimulus Dark Rest UI, kích hoạt Khoang Chờ 48 Giờ và nhắc liên hệ bác sĩ tâm thần.'
+      ? 'ASRM >= 6: Tự động bật Lá chắn Hưng cảm (Hypomania Guard), chuyển giao diện sang Low-Stimulus Dark Rest UI, kích hoạt Chờ 48 giờ rồi quyết và nhắc liên hệ bác sĩ tâm thần.'
       : 'Tiếp tục duy trì 5 mốc nhịp sinh học IPSRT và giấc ngủ đều đặn.',
     clinicalRecommendationEn: hypomaniaGuardTriggered
       ? 'ASRM >= 6: Auto-activate Hypomania Guard, switch to Low-Stimulus Dark Rest UI, enable 48-Hour Impulse Vault, and recommend contacting your psychiatrist.'

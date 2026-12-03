@@ -326,7 +326,7 @@ export const WEB_36_CBT_TOOLS: readonly Web36ClinicalTool[] = [
     id: 'impulse-vault-48h-lock',
     number: 21,
     category: 'Bipolar & IPSRT',
-    titleVi: 'Khoang Chờ 48 Giờ (48-Hour Impulse Vault)',
+    titleVi: 'Chờ 48 giờ rồi quyết',
     titleEn: '48-Hour Impulse Vault Cooling Lock',
     clinicalOrigin: 'DBT',
     durationMinutes: 4,
@@ -382,7 +382,7 @@ export const WEB_36_CBT_TOOLS: readonly Web36ClinicalTool[] = [
     id: 'ulysses-contract-builder',
     number: 25,
     category: 'Bipolar & IPSRT',
-    titleVi: 'Bản Giao Ước Bình Ổn (Ulysses Contract Directives)',
+    titleVi: 'Lời hẹn với chính mình',
     titleEn: 'Euthymic Ulysses Contract & Early Warning Directives',
     clinicalOrigin: 'IPSRT',
     durationMinutes: 7,
@@ -593,7 +593,7 @@ export function executeWeb36Tool(
 
   if (moodPole >= 2 || distortions.positiveMania.length > 0) {
     bipolarSafetyNoteVi =
-      'Lá chắn Hưng cảm nhẹ (Hypomania Guard): Phát hiện khí sắc lên cao (>= +2) hoặc biến dạng dương tính. Ưu tiên hạ kích thích, khóa quyết định lớn vào Khoang Chờ 48 Giờ và không tăng tải công việc.';
+      'Lá chắn Hưng cảm nhẹ (Hypomania Guard): Phát hiện khí sắc lên cao (>= +2) hoặc biến dạng dương tính. Ưu tiên hạ kích thích, khóa quyết định lớn vào mục Chờ 48 giờ rồi quyết và không tăng tải công việc.';
     bipolarSafetyNoteEn =
       'Hypomania Guard Active: Elevated mood polarity (>= +2) or positive mania distortion detected. Prioritize low-stimulus wind-down and lock major decisions in the 48-Hour Impulse Vault.';
   } else if (moodPole <= -3) {

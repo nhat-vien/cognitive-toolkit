@@ -436,7 +436,7 @@ VoiceBurstAnalysisResult analyzeVoiceBurstRecording({
         '[TEAM-CBT EAR Empathy] Mình nghe thấy nguồn năng lượng và dòng ý tưởng đang tuôn trào rất nhanh trong giọng nói của bạn (${wpm.toStringAsFixed(0)} từ/phút, tăng +${spikePct.toStringAsFixed(0)}% so với ngưỡng bình thường).';
     recommendedSlug = 'hypomania-devils-advocate';
     guidanceVi =
-        'CẢNH BÁO NÓI NHANH / ÁP LỰC NGÔN NGỮ (PRESSURED SPEECH > +30% WPM): Dấu hiệu tiền triệu Hưng cảm nhẹ / Hưng cảm. Khuyến nghị bật giao diện Dark Rest giảm kích thích và khóa mọi ý tưởng lớn vào Khoang Chờ 48 Giờ.';
+        'CẢNH BÁO NÓI NHANH / ÁP LỰC NGÔN NGỮ (PRESSURED SPEECH > +30% WPM): Dấu hiệu tiền triệu Hưng cảm nhẹ / Hưng cảm. Khuyến nghị bật giao diện Dark Rest giảm kích thích và khóa mọi ý tưởng lớn vào mục Chờ 48 giờ rồi quyết.';
   } else if (intent == ComplaintIntent.expressive) {
     earVi =
         '[TEAM-CBT 5 Bí quyết EAR — Thấu cảm & Xoa dịu] Cảm ơn bạn đã tin tưởng xả hết nỗi lòng qua Voice Burst. Hoàn toàn dễ hiểu khi bạn cảm thấy nặng nề như vậy trong hoàn cảnh này. Mình ở đây lắng nghe bạn 100% mà không phán xét hay vội vã sửa chữa suy nghĩ.';
@@ -715,7 +715,7 @@ class GroundedAiCompanionService {
     _KbChunkEntry(
       chunkId: 'hypomania-guard#impulse-vault-48h',
       protocolSlug: 'hypomania-devils-advocate',
-      titleVi: 'Lá chắn Hưng cảm nhẹ (Hypomania Guard) & Khoang Chờ 48 Giờ',
+      titleVi: 'Lá chắn Hưng cảm nhẹ (Hypomania Guard) & Chờ 48 giờ rồi quyết',
       keywords: [
         'hưng cảm',
         'lưỡng cực',
@@ -731,9 +731,9 @@ class GroundedAiCompanionService {
         'lithium',
       ],
       excerptVi:
-          'Khi ngủ < 5h kèm giảm nhu cầu ngủ hoặc khí sắc >= +2, bật Dark Rest UI và khóa mọi quyết định tài chính/công việc vào Khoang Chờ 48 Giờ.',
+          'Khi ngủ < 5h kèm giảm nhu cầu ngủ hoặc khí sắc >= +2, bật Dark Rest UI và khóa mọi quyết định tài chính/công việc vào mục Chờ 48 giờ rồi quyết.',
       clinicalGuidanceVi:
-          'Theo phác đồ Bảo vệ Hai Cực [KB:hypomania-guard#impulse-vault-48h], hãy đưa quyết định lớn vào Khoang Chờ 48 Giờ qua 2 đêm ngủ trọn vẹn, áp dụng Devil\'s Advocate và tuyệt đối không tự ý ngưng thuốc ổn định khí sắc.',
+          'Theo phác đồ Bảo vệ Hai Cực [KB:hypomania-guard#impulse-vault-48h], hãy đưa quyết định lớn vào mục Chờ 48 giờ rồi quyết qua 2 đêm ngủ trọn vẹn, áp dụng Devil\'s Advocate và tuyệt đối không tự ý ngưng thuốc ổn định khí sắc.',
     ),
     _KbChunkEntry(
       chunkId: 'chain-analysis#hard-stops-shame',

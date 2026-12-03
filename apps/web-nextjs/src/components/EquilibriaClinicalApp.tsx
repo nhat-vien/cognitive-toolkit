@@ -371,26 +371,12 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       setMoodPolarity(sess.user.defaultMoodPolarity);
     }
     setPushbackLevel(sess.user.preferredPushbackLevel);
-    if (profileId === 'bipolar-balance') {
-      setV2PrimaryTab('progress');
-      setActiveTab('bipolar-ipsrt-hub');
-      setTab3SubView('mood-chart');
-    } else if (profileId === 'anxiety-calm') {
-      setV2PrimaryTab('practice');
-      setPracticeViewMode('pathway');
-      setActiveTab('anxiety-hub');
-      setTab2SubView('worry-box');
-    } else if (profileId === 'depression-gentle') {
-      setV2PrimaryTab('practice');
-      setPracticeViewMode('pathway');
-      setActiveTab('tools-36-team-cbt');
-      setActiveToolkitSubTab('pathway-4-step');
+    if (profileId === 'depression-gentle') {
       setPathwayCondition('TC');
-    } else {
-      setV2PrimaryTab('today');
-      setTodaySubMode('overview');
-      setActiveTab('session-player');
     }
+    setV2PrimaryTab('today');
+    setTodaySubMode('overview');
+    setActiveTab('session-player');
     setAuthStatusMessage({
       ok: true,
       text: lang === 'vi'
@@ -774,7 +760,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
     {
       category: 'action',
       description: 'Mở trang thương mại điện tử và bấm thanh toán lúc 02:30 sáng',
-      replacementSkill: 'Kỹ năng Dừng lại STOP + Khoang Chờ 48 Giờ',
+      replacementSkill: 'Kỹ năng Dừng lại STOP + Chờ 48 giờ rồi quyết',
     },
   ];
   const chainAnalysisEval = useMemo(
@@ -2123,7 +2109,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 <div>
                   <strong>
                     {lang === 'vi'
-                      ? '🌙 Chế độ Hạ nhiệt Ban đêm & Khoang chờ 48 giờ đang bật: '
+                      ? '🌙 Chế độ Hạ nhiệt Ban đêm & Chờ 48 giờ rồi quyết đang bật: '
                       : '🌙 Evening Wind-Down & 48-Hour Delay Guard Active: '}
                   </strong>
                   {lang === 'vi' ? darkTherapyTimer.bannerTextVi : darkTherapyTimer.bannerTextEn}
@@ -2484,6 +2470,10 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   onClick={() => {
                     if (distressIntensity >= 7) {
                       setSosOpen(true);
+                    } else if (accountSession.user.disorderFocus === 'bipolar') {
+                      setV2PrimaryTab('plan');
+                      setActiveTab('bipolar-ipsrt-hub');
+                      setTab3SubView('ipsrt-rhythm');
                     } else if (accountSession.user.disorderFocus === 'anxiety') {
                       setV2PrimaryTab('practice');
                       setPracticeViewMode('pathway');
@@ -3356,7 +3346,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   cursor: 'pointer',
                 }}
               >
-                {lang === 'vi' ? '🕰️ Nhịp sinh hoạt & Khoang chờ 48 giờ' : '🕰️ Daily Rhythm & 48h Decision Vault'}
+                {lang === 'vi' ? '🕰️ Nhịp sinh hoạt & Chờ 48 giờ rồi quyết' : '🕰️ Daily Rhythm & 48h Decision Vault'}
               </button>
             </div>
           )}
@@ -4576,7 +4566,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   [
                     ['mood-chart', '📊', lang === 'vi' ? 'Biểu đồ Tâm trạng & Giấc ngủ' : 'Mood & Sleep Chart'],
                     ['ipsrt-rhythm', '🕰️', lang === 'vi' ? 'Nhịp sinh hoạt hàng ngày' : 'Daily Rhythm Anchors'],
-                    ['decision-vault', '🔒', lang === 'vi' ? 'Khoang chờ 48 giờ & Giao ước Bình ổn' : '48h Decision Vault & Ulysses Contract'],
+                    ['decision-vault', '🔒', lang === 'vi' ? 'Chờ 48 giờ rồi quyết & Lời hẹn với chính mình' : '48h Decision Vault & Ulysses Contract'],
                     ['sleep-meditation', '🌊', lang === 'vi' ? 'Thiền Buông Thư Giấc Ngủ' : 'Sleep Body-Scan Meditation'],
                   ] as const
                 ).filter(([subId]) => bipolarHubSubViews.includes(subId)).map(([subId, icon, label]) => (
@@ -4811,7 +4801,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 >
                   <h3 style={{ marginTop: 0 }}>
                     {lang === 'vi'
-                      ? 'Khoang Chờ 48 Giờ & Giao Ước Bình Ổn (Ulysses)'
+                      ? 'Chờ 48 giờ rồi quyết & Lời hẹn với chính mình'
                       : '48-Hour Decision Vault & Ulysses Contract'}
                   </h3>
                   <p style={{ fontSize: '0.84rem', color: theme.palette.textSecondary, marginTop: 0 }}>
@@ -4919,7 +4909,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   {impulseVaultEntries.length === 0 ? (
                     <p style={{ fontSize: '0.86rem', color: theme.palette.textSecondary, padding: '10px 12px', borderRadius: '10px', backgroundColor: resultSurfaceBg }}>
                       {lang === 'vi'
-                        ? 'Hiện chưa có quyết định bốc đồng nào đang bị khóa. Khoang chờ 48 giờ sẵn sàng bảo vệ bạn bất cứ lúc nào.'
+                        ? 'Hiện chưa có quyết định bốc đồng nào đang bị khóa. Chờ 48 giờ rồi quyết sẵn sàng bảo vệ bạn bất cứ lúc nào.'
                         : 'No impulse decisions currently locked. The 48-hour delay vault is ready whenever you need it.'}
                     </p>
                   ) : (
