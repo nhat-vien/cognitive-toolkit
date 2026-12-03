@@ -2536,6 +2536,11 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       key={chip.id}
                       type="button"
                       onClick={() => {
+                        if (chip.id === 'thoughts') {
+                          setTodaySubMode('reflection');
+                          setActiveTab('session-player');
+                          return;
+                        }
                         setV2PrimaryTab('practice');
                         setPracticeViewMode('pathway');
                         if (chip.id === 'calm') {
@@ -2543,8 +2548,6 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         } else if (chip.id === 'sleep') {
                           setActiveTab('bipolar-ipsrt-hub');
                           setTab3SubView('sleep-meditation');
-                        } else if (chip.id === 'thoughts') {
-                          setActiveTab('session-player');
                         } else {
                           setActiveTab('tools-36-team-cbt');
                         }
