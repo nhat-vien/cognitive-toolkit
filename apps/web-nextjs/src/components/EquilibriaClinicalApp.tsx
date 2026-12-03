@@ -1216,8 +1216,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   );
 
   const checkInStorageNamespace = accountSession?.user.storageNamespace ?? '';
+  const profileDefaultMood: MoodPole = accountSession?.user.defaultMoodPolarity ?? 0;
   useEffect(() => {
-    setMoodPolarity(0);
+    setMoodPolarity(profileDefaultMood);
     setEnergyLevel(0);
     setIrritability(0);
     setSleepHours(7.0);
@@ -1240,7 +1241,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       setIrritability(Math.round(today.irritability ?? 0) as IntensityScore);
       setTodayCheckInCompleted(true);
     }
-  }, [checkInStorageNamespace]);
+  }, [checkInStorageNamespace, profileDefaultMood]);
 
   const handleSaveTodayCheckIn = () => {
     const entry: DailyCheckInEntry = {
