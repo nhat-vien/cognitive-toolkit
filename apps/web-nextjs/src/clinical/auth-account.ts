@@ -720,6 +720,14 @@ export async function registerUserAccount(params: {
             : 'Too many sign-up requests right now. Please try again in a few minutes.',
         };
       }
+      if (res.status >= 500) {
+        return {
+          ok: false,
+          session: null,
+          messageVi: 'Hệ thống chưa gửi được thư xác nhận nên chưa tạo tài khoản. Vui lòng thử lại sau.',
+          messageEn: 'The confirmation email could not be sent, so no account was created. Please try again later.',
+        };
+      }
       if (!res.ok) {
         return {
           ok: false,
