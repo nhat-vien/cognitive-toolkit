@@ -322,7 +322,7 @@ export function ClinicalMasterPlanHub({
           ? [{ instrumentCode: 'WHO-5', date: new Date().toISOString().slice(0, 10), totalScore: who5Result.percentageScore }]
           : [],
       }),
-    [redactJournals, redactSessions, redactRawItems, redactMedNotes, moodPolarity, energyLevel, distressIntensity, who5Result],
+    [redactJournals, redactSessions, redactRawItems, redactMedNotes, moodPolarity, energyLevel, distressIntensity, who5Result, lang],
   );
 
   const badgeStyle = WORKFLOW_STATE_BADGE[safetyEval.pathwayState];
