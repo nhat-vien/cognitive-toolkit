@@ -2511,3 +2511,112 @@ test('check-in history: real days only, one entry per day, last 7 days', async (
   assert.equal(loadCheckInHistory('ns-a', storage).length, 1);
   assert.equal(loadCheckInHistory('ns-b', storage).length, 0);
 });
+
+test('Guest data migration: only consented categories move, only to the requested account, never overwriting', async () => {
+  const m = await import('../src/clinical/guest-data-migration.ts');
+  const { localCheckInHistoryStorageKey } = await import('../src/clinical/checkin-history-storage.ts');
+  const { localSafetyPlanStorageKey, serializeLocalSafetyPlan, parseLocalSafetyPlan } = await import(
+    '../src/clinical/safety-plan-storage.ts'
+  );
+  const mem = new Map<string, string>();
+  const storage = {
+    getItem: (k: string) => mem.get(k) ?? null,
+    setItem: (k: string, v: string) => void mem.set(k, v),
+    removeItem: (k: string) => void mem.delete(k),
+  };
+  const guestNs = 'equilibria_guest_vault_guest_abc';
+  const plan = {
+    warningSigns: 'mất ngủ',
+    internalCoping: 'đi bộ',
+    distractionPlaces: '',
+    trustedContactName: 'Lan',
+    trustedContactPhone: '0900000000',
+    professionalContact: 'BS Minh',
+    environmentSafety: '',
+    explicitContactConsent: true,
+  };
+  const seed = () => {
+    mem.clear();
+    mem.set(localCheckInHistoryStorageKey(guestNs), '[{"date":"2026-12-01"}]');
+    mem.set(localSafetyPlanStorageKey(guestNs), serializeLocalSafetyPlan(plan));
+    m.saveSupportNeed(guestNs, 'depression', storage);
+  };
+  const t0 = 1_000_000;
+
+  // Wrong email: nothing moves, guest copy stays.
+  seed();
+  m.setPendingGuestMigration({ guestStorageNamespace: guestNs, categories: ['checkins', 'safety_plan'], email: 'A@x.vn' }, t0, storage);
+  assert.equal(m.hasPendingOAuthGuestMigration(t0 + 1, storage), false);
+  let res = m.applyPendingGuestMigration({ storageNamespace: 'acct-other', email: 'b@x.vn', isAuthenticated: true }, t0 + 1000, storage);
+  assert.equal(res.applied, false);
+  assert.equal(mem.has(localCheckInHistoryStorageKey('acct-other')), false);
+  assert.equal(mem.has(localCheckInHistoryStorageKey(guestNs)), true);
+
+  // Matching email: consented categories move, contacts are stripped without contact consent, guest copy is wiped.
+  res = m.applyPendingGuestMigration({ storageNamespace: 'acct-a', email: 'a@x.vn', isAuthenticated: true }, t0 + 2000, storage);
+  assert.equal(res.applied, true);
+  assert.deepEqual(res.categories, ['checkins', 'safety_plan']);
+  const movedPlan = parseLocalSafetyPlan(mem.get(localSafetyPlanStorageKey('acct-a')) ?? null);
+  assert.equal(movedPlan?.warningSigns, 'mất ngủ');
+  assert.equal(movedPlan?.trustedContactName, '');
+  assert.equal(m.loadSupportNeed('acct-a', storage), 'depression');
+  assert.equal(mem.has(localCheckInHistoryStorageKey(guestNs)), false);
+  assert.equal(mem.has(m.PENDING_GUEST_MIGRATION_STORAGE_KEY), false);
+
+  // Contacts move only with explicit consent for that category.
+  seed();
+  m.setPendingGuestMigration({ guestStorageNamespace: guestNs, categories: ['safety_plan', 'contacts'], email: '' }, t0, storage);
+  res = m.applyPendingGuestMigration({ storageNamespace: 'acct-c', email: 'c@x.vn', isAuthenticated: true, viaOAuthReturn: true }, t0 + 1000, storage);
+  assert.equal(parseLocalSafetyPlan(mem.get(localSafetyPlanStorageKey('acct-c')) ?? null)?.trustedContactName, 'Lan');
+  assert.equal(mem.has(localCheckInHistoryStorageKey('acct-c')), false);
+
+  // OAuth window expired, unauthenticated target, and existing account data are all left alone.
+  seed();
+  m.setPendingGuestMigration({ guestStorageNamespace: guestNs, categories: ['checkins'], email: '' }, t0, storage);
+  res = m.applyPendingGuestMigration({ storageNamespace: 'acct-d', email: '', isAuthenticated: false }, t0 + 1000, storage);
+  assert.equal(res.applied, false);
+  res = m.applyPendingGuestMigration(
+    { storageNamespace: 'acct-d', email: '', isAuthenticated: true, viaOAuthReturn: true },
+    t0 + m.PENDING_MIGRATION_TTL_OAUTH_MS + 1,
+    storage,
+  );
+  assert.equal(res.applied, false);
+  assert.equal(mem.has(m.PENDING_GUEST_MIGRATION_STORAGE_KEY), false);
+
+  seed();
+  mem.set(localCheckInHistoryStorageKey('acct-e'), '[{"date":"2026-11-01"}]');
+  m.setPendingGuestMigration({ guestStorageNamespace: guestNs, categories: ['checkins'], email: '' }, t0, storage);
+  res = m.applyPendingGuestMigration(
+    { storageNamespace: 'acct-e', email: '', isAuthenticated: true, viaOAuthReturn: true },
+    t0 + 1,
+    storage,
+  );
+  assert.equal(mem.get(localCheckInHistoryStorageKey('acct-e')), '[{"date":"2026-11-01"}]');
+  // The records that could not be carried over stay with the guest instead of being deleted.
+  assert.equal(mem.has(localCheckInHistoryStorageKey(guestNs)), true);
+  assert.equal(res.guestUserId, undefined);
+
+  // A Google upgrade only completes on the return from Google, never on some other sign-in.
+  seed();
+  m.setPendingGuestMigration({ guestStorageNamespace: guestNs, categories: ['checkins'], email: '' }, t0, storage);
+  assert.equal(m.hasPendingOAuthGuestMigration(t0 + 1, storage), true);
+  assert.equal(m.hasPendingOAuthGuestMigration(t0 + m.PENDING_MIGRATION_TTL_OAUTH_MS + 1, storage), false);
+  res = m.applyPendingGuestMigration({ storageNamespace: 'acct-f', email: 'f@x.vn', isAuthenticated: true }, t0 + 1, storage);
+  assert.equal(res.applied, false);
+  assert.equal(mem.has(localCheckInHistoryStorageKey('acct-f')), false);
+  assert.equal(mem.has(m.PENDING_GUEST_MIGRATION_STORAGE_KEY), false);
+
+  // Only guest namespaces can be wiped.
+  mem.set(localCheckInHistoryStorageKey('acct-e'), 'x');
+  m.wipeGuestLocalNamespace('acct-e', storage);
+  assert.equal(mem.get(localCheckInHistoryStorageKey('acct-e')), 'x');
+});
+
+test('Password reset: validates input and reports when the server has no auth provider', async () => {
+  const { requestPasswordReset, completePasswordReset } = await import('../src/clinical/auth-account.ts');
+  assert.equal((await requestPasswordReset({ email: 'not-an-email' })).ok, false);
+  const res = await requestPasswordReset({ email: 'a@x.vn' });
+  assert.equal(res.ok, false);
+  assert.equal(res.notConfigured, true);
+  assert.equal((await completePasswordReset({ recoveryAccessToken: 't', newPassword: '123' })).ok, false);
+});

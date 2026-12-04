@@ -8,6 +8,7 @@ import {
   ConditionSuitabilityBadges,
 } from './features/SanctuarySharedUi.tsx';
 import { DbtSosPortalDrawer } from './features/DbtSosPortalDrawer.tsx';
+import { SupportNeedQuestion, WelcomeAuthScreen } from './features/WelcomeAuthScreen.tsx';
 
 const SleepMeditationPlayer = dynamic(
   () => import('./SleepMeditationPlayer.tsx').then((m) => m.SleepMeditationPlayer),
@@ -172,6 +173,18 @@ import {
   type UnifiedPracticeSessionRecord,
   lastSevenDayChartPoints,
   loadCheckInHistory,
+  applyPendingGuestMigration,
+  hasPendingOAuthGuestMigration,
+  clearPendingGuestMigration,
+  completePasswordReset,
+  loadSupportNeed,
+  requestPasswordReset,
+  saveSupportNeed,
+  setPendingGuestMigration,
+  wipeGuestLocalData,
+  wipeGuestLocalNamespace,
+  type GuestMigrationCategory,
+  type SupportNeed,
   localDateKey,
   saveCheckInEntry,
   type DailyCheckInEntry,
@@ -195,7 +208,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   // Global Bilingual & Clinical State
   const [lang, setLang] = useState<Language>('vi');
   const [isOnline, setIsOnline] = useState<boolean>(true);
-  const [v2PrimaryTab, setV2PrimaryTab] = useState<V2PrimaryTabId>(props?.initialV2Tab ?? 'today');
+  const [v2PrimaryTabState, setV2PrimaryTab] = useState<V2PrimaryTabId>(props?.initialV2Tab ?? 'today');
   const tabScrollYRef = useRef<Partial<Record<V2PrimaryTabId, number>>>({});
   const tabSubStateRef = useRef<{
     todaySubMode: 'overview' | 'reflection' | 'ai';
@@ -234,6 +247,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   const [todaySubMode, setTodaySubMode] = useState<'overview' | 'reflection' | 'ai'>('overview');
   const [practiceViewMode, setPracticeViewMode] = useState<'pathway' | 'library'>('pathway');
   const [activeTab, setActiveTab] = useState<ActiveHubTab>('session-player');
+  // The account page opens from the header avatar and belongs to none of the four tabs.
+  const accountPageOpen = activeTab === 'account-privacy-vault' || activeTab === 'phase4-e2ee-clinician-qa';
+  const v2PrimaryTab: V2PrimaryTabId | null = accountPageOpen ? null : v2PrimaryTabState;
   const [sosOpen, setSosOpen] = useState<boolean>(props?.initialOpenSos ?? false);
   const [activeProtocolStep, setActiveProtocolStep] = useState<1 | 2 | 3 | 4 | 5 | 6 | 7 | 'all'>(1);
   const [activeToolkitSubTab, setActiveToolkitSubTab] = useState<
@@ -257,15 +273,16 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   // Patient Account Authentication & Profile State (null = show Welcome Sign-In Gate on startup)
   const [accountSession, setAccountSession] = useState<UserAccountSession | null>(null);
   const [accountModalOpen, setAccountModalOpen] = useState<boolean>(false);
-  const [authView, setAuthView] = useState<'profile' | 'login' | 'register'>('login');
-  const [authEmail, setAuthEmail] = useState<string>('');
-  const [authPassword, setAuthPassword] = useState<string>('');
-  const [authDisplayName, setAuthDisplayName] = useState<string>('');
-  const [authDisorderFocus, setAuthDisorderFocus] = useState<'anxiety' | 'depression' | 'bipolar'>('anxiety');
+  const [supportNeedState, setSupportNeedState] = useState<{ ns: string; need: SupportNeed | null }>({ ns: '', need: null });
+  const [resetFlowActive, setResetFlowActive] = useState<boolean>(false);
+  const guestKeepRef = useRef<GuestMigrationCategory[]>([]);
+  const [guestUpgradeOpen, setGuestUpgradeOpen] = useState<boolean>(false);
+  const [guestExitConfirmOpen, setGuestExitConfirmOpen] = useState<boolean>(false);
+  const [oauthMigrationPromptOpen, setOauthMigrationPromptOpen] = useState<boolean>(false);
+  const [recoveryToken, setRecoveryToken] = useState<string>('');
+  const [demoMode, setDemoMode] = useState<boolean>(false);
   const [authStatusMessage, setAuthStatusMessage] = useState<{ text: string; ok: boolean } | null>(null);
   const [profileFormName, setProfileFormName] = useState<string>('');
-  const [profileEmergencyName, setProfileEmergencyName] = useState<string>('');
-  const [profileEmergencyPhone, setProfileEmergencyPhone] = useState<string>('');
 
   // Mood Polarity (-5 to +5), Energy (-5 to +5), Distress Intensity (0 to 10), ASRM score
   // Defaulted to calm euthymic baseline (0 / 2) so stabilized patients on medication are not assumed to be in distress
@@ -293,9 +310,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
     };
   }, []);
 
-  const handleSwitchV2Tab = (nextTab: V2PrimaryTabId) => {
-    if (nextTab === v2PrimaryTab) return;
-    if (typeof window !== 'undefined') {
+  // Remembers where the person is inside the current tab, so coming back restores it.
+  const rememberCurrentTabState = () => {
+    if (typeof window !== 'undefined' && v2PrimaryTab) {
       tabScrollYRef.current[v2PrimaryTab] = window.scrollY;
     }
     if (v2PrimaryTab === 'today') {
@@ -306,6 +323,11 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
     } else if (v2PrimaryTab === 'progress') {
       tabSubStateRef.current.progressTab = activeTab;
     }
+  };
+
+  const handleSwitchV2Tab = (nextTab: V2PrimaryTabId) => {
+    if (nextTab === v2PrimaryTab) return;
+    rememberCurrentTabState();
 
     setV2PrimaryTab(nextTab);
     if (nextTab === 'today') {
@@ -329,129 +351,196 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
     }
   };
 
-  // Sync sequential pathway & library condition focus automatically with user's selected/diagnosed disorderFocus
-  useEffect(() => {
-    if (accountSession?.user.disorderFocus) {
-      const code = disorderFocusToConditionCode(accountSession.user.disorderFocus);
-      setPathwayCondition(code);
-      if (accountSession.user.authMode !== 'guest-local-only') {
-        setUnifiedConditionFilter(code);
-      }
+  const adoptSession = (sess: UserAccountSession, viaOAuthReturn = false) => {
+    if (sess.isAuthenticated && viaOAuthReturn && hasPendingOAuthGuestMigration()) {
+      // The guest could not name the Google account in advance, so show which account signed in
+      // and let them confirm before any record moves.
+      setOauthMigrationPromptOpen(true);
+    } else if (sess.isAuthenticated) {
+      const migrated = applyPendingGuestMigration({
+        storageNamespace: sess.user.storageNamespace,
+        email: sess.user.email,
+        isAuthenticated: true,
+        viaOAuthReturn,
+      });
+      if (migrated.applied && migrated.guestUserId) wipeGuestLocalData(migrated.guestUserId);
     }
-  }, [accountSession?.user.disorderFocus, accountSession?.user.authMode]);
+    setAccountSession(sess);
+    setProfileFormName(sess.user.displayName);
+    if (sess.user.defaultMoodPolarity !== undefined) {
+      setMoodPolarity(sess.user.defaultMoodPolarity);
+    }
+    setPushbackLevel(sess.user.preferredPushbackLevel);
+    setGuestUpgradeOpen(false);
+  };
 
-  // Restore saved session if user previously signed in; otherwise start on the Welcome Sign-In Gate
+  // Restore saved session if user previously signed in; otherwise start on the Welcome screen
   useEffect(() => {
-    // Check if returning from Supabase OAuth redirect with #access_token=...
-    if (typeof window !== 'undefined' && window.location.hash.includes('access_token=')) {
-      void verifySupabaseOAuthHash(window.location.hash).then((oauthSess) => {
+    if (typeof window === 'undefined') return;
+    setDemoMode(new URLSearchParams(window.location.search).get('demo') === '1');
+    const hash = window.location.hash;
+    if (hash.includes('access_token=')) {
+      const hashParams = new URLSearchParams(hash.startsWith('#') ? hash.slice(1) : hash);
+      if (hashParams.get('type') === 'recovery') {
+        // Password-reset link: ask for a new password instead of signing in with the recovery token.
+        setRecoveryToken(hashParams.get('access_token') ?? '');
+        setResetFlowActive(true);
+        window.history.replaceState(null, '', window.location.pathname);
+        return;
+      }
+      void verifySupabaseOAuthHash(hash).then((oauthSess) => {
         if (oauthSess) {
-          setAccountSession(oauthSess);
-          setProfileFormName(oauthSess.user.displayName);
-          setProfileEmergencyName(oauthSess.user.emergencyContactName);
-          setProfileEmergencyPhone(oauthSess.user.emergencyContactPhone);
+          adoptSession(oauthSess, true);
           window.history.replaceState(null, '', window.location.pathname);
         }
       });
       return;
     }
     const sess = getActiveAccountSession();
-    setAccountSession(sess);
-    if (sess) {
-      setProfileFormName(sess.user.displayName);
-      setProfileEmergencyName(sess.user.emergencyContactName);
-      setProfileEmergencyPhone(sess.user.emergencyContactPhone);
-      if (sess.user.defaultMoodPolarity !== undefined) {
-        setMoodPolarity(sess.user.defaultMoodPolarity);
-      }
-      setPushbackLevel(sess.user.preferredPushbackLevel);
-    }
+    // A reload while the "move data to this account?" question is open must ask it again, not drop it.
+    if (sess) adoptSession(sess, sess.isAuthenticated && hasPendingOAuthGuestMigration());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // What the person said they need help with, kept on this device per account.
+  const sessionStorageNamespace = accountSession?.user.storageNamespace ?? '';
+  useEffect(() => {
+    if (!sessionStorageNamespace) {
+      setSupportNeedState({ ns: '', need: null });
+      return;
+    }
+    const need = loadSupportNeed(sessionStorageNamespace);
+    setSupportNeedState({ ns: sessionStorageNamespace, need });
+    if (need && need !== 'unsure') {
+      const current = getActiveAccountSession();
+      if (current && current.user.storageNamespace === sessionStorageNamespace && current.user.disorderFocus !== need) {
+        const res = updateUserAccountProfile({ disorderFocus: need });
+        if (res.ok && res.session) setAccountSession(res.session);
+      }
+    }
+  }, [sessionStorageNamespace]);
+
+  const supportNeed: SupportNeed | null =
+    supportNeedState.ns === sessionStorageNamespace ? supportNeedState.need : null;
+  const isDemoProfile = accountSession?.user.authMode === 'quick-demo';
+  const needsSupportNeedQuestion =
+    !!accountSession && !isDemoProfile && supportNeedState.ns === sessionStorageNamespace && supportNeed === null;
+  /** No need chosen yet: keep suggestions neutral and offer the short triage first. */
+  const isNeutralProfile = !!accountSession && !isDemoProfile && (supportNeed === null || supportNeed === 'unsure');
+
+  // Keep the pathway and library in step with the chosen need; stay unfiltered while no need is chosen.
+  const sessionDisorderFocus = accountSession?.user.disorderFocus;
+  useEffect(() => {
+    if (!sessionDisorderFocus) return;
+    const code = disorderFocusToConditionCode(sessionDisorderFocus);
+    setPathwayCondition(code);
+    setUnifiedConditionFilter(isNeutralProfile ? undefined : code);
+  }, [sessionDisorderFocus, isNeutralProfile]);
+
+  const handleAnswerOAuthMigrationPrompt = (move: boolean) => {
+    setOauthMigrationPromptOpen(false);
+    if (!move || !accountSession?.isAuthenticated) {
+      clearPendingGuestMigration();
+      // Not their account: leave it, so the app does not carry on under an account they rejected.
+      // The guest session is still on this device and reopens from "Start now".
+      finishSignOut();
+      return;
+    }
+    const migrated = applyPendingGuestMigration({
+      storageNamespace: accountSession.user.storageNamespace,
+      email: accountSession.user.email,
+      isAuthenticated: true,
+      viaOAuthReturn: true,
+    });
+    if (migrated.applied && migrated.guestUserId) wipeGuestLocalData(migrated.guestUserId);
+    // Reload so check-ins, the Safety Plan and the chosen need are read again from the account's storage.
+    if (migrated.applied && typeof window !== 'undefined') window.location.reload();
+  };
+
+  const handleChooseSupportNeed = (need: SupportNeed) => {
+    if (!accountSession) return;
+    saveSupportNeed(accountSession.user.storageNamespace, need);
+    setSupportNeedState({ ns: accountSession.user.storageNamespace, need });
+    if (need !== 'unsure' && accountSession.user.disorderFocus !== need) {
+      const res = updateUserAccountProfile({ disorderFocus: need });
+      if (res.ok && res.session) setAccountSession(res.session);
+    }
+    setV2PrimaryTab('today');
+    setTodaySubMode('overview');
+    setActiveTab('session-player');
+  };
 
   const handleSelectQuickDemo = (profileId: QuickDemoProfileId) => {
     const sess = loginWithQuickDemoProfile(profileId, lang);
-    setAccountSession(sess);
-    setProfileFormName(sess.user.displayName);
-    setProfileEmergencyName(sess.user.emergencyContactName);
-    setProfileEmergencyPhone(sess.user.emergencyContactPhone);
-    if (sess.user.defaultMoodPolarity !== undefined) {
-      setMoodPolarity(sess.user.defaultMoodPolarity);
-    }
-    setPushbackLevel(sess.user.preferredPushbackLevel);
+    adoptSession(sess);
     if (profileId === 'depression-gentle') {
       setPathwayCondition('TC');
     }
     setV2PrimaryTab('today');
     setTodaySubMode('overview');
     setActiveTab('session-player');
-    setAuthStatusMessage({
-      ok: true,
-      text: lang === 'vi'
-        ? `Đã kích hoạt hồ sơ: ${sess.user.displayName}.`
-        : `Activated profile: ${sess.user.displayName}.`,
-    });
+    setAuthStatusMessage(null);
   };
 
-  const handleEmailLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const res = await loginUserAccount({ email: authEmail, password: authPassword });
-    if (res.ok && res.session) {
-      setAccountSession(res.session);
-      setProfileFormName(res.session.user.displayName);
-      setProfileEmergencyName(res.session.user.emergencyContactName);
-      setProfileEmergencyPhone(res.session.user.emergencyContactPhone);
-      setAuthStatusMessage({ ok: true, text: lang === 'vi' ? res.messageVi : res.messageEn });
-      setAuthView('profile');
-    } else {
-      setAuthStatusMessage({ ok: false, text: lang === 'vi' ? res.messageVi : res.messageEn });
+  /** Remembers which guest data to carry over once the account session exists. */
+  const rememberGuestDataToKeep = (keep: GuestMigrationCategory[], email: string) => {
+    if (accountSession?.user.authMode === 'guest-local-only' && guestUpgradeOpen) {
+      setPendingGuestMigration({
+        guestStorageNamespace: accountSession.user.storageNamespace,
+        categories: keep,
+        email,
+      });
     }
   };
 
-  const handleEmailRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleEmailLogin = async (email: string, password: string, keep: GuestMigrationCategory[]) => {
+    guestKeepRef.current = keep;
+    const res = await loginUserAccount({ email, password });
+    if (res.ok && res.session) {
+      rememberGuestDataToKeep(guestKeepRef.current, email);
+      adoptSession(res.session);
+      setAuthStatusMessage(null);
+    }
+    return { ok: res.ok, text: lang === 'vi' ? res.messageVi : res.messageEn };
+  };
+
+  const handleEmailRegister = async (
+    params: { email: string; password: string; displayName: string },
+    keep: GuestMigrationCategory[],
+  ) => {
+    guestKeepRef.current = keep;
     const res = await registerUserAccount({
-      email: authEmail,
-      password: authPassword,
-      displayName: authDisplayName || authEmail.split('@')[0] || 'Người bạn',
-      disorderFocus: authDisorderFocus,
+      email: params.email,
+      password: params.password,
+      displayName: params.displayName.trim() || (lang === 'vi' ? 'Bạn' : 'You'),
       preferredPushbackLevel: pushbackLevel,
     });
+    if (res.ok) rememberGuestDataToKeep(keep, params.email);
     if (res.ok && res.session) {
-      setAccountSession(res.session);
-      setProfileFormName(res.session.user.displayName);
-      setProfileEmergencyName(res.session.user.emergencyContactName);
-      setProfileEmergencyPhone(res.session.user.emergencyContactPhone);
-      setAuthStatusMessage({ ok: true, text: lang === 'vi' ? res.messageVi : res.messageEn });
-      setAuthView('profile');
-    } else if (res.ok && res.emailConfirmationRequired) {
-      setAuthStatusMessage({ ok: true, text: lang === 'vi' ? res.messageVi : res.messageEn });
-    } else {
-      setAuthStatusMessage({ ok: false, text: lang === 'vi' ? res.messageVi : res.messageEn });
+      adoptSession(res.session);
+      setAuthStatusMessage(null);
     }
+    return { ok: res.ok, text: lang === 'vi' ? res.messageVi : res.messageEn };
   };
 
-  const handleGoogleSignIn = async () => {
+  const handleGoogleSignIn = async (keep: GuestMigrationCategory[]) => {
+    guestKeepRef.current = keep;
     const res = await loginWithGoogleOAuth({ lang });
     if (res.redirectUrl && typeof window !== 'undefined') {
+      rememberGuestDataToKeep(keep, '');
       window.location.href = res.redirectUrl;
-      return;
+      return { ok: true, text: lang === 'vi' ? 'Đang chuyển tới Google…' : 'Redirecting to Google…' };
     }
     if (res.ok && res.session) {
-      setAccountSession(res.session);
-      setProfileFormName(res.session.user.displayName);
-      setProfileEmergencyName(res.session.user.emergencyContactName);
-      setProfileEmergencyPhone(res.session.user.emergencyContactPhone);
-      setAuthStatusMessage({ ok: true, text: lang === 'vi' ? res.messageVi : res.messageEn });
-    } else {
-      setAuthStatusMessage({ ok: false, text: lang === 'vi' ? res.messageVi : res.messageEn });
+      rememberGuestDataToKeep(keep, res.session.user.email);
+      adoptSession(res.session);
     }
+    return { ok: res.ok, text: lang === 'vi' ? res.messageVi : res.messageEn };
   };
 
   const handleSaveProfile = () => {
     const res = updateUserAccountProfile({
       displayName: profileFormName,
-      emergencyContactName: profileEmergencyName,
-      emergencyContactPhone: profileEmergencyPhone,
       preferredPushbackLevel: pushbackLevel,
     });
     if (res.ok && res.session) {
@@ -468,17 +557,32 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
     }
   };
 
-  const handleSignOut = () => {
+  const finishSignOut = () => {
     signOutUserAccount({ wipeLocalData: false });
     setAccountSession(null);
     setAccountModalOpen(false);
-    setAuthView('login');
-    setAuthStatusMessage({
-      ok: true,
-      text: lang === 'vi'
-        ? 'Bạn đã đăng xuất an toàn. Vui lòng đăng nhập hoặc chọn hồ sơ đồng hành để tiếp tục.'
-        : 'You have signed out safely. Please sign in or select a companion profile to continue.',
-    });
+    setGuestExitConfirmOpen(false);
+    setGuestUpgradeOpen(false);
+    setAuthStatusMessage(null);
+  };
+
+  const handleSignOut = () => {
+    // A guest has no account to come back to, so leaving means losing what is on this device.
+    if (accountSession?.user.authMode === 'guest-local-only') {
+      setGuestExitConfirmOpen(true);
+      return;
+    }
+    finishSignOut();
+  };
+
+  const handleConfirmGuestExit = () => {
+    if (accountSession?.user.authMode === 'guest-local-only') {
+      wipeGuestLocalNamespace(accountSession.user.storageNamespace);
+      clearPendingGuestMigration();
+      // Also forget the guest session itself, so a reload does not bring the emptied guest back.
+      wipeGuestLocalData(accountSession.user.userId);
+    }
+    finishSignOut();
   };
 
   const isBipolarFocus = accountSession?.user.disorderFocus === 'bipolar';
@@ -498,6 +602,67 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   // Soft Sanctuary surface tokens replacing harsh dark terminal boxes (#0f172a / #1e293b)
   const resultSurfaceBg = theme.mode === 'low-stimulus-mania' ? '#251F1B' : '#F3F1F8';
   const resultSurfaceText = theme.mode === 'low-stimulus-mania' ? '#FAF3E0' : '#2F2F2B';
+
+  const guestKeepDataCard = isGuestSession ? (
+    <div
+      style={{
+        padding: '14px 16px',
+        borderRadius: '14px',
+        backgroundColor: 'rgba(106, 168, 130, 0.14)',
+        border: `1px solid ${theme.palette.border}`,
+        marginBottom: '16px',
+      }}
+    >
+      <strong style={{ display: 'block', fontSize: '0.98rem', marginBottom: '4px' }}>
+        {lang === 'vi' ? 'Giữ dữ liệu của bạn' : 'Keep your data'}
+      </strong>
+      <p style={{ margin: '0 0 10px', fontSize: '0.86rem', lineHeight: 1.5, color: theme.palette.textSecondary }}>
+        {lang === 'vi'
+          ? 'Dữ liệu đang chỉ nằm trên máy này. Tạo tài khoản để không mất khi bạn thoát chế độ khách.'
+          : 'Your data only lives on this device. Create an account so it is not lost when you leave guest mode.'}
+      </p>
+      <button
+        type="button"
+        onClick={() => {
+          setAccountModalOpen(false);
+          setGuestExitConfirmOpen(false);
+          setGuestUpgradeOpen(true);
+        }}
+        style={{
+          minHeight: '44px',
+          padding: '10px 16px',
+          borderRadius: '12px',
+          backgroundColor: theme.palette.primary,
+          color: '#ffffff',
+          border: 'none',
+          fontWeight: 700,
+          cursor: 'pointer',
+        }}
+      >
+        {lang === 'vi' ? 'Tạo tài khoản & giữ dữ liệu' : 'Create account & keep data'}
+      </button>
+    </div>
+  ) : null;
+
+  const supportNeedPicker =
+    accountSession && !isDemoProfile ? (
+      <label style={{ fontSize: '0.88rem', display: 'block' }}>
+        {lang === 'vi' ? 'Mình cần hỗ trợ:' : 'I would like support with:'}
+        <select
+          value={supportNeed ?? 'unsure'}
+          onChange={(e) => handleChooseSupportNeed((e.target as HTMLSelectElement).value as SupportNeed)}
+          className="sanctuary-input"
+          style={{ width: '100%', marginTop: '4px', boxSizing: 'border-box' }}
+        >
+          <option value="anxiety">{lang === 'vi' ? 'Lo lắng, căng thẳng' : 'Worry and tension'}</option>
+          <option value="depression">{lang === 'vi' ? 'Buồn, kiệt sức, mất hứng thú' : 'Low mood, exhaustion'}</option>
+          <option value="bipolar">
+            {lang === 'vi' ? 'Tâm trạng lên xuống, giấc ngủ thất thường' : 'Mood swings, irregular sleep'}
+          </option>
+          <option value="unsure">{lang === 'vi' ? 'Mình chưa rõ' : "I'm not sure yet"}</option>
+        </select>
+      </label>
+    ) : null;
   const activeContainerBg: string =
     theme.mode === 'low-stimulus-mania' ? 'rgba(217, 119, 6, 0.20)' : V2_LIGHT_DESIGN_TOKENS.primaryContainer;
   const resultSurfaceBorder = theme.mode === 'low-stimulus-mania' ? '#42372F' : '#DCD7E8';
@@ -1669,7 +1834,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-          {accountSession && (
+          {accountSession && !oauthMigrationPromptOpen && (
             <>
               {/* Patient Account Quick Profile Pill */}
               <button
@@ -1799,382 +1964,150 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       )}
 
       {/* WELCOME & SIGN-IN GATE ON APP STARTUP WHEN NOT AUTHENTICATED */}
-      {!accountSession ? (
-        <main
-          id="haven-main-content"
-          tabIndex={-1}
-          style={{ width: '100%', maxWidth: '1060px', margin: '32px auto', padding: '0 20px', boxSizing: 'border-box' }}
-        >
-          <section
-            style={{
-              width: '100%',
-              maxWidth: '100%',
-              padding: 'clamp(16px, 3vw, 32px)',
-              borderRadius: '24px',
-              backgroundColor: theme.palette.surface,
-              border: `1px solid ${theme.palette.border}`,
-              boxShadow: '0 12px 32px rgba(47, 47, 43, 0.06)',
-              boxSizing: 'border-box',
-              minWidth: 0,
-            }}
-          >
-            <div style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 24px' }}>
-              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '14px' }}>
-                <svg width="240" height="100" viewBox="0 0 240 100" fill="none" aria-hidden="true">
-                  <rect width="240" height="100" rx="22" fill="#F4EFFA" />
-                  <circle cx="176" cy="34" r="18" fill="#F6D59E" />
-                  <circle cx="176" cy="34" r="26" fill="#F6D59E" fillOpacity="0.32" />
-                  <path d="M0 74 Q60 44 128 68 T240 58 L240 100 L0 100 Z" fill="#C5BEDC" fillOpacity="0.72" />
-                  <path d="M0 84 Q82 58 164 76 T240 72 L240 100 L0 100 Z" fill="#9BC4AE" fillOpacity="0.88" />
-                  <path d="M54 30 Q59 25 64 30 Q69 25 74 30" stroke="#797298" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-                  <path d="M82 22 Q86 18 90 22 Q94 18 98 22" stroke="#797298" strokeWidth="1.6" strokeLinecap="round" fill="none" />
-                </svg>
+      {!accountSession || guestUpgradeOpen ? (
+        <WelcomeAuthScreen
+          key={resetFlowActive ? 'reset' : guestUpgradeOpen ? 'upgrade' : 'welcome'}
+          lang={lang}
+          palette={theme.palette}
+          initialStep={resetFlowActive ? 'reset' : undefined}
+          guestUpgrade={guestUpgradeOpen && !!accountSession}
+          onStartAsGuest={() => {
+            // Leaving guest mode wipes it, so a guest still stored here was kept on purpose: reopen it
+            // rather than starting a new one that would leave those records unreachable.
+            const stored = getActiveAccountSession();
+            if (stored?.user.authMode === 'guest-local-only') {
+              adoptSession(stored);
+              setV2PrimaryTab('today');
+              setTodaySubMode('overview');
+              setActiveTab('session-player');
+            } else {
+              handleSelectQuickDemo('guest-local-only');
+            }
+          }}
+          onLogin={handleEmailLogin}
+          onRegister={handleEmailRegister}
+          onGoogle={handleGoogleSignIn}
+          onForgotPassword={async (email, keep) => {
+            const res = await requestPasswordReset({ email });
+            // Keep the guest's choice so the records move once they sign in with this email after the reset.
+            if (res.ok) rememberGuestDataToKeep(keep, email);
+            return { ok: res.ok, text: lang === 'vi' ? res.messageVi : res.messageEn };
+          }}
+          onResetPassword={async (newPassword) => {
+            const res = await completePasswordReset({ recoveryAccessToken: recoveryToken, newPassword });
+            if (res.ok) setRecoveryToken('');
+            return { ok: res.ok, text: lang === 'vi' ? res.messageVi : res.messageEn };
+          }}
+          onCancelUpgrade={() => setGuestUpgradeOpen(false)}
+          demoSlot={
+            demoMode ? (
+              <div style={{ marginTop: '20px', textAlign: 'left' }}>
+                <div style={{ fontSize: '0.82rem', fontWeight: 700, color: theme.palette.textSecondary, marginBottom: '8px' }}>
+                  {lang === 'vi' ? 'Hồ sơ mẫu để xem thử' : 'Sample profiles for demos'}
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {QUICK_DEMO_PROFILES.filter((p) => p.id !== 'guest-local-only').map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => handleSelectQuickDemo(p.id)}
+                      style={{
+                        minHeight: '44px',
+                        textAlign: 'left',
+                        padding: '10px 12px',
+                        borderRadius: '12px',
+                        border: `1px solid ${theme.palette.border}`,
+                        backgroundColor: theme.palette.background,
+                        color: theme.palette.textPrimary,
+                        cursor: 'pointer',
+                        fontWeight: 600,
+                        fontSize: '0.88rem',
+                      }}
+                    >
+                      {p.id === 'anxiety-calm'
+                        ? (lang === 'vi' ? '🌊 Lo lắng, căng thẳng' : '🌊 Worry and tension')
+                        : p.id === 'depression-gentle'
+                          ? (lang === 'vi' ? '🌱 Buồn, kiệt sức' : '🌱 Low mood, exhaustion')
+                          : (lang === 'vi' ? '🌙 Tâm trạng lên xuống, giấc ngủ' : '🌙 Mood swings, sleep')}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <h1 style={{ margin: '0 0 10px 0', fontSize: '1.75rem', color: theme.palette.textPrimary }}>
-                {lang === 'vi'
-                  ? 'Chào mừng bạn đến với Không gian Bình yên Haven'
-                  : 'Welcome to Haven — Your Serene Mind Sanctuary'}
-              </h1>
-              <p style={{ margin: 0, fontSize: '1rem', color: theme.palette.textSecondary, lineHeight: 1.6 }}>
-                {lang === 'vi'
-                  ? 'Không gian lắng nghe, xoa dịu lo âu, vượt qua trầm cảm và cân bằng giấc ngủ ấm áp, an toàn và không phán xét. Hãy đăng nhập hoặc chọn không gian hỗ trợ bên dưới để bắt đầu.'
-                  : 'A warm, judgment-free sanctuary designed for depression recovery, anxiety relief, and restful sleep. Sign in or select a support space below to begin.'}
-              </p>
-            </div>
-
-            {authStatusMessage && (
+            ) : undefined
+          }
+        />
+      ) : oauthMigrationPromptOpen && accountSession.isAuthenticated ? (
+            <div
+              id="haven-main-content"
+              tabIndex={-1}
+              role="alertdialog"
+              aria-labelledby="oauth-migration-title"
+              aria-describedby="oauth-migration-desc"
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                padding: '32px 16px',
+              }}
+            >
               <div
                 style={{
-                  maxWidth: '680px',
-                  margin: '0 auto 22px',
-                  padding: '12px 16px',
-                  borderRadius: '12px',
-                  fontSize: '0.9rem',
-                  textAlign: 'center',
-                  backgroundColor: authStatusMessage.ok ? 'rgba(106, 168, 130, 0.16)' : 'rgba(197, 101, 72, 0.16)',
-                  color: authStatusMessage.ok ? theme.palette.accent : theme.palette.sosBanner,
-                  border: `1px solid ${authStatusMessage.ok ? theme.palette.accent : theme.palette.sosBanner}`,
-                }}
-              >
-                {authStatusMessage.text}
-              </div>
-            )}
-
-            <div className="v2-welcome-grid">
-              {/* Left Column: Email & Password Sign In / Sign Up */}
-              <div
-                className="v2-welcome-card"
-                style={{
-                  padding: 'clamp(14px, 3vw, 24px)',
-                  borderRadius: '18px',
-                  backgroundColor: theme.palette.background,
-                  border: `1px solid ${theme.palette.border}`,
-                  minWidth: 0,
                   width: '100%',
-                  maxWidth: '100%',
-                  boxSizing: 'border-box',
+                  maxWidth: '400px',
+                  backgroundColor: theme.palette.surface,
+                  color: theme.palette.textPrimary,
+                  borderRadius: '20px',
+                  border: `1px solid ${theme.palette.border}`,
+                  padding: '22px',
+                  textAlign: 'center',
                 }}
               >
-                {/* 1-Tap Google Sign-In Button */}
-                <button
-                  type="button"
-                  onClick={handleGoogleSignIn}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '12px',
-                    width: '100%',
-                    padding: '12px 18px',
-                    borderRadius: '12px',
-                    backgroundColor: '#ffffff',
-                    color: '#3c4043',
-                    border: '1px solid #dadce0',
-                    fontSize: '0.94rem',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    boxShadow: '0 2px 6px rgba(0,0,0,0.06)',
-                    marginBottom: '14px',
-                    transition: 'all 0.15s ease',
-                  }}
-                >
-                  <svg width="20" height="20" viewBox="0 0 48 48">
-                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
-                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
-                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
-                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
-                  </svg>
-                  <span>{lang === 'vi' ? 'Đăng nhập nhanh với Google' : 'Continue with Google'}</span>
-                </button>
-
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                    margin: '0 0 14px 0',
-                    color: theme.palette.textSecondary,
-                    fontSize: '0.8rem',
-                  }}
-                >
-                  <div style={{ flex: 1, height: '1px', backgroundColor: theme.palette.border }} />
-                  <span>{lang === 'vi' ? 'hoặc sử dụng Email & Mật khẩu' : 'or use Email & Password'}</span>
-                  <div style={{ flex: 1, height: '1px', backgroundColor: theme.palette.border }} />
-                </div>
-
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '18px', minWidth: 0 }}>
+                <h2 id="oauth-migration-title" style={{ margin: '0 0 8px', fontSize: '1.15rem' }}>
+                  {lang === 'vi' ? 'Chuyển dữ liệu sang tài khoản này?' : 'Move your data to this account?'}
+                </h2>
+                <p id="oauth-migration-desc" style={{ margin: '0 0 16px', fontSize: '0.92rem', lineHeight: 1.5, color: theme.palette.textSecondary }}>
+                  {lang === 'vi' ? 'Bạn đang đăng nhập bằng ' : 'You are signed in as '}
+                  <strong style={{ color: theme.palette.textPrimary, wordBreak: 'break-all' }}>{accountSession?.user.email}</strong>
+                  {lang === 'vi'
+                    ? '. Dữ liệu bạn đã chọn ở chế độ khách sẽ được gắn với tài khoản này.'
+                    : '. The guest data you chose will be attached to this account.'}
+                </p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   <button
                     type="button"
-                    onClick={() => setAuthView('login')}
+                    autoFocus
+                    onClick={() => handleAnswerOAuthMigrationPrompt(true)}
                     style={{
-                      flex: '1 1 120px',
-                      minWidth: 0,
-                      padding: '10px 14px',
-                      borderRadius: '10px',
-                      backgroundColor: authView !== 'register' ? theme.palette.primary : 'transparent',
-                      color: authView !== 'register' ? '#ffffff' : theme.palette.textPrimary,
-                      border: `1px solid ${theme.palette.border}`,
-                      fontWeight: 600,
-                      fontSize: '0.92rem',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {lang === 'vi' ? '🔐 Đăng Nhập' : '🔐 Sign In'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAuthView('register')}
-                    style={{
-                      flex: '1 1 120px',
-                      minWidth: 0,
-                      padding: '10px 14px',
-                      borderRadius: '10px',
-                      backgroundColor: authView === 'register' ? theme.palette.primary : 'transparent',
-                      color: authView === 'register' ? '#ffffff' : theme.palette.textPrimary,
-                      border: `1px solid ${theme.palette.border}`,
-                      fontWeight: 600,
-                      fontSize: '0.92rem',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {lang === 'vi' ? '✨ Tạo Tài Khoản' : '✨ Register'}
-                  </button>
-                </div>
-
-                <form
-                  onSubmit={authView === 'register' ? handleEmailRegister : handleEmailLogin}
-                  style={{ display: 'flex', flexDirection: 'column', gap: '14px', minWidth: 0, maxWidth: '100%' }}
-                >
-                  {authView === 'register' && (
-                    <>
-                      <label style={{ fontSize: '0.9rem', fontWeight: 500, display: 'block', minWidth: 0, maxWidth: '100%' }}>
-                        {lang === 'vi' ? 'Tên gọi hoặc biệt danh của bạn:' : 'Your Name or Preferred Nickname:'}
-                        <input
-                          type="text"
-                          value={authDisplayName}
-                          onChange={(e) => setAuthDisplayName((e.target as HTMLInputElement).value)}
-                          placeholder={lang === 'vi' ? 'Ví dụ: Minh Anh' : 'e.g., Minh Anh'}
-                          className="sanctuary-input"
-                          style={{ width: '100%', maxWidth: '100%', minWidth: 0, marginTop: '6px', boxSizing: 'border-box' }}
-                        />
-                      </label>
-                      <label style={{ fontSize: '0.9rem', fontWeight: 500, display: 'block', minWidth: 0, maxWidth: '100%' }}>
-                        {lang === 'vi' ? 'Mục tiêu đồng hành ưu tiên:' : 'Primary Therapeutic Focus:'}
-                        <select
-                          value={authDisorderFocus}
-                          onChange={(e) =>
-                            setAuthDisorderFocus(
-                              (e.target as HTMLSelectElement).value as 'anxiety' | 'depression' | 'bipolar'
-                            )
-                          }
-                          className="sanctuary-input"
-                          style={{ width: '100%', maxWidth: '100%', minWidth: 0, marginTop: '6px', boxSizing: 'border-box' }}
-                        >
-                          <option value="anxiety">
-                            {lang === 'vi'
-                              ? '🌊 Làm dịu Lo âu & Căng thẳng (RLLA — Rối loạn Lo âu)'
-                              : '🌊 Anxiety & Stress Relief (RLLA)'}
-                          </option>
-                          <option value="depression">
-                            {lang === 'vi'
-                              ? '🌱 Hỗ trợ Vượt qua Trầm cảm (TC — Trầm cảm & Kiệt sức)'
-                              : '🌱 Gentle Depression Recovery (TC)'}
-                          </option>
-                          <option value="bipolar">
-                            {lang === 'vi'
-                              ? '🌙 Cân bằng Khí sắc & Giấc ngủ (RLLC — Rối loạn Lưỡng cực & IPSRT)'
-                              : '🌙 Bipolar Mood & Sleep Rhythm Balance (RLLC — IPSRT)'}
-                          </option>
-                        </select>
-                      </label>
-                    </>
-                  )}
-
-                  <label style={{ fontSize: '0.9rem', fontWeight: 500 }}>
-                    {lang === 'vi' ? 'Địa chỉ Email:' : 'Email Address:'}
-                    <input
-                      type="email"
-                      required
-                      value={authEmail}
-                      onChange={(e) => setAuthEmail((e.target as HTMLInputElement).value)}
-                      placeholder="ban@example.com"
-                      className="sanctuary-input"
-                      style={{ width: '100%', marginTop: '6px', boxSizing: 'border-box' }}
-                    />
-                  </label>
-
-                  <label style={{ fontSize: '0.9rem', fontWeight: 500 }}>
-                    {lang === 'vi' ? 'Mật khẩu bảo vệ (tối thiểu 6 ký tự):' : 'Password (at least 6 characters):'}
-                    <input
-                      type="password"
-                      required
-                      value={authPassword}
-                      onChange={(e) => setAuthPassword((e.target as HTMLInputElement).value)}
-                      placeholder="••••••••"
-                      className="sanctuary-input"
-                      style={{ width: '100%', marginTop: '6px', boxSizing: 'border-box' }}
-                    />
-                  </label>
-
-                  <button
-                    type="submit"
-                    style={{
-                      padding: '12px 18px',
+                      minHeight: '48px',
                       borderRadius: '12px',
                       backgroundColor: theme.palette.primary,
                       color: '#ffffff',
                       border: 'none',
                       fontWeight: 700,
-                      fontSize: '0.96rem',
                       cursor: 'pointer',
-                      marginTop: '6px',
-                      boxShadow: '0 4px 12px rgba(121, 114, 152, 0.25)',
                     }}
                   >
-                    {authView === 'register'
-                      ? (lang === 'vi' ? 'Tạo Tài Khoản & Bắt Đầu Hành Trình →' : 'Create Account & Enter Sanctuary →')
-                      : (lang === 'vi' ? 'Đăng Nhập Vào Không Gian Bình Yên →' : 'Sign In to Sanctuary →')}
+                    {lang === 'vi' ? 'Chuyển dữ liệu' : 'Move my data'}
                   </button>
-                </form>
-
-                <p style={{ margin: '16px 0 0 0', fontSize: '0.8rem', color: theme.palette.textSecondary, lineHeight: 1.5 }}>
-                  {lang === 'vi'
-                    ? '🔒 Quyền riêng tư y tế: Google chỉ xác thực tài khoản. Mọi nhật ký trị liệu, thang đo tâm lý và bài tập CBT đều được mã hóa đầu-cuối WebCrypto AES-GCM-256 trên thiết bị của bạn, Google hoàn toàn không đọc được.'
-                    : '🔒 Medical Privacy: Google only verifies your identity. All therapy journals, assessments, and CBT exercises are encrypted with WebCrypto AES-GCM-256 on your device.'}
-                </p>
-              </div>
-
-              {/* Right Column: Instant Entry by Emotional Needs & Anonymous Mode */}
-              <div
-                className="v2-welcome-card"
-                style={{
-                  padding: 'clamp(14px, 3vw, 24px)',
-                  borderRadius: '18px',
-                  backgroundColor: theme.palette.background,
-                  border: `1px solid ${theme.palette.border}`,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  minWidth: 0,
-                  width: '100%',
-                  maxWidth: '100%',
-                  boxSizing: 'border-box',
-                }}
-              >
-                <div>
-                  <h3 style={{ margin: '0 0 6px 0', fontSize: '1.1rem', color: theme.palette.textPrimary }}>
-                    {lang === 'vi'
-                      ? '⚡ Trải Nghiệm Nhanh Theo Nhu Cầu Của Bạn'
-                      : '⚡ Quick Start by Your Needs (No Password)'}
-                  </h3>
-                  <p style={{ margin: '0 0 14px 0', fontSize: '0.86rem', color: theme.palette.textSecondary, lineHeight: 1.5 }}>
-                    {lang === 'vi'
-                      ? 'Chọn không gian hỗ trợ theo nhu cầu hiện tại hoặc nhóm chẩn đoán đã biết từ bác sĩ (RLLA: Rối loạn Lo âu • TC: Trầm cảm • RLLC: Rối loạn Lưỡng cực — thông tin định hướng bài tập, không thay thế chẩn đoán y khoa):'
-                      : 'Choose a support space matching your current needs or known clinical focus (RLLA: Anxiety • TC: Depression • RLLC: Bipolar — non-diagnostic exercise routing):'}
-                  </p>
-
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                    {QUICK_DEMO_PROFILES.map((p) => {
-                      const icon =
-                        p.id === 'anxiety-calm'
-                          ? '🌊'
-                          : p.id === 'depression-gentle'
-                            ? '🌱'
-                            : p.id === 'bipolar-balance'
-                              ? '🌙'
-                              : '🔒';
-                      const titleVi =
-                        p.id === 'anxiety-calm'
-                          ? 'Hỗ Trợ Lo Âu & Căng Thẳng (RLLA)'
-                          : p.id === 'depression-gentle'
-                            ? 'Hỗ Trợ Vượt Qua Trầm Cảm (TC)'
-                            : p.id === 'bipolar-balance'
-                              ? 'Cân Bằng Khí Sắc & Giấc Ngủ (RLLC — Rối loạn Lưỡng cực)'
-                              : 'Trải Nghiệm Ẩn Danh Tại Chỗ';
-                      const titleEn =
-                        p.id === 'anxiety-calm'
-                          ? 'Anxiety & Stress Relief (RLLA)'
-                          : p.id === 'depression-gentle'
-                            ? 'Gentle Depression Recovery (TC)'
-                            : p.id === 'bipolar-balance'
-                              ? 'Bipolar Mood & Sleep Rhythm (RLLC)'
-                              : 'Local Anonymous Experience';
-                      return (
-                        <button
-                          key={p.id}
-                          type="button"
-                          onClick={() => handleSelectQuickDemo(p.id)}
-                          style={{
-                            width: '100%',
-                            maxWidth: '100%',
-                            minWidth: 0,
-                            boxSizing: 'border-box',
-                            textAlign: 'left',
-                            padding: '12px 14px',
-                            borderRadius: '14px',
-                            border: `1px solid ${theme.palette.border}`,
-                            backgroundColor: theme.palette.surface,
-                            cursor: 'pointer',
-                            transition: 'all 0.15s ease',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            gap: '10px',
-                          }}
-                        >
-                          <div style={{ minWidth: 0, flex: 1 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                              <span style={{ fontSize: '1.05rem' }}>{icon}</span>
-                              <strong style={{ fontSize: '0.92rem', color: theme.palette.textPrimary }}>
-                                {lang === 'vi' ? titleVi : titleEn}
-                              </strong>
-                              <span
-                                style={{
-                                  fontSize: '0.72rem',
-                                  padding: '2px 8px',
-                                  borderRadius: '10px',
-                                  backgroundColor: 'rgba(121, 114, 152, 0.12)',
-                                  color: theme.palette.primary,
-                                  fontWeight: 600,
-                                }}
-                              >
-                                {lang === 'vi' ? p.badgeVi : p.badgeEn}
-                              </span>
-                            </div>
-                            <p style={{ margin: '4px 0 0 0', fontSize: '0.8rem', color: theme.palette.textSecondary, lineHeight: 1.4 }}>
-                              {lang === 'vi' ? p.descriptionVi : p.descriptionEn}
-                            </p>
-                          </div>
-                          <span style={{ fontSize: '1.1rem', color: theme.palette.primary, fontWeight: 700 }}>→</span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleAnswerOAuthMigrationPrompt(false)}
+                    style={{
+                      minHeight: '48px',
+                      borderRadius: '12px',
+                      backgroundColor: 'transparent',
+                      color: theme.palette.textPrimary,
+                      border: `1px solid ${theme.palette.border}`,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {lang === 'vi' ? 'Không, đây không phải tài khoản của mình' : 'No, this is not my account'}
+                  </button>
                 </div>
               </div>
             </div>
-          </section>
-        </main>
+      ) : needsSupportNeedQuestion ? (
+        <SupportNeedQuestion lang={lang} palette={theme.palette} onChoose={handleChooseSupportNeed} />
       ) : (
         <>
           {!isOnline && (
@@ -2558,7 +2491,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   <div style={{ fontWeight: 700, fontSize: '1.02rem', color: theme.palette.textPrimary, marginTop: '2px' }}>
                     {distressIntensity >= 7
                       ? (lang === 'vi' ? 'Thở Điều Hòa Mũi – Miệng 4-6 & Hạ Nhiệt Sinh Lý • 3 phút' : '4-6 Nose-Mouth Paced Breathing & Cooling • 3 min')
-                      : isGuestSession
+                      : isNeutralProfile
                         ? (lang === 'vi' ? 'Trả lời vài câu ngắn để app gợi ý đúng bài cho bạn • 2 phút' : 'Answer a few short questions so we can suggest the right exercise • 2 min')
                       : accountSession.user.disorderFocus === 'bipolar'
                         ? (lang === 'vi' ? 'Giữ giờ ngủ & giờ thức đều đặn • 4 phút' : 'Sleep & Daily Rhythm Anchor (IPSRT) • 4 min')
@@ -2574,7 +2507,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   onClick={() => {
                     if (distressIntensity >= 7) {
                       setSosOpen(true);
-                    } else if (isGuestSession) {
+                    } else if (isNeutralProfile) {
                       setV2PrimaryTab('progress');
                       setActiveTab('clinical-master-plan');
                     } else if (accountSession.user.disorderFocus === 'bipolar') {
@@ -2789,49 +2722,6 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 border: `1px solid ${theme.palette.border}`,
               }}
             >
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
-                {(
-                  [
-                    ['sleep-meditation', lang === 'vi' ? '🌙 Thiền buông thư giấc ngủ' : '🌙 Sleep body-scan meditation'],
-                    ['mp-sheet', lang === 'vi' ? '☀️ Bài tập theo ngày' : '☀️ Daily exercises'],
-                    ['practice-7', lang === 'vi' ? '🧭 7 bài tập cốt lõi' : '🧭 7 core exercises'],
-                    ['catalog-36', lang === 'vi' ? '🧰 Kho kỹ năng mở rộng' : '🧰 Quick skill library'],
-                    ...(accountSession.user.disorderFocus === 'anxiety'
-                      ? ([['anxiety-hub', lang === 'vi' ? '🌊 Hộp Lo âu & Thang Tiếp xúc' : '🌊 Worry Box & Exposure']] as const)
-                      : []),
-                  ] as const
-                ).map(([target, label]) => (
-                  <button
-                    key={target}
-                    type="button"
-                    onClick={() => {
-                      setPracticeViewMode('pathway');
-                      if (target === 'anxiety-hub') {
-                        setActiveTab('anxiety-hub');
-                      } else if (target === 'mp-sheet' || target === 'practice-7' || target === 'catalog-36') {
-                        setActiveTab('tools-36-team-cbt');
-                        setActiveToolkitSubTab(target);
-                      } else {
-                        setActiveTab('bipolar-ipsrt-hub');
-                        setTab3SubView('sleep-meditation');
-                      }
-                    }}
-                    style={{
-                      minHeight: '44px',
-                      padding: '8px 14px',
-                      borderRadius: '11px',
-                      border: `1px solid ${theme.palette.border}`,
-                      backgroundColor: theme.palette.background,
-                      color: theme.palette.textPrimary,
-                      fontWeight: 600,
-                      fontSize: '0.84rem',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
                 <div>
                   <h2 style={{ margin: 0, fontSize: '1.18rem', color: theme.palette.textPrimary }}>
@@ -2847,57 +2737,34 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 </div>
               </div>
 
-              {/* Condition Filter (Compact, shown in Guest/Explore mode; dedicated spaces already auto-filter) */}
-              {accountSession.user.authMode === 'guest-local-only' && (
-                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '10px' }}>
-                  <span style={{ fontSize: '0.82rem', fontWeight: 700, color: theme.palette.textPrimary }}>
-                    {lang === 'vi' ? 'Nhóm hỗ trợ:' : 'Focus:'}
-                  </span>
-                  {(
-                    [
-                      [undefined, lang === 'vi' ? 'Tất cả' : 'All'],
-                      ['RLLA', lang === 'vi' ? 'RLLA • Lo âu' : 'RLLA • Anxiety'],
-                      ['TC', lang === 'vi' ? 'TC • Trầm cảm' : 'TC • Depression'],
-                      ['RLLC', lang === 'vi' ? 'RLLC • Lưỡng cực' : 'RLLC • Bipolar'],
-                    ] as const
-                  ).map(([codeKey, label]) => {
-                    const selected = unifiedConditionFilter === codeKey;
-                    return (
-                      <button
-                        key={codeKey ?? 'all-cond'}
-                        type="button"
-                        aria-pressed={selected}
-                        onClick={() => setUnifiedConditionFilter(codeKey)}
-                        style={{
-                          minHeight: '48px',
-                          padding: '6px 12px',
-                          borderRadius: '10px',
-                          border: selected ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
-                          backgroundColor: selected ? activeContainerBg : theme.palette.background,
-                          color: theme.palette.textPrimary,
-                          fontWeight: selected ? 700 : 600,
-                          fontSize: '0.82rem',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Filter Bar: Need (6 categories), Duration, Search */}
+              {/* One search box and one row of need filters */}
+              <input
+                type="search"
+                aria-label={lang === 'vi' ? 'Tìm kiếm bài tập thực hành theo từ khóa' : 'Search practice exercises'}
+                value={unifiedSearchQuery}
+                onChange={(e) => setUnifiedSearchQuery(e.target.value)}
+                placeholder={lang === 'vi' ? 'Tìm bài tập, thở, thiền...' : 'Search practice, breathing, audio...'}
+                style={{
+                  width: '100%',
+                  boxSizing: 'border-box',
+                  marginBottom: '10px',
+                  minHeight: '48px',
+                  padding: '8px 12px',
+                  borderRadius: '10px',
+                  border: `1px solid ${theme.palette.border}`,
+                  backgroundColor: theme.palette.background,
+                  color: theme.palette.textPrimary,
+                }}
+              />
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
                 {(
                   [
-                    [undefined, lang === 'vi' ? 'Tất cả nhu cầu' : 'All Needs'],
+                    [undefined, lang === 'vi' ? '✨ Gợi ý' : '✨ Suggested'],
                     ['calm', lang === 'vi' ? '🍃 Bình tâm' : '🍃 Calm'],
                     ['sleep', lang === 'vi' ? '🌙 Giấc ngủ' : '🌙 Sleep'],
                     ['thoughts', lang === 'vi' ? '💭 Suy nghĩ' : '💭 Thoughts'],
                     ['emotions', lang === 'vi' ? '💛 Cảm xúc' : '💛 Emotions'],
                     ['relationships', lang === 'vi' ? '🤝 Quan hệ' : '🤝 Relationships'],
-                    ['rhythm', lang === 'vi' ? '⏱️ Nhịp sinh hoạt' : '⏱️ Daily Rhythm'],
                   ] as const
                 ).map(([needKey, label]) => {
                   const selected = unifiedNeedFilter === needKey;
@@ -2923,22 +2790,6 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     </button>
                   );
                 })}
-                <input
-                  type="search"
-                  aria-label={lang === 'vi' ? 'Tìm kiếm bài tập thực hành theo từ khóa' : 'Search practice exercises'}
-                  value={unifiedSearchQuery}
-                  onChange={(e) => setUnifiedSearchQuery(e.target.value)}
-                  placeholder={lang === 'vi' ? 'Tìm bài tập, thở, thiền...' : 'Search practice, breathing, audio...'}
-                  style={{
-                    flex: '1 1 180px',
-                    minHeight: '48px',
-                    padding: '8px 12px',
-                    borderRadius: '10px',
-                    border: `1px solid ${theme.palette.border}`,
-                    backgroundColor: theme.palette.background,
-                    color: theme.palette.textPrimary,
-                  }}
-                />
               </div>
 
               {/* Active Session Player Drawer (Preview -> Eligibility -> Start -> Step -> Pause/Resume/Stop -> Complete) */}
@@ -3190,6 +3041,40 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 </div>
               )}
 
+              {(unifiedNeedFilter === 'sleep' ||
+                (unifiedNeedFilter === 'calm' && accountSession.user.disorderFocus === 'anxiety' && !isNeutralProfile)) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPracticeViewMode('pathway');
+                    if (unifiedNeedFilter === 'sleep') {
+                      setActiveTab('bipolar-ipsrt-hub');
+                      setTab3SubView('sleep-meditation');
+                    } else {
+                      setActiveTab('anxiety-hub');
+                    }
+                  }}
+                  style={{
+                    width: '100%',
+                    minHeight: '52px',
+                    textAlign: 'left',
+                    padding: '12px 14px',
+                    marginBottom: '12px',
+                    borderRadius: '14px',
+                    border: `1px solid ${theme.palette.primary}`,
+                    backgroundColor: activeContainerBg,
+                    color: theme.palette.textPrimary,
+                    fontWeight: 700,
+                    fontSize: '0.92rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {unifiedNeedFilter === 'sleep'
+                    ? (lang === 'vi' ? '🌙 Thiền buông thư giấc ngủ →' : '🌙 Sleep body-scan meditation →')
+                    : (lang === 'vi' ? '🌊 Hộp Lo âu & Thang Tiếp xúc →' : '🌊 Worry Box & Exposure →')}
+                </button>
+              )}
+
               {/* Catalog Results List (Showing top 6 matching items for low cognitive load) */}
               {(() => {
                 const catalogResult = queryUnifiedPracticeLibrary({
@@ -3269,7 +3154,6 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                               <div>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '0.75rem', fontWeight: 700, color: V2_LIGHT_DESIGN_TOKENS.primary }}>
                                   <span>{lang === 'vi' ? `${kindLabelVi} • ${item.durationMinutes} phút` : `${item.kind} • ${item.durationMinutes} min`}</span>
-                                  <ConditionSuitabilityBadges codes={item.applicableConditions} lang={lang} />
                                 </div>
                                 <div style={{ fontWeight: 700, fontSize: '0.94rem', marginTop: '6px', color: theme.palette.textPrimary }}>
                                   {stripCatalogNumberPrefix(lang === 'vi' ? item.title : item.titleEn)}
@@ -3306,6 +3190,64 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   </div>
                 );
               })()}
+              <details style={{ marginTop: '14px' }}>
+                <summary
+                  style={{
+                    minHeight: '44px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    cursor: 'pointer',
+                    fontWeight: 600,
+                    fontSize: '0.9rem',
+                    color: theme.palette.primary,
+                  }}
+                >
+                  {lang === 'vi' ? 'Xem thêm các bộ bài tập' : 'More exercise collections'}
+                </summary>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '10px' }}>
+                    {(
+                      [
+                        ['sleep-meditation', lang === 'vi' ? '🌙 Thiền buông thư giấc ngủ' : '🌙 Sleep body-scan meditation'],
+                        ['mp-sheet', lang === 'vi' ? '☀️ Bài tập theo ngày' : '☀️ Daily exercises'],
+                        ['practice-7', lang === 'vi' ? '🧭 7 bài tập cốt lõi' : '🧭 7 core exercises'],
+                        ['catalog-36', lang === 'vi' ? '🧰 Kho kỹ năng mở rộng' : '🧰 Quick skill library'],
+                        ...(accountSession.user.disorderFocus === 'anxiety'
+                          ? ([['anxiety-hub', lang === 'vi' ? '🌊 Hộp Lo âu & Thang Tiếp xúc' : '🌊 Worry Box & Exposure']] as const)
+                          : []),
+                      ] as const
+                    ).map(([target, label]) => (
+                      <button
+                        key={target}
+                        type="button"
+                        onClick={() => {
+                          setPracticeViewMode('pathway');
+                          if (target === 'anxiety-hub') {
+                            setActiveTab('anxiety-hub');
+                          } else if (target === 'mp-sheet' || target === 'practice-7' || target === 'catalog-36') {
+                            setActiveTab('tools-36-team-cbt');
+                            setActiveToolkitSubTab(target);
+                          } else {
+                            setActiveTab('bipolar-ipsrt-hub');
+                            setTab3SubView('sleep-meditation');
+                          }
+                        }}
+                        style={{
+                          minHeight: '44px',
+                          padding: '8px 14px',
+                          borderRadius: '11px',
+                          border: `1px solid ${theme.palette.border}`,
+                          backgroundColor: theme.palette.background,
+                          color: theme.palette.textPrimary,
+                          fontWeight: 600,
+                          fontSize: '0.84rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+              </details>
             </section>
           )}
 
@@ -3379,24 +3321,6 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               >
                 {lang === 'vi' ? '🤝 Người thân & Tóm tắt' : '🤝 Family & Summary'}
               </button>
-              <button
-                type="button"
-                aria-pressed={activeTab === 'account-privacy-vault' || activeTab === 'phase4-e2ee-clinician-qa'}
-                onClick={() => setActiveTab('account-privacy-vault')}
-                style={{
-                  minHeight: '48px',
-                  padding: '8px 14px',
-                  borderRadius: '11px',
-                  border: activeTab === 'account-privacy-vault' || activeTab === 'phase4-e2ee-clinician-qa' ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
-                  backgroundColor: activeTab === 'account-privacy-vault' || activeTab === 'phase4-e2ee-clinician-qa' ? activeContainerBg : theme.palette.surface,
-                  color: theme.palette.textPrimary,
-                  fontWeight: activeTab === 'account-privacy-vault' || activeTab === 'phase4-e2ee-clinician-qa' ? 700 : 600,
-                  fontSize: '0.84rem',
-                  cursor: 'pointer',
-                }}
-              >
-                {lang === 'vi' ? '👤 Hồ sơ & Bảo mật' : '👤 Profile & Privacy'}
-              </button>
             </div>
           )}
 
@@ -3466,11 +3390,11 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           {activeTab === 'clinical-master-plan' && (
             <>
               <ClinicalMasterPlanHub
-                key={v2PrimaryTab === 'progress' ? `progress-${isGuestSession ? 'guest' : 'user'}` : 'plan'}
+                key={v2PrimaryTab === 'progress' ? `progress-${isNeutralProfile ? 'guest' : 'user'}` : 'plan'}
                 storageNamespace={accountSession.user.storageNamespace}
                 sections={
                   v2PrimaryTab === 'progress'
-                    ? isGuestSession
+                    ? isNeutralProfile
                       ? ['three-tier-journey', 'fft-caregiver', 'who5-and-redaction']
                       : ['fft-caregiver', 'who5-and-redaction', 'three-tier-journey']
                     : isBipolarFocus
@@ -5306,7 +5230,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     </div>
 
                     {/* Condition Track Selector: Shown only in Guest/Explore mode; hidden when user is inside a dedicated space */}
-                    {accountSession.user.authMode === 'guest-local-only' && (
+                    {isNeutralProfile && (
                       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
                         {(
                           [
@@ -7363,15 +7287,15 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 }
                 subtitle={
                   lang === 'vi'
-                    ? 'Quản lý thông tin người thân hỗ trợ, chia sẻ báo cáo mã hóa cho bác sĩ và lưu khóa khôi phục dữ liệu.'
-                    : 'Manage your support contacts, share encrypted summaries with your clinician, and safeguard your recovery key.'
+                    ? 'Quản lý hồ sơ, chia sẻ báo cáo cho bác sĩ và lưu khóa khôi phục dữ liệu.'
+                    : 'Manage your profile, share summaries with your clinician, and safeguard your recovery key.'
                 }
               />
 
               <div className="no-print" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
                 {(
                   [
-                    ['profile', '👤', lang === 'vi' ? 'Hồ sơ & Người thân Hỗ trợ' : 'Profile & Support Contact'],
+                    ['profile', '👤', lang === 'vi' ? 'Hồ sơ' : 'Profile'],
                     ['doctor-link', '🩺', lang === 'vi' ? 'Chia sẻ Báo cáo cho Bác sĩ' : 'Share Report with Doctor'],
                     ['recovery-key', '🔐', lang === 'vi' ? 'Khóa Khôi phục 24 từ & Bảo mật' : '24-Word Key & Security'],
                   ] as const
@@ -7446,7 +7370,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           >
                             {accountSession?.user.role === 'admin'
                               ? (lang === 'vi' ? '👑 Quản trị viên & Bác sĩ' : '👑 Administrator & Clinician')
-                              : (lang === 'vi' ? '👤 Tài khoản cá nhân (Người dùng duy nhất)' : '👤 Personal Account (Sole User)')}
+                              : isGuestSession
+                                ? (lang === 'vi' ? '👤 Chế độ khách' : '👤 Guest mode')
+                                : (lang === 'vi' ? '👤 Tài khoản cá nhân' : '👤 Personal Account')}
                           </span>
                         </div>
                         <p style={{ margin: '2px 0 0 0', fontSize: '0.85rem', color: theme.palette.textSecondary }}>
@@ -7456,6 +7382,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     </div>
 
                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      {accountSession?.isAuthenticated && (
                       <button
                         type="button"
                         onClick={handleSyncNow}
@@ -7471,6 +7398,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       >
                         {lang === 'vi' ? '🔄 Đồng bộ Dữ liệu' : '🔄 Sync Data'}
                       </button>
+                      )}
                       <button
                         type="button"
                         onClick={handleSignOut}
@@ -7483,11 +7411,14 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           cursor: 'pointer',
                         }}
                       >
-                        {lang === 'vi' ? 'Đăng xuất' : 'Sign Out'}
+                        {isGuestSession
+                        ? (lang === 'vi' ? 'Thoát chế độ khách' : 'Leave guest mode')
+                        : (lang === 'vi' ? 'Đăng xuất' : 'Sign Out')}
                       </button>
                     </div>
                   </div>
 
+                  {guestKeepDataCard}
                   {/* Patient Data Privacy Reassurance Banner */}
                   <div
                     style={{
@@ -7523,26 +7454,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         style={{ width: '100%', marginTop: '4px' }}
                       />
                     </label>
-                    <label style={{ fontSize: '0.88rem' }}>
-                      {lang === 'vi' ? 'Người thân hỗ trợ khi cần:' : 'Emergency Support Contact:'}
-                      <input
-                        type="text"
-                        value={profileEmergencyName}
-                        onChange={(e) => setProfileEmergencyName((e.target as HTMLInputElement).value)}
-                        className="sanctuary-input"
-                        style={{ width: '100%', marginTop: '4px' }}
-                      />
-                    </label>
-                    <label style={{ fontSize: '0.88rem' }}>
-                      {lang === 'vi' ? 'Số điện thoại người thân:' : 'Support Contact Phone:'}
-                      <input
-                        type="text"
-                        value={profileEmergencyPhone}
-                        onChange={(e) => setProfileEmergencyPhone((e.target as HTMLInputElement).value)}
-                        className="sanctuary-input"
-                        style={{ width: '100%', marginTop: '4px' }}
-                      />
-                    </label>
+                  {supportNeedPicker}
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '16px' }}>
@@ -7815,6 +7727,99 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           )}
           </main>
 
+          {guestExitConfirmOpen && (
+            <div
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="guest-exit-title"
+              aria-describedby="guest-exit-desc"
+              style={{
+                position: 'fixed',
+                inset: 0,
+                zIndex: 120,
+                backgroundColor: 'rgba(0, 0, 0, 0.45)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '16px',
+              }}
+            >
+              <div
+                style={{
+                  width: '100%',
+                  maxWidth: '400px',
+                  backgroundColor: theme.palette.surface,
+                  color: theme.palette.textPrimary,
+                  borderRadius: '20px',
+                  border: `1px solid ${theme.palette.border}`,
+                  padding: '22px',
+                  textAlign: 'center',
+                }}
+              >
+                <h2 id="guest-exit-title" style={{ margin: '0 0 8px', fontSize: '1.15rem' }}>
+                  {lang === 'vi' ? 'Thoát chế độ khách?' : 'Leave guest mode?'}
+                </h2>
+                <p id="guest-exit-desc" style={{ margin: '0 0 16px', fontSize: '0.92rem', lineHeight: 1.5, color: theme.palette.textSecondary }}>
+                  {lang === 'vi'
+                    ? 'Check-in và Kế hoạch An toàn trên máy này sẽ bị xóa và không mở lại được.'
+                    : 'Check-ins and the Safety Plan on this device will be deleted and cannot be reopened.'}
+                </p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <button
+                    type="button"
+                    autoFocus
+                    onClick={() => {
+                      setGuestExitConfirmOpen(false);
+                      setAccountModalOpen(false);
+                      setGuestUpgradeOpen(true);
+                    }}
+                    style={{
+                      minHeight: '48px',
+                      borderRadius: '12px',
+                      backgroundColor: theme.palette.primary,
+                      color: '#ffffff',
+                      border: 'none',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {lang === 'vi' ? 'Tạo tài khoản để giữ' : 'Create an account to keep it'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleConfirmGuestExit}
+                    style={{
+                      minHeight: '48px',
+                      borderRadius: '12px',
+                      backgroundColor: 'transparent',
+                      color: theme.palette.textPrimary,
+                      border: `1px solid ${theme.palette.border}`,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {lang === 'vi' ? 'Vẫn thoát' : 'Leave anyway'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setGuestExitConfirmOpen(false)}
+                    style={{
+                      minHeight: '44px',
+                      background: 'none',
+                      border: 'none',
+                      color: theme.palette.primary,
+                      textDecoration: 'underline',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {lang === 'vi' ? 'Ở lại' : 'Stay'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Patient Account Sanctuary Quick Modal */}
           {accountModalOpen && (
             <div
@@ -7886,7 +7891,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         >
                           {accountSession?.user.role === 'admin'
                             ? (lang === 'vi' ? '👑 Quản Trị Viên' : '👑 Administrator')
-                            : (lang === 'vi' ? '👤 Tài khoản cá nhân' : '👤 Personal Account')}
+                            : isGuestSession
+                              ? (lang === 'vi' ? '👤 Chế độ khách' : '👤 Guest mode')
+                              : (lang === 'vi' ? '👤 Tài khoản cá nhân' : '👤 Personal Account')}
                         </span>
                       </div>
                       <p style={{ margin: '2px 0 0 0', fontSize: '0.82rem', color: theme.palette.textSecondary }}>
@@ -7910,6 +7917,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   </button>
                 </div>
 
+                {guestKeepDataCard}
                 {/* Reassurance Banner for Personal Use */}
                 <div
                   style={{
@@ -7946,26 +7954,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       style={{ width: '100%', marginTop: '4px', boxSizing: 'border-box' }}
                     />
                   </label>
-                  <label style={{ fontSize: '0.85rem' }}>
-                    {lang === 'vi' ? 'Người thân liên hệ khẩn cấp:' : 'Emergency Contact:'}
-                    <input
-                      type="text"
-                      value={profileEmergencyName}
-                      onChange={(e) => setProfileEmergencyName((e.target as HTMLInputElement).value)}
-                      className="sanctuary-input"
-                      style={{ width: '100%', marginTop: '4px', boxSizing: 'border-box' }}
-                    />
-                  </label>
-                  <label style={{ fontSize: '0.85rem' }}>
-                    {lang === 'vi' ? 'Số điện thoại khẩn cấp:' : 'Emergency Phone:'}
-                    <input
-                      type="text"
-                      value={profileEmergencyPhone}
-                      onChange={(e) => setProfileEmergencyPhone((e.target as HTMLInputElement).value)}
-                      className="sanctuary-input"
-                      style={{ width: '100%', marginTop: '4px', boxSizing: 'border-box' }}
-                    />
-                  </label>
+                {supportNeedPicker}
                 </div>
 
                 {authStatusMessage && (
@@ -8000,6 +7989,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     >
                       {lang === 'vi' ? 'Lưu Hồ Sơ' : 'Save Profile'}
                     </button>
+                    {accountSession?.isAuthenticated && (
                     <button
                       type="button"
                       onClick={handleSyncNow}
@@ -8015,6 +8005,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     >
                       {lang === 'vi' ? 'Đồng bộ Dữ liệu' : 'Sync Data'}
                     </button>
+                    )}
                     <button
                       type="button"
                       onClick={handleSignOut}
@@ -8028,13 +8019,16 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         fontSize: '0.82rem',
                       }}
                     >
-                      {lang === 'vi' ? 'Đăng xuất' : 'Sign Out'}
+                      {isGuestSession
+                        ? (lang === 'vi' ? 'Thoát chế độ khách' : 'Leave guest mode')
+                        : (lang === 'vi' ? 'Đăng xuất' : 'Sign Out')}
                     </button>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => {
+                      rememberCurrentTabState();
                       setActiveTab('account-privacy-vault');
                       setAccountModalOpen(false);
                     }}

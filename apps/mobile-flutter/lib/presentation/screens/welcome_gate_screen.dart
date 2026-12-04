@@ -8,9 +8,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../domain/models/clinical_models.dart';
 import '../../domain/models/haven_account_model.dart';
 import 'sos_portal_screen.dart';
+
+/// Plain-language needs shown instead of diagnosis names; each maps to an existing space.
+const List<({String labelVi, String presetId})> _kSupportNeeds = [
+  (labelVi: '🌊  Lo lắng, căng thẳng', presetId: 'anxiety-calm'),
+  (labelVi: '🌱  Buồn, kiệt sức, mất hứng thú', presetId: 'depression-gentle'),
+  (labelVi: '🌙  Tâm trạng lên xuống, giấc ngủ thất thường', presetId: 'bipolar-balance'),
+  (labelVi: '🤍  Mình chưa rõ', presetId: 'guest-local-only'),
+];
 
 class WelcomeGateScreen extends StatefulWidget {
   final ValueChanged<({HavenAccountProfile profile, int initialMood, int initialEnergy})>
@@ -27,18 +34,12 @@ class WelcomeGateScreen extends StatefulWidget {
 
 class _WelcomeGateScreenState extends State<WelcomeGateScreen> {
   final TextEditingController _nameCtrl = TextEditingController();
-  final TextEditingController _emailCtrl = TextEditingController();
-  final TextEditingController _emergencyNameCtrl = TextEditingController();
-  final TextEditingController _emergencyPhoneCtrl = TextEditingController();
-  DisorderFocus _selectedFocus = DisorderFocus.anxiety;
   bool _biometricLock = false;
+  bool _askingNeed = false;
 
   @override
   void dispose() {
     _nameCtrl.dispose();
-    _emailCtrl.dispose();
-    _emergencyNameCtrl.dispose();
-    _emergencyPhoneCtrl.dispose();
     super.dispose();
   }
 
@@ -47,14 +48,12 @@ class _WelcomeGateScreenState extends State<WelcomeGateScreen> {
     final nowIso = DateTime.now().toUtc().toIso8601String();
     final profile = HavenAccountProfile(
       userId: 'haven_${preset.id}_${DateTime.now().millisecondsSinceEpoch}',
-      displayName: customName.isNotEmpty ? customName : preset.titleVi,
-      email: _emailCtrl.text.trim().isNotEmpty
-          ? _emailCtrl.text.trim()
-          : '${preset.id}@haven.local',
+      displayName: customName.isNotEmpty ? customName : 'Bạn',
+      email: '${preset.id}@haven.local',
       disorderFocus: preset.disorderFocus,
       authMode: preset.authMode,
-      emergencyContactName: _emergencyNameCtrl.text.trim(),
-      emergencyContactPhone: _emergencyPhoneCtrl.text.trim(),
+      emergencyContactName: '',
+      emergencyContactPhone: '',
       biometricLockEnabled: _biometricLock,
       createdAtIso: nowIso,
     );
@@ -66,36 +65,8 @@ class _WelcomeGateScreenState extends State<WelcomeGateScreen> {
     ));
   }
 
-  void _createLocalProfile() {
-    final name = _nameCtrl.text.trim().isNotEmpty ? _nameCtrl.text.trim() : 'Bạn';
-    final nowIso = DateTime.now().toUtc().toIso8601String();
-    final initialMood = _selectedFocus == DisorderFocus.depression ? -3 : 0;
-    final initialEnergy = _selectedFocus == DisorderFocus.depression ? -2 : 0;
-
-    final profile = HavenAccountProfile(
-      userId: 'haven_local_${DateTime.now().millisecondsSinceEpoch}',
-      displayName: name,
-      email: _emailCtrl.text.trim().isNotEmpty
-          ? _emailCtrl.text.trim()
-          : 'local@haven.sanctuary',
-      disorderFocus: _selectedFocus,
-      authMode: 'email-local-e2ee',
-      emergencyContactName: _emergencyNameCtrl.text.trim(),
-      emergencyContactPhone: _emergencyPhoneCtrl.text.trim(),
-      biometricLockEnabled: _biometricLock,
-      createdAtIso: nowIso,
-    );
-
-    widget.onEnterSanctuary((
-      profile: profile,
-      initialMood: initialMood,
-      initialEnergy: initialEnergy,
-    ));
-  }
-
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAF9F6),
@@ -194,7 +165,7 @@ class _WelcomeGateScreenState extends State<WelcomeGateScreen> {
                   ),
                   const SizedBox(height: 6),
                   const Text(
-                    'Không gian lắng nghe & chăm sóc tâm trí mỗi ngày\n(CBT • TEAM-CBT • DBT • IPSRT)',
+                    'Một nơi yên tĩnh để lắng lại, mỗi ngày vài phút.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 13.5,
@@ -208,194 +179,114 @@ class _WelcomeGateScreenState extends State<WelcomeGateScreen> {
 
             const SizedBox(height: 20),
 
-            // Optional Gentle Name Field
-            TextField(
-              controller: _nameCtrl,
-              decoration: InputDecoration(
-                labelText: 'Tên gọi thân mật của bạn (tùy chọn)',
-                hintText: 'VD: An, Minh, Hoặc để trống...',
-                prefixIcon: const Icon(Icons.person_outline),
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: Color(0xFFE6E4DC)),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 18),
-
-            const Text(
-              'Chọn không gian phù hợp với tâm trạng hôm nay',
-              style: TextStyle(
-                fontSize: 15.5,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF2F2F2B),
-              ),
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'Chạm một lần để bước vào ngay — toàn bộ dữ liệu được mã hóa AES-256 riêng tư ngay trên thiết bị của bạn.',
-              style: TextStyle(fontSize: 12.5, color: Color(0xFF6B6B63)),
-            ),
-            const SizedBox(height: 12),
-
-            // 4 Personal Emotional Need Space Cards
-            for (final preset in kHavenSanctuaryPresets)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () => _enterWithPreset(preset),
-                  child: Container(
-                    padding: const EdgeInsets.all(15),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
+            if (!_askingNeed) ...[
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(60),
+                    shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFE6E4DC)),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                preset.titleVi,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 15,
-                                  color: Color(0xFF2F2F2B),
-                                ),
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFEDEAF3),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                preset.badgeVi,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: scheme.primary,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          preset.descriptionVi,
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            height: 1.45,
-                            color: Color(0xFF6B6B63),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Text(
-                              'Bước vào không gian →',
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                                color: scheme.primary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+                  ),
+                  onPressed: () => setState(() => _askingNeed = true),
+                  child: const Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Bắt đầu ngay',
+                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                      ),
+                      Text(
+                        'Không cần tài khoản',
+                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w400),
+                      ),
+                    ],
                   ),
                 ),
               ),
-
-            const SizedBox(height: 8),
-
-            // Collapsible Full Profile Customization Section
-            Card(
-              child: ExpansionTile(
-                leading: const Icon(Icons.lock_outline),
-                title: const Text(
-                  'Thiết lập Hồ sơ Cá nhân & Liên hệ Khẩn cấp',
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-                ),
-                childrenPadding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                children: [
-                  TextField(
-                    controller: _emailCtrl,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Email cá nhân (tùy chọn)',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  DropdownButtonFormField<DisorderFocus>(
-                    value: _selectedFocus,
-                    isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Trọng tâm hỗ trợ chính',
-                      border: OutlineInputBorder(),
-                    ),
-                    items: DisorderFocus.values
-                        .map(
-                          (f) => DropdownMenuItem(
-                            value: f,
-                            child: Text(f.labelVi),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (v) {
-                      if (v != null) setState(() => _selectedFocus = v);
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: _emergencyNameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Người thân tin cậy khi khẩn cấp',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: _emergencyPhoneCtrl,
-                    keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(
-                      labelText: 'Số điện thoại người thân tin cậy',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: _biometricLock,
-                    onChanged: (v) => setState(() => _biometricLock = v),
-                    title: const Text(
-                      'Khóa nhật ký bằng Face ID / Vân tay',
-                      style: TextStyle(fontSize: 13),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: _createLocalProfile,
-                      child: const Text('Lưu Hồ sơ & Bắt đầu với Haven'),
-                    ),
-                  ),
-                ],
+              const SizedBox(height: 12),
+              const Text(
+                'Dữ liệu chỉ lưu trên máy này.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12.5, color: Color(0xFF6B6B63)),
               ),
-            ),
+              const SizedBox(height: 12),
+              Card(
+                child: ExpansionTile(
+                  leading: const Icon(Icons.tune),
+                  title: const Text(
+                    'Tùy chọn',
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                  ),
+                  childrenPadding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                  children: [
+                    TextField(
+                      controller: _nameCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Tên gọi (không bắt buộc)',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      value: _biometricLock,
+                      onChanged: (v) => setState(() => _biometricLock = v),
+                      title: const Text(
+                        'Khóa nhật ký bằng Face ID / Vân tay',
+                        style: TextStyle(fontSize: 13),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ] else ...[
+              const Text(
+                'Hôm nay bạn cần hỗ trợ điều gì?',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF2F2F2B),
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Chọn một ý gần nhất. Bạn đổi lại được sau.',
+                style: TextStyle(fontSize: 13, color: Color(0xFF6B6B63)),
+              ),
+              const SizedBox(height: 12),
+              for (final need in _kSupportNeeds)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(56),
+                      alignment: Alignment.centerLeft,
+                      backgroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    onPressed: () => _enterWithPreset(
+                      kHavenSanctuaryPresets.firstWhere((p) => p.id == need.presetId),
+                    ),
+                    child: Text(
+                      need.labelVi,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF2F2F2B),
+                      ),
+                    ),
+                  ),
+                ),
+              Center(
+                child: TextButton(
+                  onPressed: () => setState(() => _askingNeed = false),
+                  child: const Text('← Quay lại'),
+                ),
+              ),
+            ],
 
             const SizedBox(height: 14),
 
