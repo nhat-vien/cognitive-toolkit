@@ -1867,7 +1867,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
             {sosOpen
               ? lang === 'vi'
                 ? 'Đóng'
-                : 'Close Calm Portal'
+                : 'Close'
               : lang === 'vi'
                 ? 'Bình tĩnh ngay'
                 : 'Calm now'}
@@ -4137,7 +4137,12 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       </button>
                     </div>
                   ) : (
-                  <div style={{ overflowX: 'auto' }}>
+                  <div
+                    tabIndex={0}
+                    role="region"
+                    aria-label={lang === 'vi' ? 'Biểu đồ tiến trình, cuộn ngang để xem hết' : 'Progress chart, scroll sideways to see all'}
+                    style={{ overflowX: 'auto' }}
+                  >
                   <svg
                     viewBox={`0 0 ${bipolarMultiAxisSvgChart.width} ${bipolarMultiAxisSvgChart.height}`}
                     style={{
