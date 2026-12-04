@@ -683,7 +683,14 @@ export async function registerUserAccount(params: {
 
   if (supa.supabaseUrl && supa.supabaseAnonKey) {
     try {
-      const res = await fetch(`${supa.supabaseUrl}/auth/v1/signup`, {
+      // Send the confirmation link back to this origin: data a guest chose to keep only exists here.
+      const confirmRedirect =
+        typeof window !== 'undefined' && window.location?.origin ? `${window.location.origin}/auth/callback` : '';
+      const signupQuery =
+        confirmRedirect && isAllowedAuthRedirectUrl(confirmRedirect)
+          ? `?redirect_to=${encodeURIComponent(confirmRedirect)}`
+          : '';
+      const res = await fetch(`${supa.supabaseUrl}/auth/v1/signup${signupQuery}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -707,8 +714,10 @@ export async function registerUserAccount(params: {
           messageEn: 'Unable to create account. Please sign in or recover your password.',
         };
       }
-      const data = (await res.json()) as { access_token?: string; user?: { id?: string } };
-      if (!data.user?.id) {
+      // With email confirmation on, Supabase returns the new user at the top level instead of under `user`.
+      const data = (await res.json()) as { access_token?: string; id?: string; user?: { id?: string } };
+      const providerUserId = data.user?.id ?? data.id;
+      if (!providerUserId) {
         return {
           ok: false,
           session: null,
@@ -716,7 +725,7 @@ export async function registerUserAccount(params: {
           messageEn: 'Unable to verify provider user identity.',
         };
       }
-      userId = data.user.id;
+      userId = providerUserId;
       if (!data.access_token) {
         return {
           ok: true,
@@ -1207,7 +1216,7 @@ export async function loginWithGoogleOAuth(params?: {
     };
   }
 
-  const oauthUrl = `${supa.supabaseUrl}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectUri)}`;
+  const oauthUrl = `${supa.supabaseUrl}/auth/v1/authorize?provider=google&prompt=select_account&redirect_to=${encodeURIComponent(redirectUri)}`;
 
   try {
     const probeRes = await fetch(oauthUrl, { method: 'GET', redirect: 'manual' });
