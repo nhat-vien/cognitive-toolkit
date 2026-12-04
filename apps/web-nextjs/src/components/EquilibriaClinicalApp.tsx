@@ -208,7 +208,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   // Global Bilingual & Clinical State
   const [lang, setLang] = useState<Language>('vi');
   const [isOnline, setIsOnline] = useState<boolean>(true);
-  const [v2PrimaryTab, setV2PrimaryTab] = useState<V2PrimaryTabId>(props?.initialV2Tab ?? 'today');
+  const [v2PrimaryTabState, setV2PrimaryTab] = useState<V2PrimaryTabId>(props?.initialV2Tab ?? 'today');
   const tabScrollYRef = useRef<Partial<Record<V2PrimaryTabId, number>>>({});
   const tabSubStateRef = useRef<{
     todaySubMode: 'overview' | 'reflection' | 'ai';
@@ -247,6 +247,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   const [todaySubMode, setTodaySubMode] = useState<'overview' | 'reflection' | 'ai'>('overview');
   const [practiceViewMode, setPracticeViewMode] = useState<'pathway' | 'library'>('pathway');
   const [activeTab, setActiveTab] = useState<ActiveHubTab>('session-player');
+  // The account page opens from the header avatar and belongs to none of the four tabs.
+  const accountPageOpen = activeTab === 'account-privacy-vault' || activeTab === 'phase4-e2ee-clinician-qa';
+  const v2PrimaryTab: V2PrimaryTabId | null = accountPageOpen ? null : v2PrimaryTabState;
   const [sosOpen, setSosOpen] = useState<boolean>(props?.initialOpenSos ?? false);
   const [activeProtocolStep, setActiveProtocolStep] = useState<1 | 2 | 3 | 4 | 5 | 6 | 7 | 'all'>(1);
   const [activeToolkitSubTab, setActiveToolkitSubTab] = useState<
@@ -309,7 +312,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
 
   const handleSwitchV2Tab = (nextTab: V2PrimaryTabId) => {
     if (nextTab === v2PrimaryTab) return;
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && v2PrimaryTab) {
       tabScrollYRef.current[v2PrimaryTab] = window.scrollY;
     }
     if (v2PrimaryTab === 'today') {
@@ -3312,24 +3315,6 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 }}
               >
                 {lang === 'vi' ? '🤝 Người thân & Tóm tắt' : '🤝 Family & Summary'}
-              </button>
-              <button
-                type="button"
-                aria-pressed={activeTab === 'account-privacy-vault' || activeTab === 'phase4-e2ee-clinician-qa'}
-                onClick={() => setActiveTab('account-privacy-vault')}
-                style={{
-                  minHeight: '48px',
-                  padding: '8px 14px',
-                  borderRadius: '11px',
-                  border: activeTab === 'account-privacy-vault' || activeTab === 'phase4-e2ee-clinician-qa' ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
-                  backgroundColor: activeTab === 'account-privacy-vault' || activeTab === 'phase4-e2ee-clinician-qa' ? activeContainerBg : theme.palette.surface,
-                  color: theme.palette.textPrimary,
-                  fontWeight: activeTab === 'account-privacy-vault' || activeTab === 'phase4-e2ee-clinician-qa' ? 700 : 600,
-                  fontSize: '0.84rem',
-                  cursor: 'pointer',
-                }}
-              >
-                {lang === 'vi' ? '👤 Hồ sơ & Bảo mật' : '👤 Profile & Privacy'}
               </button>
             </div>
           )}
@@ -7297,15 +7282,15 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 }
                 subtitle={
                   lang === 'vi'
-                    ? 'Quản lý thông tin người thân hỗ trợ, chia sẻ báo cáo mã hóa cho bác sĩ và lưu khóa khôi phục dữ liệu.'
-                    : 'Manage your support contacts, share encrypted summaries with your clinician, and safeguard your recovery key.'
+                    ? 'Quản lý hồ sơ, chia sẻ báo cáo cho bác sĩ và lưu khóa khôi phục dữ liệu.'
+                    : 'Manage your profile, share summaries with your clinician, and safeguard your recovery key.'
                 }
               />
 
               <div className="no-print" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
                 {(
                   [
-                    ['profile', '👤', lang === 'vi' ? 'Hồ sơ & Người thân Hỗ trợ' : 'Profile & Support Contact'],
+                    ['profile', '👤', lang === 'vi' ? 'Hồ sơ' : 'Profile'],
                     ['doctor-link', '🩺', lang === 'vi' ? 'Chia sẻ Báo cáo cho Bác sĩ' : 'Share Report with Doctor'],
                     ['recovery-key', '🔐', lang === 'vi' ? 'Khóa Khôi phục 24 từ & Bảo mật' : '24-Word Key & Security'],
                   ] as const
