@@ -4700,7 +4700,14 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   <hr style={{ border: 'none', borderTop: `1px solid ${theme.palette.border}`, margin: '14px 0' }} />
                   <p style={{ fontSize: '0.88rem' }}>
                     <strong>{lang === 'vi' ? 'Dấu hiệu tiền triệu cá nhân cần lưu ý:' : 'Personal Prodromal Signs:'}</strong>{' '}
-                    {DEFAULT_ULYSSES_CONTRACT.personalManiaProdromes.join('; ')}
+                    {(lang === 'vi'
+                      ? DEFAULT_ULYSSES_CONTRACT.personalManiaProdromes
+                      : [
+                          'Sleeping under 4.5 hours yet feeling full of energy',
+                          'Planning a big purchase or starting a new project after 11 pm',
+                          'Talking fast, jumping between ideas, irritated when others cannot keep up',
+                        ]
+                    ).join('; ')}
                   </p>
                   <p style={{ fontSize: '0.88rem', margin: 0 }}>
                     <strong>{lang === 'vi' ? 'Góc nhìn cân bằng về tuân thủ điều trị:' : 'Balanced Thought on Adherence:'}</strong>{' '}
@@ -5493,11 +5500,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                               cursor: isUnlocked ? 'pointer' : 'not-allowed',
                             }}
                           >
-                            {isDone
-                              ? `✓ Bước ${st.stepNumber}`
-                              : isUnlocked
-                                ? `▶ Bước ${st.stepNumber}`
-                                : `🔒 Bước ${st.stepNumber}`}
+                            {isDone ? '✓' : isUnlocked ? '▶' : '🔒'} {lang === 'vi' ? 'Bước' : 'Step'} {st.stepNumber}
                           </button>
                         );
                       })}

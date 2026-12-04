@@ -70,6 +70,7 @@ export function ClinicalMasterPlanHub({
   sections = ALL_MASTER_PLAN_SECTIONS,
   storageNamespace,
 }: ClinicalMasterPlanHubProps) {
+  const tr = (vi: string, en: string): string => (lang === 'vi' ? vi : en);
   const [subTab, setSubTab] = useState<MasterPlanSection>(sections[0] ?? 'three-tier-journey');
   const sectionsKey = sections.join(',');
   useEffect(() => {
@@ -1707,17 +1708,20 @@ export function ClinicalMasterPlanHub({
           {/* 6-Section Personal Safety Plan (§3.4) */}
           <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)', border: '1px solid var(--hub-bd-d8e3df, #DCE7EB)' }}>
             <h3 style={{ marginTop: 0, marginBottom: '6px', color: 'var(--hub-fg-1a272d, #1A272D)' }}>
-              🛡️ Kế hoạch An toàn Cá nhân 6 Mục
+              🛡️ {tr('Kế hoạch An toàn Cá nhân 6 Mục', 'Personal Safety Plan (6 sections)')}
             </h3>
             <p style={{ marginTop: 0, fontSize: '0.83rem', color: 'var(--hub-fg-4b5e67, #4B5E67)', marginBottom: '14px' }}>
-              Hoàn toàn tự nguyện, lưu ngoại tuyến trên thiết bị và khuyến khích thảo luận cùng chuyên gia y tế.
+              {tr(
+                'Hoàn toàn tự nguyện, lưu ngoại tuyến trên thiết bị và khuyến khích thảo luận cùng chuyên gia y tế.',
+                'Entirely voluntary, stored offline on this device. We encourage you to discuss it with a health professional.',
+              )}
             </p>
 
             {(
               [
-                ['1. Dấu hiệu cho thấy mình sắp không ổn:', spWarningSigns, setSpWarningSigns],
-                ['2. Việc mình tự làm để dịu lại:', spInternalCoping, setSpInternalCoping],
-                ['3. Người & nơi giúp mình phân tâm an toàn:', spDistractionPlaces, setSpDistractionPlaces],
+                [tr('1. Dấu hiệu cho thấy mình sắp không ổn:', '1. Signs that I am starting to feel unwell:'), spWarningSigns, setSpWarningSigns],
+                [tr('2. Việc mình tự làm để dịu lại:', '2. Things I can do on my own to calm down:'), spInternalCoping, setSpInternalCoping],
+                [tr('3. Người & nơi giúp mình phân tâm an toàn:', '3. People and places that distract me safely:'), spDistractionPlaces, setSpDistractionPlaces],
               ] as const
             ).map(([label, val, setter]) => (
               <div key={label} style={{ marginBottom: '10px' }}>
@@ -1743,7 +1747,7 @@ export function ClinicalMasterPlanHub({
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: '8px', marginBottom: '10px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: 'var(--hub-fg-26353d, #26353D)', marginBottom: '4px' }}>
-                  4. Người tin cậy để nhờ giúp (Tên):
+                  {tr('4. Người tin cậy để nhờ giúp (Tên):', '4. A trusted person I can ask for help (name):')}
                 </label>
                 <input
                   type="text"
@@ -1754,7 +1758,7 @@ export function ClinicalMasterPlanHub({
               </div>
               <div>
                 <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: 'var(--hub-fg-26353d, #26353D)', marginBottom: '4px' }}>
-                  Số điện thoại người tin cậy:
+                  {tr('Số điện thoại người tin cậy:', "Trusted person's phone number:")}
                 </label>
                 <input
                   type="text"
@@ -1767,7 +1771,7 @@ export function ClinicalMasterPlanHub({
 
             {(
               [
-                ['5. Bác sĩ / cơ sở y tế mình sẽ liên hệ:', spProfessionalContact, setSpProfessionalContact],
+                [tr('5. Bác sĩ / cơ sở y tế mình sẽ liên hệ:', '5. The doctor or clinic I will contact:'), spProfessionalContact, setSpProfessionalContact],
               ] as const
             ).map(([label, val, setter]) => (
               <div key={label} style={{ marginBottom: '10px' }}>
@@ -1796,13 +1800,16 @@ export function ClinicalMasterPlanHub({
                 onChange={(e) => setSpExplicitContactConsent(e.target.checked)}
               />
               <span>
-                Tôi đồng ý rõ ràng cho phép lưu thông tin liên hệ của người tin cậy trong Kế hoạch An toàn trên thiết bị.
+                {tr(
+                  'Tôi đồng ý rõ ràng cho phép lưu thông tin liên hệ của người tin cậy trong Kế hoạch An toàn trên thiết bị.',
+                  "I explicitly agree to store my trusted person's contact details in the Safety Plan on this device.",
+                )}
               </span>
             </label>
 
             {(
               [
-                ['6. Cách làm nơi ở an toàn hơn:', spEnvironmentSafety, setSpEnvironmentSafety],
+                [tr('6. Cách làm nơi ở an toàn hơn:', '6. Ways to make my surroundings safer:'), spEnvironmentSafety, setSpEnvironmentSafety],
               ] as const
             ).map(([label, val, setter]) => (
               <div key={label} style={{ marginBottom: '10px' }}>
@@ -1847,10 +1854,16 @@ export function ClinicalMasterPlanHub({
                   const storedLocally = res.valid && saveLocalSafetyPlan(storageNamespace, buildLocalSafetyPlanDraft());
                   setSpSavedMessage(
                     storedLocally
-                      ? '✓ Đã kiểm tra hợp lệ và lưu Kế hoạch An toàn 6 mục trên thiết bị này (sẵn sàng truy cập cả khi mất mạng).'
+                      ? tr(
+                          '✓ Đã kiểm tra hợp lệ và lưu Kế hoạch An toàn 6 mục trên thiết bị này (sẵn sàng truy cập cả khi mất mạng).',
+                          '✓ Checked and saved your 6-section Safety Plan on this device (available offline too).',
+                        )
                       : res.valid
-                      ? '⚠️ Kế hoạch hợp lệ nhưng trình duyệt không cho lưu trên thiết bị.'
-                      : `⚠️ Không thể lưu: ${res.errors.join(' ')}`,
+                      ? tr(
+                          '⚠️ Kế hoạch hợp lệ nhưng trình duyệt không cho lưu trên thiết bị.',
+                          '⚠️ The plan is valid, but the browser did not allow saving it on this device.',
+                        )
+                      : `${tr('⚠️ Không thể lưu:', '⚠️ Could not save:')} ${res.errors.join(' ')}`,
                   );
                 }}
                 style={{
@@ -1864,7 +1877,7 @@ export function ClinicalMasterPlanHub({
                   cursor: 'pointer',
                 }}
               >
-                💾 Lưu Kế hoạch An toàn
+                💾 {tr('Lưu Kế hoạch An toàn', 'Save Safety Plan')}
               </button>
               <button
                 type="button"
@@ -1882,8 +1895,14 @@ export function ClinicalMasterPlanHub({
                     });
                   setSpSavedMessage(
                     removed
-                      ? '🗑️ Đã xóa tên và số điện thoại của người tin cậy (mục 4). Mục 5 về bác sĩ / cơ sở y tế vẫn được giữ.'
-                      : '⚠️ Đã xóa trên màn hình, nhưng trình duyệt không cho ghi nên bản đã lưu trên thiết bị vẫn còn người tin cậy. Hãy thử lại.',
+                      ? tr(
+                          '🗑️ Đã xóa tên và số điện thoại của người tin cậy (mục 4). Mục 5 về bác sĩ / cơ sở y tế vẫn được giữ.',
+                          "🗑️ Removed the trusted person's name and phone number (section 4). Section 5, your doctor or clinic, is kept.",
+                        )
+                      : tr(
+                          '⚠️ Đã xóa trên màn hình, nhưng trình duyệt không cho ghi nên bản đã lưu trên thiết bị vẫn còn người tin cậy. Hãy thử lại.',
+                          '⚠️ Cleared on screen, but the browser blocked the write, so the copy saved on this device still has the trusted person. Please try again.',
+                        ),
                   );
                 }}
                 style={{
@@ -1897,7 +1916,7 @@ export function ClinicalMasterPlanHub({
                   cursor: 'pointer',
                 }}
               >
-                🗑️ Xóa người tin cậy
+                🗑️ {tr('Xóa người tin cậy', 'Remove trusted person')}
               </button>
             </div>
             {spSavedMessage && (
@@ -1910,7 +1929,7 @@ export function ClinicalMasterPlanHub({
           {/* Reviewed Offline Emergency Directory (§3.3) */}
           <details className="haven-collapsible" style={{ padding: '20px', borderRadius: '18px', backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)', border: '1px solid var(--hub-bd-d8e3df, #DCE7EB)' }}>
             <summary style={{ cursor: 'pointer', padding: '10px 0', fontWeight: 700, fontSize: '1.05rem', color: 'var(--hub-fg-1a272d, #1A272D)' }}>
-              📞 Số điện thoại khẩn cấp
+              📞 {tr('Số điện thoại khẩn cấp', 'Emergency phone numbers')}
             </summary>
             <div style={{ display: 'flex', justifyContent: 'flex-end', margin: '8px 0' }}>
               <select
@@ -1918,15 +1937,18 @@ export function ClinicalMasterPlanHub({
                 onChange={(e) => setCountryCode(e.target.value as 'VN' | 'US')}
                 style={{ padding: '5px 10px', borderRadius: '8px', border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)', fontSize: '0.83rem' }}
               >
-                <option value="VN">🇻🇳 Việt Nam (VN)</option>
-                <option value="US">🇺🇸 Hoa Kỳ / Canada (US)</option>
+                <option value="VN">🇻🇳 {tr('Việt Nam (VN)', 'Vietnam (VN)')}</option>
+                <option value="US">🇺🇸 {tr('Hoa Kỳ / Canada (US)', 'United States / Canada (US)')}</option>
               </select>
             </div>
 
             <div style={{ padding: '10px 12px', borderRadius: '10px', backgroundColor: 'var(--hub-bg-fff1f2, #FFF1F2)', border: '1px solid var(--hub-bd-fecdd3, #FECDD3)', color: 'var(--hub-fg-881337, #881337)', fontSize: '0.82rem', marginBottom: '12px' }}>
-              <strong>⚠️ Lưu ý bắt buộc:</strong> {directoryStatus.nonMonitoringNoticeVi}
+              <strong>⚠️ {tr('Lưu ý bắt buộc:', 'Important notice:')}</strong>{' '}
+              {lang === 'vi' ? directoryStatus.nonMonitoringNoticeVi : directoryStatus.nonMonitoringNoticeEn}
               <div style={{ marginTop: '4px', fontSize: '0.78rem', opacity: 0.9 }}>
-                Ngày xác minh danh bạ gần nhất: <strong>{directoryStatus.directory.lastVerifiedDate}</strong> • Không dùng số điện thoại do AI tự sinh.
+                {tr('Ngày xác minh danh bạ gần nhất:', 'Directory last verified on:')}{' '}
+                <strong>{directoryStatus.directory.lastVerifiedDate}</strong> •{' '}
+                {tr('Không dùng số điện thoại do AI tự sinh.', 'No AI-generated phone numbers are used.')}
               </div>
             </div>
 
@@ -1957,11 +1979,12 @@ export function ClinicalMasterPlanHub({
                         fontSize: '0.83rem',
                       }}
                     >
-                      📞 Gọi {c.phone}
+                      📞 {tr('Gọi', 'Call')} {c.phone}
                     </a>
                   </div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--hub-fg-475569, #475569)', marginTop: '4px' }}>
-                    Giờ hoạt động: {c.hours} • {c.notesVi}
+                    {tr('Giờ hoạt động:', 'Hours:')} {lang === 'vi' ? c.hours : c.hoursEn ?? c.hours} •{' '}
+                    {lang === 'vi' ? c.notesVi : c.notesEn ?? c.notesVi}
                   </div>
                 </div>
               ))}
@@ -1978,42 +2001,50 @@ export function ClinicalMasterPlanHub({
           {/* Medication Support (§7) */}
           <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)', border: '1px solid var(--hub-bd-d8e3df, #DCE7EB)' }}>
             <h3 style={{ marginTop: 0, marginBottom: '6px', color: 'var(--hub-fg-1a272d, #1A272D)' }}>
-              💊 Hỗ trợ Nhắc lịch & Ghi chép Thuốc
+              💊 {tr('Hỗ trợ Nhắc lịch & Ghi chép Thuốc', 'Medication Reminders & Log')}
             </h3>
             <div style={{ padding: '10px 12px', borderRadius: '10px', backgroundColor: 'var(--hub-bg-fffbeb, #FFFBEB)', border: '1px solid var(--hub-bd-fde68a, #FDE68A)', color: 'var(--hub-fg-92400e, #92400E)', fontSize: '0.82rem', marginBottom: '12px' }}>
-              <strong>Ranh giới Y khoa:</strong> Ứng dụng chỉ là công cụ nhắc lịch và ghi chép do bạn tự nhập. Ứng dụng <strong>không kê đơn, không thẩm định toa thuốc</strong> và tuyệt đối không khuyên tăng/giảm liều, uống bù gấp đôi hay ngưng thuốc.
+              {lang === 'vi' ? (
+                <>
+                  <strong>Ranh giới Y khoa:</strong> Ứng dụng chỉ là công cụ nhắc lịch và ghi chép do bạn tự nhập. Ứng dụng <strong>không kê đơn, không thẩm định toa thuốc</strong> và tuyệt đối không khuyên tăng/giảm liều, uống bù gấp đôi hay ngưng thuốc.
+                </>
+              ) : (
+                <>
+                  <strong>Medical boundary:</strong> This app is only a reminder and a log of what you enter yourself. It <strong>does not prescribe or review prescriptions</strong> and never advises raising or lowering a dose, doubling up after a missed dose, or stopping a medication.
+                </>
+              )}
             </div>
 
             <div style={{ marginBottom: '10px' }}>
               <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: '4px' }}>
-                1. Lịch nhắc thuốc (Tách biệt với xác nhận đã uống):
+                {tr('1. Lịch nhắc thuốc (Tách biệt với xác nhận đã uống):', '1. Reminder schedule (separate from confirming a dose):')}
               </label>
               <input
                 type="text"
                 value={medName}
                 onChange={(e) => setMedName(e.target.value)}
-                placeholder="Tên thuốc theo toa bác sĩ..."
+                placeholder={tr('Tên thuốc theo toa bác sĩ...', 'Medication name as prescribed...')}
                 style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: '9px', border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)', marginBottom: '6px', fontSize: '0.84rem' }}
               />
               <input
                 type="text"
                 value={medSchedule}
                 onChange={(e) => setMedSchedule(e.target.value)}
-                placeholder="Khung giờ nhắc..."
+                placeholder={tr('Khung giờ nhắc...', 'Reminder time...')}
                 style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: '9px', border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)', fontSize: '0.84rem' }}
               />
             </div>
 
             <div style={{ marginBottom: '10px' }}>
               <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: '4px' }}>
-                2. Nhật ký Xác nhận Uống thuốc (MedicationLog — Trung tính, không phán xét):
+                {tr('2. Nhật ký Xác nhận Uống thuốc (MedicationLog — Trung tính, không phán xét):', '2. Dose log (neutral, no judgement):')}
               </label>
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
                 {(
                   [
-                    ['taken', '✓ Đã uống (Taken)'],
-                    ['missed', '⏸️ Quên liều (Missed)'],
-                    ['uncertain', '❓ Không chắc chắn (Uncertain)'],
+                    ['taken', tr('✓ Đã uống (Taken)', '✓ Taken')],
+                    ['missed', tr('⏸️ Quên liều (Missed)', '⏸️ Missed')],
+                    ['uncertain', tr('❓ Không chắc chắn (Uncertain)', '❓ Not sure')],
                   ] as const
                 ).map(([st, label]) => (
                   <button
@@ -2038,7 +2069,7 @@ export function ClinicalMasterPlanHub({
                 type="text"
                 value={medSideEffectNote}
                 onChange={(e) => setMedSideEffectNote(e.target.value)}
-                placeholder="Ghi chú tác dụng phụ nghi ngờ để hỏi bác sĩ/dược sĩ (tùy chọn)..."
+                placeholder={tr('Ghi chú tác dụng phụ nghi ngờ để hỏi bác sĩ/dược sĩ (tùy chọn)...', 'Possible side effect to ask your doctor or pharmacist about (optional)...')}
                 style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: '9px', border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)', fontSize: '0.84rem' }}
               />
             </div>
@@ -2071,7 +2102,7 @@ export function ClinicalMasterPlanHub({
                 cursor: !medName.trim() || !medIntakeStatus ? 'not-allowed' : 'pointer',
               }}
             >
-              📝 Ghi nhận vào Nhật ký Thuốc
+              📝 {tr('Ghi nhận vào Nhật ký Thuốc', 'Add to Medication Log')}
             </button>
 
             <div style={{ marginTop: '10px', fontSize: '0.82rem', color: 'var(--hub-fg-334155, #334155)' }}>
@@ -2079,15 +2110,18 @@ export function ClinicalMasterPlanHub({
                 ? evaluateMedicationSupportAction({
                     intakeStatus: medIntakeStatus,
                     possibleSideEffectNote: medSideEffectNote,
-                  }).guidanceVi
-                : 'Chưa ghi nhận trạng thái uống thuốc hôm nay (Vui lòng nhập tên thuốc và chọn trạng thái).'}
+                  })[lang === 'vi' ? 'guidanceVi' : 'guidanceEn']
+                : tr(
+                    'Chưa ghi nhận trạng thái uống thuốc hôm nay (Vui lòng nhập tên thuốc và chọn trạng thái).',
+                    'No dose status recorded today (enter the medication name and choose a status).',
+                  )}
             </div>
 
             {medLogs.length > 0 && (
               <div style={{ marginTop: '10px', borderTop: '1px solid var(--hub-bd-e2e8f0, #E2E8F0)', paddingTop: '8px', fontSize: '0.81rem' }}>
                 {medLogs.map((l) => (
                   <div key={l.id} style={{ marginBottom: '4px' }}>
-                    • <strong>{l.name}</strong>: {l.status} ({l.time}) {l.note ? `— Lưu ý hỏi bác sĩ: ${l.note}` : ''}
+                    • <strong>{l.name}</strong>: {l.status} ({l.time}) {l.note ? `— ${tr('Lưu ý hỏi bác sĩ:', 'To ask the doctor:')} ${l.note}` : ''}
                   </div>
                 ))}
               </div>
@@ -2097,20 +2131,28 @@ export function ClinicalMasterPlanHub({
           {/* Bipolar Multi-Signal Monitoring (§3.5 & §4.4) */}
           <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)', border: '1px solid var(--hub-bd-d8e3df, #DCE7EB)' }}>
             <h3 style={{ marginTop: 0, marginBottom: '6px', color: 'var(--hub-fg-1a272d, #1A272D)' }}>
-              🌙 Theo dõi Đa Tín hiệu Lưỡng cực & Nhịp Sinh học
+              🌙 {tr('Theo dõi Đa Tín hiệu Lưỡng cực & Nhịp Sinh học', 'Early Signs: Mood & Daily Rhythm')}
             </h3>
             <p style={{ marginTop: 0, fontSize: '0.82rem', color: 'var(--hub-fg-4b5e67, #4B5E67)', marginBottom: '12px' }}>
-              Nguyên tắc theo dõi: <strong>Không bao giờ dùng một ngưỡng giờ ngủ đơn lẻ để kết luận hưng cảm</strong>. Hệ thống chỉ khuyến nghị liên hệ bác sĩ khi có nhiều dấu hiệu thay đổi cùng lúc.
+              {lang === 'vi' ? (
+                <>
+                  Nguyên tắc theo dõi: <strong>Không bao giờ dùng một ngưỡng giờ ngủ đơn lẻ để kết luận hưng cảm</strong>. Hệ thống chỉ khuyến nghị liên hệ bác sĩ khi có nhiều dấu hiệu thay đổi cùng lúc.
+                </>
+              ) : (
+                <>
+                  How this works: <strong>sleep hours alone are never used to conclude a manic episode</strong>. The app only suggests contacting your doctor when several signs change at the same time.
+                </>
+              )}
             </p>
 
             {(
               [
-                ['Giảm nhu cầu ngủ (Ngủ ít nhưng không thấy mệt — khác với mất ngủ)', sigReducedSleepNeed, setSigReducedSleepNeed],
-                ['Khí sắc hưng phấn bất thường hoặc dễ cáu gắt', sigElevatedIrritable, setSigElevatedIrritable],
-                ['Năng lượng hoặc hoạt động hướng mục tiêu tăng vọt', sigIncreasedEnergy, setSigIncreasedEnergy],
-                ['Nói nhiều bất thường hoặc suy nghĩ chạy dồn dập', sigRacingThoughts, setSigRacingThoughts],
-                ['Tăng tính bốc đồng (mua sắm, quyết định vội vàng)', sigImpulsivity, setSigImpulsivity],
-                ['Lệch đáng kể khỏi nhịp sinh hoạt cá nhân thường ngày', sigRoutineDeviation, setSigRoutineDeviation],
+                [tr('Giảm nhu cầu ngủ (Ngủ ít nhưng không thấy mệt — khác với mất ngủ)', 'Less need for sleep (sleeping little without feeling tired, which differs from insomnia)'), sigReducedSleepNeed, setSigReducedSleepNeed],
+                [tr('Khí sắc hưng phấn bất thường hoặc dễ cáu gắt', 'Unusually elevated or irritable mood'), sigElevatedIrritable, setSigElevatedIrritable],
+                [tr('Năng lượng hoặc hoạt động hướng mục tiêu tăng vọt', 'A sharp rise in energy or goal-directed activity'), sigIncreasedEnergy, setSigIncreasedEnergy],
+                [tr('Nói nhiều bất thường hoặc suy nghĩ chạy dồn dập', 'Talking much more than usual, or racing thoughts'), sigRacingThoughts, setSigRacingThoughts],
+                [tr('Tăng tính bốc đồng (mua sắm, quyết định vội vàng)', 'More impulsive than usual (spending, hasty decisions)'), sigImpulsivity, setSigImpulsivity],
+                [tr('Lệch đáng kể khỏi nhịp sinh hoạt cá nhân thường ngày', 'A clear shift away from my usual daily routine'), sigRoutineDeviation, setSigRoutineDeviation],
               ] as const
             ).map(([label, checked, setter]) => (
               <label
@@ -2138,9 +2180,9 @@ export function ClinicalMasterPlanHub({
               }}
             >
               <div style={{ fontWeight: 700, marginBottom: '4px' }}>
-                Số tín hiệu ghi nhận: {bipolarMultiSignalEval.activeSignalCount}/6 • Trạng thái đề xuất: {bipolarMultiSignalEval.recommendedPathwayState}
+                {tr('Số tín hiệu ghi nhận:', 'Signs noted:')} {bipolarMultiSignalEval.activeSignalCount}/6 • {tr('Trạng thái đề xuất:', 'Suggested status:')} {bipolarMultiSignalEval.recommendedPathwayState}
               </div>
-              <div>{bipolarMultiSignalEval.guidanceVi}</div>
+              <div>{lang === 'vi' ? bipolarMultiSignalEval.guidanceVi : bipolarMultiSignalEval.guidanceEn}</div>
             </div>
           </div>
         </div>
@@ -2152,15 +2194,23 @@ export function ClinicalMasterPlanHub({
       {subTab === 'fft-caregiver' && (
         <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)', border: '1px solid var(--hub-bd-d8e3df, #DCE7EB)' }}>
           <h3 style={{ marginTop: 0, marginBottom: '6px', color: 'var(--hub-fg-1a272d, #1A272D)' }}>
-            🤝 Kiểm soát Quyền Riêng tư & Phân quyền Người thân Đồng hành
+            🤝 {tr('Kiểm soát Quyền Riêng tư & Phân quyền Người thân Đồng hành', 'Privacy & Family Access')}
           </h3>
           <p style={{ marginTop: 0, fontSize: '0.84rem', color: 'var(--hub-fg-4b5e67, #4B5E67)', marginBottom: '14px' }}>
-            Chỉ chính bạn (người bệnh) mới có quyền mời hoặc thu hồi quyền của người thân. <strong>Nhật ký riêng tư, nội dung phiên trị liệu và câu trả lời thang đo luôn bị khóa mặc định.</strong> Người thân không bao giờ được phép chỉnh sửa hồ sơ lâm sàng của bạn.
+            {lang === 'vi' ? (
+              <>
+                Chỉ chính bạn (người bệnh) mới có quyền mời hoặc thu hồi quyền của người thân. <strong>Nhật ký riêng tư, nội dung phiên trị liệu và câu trả lời thang đo luôn bị khóa mặc định.</strong> Người thân không bao giờ được phép chỉnh sửa hồ sơ lâm sàng của bạn.
+              </>
+            ) : (
+              <>
+                Only you can invite a family member or withdraw their access. <strong>Your private journal, session content and self-check answers are locked by default.</strong> A family member can never edit your record.
+              </>
+            )}
           </p>
 
           <div style={{ marginBottom: '12px', maxWidth: '420px' }}>
             <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: '4px' }}>
-              Tên / Mối quan hệ Người thân được mời:
+              {tr('Tên / Mối quan hệ Người thân được mời:', 'Name / relationship of the person you invite:')}
             </label>
             <input
               type="text"
@@ -2173,12 +2223,12 @@ export function ClinicalMasterPlanHub({
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '10px', marginBottom: '14px' }}>
             {(
               [
-                ['Cho phép xem Kế hoạch Dấu hiệu Sớm (Early Warning Plan)', cgAllowEarlyWarning, setCgAllowEarlyWarning, true],
-                ['Cho phép cùng học 6 bài Giao tiếp Gia đình (FFT Modules)', cgAllowFftModules, setCgAllowFftModules, true],
-                ['Cho phép xem Tóm tắt Nhịp Sinh hoạt chung', cgAllowRhythmSummary, setCgAllowRhythmSummary, false],
-                ['🔒 Nhật ký Tâm sự Riêng tư (Mặc định KHÓA)', cgAllowPrivateJournals, setCgAllowPrivateJournals, false],
-                ['🔒 Nội dung Chi tiết Phiên Trị liệu (Mặc định KHÓA)', cgAllowSessionContent, setCgAllowSessionContent, false],
-                ['🔒 Câu trả lời Chi tiết Thang đo (Mặc định KHÓA)', cgAllowAssessmentAnswers, setCgAllowAssessmentAnswers, false],
+                [tr('Cho phép xem Kế hoạch Dấu hiệu Sớm (Early Warning Plan)', 'Allow viewing my Early Warning Plan'), cgAllowEarlyWarning, setCgAllowEarlyWarning, true],
+                [tr('Cho phép cùng học 6 bài Giao tiếp Gia đình (FFT Modules)', 'Allow joining the 6 family communication lessons'), cgAllowFftModules, setCgAllowFftModules, true],
+                [tr('Cho phép xem Tóm tắt Nhịp Sinh hoạt chung', 'Allow viewing my daily rhythm summary'), cgAllowRhythmSummary, setCgAllowRhythmSummary, false],
+                [tr('🔒 Nhật ký Tâm sự Riêng tư (Mặc định KHÓA)', '🔒 Private journal (LOCKED by default)'), cgAllowPrivateJournals, setCgAllowPrivateJournals, false],
+                [tr('🔒 Nội dung Chi tiết Phiên Trị liệu (Mặc định KHÓA)', '🔒 Session details (LOCKED by default)'), cgAllowSessionContent, setCgAllowSessionContent, false],
+                [tr('🔒 Câu trả lời Chi tiết Thang đo (Mặc định KHÓA)', '🔒 Self-check answers (LOCKED by default)'), cgAllowAssessmentAnswers, setCgAllowAssessmentAnswers, false],
               ] as const
             ).map(([label, checked, setter]) => (
               <label
@@ -2236,7 +2286,7 @@ export function ClinicalMasterPlanHub({
                 cursor: 'pointer',
               }}
             >
-              ✓ Cập nhật Phân quyền Chi tiết (AccessGrant)
+              ✓ {tr('Cập nhật Phân quyền Chi tiết (AccessGrant)', 'Update access settings')}
             </button>
             {activeCaregiverGrant && !activeCaregiverGrant.revoked && (
               <button
@@ -2255,7 +2305,7 @@ export function ClinicalMasterPlanHub({
                   cursor: 'pointer',
                 }}
               >
-                🚫 Thu hồi Toàn bộ Quyền Truy cập Ngay lập tức (Revoke)
+                🚫 {tr('Thu hồi Toàn bộ Quyền Truy cập Ngay lập tức (Revoke)', 'Withdraw all access now')}
               </button>
             )}
           </div>
@@ -2272,12 +2322,18 @@ export function ClinicalMasterPlanHub({
               }}
             >
               <strong>
-                Trạng thái AccessGrant ({activeCaregiverGrant.caregiverUserId}):{' '}
-                {activeCaregiverGrant.revoked ? 'ĐÃ THU HỒI TOÀN BỘ QUYỀN (REVOKED)' : 'ĐANG HIỆU LỰC THEO PHÂN QUYỀN'}
+                {tr('Trạng thái AccessGrant', 'Access status')} ({activeCaregiverGrant.caregiverUserId}):{' '}
+                {activeCaregiverGrant.revoked
+                  ? tr('ĐÃ THU HỒI TOÀN BỘ QUYỀN (REVOKED)', 'ALL ACCESS WITHDRAWN')
+                  : tr('ĐANG HIỆU LỰC THEO PHÂN QUYỀN', 'ACTIVE WITH THE SETTINGS ABOVE')}
               </strong>
               <div style={{ marginTop: '4px', color: 'var(--hub-fg-334155, #334155)' }}>
-                • Quyền chỉnh sửa hồ sơ bệnh nhân: <strong>Bị khóa vĩnh viễn (false)</strong> • Nhật ký riêng tư:{' '}
-                <strong>{activeCaregiverGrant.permissions.viewPrivateJournalEntries ? 'Cho phép' : 'Đang ẩn'}</strong> • Nhật ký Audit:{' '}
+                • {tr('Quyền chỉnh sửa hồ sơ bệnh nhân:', 'Editing your record:')}{' '}
+                <strong>{tr('Bị khóa vĩnh viễn (false)', 'Permanently locked')}</strong> • {tr('Nhật ký riêng tư:', 'Private journal:')}{' '}
+                <strong>
+                  {activeCaregiverGrant.permissions.viewPrivateJournalEntries ? tr('Cho phép', 'Allowed') : tr('Đang ẩn', 'Hidden')}
+                </strong>{' '}
+                • {tr('Nhật ký Audit:', 'Change history:')}{' '}
                 {activeCaregiverGrant.auditTrail.map((a) => `${a.action} (${a.timestamp.slice(0, 19)})`).join(' → ')}
               </div>
             </div>
@@ -2402,7 +2458,15 @@ export function ClinicalMasterPlanHub({
 
       {/* Patient-Friendly Clinical Transparency Footnote */}
       <div style={{ marginTop: '16px', padding: '12px 16px', borderRadius: '12px', backgroundColor: 'var(--hub-bg-f8faf9, #F6F9FA)', border: '1px solid var(--hub-bd-e2e8f0, #E2E8F0)', fontSize: '0.78rem', color: 'var(--hub-fg-475569, #475569)' }}>
-        <strong>Lưu ý Minh bạch:</strong> Các bài tự kiểm tra sức khỏe tâm trí chỉ mang tính tham khảo cá nhân, không thay thế đánh giá hay chẩn đoán của bác sĩ. Nội dung các bài tập đang ở bản nháp, chưa hoàn tất duyệt bởi chuyên gia lâm sàng.
+        {lang === 'vi' ? (
+          <>
+            <strong>Lưu ý Minh bạch:</strong> Các bài tự kiểm tra sức khỏe tâm trí chỉ mang tính tham khảo cá nhân, không thay thế đánh giá hay chẩn đoán của bác sĩ. Nội dung các bài tập đang ở bản nháp, chưa hoàn tất duyệt bởi chuyên gia lâm sàng.
+          </>
+        ) : (
+          <>
+            <strong>Transparency note:</strong> The self-checks are for personal reference only and do not replace a doctor&apos;s assessment or diagnosis. The exercise content is still a draft and has not completed review by clinical experts.
+          </>
+        )}
       </div>
     </div>
   );

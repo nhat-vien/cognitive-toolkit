@@ -1614,6 +1614,9 @@ export interface EmergencyContactDirectoryEntry {
   hours: string;
   isEmergencyDispatch: boolean;
   notesVi: string;
+  /** English hours / notes; fall back to `hours` / `notesVi` when absent. */
+  hoursEn?: string;
+  notesEn?: string;
 }
 
 export interface RegionalEmergencyDirectory {
@@ -1643,6 +1646,7 @@ export const OFFLINE_EMERGENCY_DIRECTORY: Record<string, RegionalEmergencyDirect
         hours: '24/7',
         isEmergencyDispatch: true,
         notesVi: 'Gọi ngay khi có nguy cơ đe dọa tính mạng hoặc cần cấp cứu y tế tại chỗ.',
+        notesEn: 'Call right away if a life is at risk or on-site emergency medical care is needed.',
       },
       {
         id: 'vn-111',
@@ -1652,6 +1656,8 @@ export const OFFLINE_EMERGENCY_DIRECTORY: Record<string, RegionalEmergencyDirect
         hours: '24/7 (Miễn phí)',
         isEmergencyDispatch: false,
         notesVi: 'Hỗ trợ khẩn cấp khi bị bạo hành, đe dọa hoặc không an toàn.',
+        hoursEn: '24/7 (Free)',
+        notesEn: 'Urgent support when facing abuse, threats or an unsafe situation.',
       },
       {
         id: 'vn-bach-mai',
@@ -1661,6 +1667,8 @@ export const OFFLINE_EMERGENCY_DIRECTORY: Record<string, RegionalEmergencyDirect
         hours: 'Liên hệ chuyên khoa tâm thần',
         isEmergencyDispatch: false,
         notesVi: 'Tư vấn và tiếp nhận thăm khám chuyên khoa tâm thần.',
+        hoursEn: 'Psychiatric department contact',
+        notesEn: 'Psychiatric consultation and appointment intake.',
       },
       {
         id: 'vn-hcmc-psych',
@@ -1670,6 +1678,7 @@ export const OFFLINE_EMERGENCY_DIRECTORY: Record<string, RegionalEmergencyDirect
         hours: '24/7',
         isEmergencyDispatch: false,
         notesVi: 'Trực cấp cứu và thăm khám chuyên khoa tâm thần khu vực phía Nam.',
+        notesEn: 'Emergency duty and psychiatric care for the southern region.',
       },
       {
         id: 'vn-danang-psych',
@@ -1679,6 +1688,8 @@ export const OFFLINE_EMERGENCY_DIRECTORY: Record<string, RegionalEmergencyDirect
         hours: 'Liên hệ bệnh viện',
         isEmergencyDispatch: false,
         notesVi: 'Thăm khám chuyên khoa tâm thần khu vực Đà Nẵng.',
+        hoursEn: 'Contact the hospital',
+        notesEn: 'Psychiatric care for the Da Nang area.',
       },
       {
         id: 'vn-hue-psych',
@@ -1688,6 +1699,8 @@ export const OFFLINE_EMERGENCY_DIRECTORY: Record<string, RegionalEmergencyDirect
         hours: 'Liên hệ bệnh viện',
         isEmergencyDispatch: false,
         notesVi: 'Thăm khám chuyên khoa tâm thần khu vực Huế.',
+        hoursEn: 'Contact the hospital',
+        notesEn: 'Psychiatric care for the Hue area.',
       },
     ],
   },
@@ -1707,6 +1720,7 @@ export const OFFLINE_EMERGENCY_DIRECTORY: Record<string, RegionalEmergencyDirect
         hours: '24/7',
         isEmergencyDispatch: true,
         notesVi: 'Gọi khi có nguy hiểm tức thì đến tính mạng.',
+        notesEn: 'Call when there is immediate danger to life.',
       },
       {
         id: 'us-988',
@@ -1716,6 +1730,7 @@ export const OFFLINE_EMERGENCY_DIRECTORY: Record<string, RegionalEmergencyDirect
         hours: '24/7',
         isEmergencyDispatch: false,
         notesVi: 'Gọi hoặc nhắn tin miễn phí 24/7.',
+        notesEn: 'Call or text, free, 24/7.',
       },
     ],
   },
