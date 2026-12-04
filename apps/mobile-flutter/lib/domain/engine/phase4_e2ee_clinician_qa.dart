@@ -713,7 +713,7 @@ class ClinicianShareSnapshotService {
         sumSleep += log.sleepDurationHours;
         if (log.mixedStateAlertTriggered) mixedDays++;
         if (log.sleepDurationHours < 5.0 &&
-            log.feltNeedForSleep.isReducedSleepNeed) {
+            (log.feltNeedForSleep?.isReducedSleepNeed ?? false)) {
           prodromeDays++;
         }
         totalAnchorsCompleted += log.ipsrtAnchors.completedCount;

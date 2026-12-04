@@ -110,23 +110,33 @@ class BipolarIpsrtEngine {
     // - Sleep < 5.0 hours for >= 2 consecutive recent logs with reduced need for sleep, OR
     // - Latest log has sleep < 5.0h + reducedNeed/noNeedAtAll + moodPolarity >= +2, OR
     // - ASRM score >= 6
+    // Nights are distinct calendar days: several logs on one day count once,
+    // and a missing day breaks the run.
+    final nightly = latestLogPerNight(sorted);
     int consecutiveShortSleepNights = 0;
     bool hasReducedSleepNeedFlag = false;
-    for (final log in sorted.take(3)) {
+    DateTime? previousNight;
+    for (final log in nightly.take(3)) {
+      final night = sleepNightKey(log.loggedAt);
+      if (previousNight != null &&
+          previousNight.difference(night).inDays != 1) {
+        break;
+      }
       if (log.sleepDurationHours < 5.0) {
         consecutiveShortSleepNights++;
-        if (log.feltNeedForSleep.isReducedSleepNeed) {
+        if (log.feltNeedForSleep?.isReducedSleepNeed ?? false) {
           hasReducedSleepNeedFlag = true;
         }
       } else {
         break;
       }
+      previousNight = night;
     }
 
     final isManiaProdrome = (consecutiveShortSleepNights >= 2 &&
             hasReducedSleepNeedFlag) ||
         (latest.sleepDurationHours < 5.0 &&
-            latest.feltNeedForSleep.isReducedSleepNeed &&
+            (latest.feltNeedForSleep?.isReducedSleepNeed ?? false) &&
             latest.moodPolarity >= 2) ||
         latestAsrmScore >= 6 ||
         latest.moodPolarity >= 3;
@@ -135,7 +145,7 @@ class BipolarIpsrtEngine {
     final isSevereDepression = latest.moodPolarity <= -3;
 
     // 4. IPSRT Social Rhythm Stability Score (0..100) across up to 7 days
-    final ipsrtScore = calculateIpsrtStabilityScore(sorted.take(7).toList());
+    final ipsrtScore = calculateIpsrtStabilityScore(nightly.take(7).toList());
 
     final shouldLowStimulusUi =
         latest.moodPolarity >= lowStimulusThreshold ||
@@ -194,6 +204,33 @@ class BipolarIpsrtEngine {
       clinicalWarningsVi: warnings,
       recommendedActionsVi: actions,
     );
+  }
+
+  /// The calendar day a log's "last night" belongs to, in the device's time zone.
+  /// A log written between 00:00 and 03:59 still belongs to the previous day,
+  /// matching the late-bedtime rule used for the rhythm anchors.
+  static DateTime sleepNightKey(DateTime loggedAt) {
+    // Read the wall-clock fields directly: subtracting a duration would shift
+    // the day on a daylight-saving change.
+    final local = loggedAt.toLocal();
+    return DateTime.utc(
+      local.year,
+      local.month,
+      local.hour < 4 ? local.day - 1 : local.day,
+    );
+  }
+
+  /// Keeps the most recent log of each night, newest night first.
+  static List<DailyMoodAndRhythmLog> latestLogPerNight(
+    List<DailyMoodAndRhythmLog> logs,
+  ) {
+    final sorted = List<DailyMoodAndRhythmLog>.from(logs)
+      ..sort((a, b) => b.loggedAt.compareTo(a.loggedAt));
+    final seen = <DateTime>{};
+    return [
+      for (final log in sorted)
+        if (seen.add(sleepNightKey(log.loggedAt))) log,
+    ];
   }
 
   /// Calculates IPSRT Social Rhythm Metric stability (0..100) from daily anchor times.

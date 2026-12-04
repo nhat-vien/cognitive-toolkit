@@ -54,7 +54,7 @@ class MainShellScreen extends StatefulWidget {
     required int moodPolarity,
     required int energyLevel,
     required double sleepHours,
-    required FeltNeedForSleep feltNeedForSleep,
+    FeltNeedForSleep? feltNeedForSleep,
   }) onQuickCheckInSubmit;
   final ValueChanged<CognitiveToolkitSession> onSessionSaved;
   final ValueChanged<ImpulseVaultItem> onAddImpulseVaultItem;
@@ -180,10 +180,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
       moodPolarity: selection.moodPolarity,
       energyLevel: selection.energyLevel,
       sleepHours: selection.sleepHours,
-      feltNeedForSleep: inferFeltNeedForSleep(
-        selection.sleepHours,
-        selection.moodPolarity,
-      ),
+      feltNeedForSleep: selection.feltNeedForSleep,
     );
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -1657,7 +1654,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
                     setState(() {
                       _biometricStatusVi = ok
                           ? '✓ Xác thực thành công'
-                          : 'Chưa xác thực trên máy này';
+                          : 'Chưa xác thực được. Nếu máy không có Face ID, vân tay hay mã khóa màn hình thì Haven không khóa được.';
                     });
                   },
                   child: const Text('Kiểm tra'),
