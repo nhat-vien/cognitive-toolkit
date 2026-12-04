@@ -3,11 +3,11 @@
 ## Design tokens
 | Token | Light |
 |---|---|
-| primary | #426B57 |
-| primaryContainer | #DFEBE1 |
-| background | #F7F6F2 |
+| primary | #396476 |
+| primaryContainer | #E4EFF2 |
+| background | #F6F9FA |
 | surface | #FFFFFF |
-| text | #263B33 |
+| text | #263F4B |
 | caution | #B58B51 |
 | emergency | #A34C48 |
 

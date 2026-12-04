@@ -15,7 +15,7 @@ const SleepMeditationPlayer = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div style={{ padding: '20px', textAlign: 'center', color: '#4A6157' }}>
+      <div style={{ padding: '20px', textAlign: 'center', color: '#455E66' }}>
         Đang mở không gian Thiền & Giấc ngủ...
       </div>
     ),
@@ -27,7 +27,7 @@ const ClinicalMasterPlanHub = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div style={{ padding: '24px', textAlign: 'center', color: '#4A6157' }}>
+      <div style={{ padding: '24px', textAlign: 'center', color: '#455E66' }}>
         Đang tải Kế hoạch, Phác đồ & An toàn cá nhân...
       </div>
     ),
@@ -735,7 +735,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
     theme.mode === 'low-stimulus-mania' ? 'rgba(217, 119, 6, 0.20)' : V2_LIGHT_DESIGN_TOKENS.primaryContainer;
   const resultSurfaceBorder = theme.mode === 'low-stimulus-mania' ? '#42372F' : '#DCD7E8';
   const resultAccentColor = theme.mode === 'low-stimulus-mania' ? '#F59E0B' : '#585076';
-  const calmAlertBg = theme.mode === 'low-stimulus-mania' ? '#1E2923' : '#EAF4EE';
+  const calmAlertBg = theme.mode === 'low-stimulus-mania' ? '#1E2923' : '#E4EFF2';
   const calmAlertText = theme.mode === 'low-stimulus-mania' ? '#A7F3D0' : '#1E4631';
   const warnAlertBg = theme.mode === 'low-stimulus-mania' ? '#3B1D16' : '#FDF1EE';
   const warnAlertText = theme.mode === 'low-stimulus-mania' ? '#FECDD3' : '#8C2D19';
@@ -1812,7 +1812,24 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-          <span className="haven-header-leaf" style={{ fontSize: '1.7rem' }}>🌿</span>
+          <span
+            className="haven-header-leaf"
+            aria-hidden="true"
+            style={{
+              width: '32px',
+              height: '32px',
+              flexShrink: 0,
+              border: `1px solid ${theme.palette.textSecondary}`,
+              borderRadius: '50%',
+              display: 'grid',
+              placeItems: 'center',
+              color: theme.palette.primary,
+            }}
+          >
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+              <path d="M5 19C5 10 9 5 19 4c0 9-4 14-12 14M6 19c2-4 5-7 9-10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          </span>
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               {sosOpen ? (
@@ -3492,7 +3509,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                               {card.icon} {lang === 'vi' ? card.labelVi : card.labelEn}
                             </strong>
                             {card.key === 'Calm' && (
-                              <span style={{ fontSize: '0.7rem', padding: '2px 6px', borderRadius: '6px', backgroundColor: '#DFEBE1', color: '#23533D', fontWeight: 700 }}>
+                              <span style={{ fontSize: '0.7rem', padding: '2px 6px', borderRadius: '6px', backgroundColor: '#E4EFF2', color: '#23533D', fontWeight: 700 }}>
                                 {lang === 'vi' ? 'Mặc định' : 'Default'}
                               </span>
                             )}
