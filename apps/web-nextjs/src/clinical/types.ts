@@ -67,6 +67,8 @@ export interface AdaptiveThemeConfig {
     background: string;
     surface: string;
     primary: string;
+    /** Label colour on a primary-filled control; defaults to white. */
+    onPrimary?: string;
     accent: string;
     textPrimary: string;
     textSecondary: string;

@@ -650,8 +650,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   }, [moodPolarity, asrmScore, manualThemeOverride, isBipolarFocus]);
 
   // Soft Sanctuary surface tokens replacing harsh dark terminal boxes (#0f172a / #1e293b)
-  const resultSurfaceBg = theme.mode === 'low-stimulus-mania' ? '#251F1B' : '#F3F1F8';
-  const resultSurfaceText = theme.mode === 'low-stimulus-mania' ? '#FAF3E0' : '#2F2F2B';
+  const resultSurfaceBg = theme.mode === 'low-stimulus-mania' ? '#263943' : '#F3F1F8';
+  const resultSurfaceText = theme.mode === 'low-stimulus-mania' ? '#EEF4F5' : '#2F2F2B';
 
   const guestKeepDataCard = isGuestSession ? (
     <div
@@ -683,7 +683,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           padding: '10px 16px',
           borderRadius: '12px',
           backgroundColor: theme.palette.primary,
-          color: '#ffffff',
+          color: (theme.palette.onPrimary ?? '#FFFFFF'),
           border: 'none',
           fontWeight: 700,
           cursor: 'pointer',
@@ -740,7 +740,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 fontWeight: selected ? 700 : 500,
                 border: `1px solid ${selected ? theme.palette.primary : theme.palette.border}`,
                 backgroundColor: selected ? theme.palette.primary : 'transparent',
-                color: selected ? '#ffffff' : theme.palette.textPrimary,
+                color: selected ? (theme.palette.onPrimary ?? '#FFFFFF') : theme.palette.textPrimary,
               }}
             >
               {label}
@@ -756,9 +756,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
     </div>
   );
   const activeContainerBg: string =
-    theme.mode === 'low-stimulus-mania' ? 'rgba(217, 119, 6, 0.20)' : V2_LIGHT_DESIGN_TOKENS.primaryContainer;
-  const resultSurfaceBorder = theme.mode === 'low-stimulus-mania' ? '#42372F' : '#DCD7E8';
-  const resultAccentColor = theme.mode === 'low-stimulus-mania' ? '#F59E0B' : '#585076';
+    theme.mode === 'low-stimulus-mania' ? 'rgba(110, 160, 180, 0.16)' : V2_LIGHT_DESIGN_TOKENS.primaryContainer;
+  const resultSurfaceBorder = theme.mode === 'low-stimulus-mania' ? '#526A74' : '#DCD7E8';
+  const resultAccentColor = theme.mode === 'low-stimulus-mania' ? '#B8D1D9' : '#585076';
   const calmAlertBg = theme.mode === 'low-stimulus-mania' ? '#1E2923' : '#E4EFF2';
   const calmAlertText = theme.mode === 'low-stimulus-mania' ? '#A7F3D0' : '#1E4631';
   const warnAlertBg = theme.mode === 'low-stimulus-mania' ? '#3B1D16' : '#FDF1EE';
@@ -1958,7 +1958,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       !accountSession.user.avatarMoodColor || accountSession.user.avatarMoodColor === '#4285F4'
                         ? theme.palette.primary
                         : accountSession.user.avatarMoodColor,
-                    color: '#ffffff',
+                    color: (theme.palette.onPrimary ?? '#FFFFFF'),
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -2176,7 +2176,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       minHeight: '48px',
                       borderRadius: '12px',
                       backgroundColor: theme.palette.primary,
-                      color: '#ffffff',
+                      color: (theme.palette.onPrimary ?? '#FFFFFF'),
                       border: 'none',
                       fontWeight: 700,
                       cursor: 'pointer',
@@ -2291,7 +2291,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   style={{
                     border: isSelected ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
                     backgroundColor: isSelected ? theme.palette.primary : theme.palette.surface,
-                    color: isSelected ? '#FFFFFF' : theme.palette.textPrimary,
+                    color: isSelected ? (theme.palette.onPrimary ?? '#FFFFFF') : theme.palette.textPrimary,
                   }}
                 >
                   <span aria-hidden="true">{tab.iconSymbol}</span>
@@ -2539,7 +2539,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         borderRadius: '12px',
                         border: 'none',
                         backgroundColor: theme.palette.primary,
-                        color: '#FFFFFF',
+                        color: (theme.palette.onPrimary ?? '#FFFFFF'),
                         fontWeight: 700,
                         cursor: 'pointer',
                       }}
@@ -2967,7 +2967,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                     <div>
-                      <span style={{ fontSize: '0.76rem', fontWeight: 800, color: V2_LIGHT_DESIGN_TOKENS.primary }}>
+                      <span style={{ fontSize: '0.76rem', fontWeight: 800, color: theme.mode === 'low-stimulus-mania' ? theme.palette.primary : V2_LIGHT_DESIGN_TOKENS.primary }}>
                         {lang === 'vi'
                           ? `Đang mở bài tập • ${activeUnifiedSession.status === 'in_progress' ? 'Đang thực hành' : activeUnifiedSession.status === 'paused' ? 'Tạm dừng' : activeUnifiedSession.status === 'completed' ? 'Đã hoàn thành' : 'Xem trước'}`
                           : `Practice Session • ${activeUnifiedSession.status}`}
@@ -3315,7 +3315,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                               }}
                             >
                               <div>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '0.75rem', fontWeight: 700, color: V2_LIGHT_DESIGN_TOKENS.primary }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '0.75rem', fontWeight: 700, color: theme.mode === 'low-stimulus-mania' ? theme.palette.primary : V2_LIGHT_DESIGN_TOKENS.primary }}>
                                   <span>{lang === 'vi' ? `${kindLabelVi} • ${item.durationMinutes} phút` : `${item.kind} • ${item.durationMinutes} min`}</span>
                                 </div>
                                 <div style={{ fontWeight: 700, fontSize: '0.94rem', marginTop: '6px', color: theme.palette.textPrimary }}>
@@ -3651,7 +3651,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                             padding: '4px 10px',
                             borderRadius: '8px',
                             backgroundColor: pushbackLevel === lvl ? theme.palette.primary : 'transparent',
-                            color: pushbackLevel === lvl ? '#fff' : theme.palette.textPrimary,
+                            color: pushbackLevel === lvl ? (theme.palette.onPrimary ?? '#FFFFFF') : theme.palette.textPrimary,
                             border: `1px solid ${theme.palette.border}`,
                             cursor: 'pointer',
                             fontSize: '0.8rem',
@@ -3829,7 +3829,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                             borderRadius: '10px',
                             border: 'none',
                             backgroundColor: theme.palette.primary,
-                            color: '#FFFFFF',
+                            color: (theme.palette.onPrimary ?? '#FFFFFF'),
                             fontWeight: 700,
                             fontSize: '0.84rem',
                             cursor: 'pointer',
@@ -3996,7 +3996,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                             borderRadius: '10px',
                             border: 'none',
                             backgroundColor: theme.palette.primary,
-                            color: '#FFFFFF',
+                            color: (theme.palette.onPrimary ?? '#FFFFFF'),
                             fontWeight: 700,
                             cursor: 'pointer',
                           }}
@@ -4152,7 +4152,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                             borderRadius: '10px',
                             border: 'none',
                             backgroundColor: theme.palette.primary,
-                            color: '#FFFFFF',
+                            color: (theme.palette.onPrimary ?? '#FFFFFF'),
                             fontWeight: 700,
                             cursor: 'pointer',
                           }}
@@ -4356,7 +4356,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           setTodayCheckInCompleted(false);
                           handleSwitchV2Tab('today');
                         }}
-                        style={{ minHeight: '44px', padding: '8px 16px', borderRadius: '12px', border: 'none', backgroundColor: theme.palette.primary, color: '#FFFFFF', fontWeight: 700, cursor: 'pointer' }}
+                        style={{ minHeight: '44px', padding: '8px 16px', borderRadius: '12px', border: 'none', backgroundColor: theme.palette.primary, color: (theme.palette.onPrimary ?? '#FFFFFF'), fontWeight: 700, cursor: 'pointer' }}
                       >
                         {lang === 'vi' ? 'Check-in hôm nay' : 'Check in today'}
                       </button>
@@ -4385,7 +4385,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     {(() => {
                       const c = bipolarMultiAxisSvgChart;
                       const plotW = c.plotRight - c.plotLeft;
-                      const mutedText = theme.mode === 'low-stimulus-mania' ? '#BFB4A3' : '#7A7590';
+                      const mutedText = theme.mode === 'low-stimulus-mania' ? '#B2C7CC' : '#7A7590';
                       return (
                         <>
                           <rect x={c.plotLeft} y={c.moodPanelTop} width={plotW} height={c.maniaThresholdY - c.moodPanelTop} fill="rgba(245, 158, 11, 0.08)" />
@@ -4654,7 +4654,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           borderRadius: '10px',
                           border: 'none',
                           backgroundColor: theme.palette.primary,
-                          color: '#FFFFFF',
+                          color: (theme.palette.onPrimary ?? '#FFFFFF'),
                           fontWeight: 700,
                           cursor: 'pointer',
                         }}
@@ -4862,7 +4862,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                                       height: '26px',
                                       borderRadius: '50%',
                                       backgroundColor: isAnswered ? theme.palette.primary : 'rgba(121, 114, 152, 0.15)',
-                                      color: isAnswered ? '#ffffff' : theme.palette.textPrimary,
+                                      color: isAnswered ? (theme.palette.onPrimary ?? '#FFFFFF') : theme.palette.textPrimary,
                                       fontWeight: 700,
                                       fontSize: '0.8rem',
                                       flexShrink: 0,
@@ -5048,7 +5048,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                               borderRadius: '12px',
                               border: 'none',
                               backgroundColor: theme.palette.primary,
-                              color: '#ffffff',
+                              color: (theme.palette.onPrimary ?? '#FFFFFF'),
                               fontWeight: 700,
                               fontSize: '0.95rem',
                               cursor: 'pointer',
@@ -5222,7 +5222,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                                     borderRadius: '10px',
                                     border: isDone ? `1px solid ${theme.palette.border}` : 'none',
                                     backgroundColor: isDone ? 'transparent' : theme.palette.primary,
-                                    color: isDone ? theme.palette.textSecondary : '#ffffff',
+                                    color: isDone ? theme.palette.textSecondary : (theme.palette.onPrimary ?? '#FFFFFF'),
                                     fontWeight: 600,
                                     fontSize: '0.85rem',
                                     cursor: 'pointer',
@@ -5275,7 +5275,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       style={{
                         padding: '8px 16px',
                         backgroundColor: theme.palette.primary,
-                        color: '#fff',
+                        color: (theme.palette.onPrimary ?? '#FFFFFF'),
                         border: 'none',
                         borderRadius: '10px',
                         fontWeight: 600,
@@ -5482,7 +5482,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                                 : isDone
                                   ? activeContainerBg
                                   : theme.palette.background,
-                              color: isCurrent ? '#FFFFFF' : isUnlocked ? theme.palette.textPrimary : theme.palette.textSecondary,
+                              color: isCurrent ? (theme.palette.onPrimary ?? '#FFFFFF') : isUnlocked ? theme.palette.textPrimary : theme.palette.textSecondary,
                               opacity: isUnlocked ? 1 : 0.6,
                               fontWeight: 700,
                               fontSize: '0.84rem',
@@ -5614,7 +5614,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                                 : isCurrentStepDone
                                   ? '#16a34a'
                                   : theme.palette.primary,
-                            color: '#FFFFFF',
+                            color: isCurrentStepDone ? '#FFFFFF' : (theme.palette.onPrimary ?? '#FFFFFF'),
                             fontWeight: 700,
                             fontSize: '0.9rem',
                             cursor: 'pointer',
@@ -5822,7 +5822,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                             borderRadius: '11px',
                             border: isSelected ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
                             backgroundColor: isSelected ? theme.palette.primary : theme.palette.surface,
-                            color: isSelected ? '#ffffff' : theme.palette.textPrimary,
+                            color: isSelected ? (theme.palette.onPrimary ?? '#FFFFFF') : theme.palette.textPrimary,
                             fontWeight: 600,
                             fontSize: '0.84rem',
                             cursor: 'pointer',
@@ -6310,7 +6310,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                               style={{
                                 padding: '5px 12px',
                                 backgroundColor: dmResistance === resLvl ? theme.palette.primary : 'transparent',
-                                color: dmResistance === resLvl ? '#fff' : theme.palette.textPrimary,
+                                color: dmResistance === resLvl ? (theme.palette.onPrimary ?? '#FFFFFF') : theme.palette.textPrimary,
                                 border: `1px solid ${theme.palette.border}`,
                                 borderRadius: '8px',
                                 cursor: 'pointer',
@@ -6449,7 +6449,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           borderRadius: '10px',
                           border: `1px solid ${theme.palette.border}`,
                           backgroundColor: selectedToolCategory === cat ? theme.palette.primary : 'transparent',
-                          color: selectedToolCategory === cat ? '#fff' : theme.palette.textPrimary,
+                          color: selectedToolCategory === cat ? (theme.palette.onPrimary ?? '#FFFFFF') : theme.palette.textPrimary,
                           fontWeight: 600,
                           fontSize: '0.85rem',
                           cursor: 'pointer',
@@ -6653,7 +6653,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                               borderRadius: '12px',
                               border: 'none',
                               backgroundColor: toolSavedNotice ? '#15803d' : theme.palette.primary,
-                              color: '#FFFFFF',
+                              color: (theme.palette.onPrimary ?? '#FFFFFF'),
                               fontWeight: 700,
                               fontSize: '0.88rem',
                               cursor: 'pointer',
@@ -7113,7 +7113,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                             padding: '12px 16px',
                             borderRadius: msg.role === 'user' ? '16px 16px 4px 16px' : '16px 16px 16px 4px',
                             backgroundColor: msg.role === 'user' ? theme.palette.primary : theme.palette.surface,
-                            color: msg.role === 'user' ? '#ffffff' : theme.palette.textPrimary,
+                            color: msg.role === 'user' ? (theme.palette.onPrimary ?? '#FFFFFF') : theme.palette.textPrimary,
                             border: msg.role === 'user' ? 'none' : `1px solid ${theme.palette.border}`,
                             fontSize: '0.94rem',
                             lineHeight: 1.55,
@@ -7211,7 +7211,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           padding: '12px 20px',
                           borderRadius: '12px',
                           backgroundColor: theme.palette.primary,
-                          color: '#fff',
+                          color: (theme.palette.onPrimary ?? '#FFFFFF'),
                           border: 'none',
                           fontWeight: 700,
                           fontSize: '0.92rem',
@@ -7522,7 +7522,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                             !accountSession?.user.avatarMoodColor || accountSession.user.avatarMoodColor === '#4285F4'
                               ? theme.palette.primary
                               : accountSession.user.avatarMoodColor,
-                          color: '#ffffff',
+                          color: (theme.palette.onPrimary ?? '#FFFFFF'),
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -7569,7 +7569,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           padding: '8px 14px',
                           borderRadius: '10px',
                           backgroundColor: theme.palette.accent,
-                          color: '#ffffff',
+                          color: (theme.palette.onPrimary ?? '#ffffff'),
                           border: 'none',
                           fontWeight: 600,
                           cursor: 'pointer',
@@ -7645,7 +7645,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         padding: '9px 18px',
                         borderRadius: '10px',
                         backgroundColor: theme.palette.primary,
-                        color: '#ffffff',
+                        color: (theme.palette.onPrimary ?? '#FFFFFF'),
                         border: 'none',
                         fontWeight: 600,
                         cursor: 'pointer',
@@ -7792,7 +7792,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         padding: '9px 16px',
                         borderRadius: '10px',
                         backgroundColor: theme.palette.primary,
-                        color: '#fff',
+                        color: (theme.palette.onPrimary ?? '#FFFFFF'),
                         border: 'none',
                         fontWeight: 600,
                         cursor: 'pointer',
@@ -7869,7 +7869,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       padding: '9px 16px',
                       borderRadius: '10px',
                       backgroundColor: theme.palette.primary,
-                      color: '#fff',
+                      color: (theme.palette.onPrimary ?? '#FFFFFF'),
                       border: 'none',
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -7957,7 +7957,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       minHeight: '48px',
                       borderRadius: '12px',
                       backgroundColor: theme.palette.primary,
-                      color: '#ffffff',
+                      color: (theme.palette.onPrimary ?? '#FFFFFF'),
                       border: 'none',
                       fontWeight: 700,
                       cursor: 'pointer',
@@ -8044,7 +8044,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           !accountSession?.user.avatarMoodColor || accountSession.user.avatarMoodColor === '#4285F4'
                             ? theme.palette.primary
                             : accountSession.user.avatarMoodColor,
-                        color: '#ffffff',
+                        color: (theme.palette.onPrimary ?? '#FFFFFF'),
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -8162,7 +8162,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         padding: '8px 16px',
                         borderRadius: '10px',
                         backgroundColor: theme.palette.primary,
-                        color: '#ffffff',
+                        color: (theme.palette.onPrimary ?? '#FFFFFF'),
                         border: 'none',
                         fontWeight: 600,
                         cursor: 'pointer',
@@ -8178,7 +8178,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         padding: '8px 14px',
                         borderRadius: '10px',
                         backgroundColor: theme.palette.accent,
-                        color: '#ffffff',
+                        color: (theme.palette.onPrimary ?? '#ffffff'),
                         border: 'none',
                         fontWeight: 600,
                         cursor: 'pointer',

@@ -181,8 +181,8 @@ textarea:focus-visible {
   }
 
   .theme-low-stimulus-mania .v2-primary-nav {
-    background-color: #1a1613;
-    border-top-color: #38302a;
+    background-color: #1D2B33;
+    border-top-color: #526A74;
   }
 
   .v2-primary-tab-btn {
@@ -295,8 +295,8 @@ code {
 }
 
 .theme-low-stimulus-mania {
-  background-color: #14110F;
-  background-image: url('/bg/lake-mist-night.webp');
+  background-color: #18242B;
+  background-image: linear-gradient(180deg, rgba(18, 31, 43, 0.30), rgba(24, 36, 43, 0.55)), url('/bg/lake-mist-night.webp');
 }
 
 .haven-serif {
@@ -422,9 +422,9 @@ select,
 .theme-low-stimulus-mania textarea,
 .theme-low-stimulus-mania select,
 .theme-low-stimulus-mania .sanctuary-input {
-  background-color: #251F1B;
-  color: #FAF3E0;
-  border-color: #38302A;
+  background-color: #263943;
+  color: #EEF4F5;
+  border-color: #526A74;
 }
 
 input[type="text"]:focus,
@@ -567,37 +567,37 @@ input[type="checkbox"] {
   --hub-bd-b45309: #CF986E;
   --hub-bd-bbf7d0: #396047;
   --hub-bd-be123c: #CF6E85;
-  --hub-bd-bfdbfe: #4A4038;
-  --hub-bd-cbd5e1: #4A4038;
+  --hub-bd-bfdbfe: #526A74;
+  --hub-bd-cbd5e1: #526A74;
   --hub-bd-d5e0dc: #415850;
   --hub-bd-d5e2dd: #3E5B50;
   --hub-bd-d8e3df: #405950;
   --hub-bd-d97706: #CFA26E;
   --hub-bd-dce5e1: #41584E;
-  --hub-bd-e2e8f0: #4A4038;
+  --hub-bd-e2e8f0: #526A74;
   --hub-bd-e5ece9: #41584E;
   --hub-bd-fca5a5: #603939;
   --hub-bd-fde68a: #605839;
   --hub-bd-fecdd3: #60393E;
-  --hub-bg-94a3b8: #26211D;
+  --hub-bg-94a3b8: #263943;
   --hub-bg-dcfce7: #173020;
-  --hub-bg-e2e8f0: #26211D;
+  --hub-bg-e2e8f0: #263943;
   --hub-bg-e6f2ed: #182F26;
   --hub-bg-ecfdf5: #173024;
   --hub-bg-edf4f0: #1B2C22;
-  --hub-bg-eff6ff: #26211D;
+  --hub-bg-eff6ff: #263943;
   --hub-bg-f0fdf4: #17301F;
   --hub-bg-f2f8f5: #192E24;
-  --hub-bg-f3f4f6: #26211D;
+  --hub-bg-f3f4f6: #263943;
   --hub-bg-f4f8f6: #1C2C24;
   --hub-bg-f8faf9: #1E2A24;
-  --hub-bg-f8fafc: #26211D;
+  --hub-bg-f8fafc: #263943;
   --hub-bg-fee2e2: #301717;
   --hub-bg-fef2f2: #301717;
   --hub-bg-fef3c7: #302B17;
   --hub-bg-fff1f2: #301719;
   --hub-bg-fffbeb: #302B17;
-  --hub-bg-ffffff: #1F1B17;
+  --hub-bg-ffffff: #22333C;
   --hub-fg-065f46: #B0E8D8;
   --hub-fg-166534: #B0E8C5;
   --hub-fg-16a34a: #B0E8C5;

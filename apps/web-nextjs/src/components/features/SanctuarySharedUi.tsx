@@ -39,16 +39,16 @@ export function SanctuaryHeroBanner(props: {
         padding: '14px 22px',
         borderRadius: '18px',
         background: bgGradient,
-        border: props.isDark ? '1px solid #38302A' : '1px solid #E5E2D9',
+        border: props.isDark ? '1px solid #526A74' : '1px solid #E5E2D9',
         marginBottom: '14px',
         flexWrap: 'wrap',
       }}
     >
       <div style={{ flex: '1 1 320px' }}>
-        <h2 style={{ margin: '0 0 4px 0', fontSize: '1.22rem', color: props.isDark ? '#FAF3E0' : '#2F2F2B' }}>
+        <h2 style={{ margin: '0 0 4px 0', fontSize: '1.22rem', color: props.isDark ? '#EEF4F5' : '#2F2F2B' }}>
           {props.title}
         </h2>
-        <p style={{ margin: 0, fontSize: '0.92rem', color: props.isDark ? '#C8C2B8' : '#5E5E56', lineHeight: 1.5 }}>
+        <p style={{ margin: 0, fontSize: '0.92rem', color: props.isDark ? '#C5D5D9' : '#5E5E56', lineHeight: 1.5 }}>
           {props.subtitle}
         </p>
       </div>
@@ -57,7 +57,7 @@ export function SanctuaryHeroBanner(props: {
       <div style={{ flexShrink: 0 }}>
         {props.scene === 'sunrise-hills' && (
           <svg width="132" height="68" viewBox="0 0 160 84" fill="none" aria-hidden="true">
-            <rect width="160" height="84" rx="16" fill={props.isDark ? '#2B231D' : '#FFFFFF'} fillOpacity="0.6" />
+            <rect width="160" height="84" rx="16" fill={props.isDark ? '#293D46' : '#FFFFFF'} fillOpacity="0.6" />
             <circle cx="118" cy="28" r="16" fill="#F6D59E" />
             <circle cx="118" cy="28" r="22" fill="#F6D59E" fillOpacity="0.3" />
             <path d="M0 64 Q40 38 85 58 T160 52 L160 84 L0 84 Z" fill="#C5BEDC" fillOpacity="0.7" />
@@ -68,7 +68,7 @@ export function SanctuaryHeroBanner(props: {
         )}
         {props.scene === 'calm-waves' && (
           <svg width="132" height="68" viewBox="0 0 160 84" fill="none" aria-hidden="true">
-            <rect width="160" height="84" rx="16" fill={props.isDark ? '#2B231D' : '#FFFFFF'} fillOpacity="0.6" />
+            <rect width="160" height="84" rx="16" fill={props.isDark ? '#293D46' : '#FFFFFF'} fillOpacity="0.6" />
             <circle cx="44" cy="26" r="12" fill="#E2DCF2" />
             <path d="M75 26 C75 20 83 18 88 22 C92 16 104 17 106 24 C112 24 114 31 108 33 L76 33 C71 32 71 27 75 26 Z" fill="#FFFFFF" fillOpacity="0.9" />
             <path d="M0 54 Q28 44 56 54 T112 54 T160 54 L160 84 L0 84 Z" fill="#B5D3D8" fillOpacity="0.65" />
@@ -77,7 +77,7 @@ export function SanctuaryHeroBanner(props: {
         )}
         {props.scene === 'moon-stars' && (
           <svg width="132" height="68" viewBox="0 0 160 84" fill="none" aria-hidden="true">
-            <rect width="160" height="84" rx="16" fill={props.isDark ? '#2B231D' : '#FFFFFF'} fillOpacity="0.6" />
+            <rect width="160" height="84" rx="16" fill={props.isDark ? '#293D46' : '#FFFFFF'} fillOpacity="0.6" />
             <path d="M88 18 A16 16 0 1 0 106 42 A13 13 0 1 1 88 18 Z" fill="#EAB308" fillOpacity="0.8" />
             <circle cx="42" cy="24" r="2" fill="#797298" />
             <circle cx="64" cy="16" r="1.5" fill="#797298" />
@@ -87,7 +87,7 @@ export function SanctuaryHeroBanner(props: {
         )}
         {props.scene === 'botanical-garden' && (
           <svg width="132" height="68" viewBox="0 0 160 84" fill="none" aria-hidden="true">
-            <rect width="160" height="84" rx="16" fill={props.isDark ? '#2B231D' : '#FFFFFF'} fillOpacity="0.6" />
+            <rect width="160" height="84" rx="16" fill={props.isDark ? '#293D46' : '#FFFFFF'} fillOpacity="0.6" />
             <circle cx="80" cy="44" r="28" fill="#D5E8DC" fillOpacity="0.7" />
             <path d="M80 68 L80 28" stroke="#528767" strokeWidth="2.4" strokeLinecap="round" />
             <path d="M80 52 C66 48 64 36 78 38" fill="#6AA882" />
@@ -97,7 +97,7 @@ export function SanctuaryHeroBanner(props: {
         )}
         {props.scene === 'care-notebook' && (
           <svg width="132" height="68" viewBox="0 0 160 84" fill="none" aria-hidden="true">
-            <rect width="160" height="84" rx="16" fill={props.isDark ? '#2B231D' : '#FFFFFF'} fillOpacity="0.6" />
+            <rect width="160" height="84" rx="16" fill={props.isDark ? '#293D46' : '#FFFFFF'} fillOpacity="0.6" />
             <rect x="52" y="14" width="56" height="56" rx="10" fill="#FFFFFF" stroke="#797298" strokeWidth="2" />
             <line x1="64" y1="28" x2="96" y2="28" stroke="#B8B0D0" strokeWidth="2.5" strokeLinecap="round" />
             <line x1="64" y1="38" x2="90" y2="38" stroke="#B8B0D0" strokeWidth="2.5" strokeLinecap="round" />

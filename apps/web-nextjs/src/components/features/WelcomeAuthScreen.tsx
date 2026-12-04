@@ -8,6 +8,7 @@ export interface WelcomePalette {
   background: string;
   border: string;
   primary: string;
+  onPrimary?: string;
   textPrimary: string;
   textSecondary: string;
   accent: string;
@@ -142,7 +143,7 @@ export function WelcomeAuthScreen(props: WelcomeAuthScreenProps) {
     padding: '12px 18px',
     borderRadius: '10px',
     backgroundColor: palette.primary,
-    color: '#ffffff',
+    color: palette.onPrimary ?? '#ffffff',
     border: 'none',
     fontWeight: 700,
     fontSize: '1rem',
