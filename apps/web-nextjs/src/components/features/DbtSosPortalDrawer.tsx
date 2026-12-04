@@ -53,10 +53,10 @@ const SOS_PALETTE = {
     okBg: '#E3F1E7', okText: '#1E4631',
   },
   dark: {
-    panel: '#222E35', panelBorder: '#4A5C66', text: '#F3EBDD', heading: '#A9D3C1', muted: '#C9BEAE',
-    card: '#2D3B43', cardBorder: '#3A322C',
+    panel: '#1D2B33', panelBorder: '#526A74', text: '#F3EBDD', heading: '#A9D3C1', muted: '#C9BEAE',
+    card: '#263943', cardBorder: '#3A322C',
     helpBg: '#33211B', helpBorder: '#7A4A3B', helpText: '#F3CFC2', call: '#A34A34',
-    chip: '#332C26', chipBorder: '#4A5C66', chipOn: '#3E7565',
+    chip: '#332C26', chipBorder: '#526A74', chipOn: '#3E7565',
     ring: '#7FB7A0', inhale: '#8CC7DE', hold: '#8FD1C0', exhale: '#E3B36B',
     okBg: '#1E2F27', okText: '#BFE5D2',
   },

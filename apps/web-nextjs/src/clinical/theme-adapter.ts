@@ -14,7 +14,7 @@ import type {
  *   (Soft Warm Oatmeal #F4F1EA, extra-spacious comforting layout, "Hôm nay một bước nhỏ thôi là đủ",
  *   large Voice Burst pill, 5-family Affect Cards, zero broken streaks).
  * - Low-Stimulus Mania / Dark Rest Mode: Auto-activates when Mood Polarity >= +2 or ASRM >= 6
- *   (Dusk slate #1F2A30 background, #27343B card, #4F7A8C slate-blue primary, #DDB077 soft amber accent, zero animations).
+ *   (Night-lake slate #18242B background, #22333C card, #A5C4CD pale blue primary with dark #142C35 label, zero animations)..
  * - Persistent 1-Tap SOS Bình tĩnh Ngay Button at the top header of every screen.
  */
 
@@ -454,14 +454,14 @@ export function resolveAdaptiveTheme(params: {
       reasonEn:
         'Shifted to a warm, low-stimulus evening space to help your nervous system wind down for restful sleep.',
       palette: {
-        background: '#1F2A30',
-        surface: '#27343B',
-        primary: '#4F7A8C',
-        primaryText: '#9CC3D2',
-        accent: '#DDB077',
-        textPrimary: '#E6E9E8',
-        textSecondary: '#B4C0C4',
-        border: '#3D4E57',
+        background: '#18242B',
+        surface: '#22333C',
+        primary: '#A5C4CD',
+        onPrimary: '#142C35',
+        accent: '#B8D1D9',
+        textPrimary: '#EEF4F5',
+        textSecondary: '#C5D5D9',
+        border: '#526A74',
         sosBanner: '#C56548',
       },
       animationsEnabled: false, // ZERO FLASHY ANIMATIONS
