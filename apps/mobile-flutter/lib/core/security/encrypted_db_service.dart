@@ -305,8 +305,9 @@ class EncryptedDbService {
   }
 
   bool _deviceCannotAuthenticate = false;
+  // 'NotAvailable' is deliberately absent: some platforms report it for a
+  // failed attempt on a device that does have a passcode.
   static const Set<String> _kNoLockPossibleCodes = {
-    'NotAvailable',
     'NotEnrolled',
     'PasscodeNotSet',
     'no_fragment_activity',
