@@ -26,7 +26,7 @@ export interface BreathingPatternSpec {
 export const BREATHING_PATTERNS: Record<BreathingPatternId, BreathingPatternSpec> = {
   '4-6': {
     id: '4-6',
-    nameVi: 'Thở Dẫn Nhịp DBT TIPP (Hít 4s — Thở ra 6s)',
+    nameVi: 'Thở chậm (hít 4 giây, thở ra 6 giây)',
     nameEn: 'DBT TIPP Paced Breathing (Inhale 4s — Exhale 6s)',
     inhaleSeconds: 4,
     holdSeconds: 0,

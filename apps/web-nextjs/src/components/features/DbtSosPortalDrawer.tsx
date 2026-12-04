@@ -196,7 +196,7 @@ export function DbtSosPortalDrawer({
         >
           <h3>
             {lang === 'vi'
-              ? '1. Thở Dẫn Nhịp (4-6 & 4-7-8) kèm Âm Thanh Thư Giãn Tần Số'
+              ? '1. Thở chậm theo nhịp'
               : '1. Paced Breathing (4-6 & 4-7-8) with Ambient Frequency Audio'}
           </h3>
           <div style={{ display: 'flex', gap: '8px', marginBottom: '12px', flexWrap: 'wrap' }}>
@@ -242,7 +242,7 @@ export function DbtSosPortalDrawer({
             >
               {ambientAudioOn
                 ? (lang === 'vi' ? 'Tắt Âm Thanh Thư Giãn' : 'Turn Off Ambient Tone')
-                : (lang === 'vi' ? 'Bật Âm Thanh Tần Số (174Hz / 220Hz)' : 'Turn On Ambient Tone (174Hz / 220Hz)')}
+                : (lang === 'vi' ? 'Bật âm thanh thư giãn' : 'Turn On Ambient Tone (174Hz / 220Hz)')}
             </button>
           </div>
           <div
@@ -332,12 +332,12 @@ export function DbtSosPortalDrawer({
         >
           <h3>
             {lang === 'vi'
-              ? '2. Sàng Lọc An Toàn Trước Khi Dùng Nước Mát (Kỹ Thuật Hạ Nhiệt TIPP)'
+              ? '2. Làm dịu bằng nước mát: kiểm tra an toàn trước'
               : '2. DBT TIPP — Medical Exclusion Screen Before Cold Water'}
           </h3>
           <p style={{ fontSize: '0.85rem', color: '#cbd5e1' }}>
             {lang === 'vi'
-              ? 'Nếu bạn tích chọn bất kỳ mục nào dưới đây, hệ thống sẽ tự động khóa phương pháp nước lạnh để bảo vệ tim mạch và chuyển sang Thở Dẫn Nhịp:'
+              ? 'Nếu bạn tích chọn bất kỳ mục nào dưới đây, hệ thống sẽ tự động khóa phương pháp nước lạnh để bảo vệ tim mạch và chuyển sang thở chậm:'
               : 'Checking any item below blocks Cold Water and redirects automatically to Paced Breathing:'}
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.9rem' }}>
@@ -404,7 +404,7 @@ export function DbtSosPortalDrawer({
                   ? 'Đủ điều kiện an toàn: Áp nước mát 25 giây (Kích hoạt phản xạ lặn làm dịu thần kinh)'
                   : 'Cleared for 25s cool water application (Mammalian dive reflex)')
                 : (lang === 'vi'
-                  ? 'Đã khóa bước nước lạnh -> Chuyển sang Thở Dẫn Nhịp 4-6 an toàn'
+                  ? 'Đã khóa bước nước lạnh -> Chuyển sang thở chậm 4-6 an toàn'
                   : 'Cold water locked -> Redirected to safe 4-6 Paced Breathing')}
             </strong>
             <p style={{ margin: '4px 0 0 0', fontSize: '0.85rem' }}>
@@ -431,7 +431,7 @@ export function DbtSosPortalDrawer({
         >
           <h3>
             {lang === 'vi'
-              ? '3. Kỹ Thuật Neo Thực Tại 5-4-3-2-1 & Dừng Lại (DBT STOP)'
+              ? '3. Trở về hiện tại 5-4-3-2-1 & Dừng lại'
               : '3. 5-4-3-2-1 Sensory Grounding & DBT STOP Skill'}
           </h3>
           <ul style={{ fontSize: '0.88rem', paddingLeft: '18px' }}>

@@ -727,6 +727,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
 
   useEffect(() => {
     if (!sosOpen) return;
+    // The portal renders right under the header; bring it into view when opened mid-page.
+    window.scrollTo({ top: 0, behavior: 'auto' });
     const timer = setInterval(() => {
       setBreathingElapsed((prev) => prev + 1);
     }, 1000);
@@ -1725,81 +1727,15 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       <a href="#haven-main-content" className="v2-skip-link no-print">
         {lang === 'vi' ? 'Bỏ qua đến nội dung chính' : 'Skip to main content'}
       </a>
-      {/* Subtle Biophilic Botanical & Zen Wave Ambient Backdrop Artwork */}
-      <div
-        className="no-print"
-        aria-hidden="true"
-        style={{
-          position: 'fixed',
-          inset: 0,
-          pointerEvents: 'none',
-          zIndex: 0,
-          overflow: 'hidden',
-        }}
-      >
-        {/* Top-Left Soft Botanical Leaf & Zen Breathing Rings */}
-        <svg
-          width="420"
-          height="420"
-          viewBox="0 0 420 420"
-          fill="none"
-          style={{
-            position: 'absolute',
-            top: '52px',
-            left: '-70px',
-            opacity: theme.mode === 'low-stimulus-mania' ? 0.07 : 0.28,
-          }}
-        >
-          <circle cx="190" cy="190" r="145" stroke="#797298" strokeWidth="1.2" strokeDasharray="6 8" />
-          <circle cx="190" cy="190" r="105" stroke="#6AA882" strokeWidth="1" />
-          <path
-            d="M70 310 C115 230 175 165 265 110"
-            stroke="#6AA882"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-          <path d="M135 235 C105 215 110 178 148 190 C154 214 146 228 135 235 Z" fill="#9BC4AE" fillOpacity="0.45" />
-          <path d="M180 185 C212 195 224 162 192 152 C178 164 176 176 180 185 Z" fill="#C5BEDC" fillOpacity="0.5" />
-          <path d="M215 148 C192 130 198 98 230 112 C234 130 225 142 215 148 Z" fill="#9BC4AE" fillOpacity="0.45" />
-        </svg>
-
-        {/* Bottom-Right Serene Rolling Hills & Floating Sun/Moon Glow */}
-        <svg
-          width="540"
-          height="320"
-          viewBox="0 0 540 320"
-          fill="none"
-          style={{
-            position: 'absolute',
-            bottom: 0,
-            right: '-40px',
-            opacity: theme.mode === 'low-stimulus-mania' ? 0.08 : 0.32,
-          }}
-        >
-          <circle cx="410" cy="110" r="54" fill="#F6D59E" fillOpacity="0.45" />
-          <path
-            d="M40 320 Q170 210 320 265 T540 220 L540 320 Z"
-            fill="#C5BEDC"
-            fillOpacity="0.42"
-          />
-          <path
-            d="M120 320 Q280 235 430 278 T540 255 L540 320 Z"
-            fill="#9BC4AE"
-            fillOpacity="0.45"
-          />
-        </svg>
-      </div>
-
       {/* Persistent Top Header with 1-Tap DBT SOS Button & Adaptive Theme Switcher */}
       <header
-        className="no-print"
+        className="no-print haven-header"
         style={{
           position: 'sticky',
           top: 0,
           zIndex: 50,
           backgroundColor: theme.palette.surface,
-          borderBottom: `2px solid ${theme.palette.border}`,
-          padding: '12px 24px',
+          borderBottom: `1px solid ${theme.palette.border}`,
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',
@@ -1807,14 +1743,15 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           gap: '12px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', minWidth: 0 }}>
-          <span style={{ fontSize: '1.7rem' }}>🌿</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+          <span className="haven-header-leaf" style={{ fontSize: '1.7rem' }}>🌿</span>
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <strong style={{ fontSize: '1.25rem', color: theme.palette.textPrimary, letterSpacing: '-0.01em' }}>
                 Haven
               </strong>
               <span
+                className="haven-header-wide"
                 style={{
                   fontSize: '0.75rem',
                   padding: '2px 9px',
@@ -1827,13 +1764,13 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 {lang === 'vi' ? 'Không Gian Bình Yên & Cân Bằng Tâm Trí' : 'Gentle Mind & Emotional Sanctuary'}
               </span>
             </div>
-            <p style={{ margin: '2px 0 0 0', fontSize: '0.84rem', color: theme.palette.textSecondary }}>
+            <p className="haven-header-wide" style={{ margin: '2px 0 0 0', fontSize: '0.84rem', color: theme.palette.textSecondary }}>
               {lang === 'vi' ? theme.titleVi : theme.titleEn}
             </p>
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+        <div className="haven-header-actions" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           {accountSession && !oauthMigrationPromptOpen && (
             <>
               {/* Patient Account Quick Profile Pill */}
@@ -1875,7 +1812,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 >
                   {accountSession.user.displayName ? accountSession.user.displayName.charAt(0).toUpperCase() : '👤'}
                 </span>
-                <div style={{ textAlign: 'left', lineHeight: 1.25 }}>
+                <div className="haven-header-wide" style={{ textAlign: 'left', lineHeight: 1.25 }}>
                   <div style={{ fontSize: '0.86rem', fontWeight: 600, color: theme.palette.textPrimary }}>
                     {accountSession.user.displayName}
                   </div>
@@ -1906,7 +1843,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               fontWeight: 600,
             }}
           >
-            {lang === 'vi' ? '🇻🇳 Tiếng Việt' : '🇬🇧 English'}
+            <span className="haven-header-wide">{lang === 'vi' ? '🇻🇳 Tiếng Việt' : '🇬🇧 English'}</span>
+            <span className="haven-header-narrow">{lang === 'vi' ? 'VI' : 'EN'}</span>
           </button>
 
           {/* Persistent 1-Tap SOS Portal Button at Top Corner of Every Screen */}
@@ -1931,8 +1869,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 ? 'Đóng'
                 : 'Close Calm Portal'
               : lang === 'vi'
-                ? '🚨 BÌNH TĨNH NGAY'
-                : '🚨 CALM NOW'}
+                ? 'Bình tĩnh ngay'
+                : 'Calm now'}
           </button>
         </div>
       </header>
@@ -4199,10 +4137,12 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       </button>
                     </div>
                   ) : (
+                  <div style={{ overflowX: 'auto' }}>
                   <svg
                     viewBox={`0 0 ${bipolarMultiAxisSvgChart.width} ${bipolarMultiAxisSvgChart.height}`}
                     style={{
                       width: '100%',
+                      minWidth: '560px',
                       height: 'auto',
                       display: 'block',
                       backgroundColor: resultSurfaceBg,
@@ -4289,6 +4229,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       );
                     })()}
                   </svg>
+                  </div>
                   )}
                   {checkInChartPoints.length > 0 && checkInChartPoints.length < 3 && (
                     <p style={{ margin: '10px 0 0', fontSize: '0.85rem', color: theme.palette.textSecondary }}>
@@ -5226,7 +5167,6 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           {lang === 'vi' ? pathwayState.pathway.subtitleVi : pathwayState.pathway.subtitleEn}
                         </p>
                       </div>
-                      <ConditionSuitabilityBadges codes={[pathwayCondition]} lang={lang} />
                     </div>
 
                     {/* Condition Track Selector: Shown only in Guest/Explore mode; hidden when user is inside a dedicated space */}
@@ -5234,9 +5174,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
                         {(
                           [
-                            ['RLLA', '🌊', lang === 'vi' ? 'RLLA • Lo âu' : 'RLLA • Anxiety'],
-                            ['TC', '🌱', lang === 'vi' ? 'TC • Trầm cảm' : 'TC • Depression'],
-                            ['RLLC', '🌙', lang === 'vi' ? 'RLLC • Lưỡng cực' : 'RLLC • Bipolar'],
+                            ['RLLA', '🌊', lang === 'vi' ? 'Lo âu' : 'Anxiety'],
+                            ['TC', '🌱', lang === 'vi' ? 'Buồn, kiệt sức' : 'Low mood'],
+                            ['RLLC', '🌙', lang === 'vi' ? 'Tâm trạng lên xuống' : 'Mood swings'],
                           ] as const
                         ).map(([code, icon, label]) => {
                           const active = pathwayCondition === code;
@@ -5331,10 +5271,6 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                             ? `Bước ${currentStep.stepNumber}/4 • ⏱️ ${currentStep.durationMinutes} phút`
                             : `Step ${currentStep.stepNumber}/4 • ⏱️ ${currentStep.durationMinutes} min`}
                         </span>
-                        <ConditionSuitabilityBadges
-                          codes={[pathwayCondition]}
-                          lang={lang}
-                        />
                       </div>
 
                       <h4 style={{ margin: '0 0 8px 0', fontSize: '1.06rem', color: theme.palette.textPrimary }}>
@@ -6337,11 +6273,11 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                             ⏱️ {tool.durationMinutes} {lang === 'vi' ? 'phút thực hành' : 'min'} •{' '}
                             {lang === 'vi'
                               ? tool.category === 'Anxiety & ERP'
-                                ? 'RLLA • Làm dịu Lo âu'
+                                ? 'Làm dịu lo âu'
                                 : tool.category === 'Depression & TEAM-CBT'
-                                  ? 'TC • Vượt qua Trầm cảm'
+                                  ? 'Khi buồn, kiệt sức'
                                   : tool.category === 'Bipolar & IPSRT'
-                                    ? 'RLLC • Lưỡng cực & IPSRT'
+                                    ? 'Giữ tâm trạng & giấc ngủ ổn định'
                                     : tool.category === 'DBT Distress & Regulation'
                                       ? 'Cân bằng Cảm xúc'
                                       : 'Công việc & Kiệt sức'

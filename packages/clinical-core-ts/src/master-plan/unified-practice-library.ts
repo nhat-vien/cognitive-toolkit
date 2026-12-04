@@ -1850,10 +1850,10 @@ export const PROGRESSIVE_CONDITION_PATHWAYS: Readonly<
 > = {
   RLLA: {
     conditionCode: 'RLLA',
-    titleVi: 'Lộ trình 4 Bước Làm Dịu Rối Loạn Lo Âu (RLLA)',
+    titleVi: '4 bước làm dịu lo âu',
     titleEn: '4-Step Guided Pathway for Anxiety Relief (RLLA)',
     subtitleVi:
-      'Đi từng bước nhỏ theo trình tự sinh lý thần kinh: Hạ nhiệt cơ thể trước ➔ Cất gọn lo âu ➔ Gỡ bẫy suy nghĩ ➔ Tập đối diện an toàn.',
+      'Đi từng bước nhỏ: Làm dịu cơ thể trước ➔ Cất gọn lo âu ➔ Gỡ bẫy suy nghĩ ➔ Tập đối diện an toàn.',
     subtitleEn:
       'Follow one calm step at a time: Physiological cooling first ➔ Worry containment ➔ Thought reappraisal ➔ Gentle exposure.',
     steps: [
@@ -1865,7 +1865,7 @@ export const PROGRESSIVE_CONDITION_PATHWAYS: Readonly<
         coreProtocolStepNumber: 5,
         stageLabelVi: 'Bước 1 • Hạ nhiệt Hệ thần kinh',
         stageLabelEn: 'Step 1 • Calm Your Nervous System',
-        titleVi: 'Thở Dẫn Nhịp Mũi – Miệng 4-6 (DBT TIPP)',
+        titleVi: 'Thở chậm: hít 4 giây, thở ra 6 giây',
         titleEn: '4-6 Paced Breathing (DBT TIPP)',
         rationaleVi:
           'Khi đang lo âu, vỏ não phân tích dễ bị quá tải. Thở ra chậm 6 giây kích hoạt dây thần kinh phế vị giúp nhịp tim dịu xuống trước tiên.',
@@ -1900,7 +1900,7 @@ export const PROGRESSIVE_CONDITION_PATHWAYS: Readonly<
         coreProtocolStepNumber: 1,
         stageLabelVi: 'Bước 3 • Kiểm chứng Kịch bản Sợ hãi',
         stageLabelEn: 'Step 3 • Examine Anxious Predictions',
-        titleVi: 'Nhật Ký Gỡ Rối Suy Nghĩ & Kiểm Tra Sự Thật (CBT)',
+        titleVi: 'Gỡ rối suy nghĩ & kiểm tra sự thật',
         titleEn: 'Structured Thought Record & Accuracy Check',
         rationaleVi:
           'Khi cơ thể đã dịu, cùng soi chiếu bằng chứng khách quan để không bị kịch bản thảm họa hóa đánh lừa.',
@@ -1917,7 +1917,7 @@ export const PROGRESSIVE_CONDITION_PATHWAYS: Readonly<
         legacyFlutterSlug: 'exposure-hierarchy-suds-builder',
         stageLabelVi: 'Bước 4 • Mở rộng Vùng An toàn',
         stageLabelEn: 'Step 4 • Gentle Approach Step',
-        titleVi: 'Thang Tiếp Xúc Bước Nhỏ & Bỏ Hành Vi An Toàn Ngầm (ERP)',
+        titleVi: 'Tập đối diện từng bước nhỏ',
         titleEn: 'Gentle Exposure Step (SUDS 25–40)',
         rationaleVi:
           'Chọn 1 hành động nhỏ vừa sức (SUDS thấp) không dùng "nạng chống ngầm" để não học lại rằng bạn thực sự an toàn.',
@@ -1931,10 +1931,10 @@ export const PROGRESSIVE_CONDITION_PATHWAYS: Readonly<
   },
   TC: {
     conditionCode: 'TC',
-    titleVi: 'Lộ trình 4 Bước Vượt Qua Trầm Cảm & Phục Hồi Năng Lượng (TC)',
+    titleVi: '4 bước lấy lại năng lượng khi buồn, kiệt sức',
     titleEn: '4-Step Gentle Pathway for Depression Recovery (TC)',
     subtitleVi:
-      'Không ép buộc tích cực: Tôn trọng nghỉ ngơi sinh học trước ➔ Khởi động siêu nhỏ 5 phút ➔ Đánh thức niềm vui ➔ Nuôi dưỡng tự trắc ẩn.',
+      'Không ép mình phải vui: Cho phép nghỉ ngơi trước ➔ Bắt đầu 5 phút ➔ Tìm lại niềm vui nhỏ ➔ Dịu dàng với chính mình.',
     subtitleEn:
       'Zero pressure: Honor biological rest first ➔ 5-minute micro-start ➔ Reawaken pleasure ➔ Cultivate self-compassion.',
     steps: [
@@ -1946,7 +1946,7 @@ export const PROGRESSIVE_CONDITION_PATHWAYS: Readonly<
         coreProtocolStepNumber: 2,
         stageLabelVi: 'Bước 1 • Cổng Kiểm tra Năng lượng & Nghỉ ngơi',
         stageLabelEn: 'Step 1 • Guilt-Free Rest & Energy Check',
-        titleVi: 'Phân Biệt Kiệt Sức Sinh Học & Nghỉ Ngơi Không Áy Náy',
+        titleVi: 'Nhận ra cơ thể đang kiệt sức & nghỉ ngơi không áy náy',
         titleEn: 'Biological Exhaustion vs. Depressive Withdrawal Check',
         rationaleVi:
           'Trước khi làm bất cứ việc gì, hãy kiểm tra xem cơ thể bạn cần nghỉ ngơi phục hồi không áy náy hay sẵn sàng cho 1 bước nhỏ 2 phút.',
@@ -1980,7 +1980,7 @@ export const PROGRESSIVE_CONDITION_PATHWAYS: Readonly<
         legacyFlutterSlug: 'pleasure-predicting-sheet',
         stageLabelVi: 'Bước 3 • Hiệu chỉnh Dự đoán Niềm vui',
         stageLabelEn: 'Step 3 • Recalibrate Pleasure & Mastery',
-        titleVi: 'Bảng Dự Đoán Niềm Vui & Thành Tựu Nhỏ (M/P Sheet)',
+        titleVi: 'Dự đoán niềm vui & việc nhỏ làm được',
         titleEn: 'TEAM-CBT Pleasure-Predicting & Mastery Sheet',
         rationaleVi:
           'Trầm cảm thường khiến não dự đoán "làm gì cũng chẳng vui đâu", nhưng trải nghiệm thực tế thường dễ chịu hơn dự báo.',
@@ -2012,10 +2012,10 @@ export const PROGRESSIVE_CONDITION_PATHWAYS: Readonly<
   },
   RLLC: {
     conditionCode: 'RLLC',
-    titleVi: 'Lộ trình 4 Bước Ổn Định Khí Sắc & Nhịp Sinh Học Lưỡng Cực (RLLC)',
+    titleVi: '4 bước giữ tâm trạng và giấc ngủ ổn định',
     titleEn: '4-Step Pathway for Bipolar Mood & Circadian Stability (RLLC)',
     subtitleVi:
-      'Đồng hành cả khi đang bình ổn nhờ thuốc lẫn khi dao động: Neo giấc ngủ IPSRT ➔ Bảo vệ tuân thủ điều trị ➔ Chờ 48 giờ rồi quyết ➔ Phản biện hưng cảm nhẹ.',
+      'Dùng được cả lúc ổn lẫn lúc dao động: Giữ giấc ngủ đều ➔ Giữ nếp điều trị ➔ Chờ 48 giờ rồi quyết ➔ Kiểm lại khi thấy quá hưng phấn.',
     subtitleEn:
       'Supports medicated euthymia and mood shifts: IPSRT sleep anchor ➔ Treatment consistency ➔ 48h Impulse Vault ➔ Hypomania reality check.',
     steps: [
@@ -2026,10 +2026,10 @@ export const PROGRESSIVE_CONDITION_PATHWAYS: Readonly<
         legacyFlutterSlug: 'cbti-sleep-efficiency-calculator',
         stageLabelVi: 'Bước 1 • Neo Giấc ngủ & Lá chắn Chống Hưng cảm',
         stageLabelEn: 'Step 1 • Sleep Anchor & Mania Guard',
-        titleVi: 'Kiểm Tra Giấc Ngủ & Nhu Cầu Ngủ (Bảo Vệ Nhịp Sinh Học)',
+        titleVi: 'Xem lại giấc ngủ & nhu cầu ngủ',
         titleEn: 'Sleep Window & Reduced-Sleep-Need Safety Check',
         rationaleVi:
-          'Giấc ngủ là "nhiệt kế" nhạy nhất của Rối loạn Lưỡng cực. Ngủ ít (<5h) mà vẫn thấy khỏe re là tín hiệu cần hạ kích thích ngay.',
+          'Giấc ngủ là "nhiệt kế" nhạy nhất của tâm trạng. Ngủ ít (dưới 5 giờ) mà vẫn thấy khỏe re là tín hiệu cần chậm lại ngay.',
         rationaleEn:
           'Sleep is the primary circadian anchor in Bipolar Disorder; detects reduced need for sleep early.',
         microPromptVi: 'Xem lại giờ ngủ bạn đã ghi ở check-in Hôm nay, rồi tự hỏi: sáng nay mình có thật sự thấy cần ngủ thêm không?',
@@ -2041,9 +2041,9 @@ export const PROGRESSIVE_CONDITION_PATHWAYS: Readonly<
         canonicalPracticeId: 'prac-tool-36-bipolar-medication-adherence-cost-benefit',
         legacyWebToolId: 'medication-adherence-cba',
         legacyFlutterSlug: 'bipolar-ipsrt-rhythm-medication-cba',
-        stageLabelVi: 'Bước 2 • Duy trì Bình ổn & 5 Mốc Nhịp Sinh hoạt IPSRT',
+        stageLabelVi: 'Bước 2 • Giữ nếp sinh hoạt với 5 mốc giờ',
         stageLabelEn: 'Step 2 • IPSRT 5 Anchors & Treatment Consistency',
-        titleVi: 'Neo 5 Mốc IPSRT & Góc Nhìn Bền Vững Về Điều Trị Duy Trì',
+        titleVi: '5 mốc giờ trong ngày & giữ nếp điều trị',
         titleEn: 'IPSRT Daily Rhythm Anchors & Maintenance Adherence CBA',
         rationaleVi:
           'Khi đã bình ổn nhờ thuốc, não dễ nảy sinh ý nghĩ "mình khỏi hẳn rồi, tự ngưng thuốc thôi". Bước này giúp củng cố sự ổn định dài hạn và chuẩn bị câu hỏi cho bác sĩ.',
@@ -2077,10 +2077,10 @@ export const PROGRESSIVE_CONDITION_PATHWAYS: Readonly<
         legacyFlutterSlug: 'bipolar-positive-distortion-devils-advocate',
         stageLabelVi: 'Bước 4 • Cân bằng Hưng phấn & Phản biện Thực tế',
         stageLabelEn: 'Step 4 • Positive Distortion & Reality Check',
-        titleVi: 'Phân Biệt Niềm Vui Lành Mạnh vs. Biến Dạng Dương Tính Hưng Cảm',
+        titleVi: 'Niềm vui lành mạnh hay đang quá hưng phấn?',
         titleEn: 'Healthy Joy vs. Hypomanic Positive Distortion Check',
         rationaleVi:
-          'Tôn vinh niềm vui bình thường, đồng thời nhận diện sớm 5 bẫy hưng cảm nhẹ ("rủi ro bằng 0", "không cần ngủ") bằng góc nhìn phản biện tỉnh táo.',
+          'Tôn vinh niềm vui bình thường, đồng thời nhận ra sớm 5 dấu hiệu đang quá hưng phấn ("rủi ro bằng 0", "không cần ngủ") để tự kiểm lại một cách tỉnh táo.',
         rationaleEn:
           'Celebrates grounded happiness while catching "zero-risk / no-sleep-needed" hypomanic traps early.',
         microPromptVi: 'Kiểm tra nhanh mức năng lượng hiện tại: Niềm vui thư thái có kiểm soát hay đang tăng tốc quá nhanh?',
