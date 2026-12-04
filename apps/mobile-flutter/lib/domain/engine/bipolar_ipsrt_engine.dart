@@ -15,7 +15,8 @@ class BipolarClinicalEvaluation {
   final bool shouldActivateLowStimulusDarkUi;
   final bool shouldLockHighActivationExercises;
   final bool shouldPrompt48hImpulseVault;
-  final double ipsrtStabilityScore; // 0..100
+  // 0..100, or null when there are not yet two days of rhythm times to compare.
+  final double? ipsrtStabilityScore;
   final List<String> clinicalWarningsVi;
   final List<String> recommendedActionsVi;
 
@@ -83,7 +84,7 @@ class BipolarIpsrtEngine {
         shouldActivateLowStimulusDarkUi: asrmTrigger,
         shouldLockHighActivationExercises: asrmTrigger,
         shouldPrompt48hImpulseVault: asrmTrigger,
-        ipsrtStabilityScore: 100.0,
+        ipsrtStabilityScore: null,
         clinicalWarningsVi: asrmTrigger
             ? ['Điểm ASRM >= 6: Cảnh báo sớm pha Hưng cảm nhẹ / Hưng cảm.']
             : const [],
@@ -184,7 +185,7 @@ class BipolarIpsrtEngine {
       );
     }
 
-    if (ipsrtScore < 65.0) {
+    if (ipsrtScore != null && ipsrtScore < 65.0) {
       warnings.add(
         'Nhịp sinh học IPSRT đang dao động mạnh (Độ ổn định: ${ipsrtScore.toStringAsFixed(0)}/100).',
       );
@@ -235,12 +236,9 @@ class BipolarIpsrtEngine {
 
   /// Calculates IPSRT Social Rhythm Metric stability (0..100) from daily anchor times.
   /// Penalizes large day-to-day variance in minutes across the 5 circadian anchors.
-  double calculateIpsrtStabilityScore(List<DailyMoodAndRhythmLog> logs) {
-    if (logs.isEmpty) return 100.0;
-    if (logs.length == 1) {
-      final filledRatio = logs.first.ipsrtAnchors.completedCount / 5.0;
-      return (70.0 + 30.0 * filledRatio).clamp(0.0, 100.0);
-    }
+  /// Returns null when no anchor was logged on at least two days: stability
+  /// cannot be measured, and a made-up score would read as a real result.
+  double? calculateIpsrtStabilityScore(List<DailyMoodAndRhythmLog> logs) {
 
     final anchorextractors = <String? Function(IpsrtAnchors)>[
       (a) => a.outOfBedTime,
@@ -278,7 +276,7 @@ class BipolarIpsrtEngine {
       }
     }
 
-    if (evaluatedAnchors == 0) return 75.0;
+    if (evaluatedAnchors == 0) return null;
     return (totalAnchorScores / evaluatedAnchors).clamp(0.0, 100.0);
   }
 

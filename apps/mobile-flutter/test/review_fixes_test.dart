@@ -13,6 +13,7 @@ DailyMoodAndRhythmLog _log(
   double sleep = 4.0,
   FeltNeedForSleep? felt = FeltNeedForSleep.reducedNeed,
   int mood = 0,
+  IpsrtAnchors anchors = const IpsrtAnchors(),
 }) {
   return DailyMoodAndRhythmLog.createValidated(
     id: id,
@@ -22,7 +23,7 @@ DailyMoodAndRhythmLog _log(
     energyLevel: 0,
     sleepDurationHours: sleep,
     feltNeedForSleep: felt,
-    ipsrtAnchors: const IpsrtAnchors(),
+    ipsrtAnchors: anchors,
   );
 }
 
@@ -151,6 +152,102 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('MAIN SHELL'), findsNothing);
       expect(find.byKey(const Key('app-lock-continue-unprotected')), findsOneWidget);
+    });
+  });
+
+  group('App lock gate locks again after the app was in the background', () {
+    testWidgets('paused then resumed: shell is covered until authentication succeeds', (tester) async {
+      var allow = true;
+      var prompts = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AppLockGate(
+            lockEnabled: true,
+            authenticate: () async {
+              prompts++;
+              return allow;
+            },
+            isDeviceLockAvailable: () async => true,
+            child: const Text('MAIN SHELL'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('MAIN SHELL'), findsOneWidget);
+      expect(prompts, equals(1));
+
+      allow = false;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pumpAndSettle();
+      // No prompt while the app is in the background.
+      expect(prompts, equals(1));
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      // The first frame after coming back already shows the lock screen.
+      await tester.pump();
+      expect(find.byKey(const Key('app-lock-title')), findsOneWidget);
+      expect(find.text('MAIN SHELL'), findsNothing);
+      await tester.pumpAndSettle();
+      expect(prompts, equals(2));
+      expect(find.text('MAIN SHELL'), findsNothing);
+      expect(find.byKey(const Key('app-lock-sos')), findsOneWidget);
+
+      allow = true;
+      await tester.tap(find.byKey(const Key('app-lock-unlock')));
+      await tester.pumpAndSettle();
+      expect(find.text('MAIN SHELL'), findsOneWidget);
+      expect(find.byKey(const Key('app-lock-title')), findsNothing);
+    });
+
+    testWidgets('lock off: going to the background does not lock', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AppLockGate(
+            lockEnabled: false,
+            authenticate: () async => false,
+            isDeviceLockAvailable: () async => true,
+            child: const Text('MAIN SHELL'),
+          ),
+        ),
+      );
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(find.text('MAIN SHELL'), findsOneWidget);
+    });
+  });
+
+  group('Rhythm stability score needs real rhythm times', () {
+    test('no rhythm times logged: no score', () {
+      final eval = engine.evaluateLogs(recentLogs: [
+        _log('a', DateTime(2026, 12, 3, 9), sleep: 7, felt: null),
+        _log('b', DateTime(2026, 12, 4, 9), sleep: 7, felt: null),
+      ]);
+      expect(eval.ipsrtStabilityScore, isNull);
+      expect(engine.evaluateLogs(recentLogs: const []).ipsrtStabilityScore, isNull);
+    });
+
+    test('one day of rhythm times is not enough to compare', () {
+      final day = _log(
+        'a',
+        DateTime(2026, 12, 4, 9),
+        sleep: 7,
+        anchors: const IpsrtAnchors(outOfBedTime: '07:00', bedTime: '23:00'),
+      );
+      expect(engine.calculateIpsrtStabilityScore([day]), isNull);
+    });
+
+    test('the same time on two days scores 100', () {
+      DailyMoodAndRhythmLog day(String id, int d) => _log(
+            id,
+            DateTime(2026, 12, d, 9),
+            sleep: 7,
+            anchors: const IpsrtAnchors(outOfBedTime: '07:00'),
+          );
+      expect(
+        engine.calculateIpsrtStabilityScore([day('a', 3), day('b', 4)]),
+        equals(100.0),
+      );
     });
   });
 }

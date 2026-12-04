@@ -437,7 +437,7 @@ class _BipolarHubScreenState extends State<BipolarHubScreen> {
     );
   }
 
-  Widget _buildIpsrtFiveAnchorsCard(double stabilityScore) {
+  Widget _buildIpsrtFiveAnchorsCard(double? stabilityScore) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -462,7 +462,10 @@ class _BipolarHubScreenState extends State<BipolarHubScreen> {
                     border: Border.all(color: Colors.teal.shade300),
                   ),
                   child: Text(
-                    'Ổn định: ${stabilityScore.toStringAsFixed(0)}/100',
+                    stabilityScore == null
+                        ? 'Chưa đủ dữ liệu (cần 2 ngày ghi giờ)'
+                        : 'Ổn định: ${stabilityScore.toStringAsFixed(0)}/100',
+                    key: const Key('ipsrt-stability-label'),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
