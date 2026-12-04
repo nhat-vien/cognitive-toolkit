@@ -546,11 +546,12 @@ class DailyMoodAndRhythmLog {
   final DateTime loggedAt;
   final int moodPolarity; // -5..+5
   final int energyLevel; // -5..+5
-  final int irritabilityIntensity; // 0..10
-  final int anxietyIntensity; // 0..10
+  // Null means the person was not asked or did not answer. Never fill these in on their behalf.
+  final int? irritabilityIntensity; // 0..10
+  final int? anxietyIntensity; // 0..10
   final double sleepDurationHours;
   final int sleepQuality; // 1..5
-  final FeltNeedForSleep feltNeedForSleep;
+  final FeltNeedForSleep? feltNeedForSleep; // null = not answered
   final HrvContext? hrvContext;
   final IpsrtAnchors ipsrtAnchors;
   final List<MedicationIntakeRecord> medicationsTaken;
@@ -563,11 +564,11 @@ class DailyMoodAndRhythmLog {
     required this.loggedAt,
     required this.moodPolarity,
     required this.energyLevel,
-    required this.irritabilityIntensity,
-    required this.anxietyIntensity,
+    this.irritabilityIntensity,
+    this.anxietyIntensity,
     required this.sleepDurationHours,
     required this.sleepQuality,
-    required this.feltNeedForSleep,
+    this.feltNeedForSleep,
     this.hrvContext,
     required this.ipsrtAnchors,
     this.medicationsTaken = const [],
@@ -581,11 +582,11 @@ class DailyMoodAndRhythmLog {
     required DateTime loggedAt,
     required int moodPolarity,
     required int energyLevel,
-    required int irritabilityIntensity,
-    required int anxietyIntensity,
+    int? irritabilityIntensity,
+    int? anxietyIntensity,
     required double sleepDurationHours,
     int sleepQuality = 3,
-    required FeltNeedForSleep feltNeedForSleep,
+    FeltNeedForSleep? feltNeedForSleep,
     HrvContext? hrvContext,
     required IpsrtAnchors ipsrtAnchors,
     List<MedicationIntakeRecord> medicationsTaken = const [],
@@ -593,8 +594,8 @@ class DailyMoodAndRhythmLog {
   }) {
     final clampedMood = moodPolarity.clamp(-5, 5);
     final clampedEnergy = energyLevel.clamp(-5, 5);
-    final clampedIrritability = irritabilityIntensity.clamp(0, 10);
-    final clampedAnxiety = anxietyIntensity.clamp(0, 10);
+    final clampedIrritability = irritabilityIntensity?.clamp(0, 10);
+    final clampedAnxiety = anxietyIntensity?.clamp(0, 10);
     final isMixed = clampedMood <= -2 && clampedEnergy >= 2;
     return DailyMoodAndRhythmLog(
       id: id,
@@ -625,7 +626,7 @@ class DailyMoodAndRhythmLog {
         'anxietyIntensity': anxietyIntensity,
         'sleepDurationHours': sleepDurationHours,
         'sleepQuality': sleepQuality,
-        'feltNeedForSleep': feltNeedForSleep.code,
+        'feltNeedForSleep': feltNeedForSleep?.code,
         'hrvContext': hrvContext?.code,
         'ipsrtAnchors': ipsrtAnchors.toJson(),
         'medicationsTaken': medicationsTaken.map((m) => m.toJson()).toList(),
@@ -644,15 +645,15 @@ class DailyMoodAndRhythmLog {
       moodPolarity: mood,
       energyLevel: energy,
       irritabilityIntensity:
-          (json['irritabilityIntensity'] as num? ?? 0).toInt().clamp(0, 10),
+          (json['irritabilityIntensity'] as num?)?.toInt().clamp(0, 10),
       anxietyIntensity:
-          (json['anxietyIntensity'] as num? ?? 0).toInt().clamp(0, 10),
+          (json['anxietyIntensity'] as num?)?.toInt().clamp(0, 10),
       sleepDurationHours:
           (json['sleepDurationHours'] as num? ?? 7.0).toDouble(),
       sleepQuality: (json['sleepQuality'] as num? ?? 3).toInt().clamp(1, 5),
-      feltNeedForSleep: FeltNeedForSleep.fromCode(
-        json['feltNeedForSleep'] as String? ?? 'normal',
-      ),
+      feltNeedForSleep: json['feltNeedForSleep'] is String
+          ? FeltNeedForSleep.fromCode(json['feltNeedForSleep'] as String)
+          : null,
       hrvContext: HrvContext.fromCode(json['hrvContext'] as String?),
       ipsrtAnchors: json['ipsrtAnchors'] != null
           ? IpsrtAnchors.fromJson(json['ipsrtAnchors'] as Map<String, dynamic>)

@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/security/encrypted_db_service.dart';
 import 'domain/models/clinical_models.dart';
 import 'domain/models/haven_account_model.dart';
+import 'presentation/screens/app_lock_gate_screen.dart';
 import 'presentation/screens/main_shell_screen.dart';
 import 'presentation/screens/welcome_gate_screen.dart';
 import 'presentation/theme/adaptive_clinical_theme.dart';
@@ -147,32 +148,26 @@ class AppClinicalStateNotifier extends StateNotifier<AppClinicalState> {
     required int moodPolarity,
     required int energyLevel,
     required double sleepHours,
-    required FeltNeedForSleep feltNeedForSleep,
+    FeltNeedForSleep? feltNeedForSleep,
   }) {
+    // Only what the person actually entered is stored. Irritability, anxiety and
+    // the routine anchors are not asked in the quick check-in, so they stay empty.
     final newLog = DailyMoodAndRhythmLog.createValidated(
       id: 'log-${DateTime.now().millisecondsSinceEpoch}',
       userId: state.accountProfile?.userId ?? 'local-user',
       loggedAt: DateTime.now(),
       moodPolarity: moodPolarity,
       energyLevel: energyLevel,
-      irritabilityIntensity: (energyLevel >= 2 && moodPolarity <= -2) ? 8 : 3,
-      anxietyIntensity: 4,
       sleepDurationHours: sleepHours,
       feltNeedForSleep: feltNeedForSleep,
-      ipsrtAnchors: const IpsrtAnchors(
-        outOfBedTime: '07:05',
-        firstSocialContactTime: '08:10',
-        workOrStudyStartTime: '09:00',
-        dinnerTime: '19:00',
-        bedTime: '23:00',
-      ),
+      ipsrtAnchors: const IpsrtAnchors(),
     );
     unawaited(_db.saveDailyMoodLog(newLog));
     state = state.copyWith(
       currentMoodPolarity: moodPolarity,
       currentEnergyLevel: energyLevel,
       lastSleepDurationHours: sleepHours,
-      feltNeedForSleep: feltNeedForSleep,
+      feltNeedForSleep: feltNeedForSleep ?? FeltNeedForSleep.normal,
       moodLogs: [newLog, ...state.moodLogs],
     );
   }
@@ -217,6 +212,8 @@ class AppClinicalStateNotifier extends StateNotifier<AppClinicalState> {
   }
 
   Future<bool> authenticateBiometrics() => _db.authenticateWithBiometrics();
+
+  Future<bool> isDeviceLockAvailable() => _db.isDeviceLockAvailable();
 }
 
 final initialHavenProfileProvider = Provider<HavenAccountProfile?>((ref) {
@@ -270,7 +267,13 @@ class EquilibriaMobileApp extends ConsumerWidget {
                 initialEnergy: payload.initialEnergy,
               ),
             )
-          : MainShellScreen(
+          : AppLockGate(
+              // A new key per profile so signing in again locks again.
+              key: ValueKey('lock-${profile.userId}'),
+              lockEnabled: profile.biometricLockEnabled,
+              authenticate: notifier.authenticateBiometrics,
+              isDeviceLockAvailable: notifier.isDeviceLockAvailable,
+              child: MainShellScreen(
               accountProfile: profile,
               moodPolarity: clinicalState.currentMoodPolarity,
               energyLevel: clinicalState.currentEnergyLevel,
@@ -294,6 +297,7 @@ class EquilibriaMobileApp extends ConsumerWidget {
               onUpdateUlyssesContract: notifier.updateUlyssesContract,
               onAuthenticateBiometrics: notifier.authenticateBiometrics,
               onSignOut: notifier.signOut,
+            ),
             ),
     );
   }

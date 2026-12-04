@@ -236,6 +236,10 @@ class _WelcomeGateScreenState extends State<WelcomeGateScreen> {
                         'Khóa nhật ký bằng Face ID / Vân tay',
                         style: TextStyle(fontSize: 13),
                       ),
+                      subtitle: const Text(
+                        'Haven sẽ hỏi mỗi lần mở app. Chỉ khóa được khi máy đã cài Face ID, vân tay hoặc mã khóa màn hình.',
+                        style: TextStyle(fontSize: 11.5),
+                      ),
                     ),
                   ],
                 ),

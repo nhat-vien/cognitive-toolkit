@@ -13,6 +13,8 @@ class MoodCheckInSelection {
   final int energyLevel; // -5..+5
   final int intensity; // 1..10
   final double sleepHours;
+  /// What the person chose; null when they did not answer.
+  final FeltNeedForSleep? feltNeedForSleep;
   final List<String> factors;
 
   const MoodCheckInSelection({
@@ -21,6 +23,7 @@ class MoodCheckInSelection {
     required this.energyLevel,
     required this.intensity,
     required this.sleepHours,
+    this.feltNeedForSleep,
     required this.factors,
   });
 }
@@ -93,6 +96,14 @@ class _MoodCheckInModalState extends State<MoodCheckInModal> {
   int _selectedEmotionIdx = 0; // Mặc định: Bình thường / Bình ổn (đã ổn định hoặc sau khi uống thuốc)
   int _intensity = 5;
   late double _sleepHours;
+  FeltNeedForSleep? _feltNeedForSleep;
+  bool _sleepFeelingMissing = false;
+  final GlobalKey _sleepFeelingKey = GlobalKey();
+
+  /// Short sleep means something different when the person feels rested, so
+  /// the question must be answered rather than guessed.
+  bool get _sleepFeelingRequired => _sleepHours < 6.0;
+  bool get _canSave => !_sleepFeelingRequired || _feltNeedForSleep != null;
   final Set<String> _selectedFactors = {};
 
   @override
@@ -108,6 +119,18 @@ class _MoodCheckInModalState extends State<MoodCheckInModal> {
   }
 
   void _handleSave() {
+    if (!_canSave) {
+      setState(() => _sleepFeelingMissing = true);
+      final ctx = _sleepFeelingKey.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(
+          ctx,
+          duration: const Duration(milliseconds: 250),
+          alignment: 0.5,
+        );
+      }
+      return;
+    }
     final opt = _kEmotionOptions[_selectedEmotionIdx];
     Navigator.of(context).pop(
       MoodCheckInSelection(
@@ -116,6 +139,7 @@ class _MoodCheckInModalState extends State<MoodCheckInModal> {
         energyLevel: opt.defaultEnergy,
         intensity: _intensity,
         sleepHours: _sleepHours,
+        feltNeedForSleep: _feltNeedForSleep,
         factors: _selectedFactors.toList(),
       ),
     );
@@ -381,6 +405,36 @@ class _MoodCheckInModalState extends State<MoodCheckInModal> {
                   divisions: 24,
                   onChanged: (v) => setState(() => _sleepHours = v),
                 ),
+                const SizedBox(height: 8),
+                Text(
+                  _sleepFeelingRequired
+                      ? 'Ngủ ít như vậy, sáng nay bạn thấy thế nào? (chọn một)'
+                      : 'Sáng nay bạn thấy thế nào? (không bắt buộc)',
+                  key: _sleepFeelingKey,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: _sleepFeelingMissing && !_canSave
+                        ? const Color(0xFF9A3B26)
+                        : const Color(0xFF233036),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final entry in _kSleepFeelingOptions.entries)
+                      ChoiceChip(
+                        key: Key('checkin-sleep-feeling-${entry.key.code}'),
+                        label: Text(entry.value),
+                        selected: _feltNeedForSleep == entry.key,
+                        onSelected: (sel) => setState(
+                          () => _feltNeedForSleep = sel ? entry.key : null,
+                        ),
+                      ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -390,12 +444,9 @@ class _MoodCheckInModalState extends State<MoodCheckInModal> {
   }
 }
 
-FeltNeedForSleep inferFeltNeedForSleep(double sleepHours, int moodPolarity) {
-  if (sleepHours < 5.0 && moodPolarity >= 2) {
-    return FeltNeedForSleep.reducedNeed;
-  }
-  if (sleepHours < 6.0 || moodPolarity <= -3) {
-    return FeltNeedForSleep.exhausted;
-  }
-  return FeltNeedForSleep.normal;
-}
+const Map<FeltNeedForSleep, String> _kSleepFeelingOptions = {
+  FeltNeedForSleep.exhausted: 'Mệt, thiếu ngủ',
+  FeltNeedForSleep.normal: 'Bình thường',
+  FeltNeedForSleep.reducedNeed: 'Ngủ ít nhưng vẫn khỏe',
+  FeltNeedForSleep.noNeedAtAll: 'Không thấy cần ngủ',
+};

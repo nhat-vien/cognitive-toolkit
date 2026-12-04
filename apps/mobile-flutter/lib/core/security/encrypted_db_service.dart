@@ -260,7 +260,19 @@ class EncryptedDbService {
     }
   }
 
+  /// Whether this device can show a biometric / device-credential prompt at all.
+  Future<bool> isDeviceLockAvailable() async {
+    try {
+      return await _localAuth.canCheckBiometrics ||
+          await _localAuth.isDeviceSupported();
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Requests biometric unlock (FaceID / TouchID / Android BiometricPrompt).
+  /// Returns false when the device cannot authenticate: "no lock available"
+  /// is not the same as "unlocked". Check [isDeviceLockAvailable] first.
   /// Never blocks access to the 1-Tap SOS Portal even when locked.
   Future<bool> authenticateWithBiometrics({
     String localizedReason =
@@ -270,7 +282,7 @@ class EncryptedDbService {
       final canCheck = await _localAuth.canCheckBiometrics;
       final isSupported = await _localAuth.isDeviceSupported();
       if (!canCheck && !isSupported) {
-        return true;
+        return false;
       }
       return await _localAuth.authenticate(
         localizedReason: localizedReason,
