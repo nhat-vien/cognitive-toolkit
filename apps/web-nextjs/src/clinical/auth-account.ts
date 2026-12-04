@@ -707,11 +707,17 @@ export async function registerUserAccount(params: {
         }),
       });
       if (res.status === 429) {
+        const throttled = (await res.json().catch(() => ({}))) as { error_code?: string };
+        const emailQuota = throttled.error_code === 'over_email_send_rate_limit';
         return {
           ok: false,
           session: null,
-          messageVi: 'Hệ thống đang gửi quá nhiều thư xác nhận. Vui lòng thử lại sau ít phút.',
-          messageEn: 'Too many confirmation emails are being sent right now. Please try again in a few minutes.',
+          messageVi: emailQuota
+            ? 'Hệ thống đang gửi quá nhiều thư xác nhận. Vui lòng thử lại sau ít phút.'
+            : 'Đang có quá nhiều yêu cầu đăng ký. Vui lòng thử lại sau ít phút.',
+          messageEn: emailQuota
+            ? 'Too many confirmation emails are being sent right now. Please try again in a few minutes.'
+            : 'Too many sign-up requests right now. Please try again in a few minutes.',
         };
       }
       if (!res.ok) {
