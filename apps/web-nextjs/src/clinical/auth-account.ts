@@ -683,7 +683,14 @@ export async function registerUserAccount(params: {
 
   if (supa.supabaseUrl && supa.supabaseAnonKey) {
     try {
-      const res = await fetch(`${supa.supabaseUrl}/auth/v1/signup`, {
+      // Send the confirmation link back to this origin: data a guest chose to keep only exists here.
+      const confirmRedirect =
+        typeof window !== 'undefined' && window.location?.origin ? `${window.location.origin}/auth/callback` : '';
+      const signupQuery =
+        confirmRedirect && isAllowedAuthRedirectUrl(confirmRedirect)
+          ? `?redirect_to=${encodeURIComponent(confirmRedirect)}`
+          : '';
+      const res = await fetch(`${supa.supabaseUrl}/auth/v1/signup${signupQuery}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
