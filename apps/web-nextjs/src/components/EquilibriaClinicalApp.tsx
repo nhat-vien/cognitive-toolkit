@@ -5614,7 +5614,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                                 : isCurrentStepDone
                                   ? '#16a34a'
                                   : theme.palette.primary,
-                            color: '#FFFFFF',
+                            color: isCurrentStepDone ? '#FFFFFF' : (theme.palette.onPrimary ?? '#FFFFFF'),
                             fontWeight: 700,
                             fontSize: '0.9rem',
                             cursor: 'pointer',
