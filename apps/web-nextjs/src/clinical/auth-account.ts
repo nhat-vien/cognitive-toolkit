@@ -721,11 +721,17 @@ export async function registerUserAccount(params: {
         };
       }
       if (res.status >= 500) {
+        const failure = (await res.json().catch(() => ({}))) as { msg?: string };
+        const mailFailed = /sending confirmation email/i.test(failure.msg ?? '');
         return {
           ok: false,
           session: null,
-          messageVi: 'Hệ thống chưa gửi được thư xác nhận nên chưa tạo tài khoản. Vui lòng thử lại sau.',
-          messageEn: 'The confirmation email could not be sent, so no account was created. Please try again later.',
+          messageVi: mailFailed
+            ? 'Hệ thống chưa gửi được thư xác nhận nên chưa tạo tài khoản. Vui lòng thử lại sau.'
+            : 'Máy chủ xác thực đang gặp lỗi nên chưa tạo được tài khoản. Vui lòng thử lại sau.',
+          messageEn: mailFailed
+            ? 'The confirmation email could not be sent, so no account was created. Please try again later.'
+            : 'The sign-in service had an error, so no account was created. Please try again later.',
         };
       }
       if (!res.ok) {
