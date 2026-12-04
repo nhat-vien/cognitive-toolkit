@@ -2842,7 +2842,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   </div>
 
                   {unifiedSessionMessage && (
-                    <div style={{ margin: '8px 0', padding: '8px 12px', borderRadius: '8px', backgroundColor: '#FFFFFF', fontSize: '0.86rem', fontWeight: 600 }}>
+                    <div style={{ margin: '8px 0', padding: '8px 12px', borderRadius: '8px', backgroundColor: theme.palette.surface, border: `1px solid ${theme.palette.border}`, fontSize: '0.86rem', fontWeight: 600 }}>
                       {unifiedSessionMessage}
                     </div>
                   )}
@@ -2952,7 +2952,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                                 padding: '8px 14px',
                                 borderRadius: '10px',
                                 border: `1px solid ${theme.palette.border}`,
-                                backgroundColor: '#FFFFFF',
+                                backgroundColor: theme.palette.surface,
+                                color: theme.palette.textPrimary,
                                 fontWeight: 600,
                                 cursor: 'pointer',
                               }}

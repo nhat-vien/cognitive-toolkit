@@ -546,3 +546,75 @@ input[type="checkbox"] {
     page-break-inside: avoid;
   }
 }
+
+/* Plan / Progress hub: dark equivalents for its fixed light colours (Dark appearance). */
+.theme-low-stimulus-mania {
+  --hub-bd-065f46: #6ECFB3;
+  --hub-bd-16a34a: #6ECF91;
+  --hub-bd-2a5247: #7FBDAC;
+  --hub-bd-3e6359: #88B4A8;
+  --hub-bd-881337: #CF6E8B;
+  --hub-bd-b45309: #CF986E;
+  --hub-bd-bbf7d0: #396047;
+  --hub-bd-be123c: #CF6E85;
+  --hub-bd-bfdbfe: #4A4038;
+  --hub-bd-cbd5e1: #4A4038;
+  --hub-bd-d5e0dc: #415850;
+  --hub-bd-d5e2dd: #3E5B50;
+  --hub-bd-d8e3df: #405950;
+  --hub-bd-d97706: #CFA26E;
+  --hub-bd-dce5e1: #41584E;
+  --hub-bd-e2e8f0: #4A4038;
+  --hub-bd-e5ece9: #41584E;
+  --hub-bd-fca5a5: #603939;
+  --hub-bd-fde68a: #605839;
+  --hub-bd-fecdd3: #60393E;
+  --hub-bg-94a3b8: #26211D;
+  --hub-bg-dcfce7: #173020;
+  --hub-bg-e2e8f0: #26211D;
+  --hub-bg-e6f2ed: #182F26;
+  --hub-bg-ecfdf5: #173024;
+  --hub-bg-edf4f0: #1B2C22;
+  --hub-bg-eff6ff: #26211D;
+  --hub-bg-f0fdf4: #17301F;
+  --hub-bg-f2f8f5: #192E24;
+  --hub-bg-f3f4f6: #26211D;
+  --hub-bg-f4f8f6: #1C2C24;
+  --hub-bg-f8faf9: #1E2A24;
+  --hub-bg-f8fafc: #26211D;
+  --hub-bg-fee2e2: #301717;
+  --hub-bg-fef2f2: #301717;
+  --hub-bg-fef3c7: #302B17;
+  --hub-bg-fff1f2: #301719;
+  --hub-bg-fffbeb: #302B17;
+  --hub-bg-ffffff: #1F1B17;
+  --hub-fg-065f46: #B0E8D8;
+  --hub-fg-166534: #B0E8C5;
+  --hub-fg-16a34a: #B0E8C5;
+  --hub-fg-1a272d: #BED1DA;
+  --hub-fg-1e293b: #BBC8DD;
+  --hub-fg-1e3a32: #BCDCD3;
+  --hub-fg-1e3a8a: #B0BEE8;
+  --hub-fg-1e40af: #B0BDE8;
+  --hub-fg-1f2d33: #C0D1D8;
+  --hub-fg-23533d: #B7E1CE;
+  --hub-fg-26353d: #C0D0D8;
+  --hub-fg-334155: #BFCAD9;
+  --hub-fg-374151: #C2CAD6;
+  --hub-fg-37474f: #C3CFD5;
+  --hub-fg-3e6359: #C0D8D1;
+  --hub-fg-475569: #C2CAD6;
+  --hub-fg-4b5e67: #C4CFD4;
+  --hub-fg-4f7a65: #C1D7CC;
+  --hub-fg-64748b: #ACB6C3;
+  --hub-fg-78350f: #E8C4B0;
+  --hub-fg-7f1d1d: #E8B0B0;
+  --hub-fg-881337: #E8B0C1;
+  --hub-fg-92400e: #E8C5B0;
+  --hub-fg-991b1b: #E8B0B0;
+  --hub-fg-be123c: #E8B0BE;
+  --hub-fg-dc2626: #DF9090;
+  --hub-bd-a7f3d0: #39604F;
+  --hub-bd-fecaca: #603939;
+  --hub-bd-fda4af: #60393E;
+}
