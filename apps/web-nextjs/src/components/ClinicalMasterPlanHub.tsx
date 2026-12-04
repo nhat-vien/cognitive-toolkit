@@ -546,7 +546,7 @@ export function ClinicalMasterPlanHub({
 
                 <div style={{ marginBottom: '12px' }}>
                   <div style={{ fontSize: '0.88rem', fontWeight: 700, marginBottom: '6px' }}>
-                    {tr('Câu hỏi 2: Trong 48 giờ qua, bạn có đang có ý định làm hại bản thân, hoặc trải qua tình trạng không ngủ nhiều ngày liên tục kèm kích động mất kiểm soát không?', 'Question 2: In the past 48 hours, have you had thoughts of harming yourself, or gone several days without sleep together with agitation you could not control?')}
+                    {tr('Câu hỏi 2: Trong 48 giờ qua, bạn có đang có ý định làm hại bản thân, hoặc trải qua tình trạng không ngủ nhiều ngày liên tục kèm kích động mất kiểm soát không?', 'Question 2: In the past 48 hours, have you intended to harm yourself, or gone several days without sleep together with agitation you could not control?')}
                   </div>
                   <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                     <button
