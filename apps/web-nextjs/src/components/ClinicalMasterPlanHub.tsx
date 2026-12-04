@@ -1904,11 +1904,11 @@ export function ClinicalMasterPlanHub({
           </div>
 
           {/* Reviewed Offline Emergency Directory (§3.3) */}
-          <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#FFFFFF', border: '1px solid #D8E3DF' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-              <h3 style={{ margin: 0, color: '#1A272D' }}>
-                📞 Danh bạ Cấp cứu Ngoại tuyến Đã Kiểm duyệt
-              </h3>
+          <details className="haven-collapsible" style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#FFFFFF', border: '1px solid #D8E3DF' }}>
+            <summary style={{ cursor: 'pointer', padding: '10px 0', fontWeight: 700, fontSize: '1.05rem', color: '#1A272D' }}>
+              📞 Số điện thoại khẩn cấp
+            </summary>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', margin: '8px 0' }}>
               <select
                 value={countryCode}
                 onChange={(e) => setCountryCode(e.target.value as 'VN' | 'US')}
@@ -1962,7 +1962,7 @@ export function ClinicalMasterPlanHub({
                 </div>
               ))}
             </div>
-          </div>
+          </details>
         </div>
       )}
 
