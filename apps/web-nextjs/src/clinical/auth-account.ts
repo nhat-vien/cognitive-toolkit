@@ -706,6 +706,34 @@ export async function registerUserAccount(params: {
           },
         }),
       });
+      if (res.status === 429) {
+        const throttled = (await res.json().catch(() => ({}))) as { error_code?: string };
+        const emailQuota = throttled.error_code === 'over_email_send_rate_limit';
+        return {
+          ok: false,
+          session: null,
+          messageVi: emailQuota
+            ? 'Hệ thống đang gửi quá nhiều thư xác nhận. Vui lòng thử lại sau ít phút.'
+            : 'Đang có quá nhiều yêu cầu đăng ký. Vui lòng thử lại sau ít phút.',
+          messageEn: emailQuota
+            ? 'Too many confirmation emails are being sent right now. Please try again in a few minutes.'
+            : 'Too many sign-up requests right now. Please try again in a few minutes.',
+        };
+      }
+      if (res.status >= 500) {
+        const failure = (await res.json().catch(() => ({}))) as { msg?: string };
+        const mailFailed = /sending confirmation email/i.test(failure.msg ?? '');
+        return {
+          ok: false,
+          session: null,
+          messageVi: mailFailed
+            ? 'Hệ thống chưa gửi được thư xác nhận nên chưa tạo tài khoản. Vui lòng thử lại sau.'
+            : 'Máy chủ xác thực đang gặp lỗi nên chưa tạo được tài khoản. Vui lòng thử lại sau.',
+          messageEn: mailFailed
+            ? 'The confirmation email could not be sent, so no account was created. Please try again later.'
+            : 'The sign-in service had an error, so no account was created. Please try again later.',
+        };
+      }
       if (!res.ok) {
         return {
           ok: false,
@@ -965,6 +993,24 @@ export async function loginUserAccount(params: {
             session,
             messageVi: `Đã đăng nhập thành công cho ${profile.displayName}.`,
             messageEn: `Signed in as ${profile.displayName}.`,
+          };
+        }
+      } else {
+        const failure = (await res.json().catch(() => ({}))) as { error_code?: string };
+        if (failure.error_code === 'email_not_confirmed') {
+          return {
+            ok: false,
+            session: null,
+            messageVi: 'Email này chưa được xác nhận. Vui lòng mở link trong thư xác nhận rồi đăng nhập lại.',
+            messageEn: 'This email is not confirmed yet. Open the link in the confirmation email, then sign in again.',
+          };
+        }
+        if (res.status === 429) {
+          return {
+            ok: false,
+            session: null,
+            messageVi: 'Bạn thử đăng nhập quá nhiều lần. Vui lòng đợi vài phút rồi thử lại.',
+            messageEn: 'Too many sign-in attempts. Please wait a few minutes and try again.',
           };
         }
       }
