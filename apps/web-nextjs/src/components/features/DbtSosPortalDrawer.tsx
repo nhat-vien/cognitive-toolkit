@@ -86,8 +86,6 @@ export function DbtSosPortalDrawer({
   isDark = false,
 }: DbtSosPortalDrawerProps) {
   const c = isDark ? SOS_PALETTE.dark : SOS_PALETTE.light;
-  const phaseColor =
-    breathingFrame.phase === 'inhale' ? c.inhale : breathingFrame.phase === 'hold' ? c.hold : c.exhale;
   const chipStyle = (on: boolean) => ({
     padding: '8px 12px',
     cursor: 'pointer',
@@ -199,6 +197,42 @@ export function DbtSosPortalDrawer({
             </a>
           ))}
         </div>
+        {lang === 'vi' && (
+          <div style={{ marginTop: '12px', minWidth: 0 }}>
+            {/* Regional hospitals are not crisis lines: no confirmed 24/7 phone cover, so they stay visually secondary. */}
+            <div style={{ fontSize: '0.82rem', color: c.helpText, lineHeight: 1.45, marginBottom: '6px' }}>
+              Bệnh viện tâm thần gần bạn (không phải đường dây cấp cứu, có thể chỉ nghe máy trong giờ làm việc). Nguy hiểm ngay lúc này: gọi 115.
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+              {[
+                { href: 'tel:02363842326', label: 'BV Tâm thần Đà Nẵng: 0236 3842 326' },
+                { href: 'tel:02343523718', label: 'BV Tâm thần Huế: 0234 3523 718' },
+              ].map((h) => (
+                <a
+                  key={h.href}
+                  href={h.href}
+                  style={{
+                    minHeight: '44px',
+                    padding: '8px 12px',
+                    borderRadius: '10px',
+                    border: `1px solid ${c.call}`,
+                    color: c.helpText,
+                    fontWeight: 600,
+                    fontSize: '0.85rem',
+                    textDecoration: 'none',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    maxWidth: '100%',
+                    boxSizing: 'border-box',
+                    overflowWrap: 'anywhere',
+                  }}
+                >
+                  {h.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Paced Breathing Visual Circle & Offline Web Audio API Tone Generator */}
@@ -255,71 +289,52 @@ export function DbtSosPortalDrawer({
                 : (lang === 'vi' ? 'Bật âm thanh thư giãn' : 'Turn On Ambient Tone (174Hz / 220Hz)')}
             </button>
           </div>
+          {/* Fixed guide ring; only the soft orb inside it grows and shrinks, so nothing around it moves. */}
           <div
             style={{
-              textAlign: 'center',
-              padding: '12px',
-              border: `2px solid ${c.ring}`,
+              position: 'relative',
+              width: '184px',
+              height: '184px',
+              margin: '20px auto 12px',
               borderRadius: '50%',
-              width: '150px',
-              height: '150px',
-              boxSizing: 'border-box',
-              // Room for the circle at its largest (1.3x) so it never covers the text around it.
-              margin: '36px auto',
+              border: `1px solid ${c.ring}66`,
               display: 'flex',
-              flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '2px',
-              transform: `scale(${1 + (breathingFrame.circleScale - 1) * 0.5})`,
-              transition: 'transform 0.5s ease',
-              backgroundColor: `${phaseColor}22`,
             }}
           >
-            {/* Vivid Nose (Inhale) & Mouth (Exhale) SVG Illustration */}
-            {breathingFrame.phase === 'inhale' ? (
-              <div style={{ marginBottom: '4px' }} aria-label="Minh họa hít vào bằng mũi">
-                <svg width="48" height="40" viewBox="0 0 64 54" fill="none">
-                  <path
-                    d="M32 6 C32 6 24 24 22 30 C20 35 24 38 28 38 C30 38 32 36 32 36 C32 36 34 38 36 38 C40 38 44 35 42 30 C40 24 32 6 32 6 Z"
-                    stroke={phaseColor}
-                    strokeWidth="2.5"
-                    fill="none"
-                  />
-                  <path d="M18 50 L26 40 M26 40 L21 41 M26 40 L25 45" stroke={phaseColor} strokeWidth="2.2" strokeLinecap="round" />
-                  <path d="M46 50 L38 40 M38 40 L39 45 M38 40 L43 41" stroke={phaseColor} strokeWidth="2.2" strokeLinecap="round" />
-                </svg>
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                inset: '8px',
+                borderRadius: '50%',
+                background: `radial-gradient(circle at 50% 42%, ${c.ring}55 0%, ${c.ring}33 55%, ${c.ring}1f 100%)`,
+                transform: `scale(${(0.58 + ((breathingFrame.circleScale - 1) / 0.6) * 0.42).toFixed(3)})`,
+                transition: 'transform 1s linear',
+              }}
+            />
+            <div style={{ position: 'relative', textAlign: 'center', lineHeight: 1.2 }}>
+              <div style={{ fontSize: '1.05rem', fontWeight: 600, color: c.heading, letterSpacing: '0.01em' }}>
+                {breathingFrame.phase === 'inhale'
+                  ? (lang === 'vi' ? 'Hít vào' : 'Breathe in')
+                  : breathingFrame.phase === 'hold'
+                    ? (lang === 'vi' ? 'Giữ nhẹ' : 'Hold')
+                    : (lang === 'vi' ? 'Thở ra' : 'Breathe out')}
               </div>
-            ) : breathingFrame.phase === 'hold' ? (
-              <div style={{ marginBottom: '4px' }} aria-label="Minh họa giữ hơi nhẹ nhàng">
-                <div style={{ fontSize: '1.6rem', lineHeight: 1 }}>🫁</div>
+              <div style={{ fontSize: '2rem', fontWeight: 300, color: c.text, fontVariantNumeric: 'tabular-nums' }}>
+                {breathingFrame.phaseRemainingSeconds}
               </div>
-            ) : (
-              <div style={{ marginBottom: '4px' }} aria-label="Minh họa thở ra chậm bằng miệng">
-                <svg width="50" height="40" viewBox="0 0 68 54" fill="none">
-                  <path
-                    d="M14 26 Q24 18 32 22 Q40 18 50 26 Q40 35 32 33 Q24 35 14 26 Z"
-                    stroke={phaseColor}
-                    strokeWidth="2.5"
-                    fill="none"
-                  />
-                  <ellipse cx="32" cy="26" rx="6" ry="3.2" fill={phaseColor} />
-                  <path d="M32 36 L32 50 M32 50 L28 45 M32 50 L36 45" stroke={phaseColor} strokeWidth="2.2" strokeLinecap="round" />
-                  <path d="M22 37 Q18 44 14 48" stroke={phaseColor} strokeWidth="1.8" strokeLinecap="round" strokeDasharray="3 2" />
-                  <path d="M42 37 Q46 44 50 48" stroke={phaseColor} strokeWidth="1.8" strokeLinecap="round" strokeDasharray="3 2" />
-                </svg>
+              <div style={{ fontSize: '0.78rem', color: c.muted }}>
+                {breathingFrame.phase === 'inhale'
+                  ? (lang === 'vi' ? 'bằng mũi' : 'through the nose')
+                  : breathingFrame.phase === 'hold'
+                    ? '\u00a0'
+                    : (lang === 'vi' ? 'bằng miệng' : 'through the mouth')}
               </div>
-            )}
-            <strong style={{ fontSize: '0.82rem', color: phaseColor }}>
-              {breathingFrame.phase === 'inhale'
-                ? (lang === 'vi' ? 'HÍT VÀO (MŨI)' : 'INHALE (NOSE)')
-                : breathingFrame.phase === 'hold'
-                  ? (lang === 'vi' ? 'GIỮ HƠI' : 'HOLD')
-                  : (lang === 'vi' ? 'THỞ RA (MIỆNG)' : 'EXHALE (MOUTH)')}
-            </strong>
-            <span style={{ fontWeight: 700 }}>{breathingFrame.phaseRemainingSeconds}s</span>
+            </div>
           </div>
-          <p style={{ textAlign: 'center' }}>
+          <p style={{ textAlign: 'center', color: c.muted, fontSize: '0.9rem', margin: '0 0 4px' }}>
             {lang === 'vi' ? breathingFrame.instructionVi : breathingFrame.instructionEn}
           </p>
         </div>

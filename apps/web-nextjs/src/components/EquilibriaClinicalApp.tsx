@@ -1815,9 +1815,31 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           <span className="haven-header-leaf" style={{ fontSize: '1.7rem' }}>🌿</span>
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <strong style={{ fontSize: '1.25rem', color: theme.palette.textPrimary, letterSpacing: '-0.01em' }}>
-                Haven
-              </strong>
+              {sosOpen ? (
+                <button
+                  type="button"
+                  onClick={() => setSosOpen(false)}
+                  aria-label={lang === 'vi' ? 'Haven: quay lại trang chính' : 'Haven: back to the app'}
+                  style={{
+                    minHeight: '44px',
+                    padding: 0,
+                    border: 'none',
+                    background: 'none',
+                    cursor: 'pointer',
+                    font: 'inherit',
+                    fontWeight: 700,
+                    fontSize: '1.25rem',
+                    color: theme.palette.textPrimary,
+                    letterSpacing: '-0.01em',
+                  }}
+                >
+                  Haven
+                </button>
+              ) : (
+                <strong style={{ fontSize: '1.25rem', color: theme.palette.textPrimary, letterSpacing: '-0.01em' }}>
+                  Haven
+                </strong>
+              )}
               <span
                 className="haven-header-wide"
                 style={{
@@ -1934,8 +1956,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           >
             {sosOpen
               ? lang === 'vi'
-                ? 'Đóng'
-                : 'Close'
+                ? 'Mình ổn rồi'
+                : "I'm okay now"
               : lang === 'vi'
                 ? 'Bình tĩnh ngay'
                 : 'Calm now'}
@@ -2186,6 +2208,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           <nav
             aria-label={lang === 'vi' ? 'Điều hướng chính 4 mục V2' : 'V2 Primary 4-Tab Navigation'}
             className="v2-primary-nav no-print"
+            // The calm-now panel is a single-purpose screen: tabs come back when it is closed.
+            style={sosOpen ? { display: 'none' } : undefined}
           >
             {V2_PRIMARY_4_TABS.map((tab) => {
               const isSelected = v2PrimaryTab === tab.id;
