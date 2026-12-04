@@ -363,9 +363,9 @@ export function ClinicalMasterPlanHub({
               style={{
                 padding: '9px 14px',
                 borderRadius: '12px',
-                border: active ? '2px solid #3E6359' : '1px solid #D5E0DC',
-                backgroundColor: active ? '#3E6359' : '#FFFFFF',
-                color: active ? '#FFFFFF' : '#26353D',
+                border: active ? '2px solid var(--hub-bd-3e6359, #3E6359)' : '1px solid var(--hub-bd-d5e0dc, #D5E0DC)',
+                backgroundColor: active ? 'var(--hub-bg-3e6359, #3E6359)' : 'var(--hub-bg-ffffff, #FFFFFF)',
+                color: active ? 'var(--hub-fg-ffffff, #FFFFFF)' : 'var(--hub-fg-26353d, #26353D)',
                 fontWeight: 700,
                 fontSize: '0.86rem',
                 cursor: 'pointer',
@@ -385,9 +385,9 @@ export function ClinicalMasterPlanHub({
           style={{
             padding: '14px 18px',
             borderRadius: '16px',
-            backgroundColor: '#FFF1F2',
-            border: '2px solid #F43F5E',
-            color: '#881337',
+            backgroundColor: 'var(--hub-bg-fff1f2, #FFF1F2)',
+            border: '2px solid var(--hub-bd-f43f5e, #F43F5E)',
+            color: 'var(--hub-fg-881337, #881337)',
             marginBottom: '16px',
             display: 'flex',
             justifyContent: 'space-between',
@@ -411,9 +411,9 @@ export function ClinicalMasterPlanHub({
               style={{
                 padding: '7px 13px',
                 borderRadius: '9px',
-                border: '1px solid #881337',
-                backgroundColor: '#FFFFFF',
-                color: '#881337',
+                border: '1px solid var(--hub-bd-881337, #881337)',
+                backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)',
+                color: 'var(--hub-fg-881337, #881337)',
                 fontWeight: 700,
                 fontSize: '0.82rem',
                 cursor: 'pointer',
@@ -428,8 +428,8 @@ export function ClinicalMasterPlanHub({
                 padding: '7px 13px',
                 borderRadius: '9px',
                 border: 'none',
-                backgroundColor: '#E11D48',
-                color: '#FFFFFF',
+                backgroundColor: 'var(--hub-bg-e11d48, #E11D48)',
+                color: 'var(--hub-fg-ffffff, #FFFFFF)',
                 fontWeight: 700,
                 fontSize: '0.82rem',
                 cursor: 'pointer',
@@ -451,17 +451,17 @@ export function ClinicalMasterPlanHub({
             style={{
               padding: '20px',
               borderRadius: '18px',
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #D8E3DF',
+              backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)',
+              border: '1px solid var(--hub-bd-d8e3df, #D8E3DF)',
               boxShadow: '0 4px 14px rgba(0,0,0,0.03)',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
               <div>
-                <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#3E6359', textTransform: 'uppercase' }}>
+                <div style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--hub-fg-3e6359, #3E6359)', textTransform: 'uppercase' }}>
                   SÀNG LỌC AN TOÀN & GỢI Ý LỘ TRÌNH
                 </div>
-                <h3 style={{ margin: '3px 0 0', fontSize: '1.1rem', color: '#1A272D' }}>
+                <h3 style={{ margin: '3px 0 0', fontSize: '1.1rem', color: 'var(--hub-fg-1a272d, #1A272D)' }}>
                   Quy trình Phân luồng 4 Màn hình Ngắn (3–4 phút • Tự động định tuyến lộ trình phù hợp)
                 </h3>
               </div>
@@ -474,9 +474,9 @@ export function ClinicalMasterPlanHub({
                     style={{
                       padding: '6px 12px',
                       borderRadius: '9px',
-                      border: onboardingScreenStep === stepNum ? '2px solid #3E6359' : '1px solid #CBD5E1',
-                      backgroundColor: onboardingScreenStep === stepNum ? '#3E6359' : '#F8FAF9',
-                      color: onboardingScreenStep === stepNum ? '#FFFFFF' : '#334155',
+                      border: onboardingScreenStep === stepNum ? '2px solid var(--hub-bd-3e6359, #3E6359)' : '1px solid var(--hub-bd-cbd5e1, #CBD5E1)',
+                      backgroundColor: onboardingScreenStep === stepNum ? 'var(--hub-bg-3e6359, #3E6359)' : 'var(--hub-bg-f8faf9, #F8FAF9)',
+                      color: onboardingScreenStep === stepNum ? 'var(--hub-fg-ffffff, #FFFFFF)' : 'var(--hub-fg-334155, #334155)',
                       fontWeight: 700,
                       fontSize: '0.82rem',
                       cursor: 'pointer',
@@ -490,8 +490,8 @@ export function ClinicalMasterPlanHub({
 
             {/* MÀN HÌNH 1: KIỂM TRA AN TOÀN & VAI TRÒ */}
             {onboardingScreenStep === 1 && (
-              <div style={{ padding: '14px 16px', borderRadius: '14px', backgroundColor: '#F8FAF9', border: '1px solid #E2E8F0' }}>
-                <div style={{ fontWeight: 800, color: '#1E293B', marginBottom: '10px' }}>
+              <div style={{ padding: '14px 16px', borderRadius: '14px', backgroundColor: 'var(--hub-bg-f8faf9, #F8FAF9)', border: '1px solid var(--hub-bd-e2e8f0, #E2E8F0)' }}>
+                <div style={{ fontWeight: 800, color: 'var(--hub-fg-1e293b, #1E293B)', marginBottom: '10px' }}>
                   Bước 1 (Màn hình 1/4): Kiểm tra An toàn & Vai trò
                 </div>
                 <div style={{ marginBottom: '12px' }}>
@@ -505,8 +505,8 @@ export function ClinicalMasterPlanHub({
                       style={{
                         padding: '8px 14px',
                         borderRadius: '10px',
-                        border: ttUserRole === 'self' ? '2px solid #3E6359' : '1px solid #CBD5E1',
-                        backgroundColor: ttUserRole === 'self' ? '#E6F2ED' : '#FFFFFF',
+                        border: ttUserRole === 'self' ? '2px solid var(--hub-bd-3e6359, #3E6359)' : '1px solid var(--hub-bd-cbd5e1, #CBD5E1)',
+                        color: 'var(--hub-fg-1e293b, buttontext)', backgroundColor: ttUserRole === 'self' ? 'var(--hub-bg-e6f2ed, #E6F2ED)' : 'var(--hub-bg-ffffff, #FFFFFF)',
                         fontWeight: 700,
                         fontSize: '0.85rem',
                         cursor: 'pointer',
@@ -520,8 +520,8 @@ export function ClinicalMasterPlanHub({
                       style={{
                         padding: '8px 14px',
                         borderRadius: '10px',
-                        border: ttUserRole === 'caregiver' ? '2px solid #3E6359' : '1px solid #CBD5E1',
-                        backgroundColor: ttUserRole === 'caregiver' ? '#E6F2ED' : '#FFFFFF',
+                        border: ttUserRole === 'caregiver' ? '2px solid var(--hub-bd-3e6359, #3E6359)' : '1px solid var(--hub-bd-cbd5e1, #CBD5E1)',
+                        color: 'var(--hub-fg-1e293b, buttontext)', backgroundColor: ttUserRole === 'caregiver' ? 'var(--hub-bg-e6f2ed, #E6F2ED)' : 'var(--hub-bg-ffffff, #FFFFFF)',
                         fontWeight: 700,
                         fontSize: '0.85rem',
                         cursor: 'pointer',
@@ -549,15 +549,15 @@ export function ClinicalMasterPlanHub({
                         gap: '6px',
                         padding: '8px 16px',
                         borderRadius: '10px',
-                        border: !ttAcuteRedFlag48h ? '2px solid #16A34A' : '1px solid #CBD5E1',
-                        backgroundColor: !ttAcuteRedFlag48h ? '#DCFCE7' : '#FFFFFF',
-                        color: '#166534',
+                        border: !ttAcuteRedFlag48h ? '2px solid var(--hub-bd-16a34a, #16A34A)' : '1px solid var(--hub-bd-cbd5e1, #CBD5E1)',
+                        backgroundColor: !ttAcuteRedFlag48h ? 'var(--hub-bg-dcfce7, #DCFCE7)' : 'var(--hub-bg-ffffff, #FFFFFF)',
+                        color: 'var(--hub-fg-166534, #166534)',
                         fontWeight: 700,
                         fontSize: '0.86rem',
                         cursor: 'pointer',
                       }}
                     >
-                      <span style={{ color: '#16A34A', fontSize: '1rem' }}>✅</span> Không có
+                      <span style={{ color: 'var(--hub-fg-16a34a, #16A34A)', fontSize: '1rem' }}>✅</span> Không có
                     </button>
                     <button
                       type="button"
@@ -571,21 +571,21 @@ export function ClinicalMasterPlanHub({
                         gap: '6px',
                         padding: '8px 16px',
                         borderRadius: '10px',
-                        border: ttAcuteRedFlag48h ? '2px solid #DC2626' : '1px solid #FCA5A5',
-                        backgroundColor: ttAcuteRedFlag48h ? '#FEE2E2' : '#FFFFFF',
-                        color: '#991B1B',
+                        border: ttAcuteRedFlag48h ? '2px solid var(--hub-bd-dc2626, #DC2626)' : '1px solid var(--hub-bd-fca5a5, #FCA5A5)',
+                        backgroundColor: ttAcuteRedFlag48h ? 'var(--hub-bg-fee2e2, #FEE2E2)' : 'var(--hub-bg-ffffff, #FFFFFF)',
+                        color: 'var(--hub-fg-991b1b, #991B1B)',
                         fontWeight: 700,
                         fontSize: '0.86rem',
                         cursor: 'pointer',
                       }}
                     >
-                      <span style={{ color: '#DC2626', fontSize: '1rem' }}>🚨</span> Có
+                      <span style={{ color: 'var(--hub-fg-dc2626, #DC2626)', fontSize: '1rem' }}>🚨</span> Có
                     </button>
                   </div>
                 </div>
 
                 {threeTierEval.tier1SafetyAndTriage.acuteSosGateBlockedNormalFlow && (
-                  <div style={{ padding: '14px', borderRadius: '12px', backgroundColor: '#FEF2F2', border: '2px solid #DC2626', color: '#7F1D1D', marginTop: '10px' }}>
+                  <div style={{ padding: '14px', borderRadius: '12px', backgroundColor: 'var(--hub-bg-fef2f2, #FEF2F2)', border: '2px solid var(--hub-bd-dc2626, #DC2626)', color: 'var(--hub-fg-7f1d1d, #7F1D1D)', marginTop: '10px' }}>
                     <div style={{ fontWeight: 800, fontSize: '0.94rem', marginBottom: '6px' }}>
                       🚨 LUỒNG THÔNG THƯỜNG ĐÃ TẠM KHÓA ĐỂ BẢO VỆ AN TOÀN TỨC THÌ CỦA BẠN
                     </div>
@@ -602,8 +602,8 @@ export function ClinicalMasterPlanHub({
                           padding: '8px 14px',
                           borderRadius: '9px',
                           border: 'none',
-                          backgroundColor: '#DC2626',
-                          color: '#FFFFFF',
+                          backgroundColor: 'var(--hub-bg-dc2626, #DC2626)',
+                          color: 'var(--hub-fg-ffffff, #FFFFFF)',
                           fontWeight: 700,
                           fontSize: '0.84rem',
                           cursor: 'pointer',
@@ -617,9 +617,9 @@ export function ClinicalMasterPlanHub({
                         style={{
                           padding: '8px 14px',
                           borderRadius: '9px',
-                          border: '1px solid #065F46',
-                          backgroundColor: '#ECFDF5',
-                          color: '#065F46',
+                          border: '1px solid var(--hub-bd-065f46, #065F46)',
+                          backgroundColor: 'var(--hub-bg-ecfdf5, #ECFDF5)',
+                          color: 'var(--hub-fg-065f46, #065F46)',
                           fontWeight: 700,
                           fontSize: '0.83rem',
                           cursor: 'pointer',
@@ -640,8 +640,8 @@ export function ClinicalMasterPlanHub({
                         padding: '8px 16px',
                         borderRadius: '10px',
                         border: 'none',
-                        backgroundColor: '#3E6359',
-                        color: '#FFFFFF',
+                        backgroundColor: 'var(--hub-bg-3e6359, #3E6359)',
+                        color: 'var(--hub-fg-ffffff, #FFFFFF)',
                         fontWeight: 700,
                         fontSize: '0.85rem',
                         cursor: 'pointer',
@@ -656,14 +656,14 @@ export function ClinicalMasterPlanHub({
 
             {/* MÀN HÌNH 2: THANG ĐO SÀNG LỌC TRẦM CẢM (PHQ-9) & LO ÂU (GAD-7) */}
             {onboardingScreenStep === 2 && (
-              <div style={{ padding: '14px 16px', borderRadius: '14px', backgroundColor: '#F8FAF9', border: '1px solid #E2E8F0' }}>
-                <div style={{ fontWeight: 800, color: '#1E293B', marginBottom: '10px' }}>
+              <div style={{ padding: '14px 16px', borderRadius: '14px', backgroundColor: 'var(--hub-bg-f8faf9, #F8FAF9)', border: '1px solid var(--hub-bd-e2e8f0, #E2E8F0)' }}>
+                <div style={{ fontWeight: 800, color: 'var(--hub-fg-1e293b, #1E293B)', marginBottom: '10px' }}>
                   Bước 2a (Màn hình 2/4): Sàng lọc Trầm cảm (PHQ-9) & Lo âu (GAD-7)
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '4px' }}>
-                      Câu 1. Mức độ trầm buồn, mệt mỏi, mất hứng thú trong 2 tuần qua (Thang PHQ-9: {ttPhq9Total}/27 — <span style={{ color: '#3E6359' }}>{threeTierEval.tier1SafetyAndTriage.phq9SeverityBandVi}</span>)
+                      Câu 1. Mức độ trầm buồn, mệt mỏi, mất hứng thú trong 2 tuần qua (Thang PHQ-9: {ttPhq9Total}/27 — <span style={{ color: 'var(--hub-fg-3e6359, #3E6359)' }}>{threeTierEval.tier1SafetyAndTriage.phq9SeverityBandVi}</span>)
                     </label>
                     <input
                       type="range"
@@ -673,7 +673,7 @@ export function ClinicalMasterPlanHub({
                       onChange={(e) => setTtPhq9Total(Number(e.target.value))}
                       style={{ width: '100%' }}
                     />
-                    <div style={{ fontSize: '0.78rem', color: '#64748B' }}>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--hub-fg-64748b, #64748B)' }}>
                       0–4: Bình thường | 5–9: Nhẹ | 10–14: Trung bình | ≥ 15: Nặng
                     </div>
                   </div>
@@ -690,7 +690,7 @@ export function ClinicalMasterPlanHub({
                       onChange={(e) => setTtPhq9Item9(Number(e.target.value))}
                       style={{ width: '100%' }}
                     />
-                    <div style={{ fontSize: '0.78rem', color: ttPhq9Item9 >= 1 ? '#BE123C' : '#64748B', fontWeight: ttPhq9Item9 >= 1 ? 700 : 400 }}>
+                    <div style={{ fontSize: '0.78rem', color: ttPhq9Item9 >= 1 ? 'var(--hub-fg-be123c, #BE123C)' : 'var(--hub-fg-64748b, #64748B)', fontWeight: ttPhq9Item9 >= 1 ? 700 : 400 }}>
                       {ttPhq9Item9 >= 1
                         ? '📌 Điểm ≥ 1 (Vài ngày → Gần như mỗi ngày): Đã tự động ghim thẻ Kế hoạch An toàn lên đầu trang chủ!'
                         : '0: Không lúc nào | 1: Vài ngày | 2: Hơn nửa số ngày | 3: Gần như mỗi ngày (Nếu ≥ 1 sẽ tự động ghim Kế hoạch An toàn).'}
@@ -699,7 +699,7 @@ export function ClinicalMasterPlanHub({
 
                   <div>
                     <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '4px' }}>
-                      Câu 3. Mức độ lo âu, bồn chồn, căng thẳng khó kiểm soát trong 2 tuần qua (Thang GAD-7: {ttGad7Total}/21 — <span style={{ color: '#3E6359' }}>{threeTierEval.tier1SafetyAndTriage.gad7SeverityBandVi}</span>)
+                      Câu 3. Mức độ lo âu, bồn chồn, căng thẳng khó kiểm soát trong 2 tuần qua (Thang GAD-7: {ttGad7Total}/21 — <span style={{ color: 'var(--hub-fg-3e6359, #3E6359)' }}>{threeTierEval.tier1SafetyAndTriage.gad7SeverityBandVi}</span>)
                     </label>
                     <input
                       type="range"
@@ -709,7 +709,7 @@ export function ClinicalMasterPlanHub({
                       onChange={(e) => setTtGad7Total(Number(e.target.value))}
                       style={{ width: '100%' }}
                     />
-                    <div style={{ fontSize: '0.78rem', color: '#64748B' }}>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--hub-fg-64748b, #64748B)' }}>
                       0–4: Bình thường | 5–9: Nhẹ | 10–14: Trung bình | ≥ 15: Nặng
                     </div>
                   </div>
@@ -718,14 +718,14 @@ export function ClinicalMasterPlanHub({
                   <button
                     type="button"
                     onClick={() => setOnboardingScreenStep(1)}
-                    style={{ padding: '7px 14px', borderRadius: '9px', border: '1px solid #CBD5E1', backgroundColor: '#FFFFFF', cursor: 'pointer', fontWeight: 600 }}
+                    style={{ padding: '7px 14px', borderRadius: '9px', border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)', color: 'var(--hub-fg-1e293b, buttontext)', backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)', cursor: 'pointer', fontWeight: 600 }}
                   >
                     ← Quay lại Màn hình 1
                   </button>
                   <button
                     type="button"
                     onClick={() => setOnboardingScreenStep(3)}
-                    style={{ padding: '8px 16px', borderRadius: '10px', border: 'none', backgroundColor: '#3E6359', color: '#FFFFFF', fontWeight: 700, cursor: 'pointer' }}
+                    style={{ padding: '8px 16px', borderRadius: '10px', border: 'none', backgroundColor: 'var(--hub-bg-3e6359, #3E6359)', color: 'var(--hub-fg-ffffff, #FFFFFF)', fontWeight: 700, cursor: 'pointer' }}
                   >
                     Tiếp tục sang Màn hình 3 (Sàng lọc Lưỡng cực MDQ) →
                   </button>
@@ -735,8 +735,8 @@ export function ClinicalMasterPlanHub({
 
             {/* MÀN HÌNH 3: SÀNG LỌC KHÍ SẮC LƯỠNG CỰC (MDQ RÚT GỌN + TIỀN SỬ Y TẾ) */}
             {onboardingScreenStep === 3 && (
-              <div style={{ padding: '14px 16px', borderRadius: '14px', backgroundColor: '#F8FAF9', border: '1px solid #E2E8F0' }}>
-                <div style={{ fontWeight: 800, color: '#1E293B', marginBottom: '10px' }}>
+              <div style={{ padding: '14px 16px', borderRadius: '14px', backgroundColor: 'var(--hub-bg-f8faf9, #F8FAF9)', border: '1px solid var(--hub-bd-e2e8f0, #E2E8F0)' }}>
+                <div style={{ fontWeight: 800, color: 'var(--hub-fg-1e293b, #1E293B)', marginBottom: '10px' }}>
                   Bước 2b (Màn hình 3/4): Sàng lọc Khí sắc Lưỡng cực (MDQ Rút gọn + Tiền sử Y tế)
                 </div>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.86rem', marginBottom: '10px', cursor: 'pointer' }}>
@@ -763,14 +763,14 @@ export function ClinicalMasterPlanHub({
                   <button
                     type="button"
                     onClick={() => setOnboardingScreenStep(2)}
-                    style={{ padding: '7px 14px', borderRadius: '9px', border: '1px solid #CBD5E1', backgroundColor: '#FFFFFF', cursor: 'pointer', fontWeight: 600 }}
+                    style={{ padding: '7px 14px', borderRadius: '9px', border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)', color: 'var(--hub-fg-1e293b, buttontext)', backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)', cursor: 'pointer', fontWeight: 600 }}
                   >
                     ← Quay lại Màn hình 2
                   </button>
                   <button
                     type="button"
                     onClick={() => setOnboardingScreenStep(4)}
-                    style={{ padding: '8px 16px', borderRadius: '10px', border: 'none', backgroundColor: '#3E6359', color: '#FFFFFF', fontWeight: 700, cursor: 'pointer' }}
+                    style={{ padding: '8px 16px', borderRadius: '10px', border: 'none', backgroundColor: 'var(--hub-bg-3e6359, #3E6359)', color: 'var(--hub-fg-ffffff, #FFFFFF)', fontWeight: 700, cursor: 'pointer' }}
                   >
                     Tiếp tục sang Màn hình 4 (Phong cách Tâm lý & Rào cản) →
                   </button>
@@ -780,8 +780,8 @@ export function ClinicalMasterPlanHub({
 
             {/* MÀN HÌNH 4: PHONG CÁCH TÂM LÝ (CBT VS DBT) & ĐO KHÁNG CỰ (TEAM-CBT) */}
             {onboardingScreenStep === 4 && (
-              <div style={{ padding: '14px 16px', borderRadius: '14px', backgroundColor: '#F8FAF9', border: '1px solid #E2E8F0' }}>
-                <div style={{ fontWeight: 800, color: '#1E293B', marginBottom: '10px' }}>
+              <div style={{ padding: '14px 16px', borderRadius: '14px', backgroundColor: 'var(--hub-bg-f8faf9, #F8FAF9)', border: '1px solid var(--hub-bd-e2e8f0, #E2E8F0)' }}>
+                <div style={{ fontWeight: 800, color: 'var(--hub-fg-1e293b, #1E293B)', marginBottom: '10px' }}>
                   Bước 3 (Màn hình 4/4): Khảo sát Phong cách Tâm lý & Mức độ Trì hoãn / Rào cản (TEAM-CBT)
                 </div>
                 <div style={{ marginBottom: '12px' }}>
@@ -796,15 +796,15 @@ export function ClinicalMasterPlanHub({
                         textAlign: 'left',
                         padding: '12px',
                         borderRadius: '12px',
-                        border: ttEmotionalStyle === 'A_cognitive_rumination' ? '2px solid #3E6359' : '1px solid #CBD5E1',
-                        backgroundColor: ttEmotionalStyle === 'A_cognitive_rumination' ? '#E6F2ED' : '#FFFFFF',
+                        border: ttEmotionalStyle === 'A_cognitive_rumination' ? '2px solid var(--hub-bd-3e6359, #3E6359)' : '1px solid var(--hub-bd-cbd5e1, #CBD5E1)',
+                        color: 'var(--hub-fg-1e293b, buttontext)', backgroundColor: ttEmotionalStyle === 'A_cognitive_rumination' ? 'var(--hub-bg-e6f2ed, #E6F2ED)' : 'var(--hub-bg-ffffff, #FFFFFF)',
                         cursor: 'pointer',
                       }}
                     >
-                      <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#1E293B' }}>
+                      <div style={{ fontWeight: 800, fontSize: '0.88rem', color: 'var(--hub-fg-1e293b, #1E293B)' }}>
                         🅰️ Lựa chọn A (Thiên về Nhận thức → Ưu tiên CBT / TEAM-CBT)
                       </div>
-                      <div style={{ fontSize: '0.81rem', color: '#475569', marginTop: '4px' }}>
+                      <div style={{ fontSize: '0.81rem', color: 'var(--hub-fg-475569, #475569)', marginTop: '4px' }}>
                         Suy nghĩ luẩn quẩn, tự trách móc bản thân, hay lo xa các kịch bản xấu chưa xảy ra.
                       </div>
                     </button>
@@ -815,15 +815,15 @@ export function ClinicalMasterPlanHub({
                         textAlign: 'left',
                         padding: '12px',
                         borderRadius: '12px',
-                        border: ttEmotionalStyle === 'B_emotional_surge' ? '2px solid #3E6359' : '1px solid #CBD5E1',
-                        backgroundColor: ttEmotionalStyle === 'B_emotional_surge' ? '#E6F2ED' : '#FFFFFF',
+                        border: ttEmotionalStyle === 'B_emotional_surge' ? '2px solid var(--hub-bd-3e6359, #3E6359)' : '1px solid var(--hub-bd-cbd5e1, #CBD5E1)',
+                        color: 'var(--hub-fg-1e293b, buttontext)', backgroundColor: ttEmotionalStyle === 'B_emotional_surge' ? 'var(--hub-bg-e6f2ed, #E6F2ED)' : 'var(--hub-bg-ffffff, #FFFFFF)',
                         cursor: 'pointer',
                       }}
                     >
-                      <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#1E293B' }}>
+                      <div style={{ fontWeight: 800, fontSize: '0.88rem', color: 'var(--hub-fg-1e293b, #1E293B)' }}>
                         🅱️ Lựa chọn B (Thiên về Điều tiết Cảm xúc → Ưu tiên DBT)
                       </div>
-                      <div style={{ fontSize: '0.81rem', color: '#475569', marginTop: '4px' }}>
+                      <div style={{ fontSize: '0.81rem', color: 'var(--hub-fg-475569, #475569)', marginTop: '4px' }}>
                         Cảm xúc bùng nổ dữ dội, hoảng loạn cơ thể, tức giận hoặc cảm giác trống rỗng sâu sắc.
                       </div>
                     </button>
@@ -842,7 +842,7 @@ export function ClinicalMasterPlanHub({
                     onChange={(e) => setTtResistanceScore(Number(e.target.value))}
                     style={{ width: '100%' }}
                   />
-                  <div style={{ fontSize: '0.8rem', color: '#3E6359', fontWeight: 600 }}>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--hub-fg-3e6359, #3E6359)', fontWeight: 600 }}>
                     {ttResistanceScore >= 4
                       ? '🔓 Điểm ≥ 4: Hệ thống tự động mở khóa Chặng 2 (Module Gỡ rào cản TEAM-CBT) để bạn không bị áp lực khi bắt đầu!'
                       : 'Điểm < 4: Bạn sẵn sàng đi thẳng vào bài tập can thiệp lõi (vẫn có thể mở Chặng 2 bất cứ lúc nào).'}
@@ -857,15 +857,15 @@ export function ClinicalMasterPlanHub({
                 marginTop: '14px',
                 padding: '14px 16px',
                 borderRadius: '14px',
-                backgroundColor: '#F0FDF4',
-                border: '1px solid #BBF7D0',
-                color: '#166534',
+                backgroundColor: 'var(--hub-bg-f0fdf4, #F0FDF4)',
+                border: '1px solid var(--hub-bd-bbf7d0, #BBF7D0)',
+                color: 'var(--hub-fg-166534, #166534)',
               }}
             >
               <div style={{ fontWeight: 800, fontSize: '0.94rem' }}>
                 🎯 Lộ trình Gợi ý Dành Cho Bạn (Không phải chẩn đoán y khoa):
               </div>
-              <div style={{ fontWeight: 700, fontSize: '0.9rem', marginTop: '4px', color: '#065F46' }}>
+              <div style={{ fontWeight: 700, fontSize: '0.9rem', marginTop: '4px', color: 'var(--hub-fg-065f46, #065F46)' }}>
                 {threeTierEval.tier1SafetyAndTriage.suggestedTrackTitleVi.replace(/^Track \d+:\s*/i, '')}
               </div>
               <div style={{ fontSize: '0.83rem', marginTop: '4px' }}>
@@ -879,18 +879,18 @@ export function ClinicalMasterPlanHub({
             style={{
               padding: '20px',
               borderRadius: '18px',
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #D8E3DF',
+              backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)',
+              border: '1px solid var(--hub-bd-d8e3df, #D8E3DF)',
               boxShadow: '0 4px 14px rgba(0,0,0,0.03)',
             }}
           >
-            <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#3E6359', textTransform: 'uppercase' }}>
+            <div style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--hub-fg-3e6359, #3E6359)', textTransform: 'uppercase' }}>
               LỘ TRÌNH 4 CHẶNG
             </div>
-            <h3 style={{ margin: '3px 0 6px', fontSize: '1.1rem', color: '#1A272D' }}>
+            <h3 style={{ margin: '3px 0 6px', fontSize: '1.1rem', color: 'var(--hub-fg-1a272d, #1A272D)' }}>
               1. Ổn định cấp tính → 2. Gỡ rào cản → 3. Can thiệp lõi → 4. Duy trì & Phòng tái phát
             </h3>
-            <p style={{ margin: '0 0 12px', fontSize: '0.84rem', color: '#475569', lineHeight: 1.5 }}>
+            <p style={{ margin: '0 0 12px', fontSize: '0.84rem', color: 'var(--hub-fg-475569, #475569)', lineHeight: 1.5 }}>
               💡 <strong>Cách dùng:</strong> Thay vì bắt bạn làm ngay bài tập phân tích sâu khi đang kiệt sức hay hoảng loạn, hệ thống chia hành trình hồi phục thành <strong>4 bước đi tuần tự vừa sức</strong>. Hãy bấm vào nút <strong>&ldquo;Bắt đầu Chặng...&rdquo;</strong> ở bất kỳ chặng nào để mở ngay bài tập thực hành của chặng đó.
             </p>
 
@@ -901,8 +901,8 @@ export function ClinicalMasterPlanHub({
                   style={{
                     padding: '14px',
                     borderRadius: '14px',
-                    backgroundColor: st.isRecommendedCurrentStage ? '#F2F8F5' : '#F8FAF9',
-                    border: st.isRecommendedCurrentStage ? '2px solid #3E6359' : '1px solid #E2E8F0',
+                    backgroundColor: st.isRecommendedCurrentStage ? 'var(--hub-bg-f2f8f5, #F2F8F5)' : 'var(--hub-bg-f8faf9, #F8FAF9)',
+                    border: st.isRecommendedCurrentStage ? '2px solid var(--hub-bd-3e6359, #3E6359)' : '1px solid var(--hub-bd-e2e8f0, #E2E8F0)',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between',
@@ -914,25 +914,25 @@ export function ClinicalMasterPlanHub({
                         style={{
                           padding: '3px 8px',
                           borderRadius: '7px',
-                          backgroundColor: st.isRecommendedCurrentStage ? '#3E6359' : '#E2E8F0',
-                          color: st.isRecommendedCurrentStage ? '#FFFFFF' : '#334155',
+                          backgroundColor: st.isRecommendedCurrentStage ? 'var(--hub-bg-3e6359, #3E6359)' : 'var(--hub-bg-e2e8f0, #E2E8F0)',
+                          color: st.isRecommendedCurrentStage ? 'var(--hub-fg-ffffff, #FFFFFF)' : 'var(--hub-fg-334155, #334155)',
                           fontSize: '0.74rem',
                           fontWeight: 700,
                         }}
                       >
                         {st.isRecommendedCurrentStage ? '⭐ Chặng Đề xuất Hiện tại' : `Chặng ${st.stageNumber}/4`}
                       </span>
-                      <span style={{ fontSize: '0.74rem', fontWeight: 700, color: st.unlocked ? '#065F46' : '#64748B' }}>
+                      <span style={{ fontSize: '0.74rem', fontWeight: 700, color: st.unlocked ? 'var(--hub-fg-065f46, #065F46)' : 'var(--hub-fg-64748b, #64748B)' }}>
                         {st.unlocked ? '🔓 Đã mở' : 'Tùy chọn'}
                       </span>
                     </div>
-                    <div style={{ fontWeight: 800, fontSize: '0.92rem', color: '#1E293B', marginBottom: '4px' }}>
+                    <div style={{ fontWeight: 800, fontSize: '0.92rem', color: 'var(--hub-fg-1e293b, #1E293B)', marginBottom: '4px' }}>
                       {st.titleVi}
                     </div>
-                    <div style={{ fontSize: '0.79rem', color: '#475569', marginBottom: '8px', lineHeight: 1.4 }}>
+                    <div style={{ fontSize: '0.79rem', color: 'var(--hub-fg-475569, #475569)', marginBottom: '8px', lineHeight: 1.4 }}>
                       {st.subtitleVi}
                     </div>
-                    <ul style={{ margin: '0 0 10px', paddingLeft: '16px', fontSize: '0.8rem', color: '#334155', lineHeight: 1.45 }}>
+                    <ul style={{ margin: '0 0 10px', paddingLeft: '16px', fontSize: '0.8rem', color: 'var(--hub-fg-334155, #334155)', lineHeight: 1.45 }}>
                       {st.activitiesVi.map((act) => (
                         <li key={act} style={{ marginBottom: '4px' }}>{act}</li>
                       ))}
@@ -955,8 +955,8 @@ export function ClinicalMasterPlanHub({
                       padding: '8px 10px',
                       borderRadius: '9px',
                       border: 'none',
-                      backgroundColor: st.isRecommendedCurrentStage ? '#3E6359' : '#26353D',
-                      color: '#FFFFFF',
+                      backgroundColor: st.isRecommendedCurrentStage ? 'var(--hub-bg-3e6359, #3E6359)' : 'var(--hub-bg-26353d, #26353D)',
+                      color: 'var(--hub-fg-ffffff, #FFFFFF)',
                       fontWeight: 700,
                       fontSize: '0.81rem',
                       cursor: 'pointer',
@@ -1006,15 +1006,15 @@ export function ClinicalMasterPlanHub({
                     textAlign: 'left',
                     padding: '12px 14px',
                     borderRadius: '14px',
-                    border: isSelected ? '2px solid #3E6359' : '1px solid #DCE5E1',
-                    backgroundColor: isSelected ? '#F2F8F5' : '#FFFFFF',
+                    border: isSelected ? '2px solid var(--hub-bd-3e6359, #3E6359)' : '1px solid var(--hub-bd-dce5e1, #DCE5E1)',
+                    color: 'var(--hub-fg-1e293b, buttontext)', backgroundColor: isSelected ? 'var(--hub-bg-f2f8f5, #F2F8F5)' : 'var(--hub-bg-ffffff, #FFFFFF)',
                     cursor: 'pointer',
                   }}
                 >
-                  <div style={{ fontWeight: 800, fontSize: '0.9rem', color: '#1F2D33', marginBottom: '4px' }}>
+                  <div style={{ fontWeight: 800, fontSize: '0.9rem', color: 'var(--hub-fg-1f2d33, #1F2D33)', marginBottom: '4px' }}>
                     {meta.icon} {lang === 'vi' ? meta.labelVi : meta.labelEn}
                   </div>
-                  <div style={{ fontSize: '0.79rem', color: '#4B5E67', lineHeight: 1.45 }}>
+                  <div style={{ fontSize: '0.79rem', color: 'var(--hub-fg-4b5e67, #4B5E67)', lineHeight: 1.45 }}>
                     {lang === 'vi' ? meta.benefitVi : meta.benefitEn}
                   </div>
                 </button>
@@ -1027,8 +1027,8 @@ export function ClinicalMasterPlanHub({
             style={{
               padding: '12px 14px',
               borderRadius: '14px',
-              backgroundColor: '#F8FAF9',
-              border: '1px solid #DCE5E1',
+              backgroundColor: 'var(--hub-bg-f8faf9, #F8FAF9)',
+              border: '1px solid var(--hub-bd-dce5e1, #DCE5E1)',
               marginBottom: '12px',
               display: 'flex',
               flexDirection: 'column',
@@ -1036,12 +1036,12 @@ export function ClinicalMasterPlanHub({
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-              <strong style={{ fontSize: '0.88rem', color: '#1F2D33' }}>
+              <strong style={{ fontSize: '0.88rem', color: 'var(--hub-fg-1f2d33, #1F2D33)' }}>
                 {lang === 'vi'
                   ? `🔬 Không gian Chuyên gia & Tham khảo 68 Phác đồ (${filteredProtocols.length} phù hợp)`
                   : `🔬 Clinician & Reference Catalog Filter (${filteredProtocols.length} matching)`}
               </strong>
-              <span style={{ fontSize: '0.78rem', color: '#4B5E67' }}>
+              <span style={{ fontSize: '0.78rem', color: 'var(--hub-fg-4b5e67, #4B5E67)' }}>
                 {lang === 'vi'
                   ? 'Phác đồ nháp (draft) hoặc cần chuyên gia luôn bị khóa ở chế độ tự tập của người dùng.'
                   : 'Draft and clinician-assisted protocols stay locked in patient self-guided mode.'}
@@ -1059,9 +1059,9 @@ export function ClinicalMasterPlanHub({
                   minHeight: '48px',
                   padding: '10px 12px',
                   borderRadius: '10px',
-                  border: '1px solid #CBD5E1',
-                  backgroundColor: '#FFFFFF',
-                  color: '#1F2D33',
+                  border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)',
+                  backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)',
+                  color: 'var(--hub-fg-1f2d33, #1F2D33)',
                   fontSize: '0.88rem',
                 }}
               />
@@ -1073,9 +1073,9 @@ export function ClinicalMasterPlanHub({
                   minHeight: '48px',
                   padding: '8px 12px',
                   borderRadius: '10px',
-                  border: '1px solid #CBD5E1',
-                  backgroundColor: '#FFFFFF',
-                  color: '#1F2D33',
+                  border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)',
+                  backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)',
+                  color: 'var(--hub-fg-1f2d33, #1F2D33)',
                   fontSize: '0.86rem',
                 }}
               >
@@ -1091,9 +1091,9 @@ export function ClinicalMasterPlanHub({
                   minHeight: '48px',
                   padding: '8px 12px',
                   borderRadius: '10px',
-                  border: '1px solid #CBD5E1',
-                  backgroundColor: '#FFFFFF',
-                  color: '#1F2D33',
+                  border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)',
+                  backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)',
+                  color: 'var(--hub-fg-1f2d33, #1F2D33)',
                   fontSize: '0.86rem',
                 }}
               >
@@ -1124,9 +1124,9 @@ export function ClinicalMasterPlanHub({
                     minHeight: '48px',
                     padding: '8px 12px',
                     borderRadius: '10px',
-                    border: selectedDbtDomain === domId ? '2px solid #3E6359' : '1px solid #D5E0DC',
-                    backgroundColor: selectedDbtDomain === domId ? '#E6F2ED' : '#FFFFFF',
-                    color: '#1F2D33',
+                    border: selectedDbtDomain === domId ? '2px solid var(--hub-bd-3e6359, #3E6359)' : '1px solid var(--hub-bd-d5e0dc, #D5E0DC)',
+                    backgroundColor: selectedDbtDomain === domId ? 'var(--hub-bg-e6f2ed, #E6F2ED)' : 'var(--hub-bg-ffffff, #FFFFFF)',
+                    color: 'var(--hub-fg-1f2d33, #1F2D33)',
                     fontWeight: 600,
                     fontSize: '0.82rem',
                     cursor: 'pointer',
@@ -1139,7 +1139,7 @@ export function ClinicalMasterPlanHub({
           )}
 
           {/* Protocol Pills within the selected Therapy Model (with RLLA / TC / RLLC Suitability Badges) */}
-          <div style={{ fontSize: '0.78rem', color: '#475569', marginBottom: '8px' }}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--hub-fg-475569, #475569)', marginBottom: '8px' }}>
             💡 <strong>Chú thích nhóm phù hợp tham khảo:</strong> <code>[RLLA]</code> Rối loạn Lo âu • <code>[TC]</code> Trầm cảm • <code>[RLLC]</code> Rối loạn Lưỡng cực
           </div>
           {filteredProtocols.length === 0 ? (
@@ -1147,8 +1147,8 @@ export function ClinicalMasterPlanHub({
               style={{
                 padding: '16px',
                 borderRadius: '14px',
-                backgroundColor: '#FFFBEB',
-                border: '1px solid #FDE68A',
+                backgroundColor: 'var(--hub-bg-fffbeb, #FFFBEB)',
+                border: '1px solid var(--hub-bd-fde68a, #FDE68A)',
                 marginBottom: '16px',
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -1157,7 +1157,7 @@ export function ClinicalMasterPlanHub({
                 gap: '10px',
               }}
             >
-              <span style={{ fontSize: '0.88rem', color: '#78350F' }}>
+              <span style={{ fontSize: '0.88rem', color: 'var(--hub-fg-78350f, #78350F)' }}>
                 {lang === 'vi'
                   ? 'Không tìm thấy phác đồ nào khớp bộ lọc hiện tại trong nhóm liệu pháp này.'
                   : 'No protocols match your active filters in this therapy model.'}
@@ -1174,9 +1174,9 @@ export function ClinicalMasterPlanHub({
                   minHeight: '48px',
                   padding: '8px 14px',
                   borderRadius: '10px',
-                  border: '1px solid #B45309',
-                  backgroundColor: '#FFFFFF',
-                  color: '#92400E',
+                  border: '1px solid var(--hub-bd-b45309, #B45309)',
+                  backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)',
+                  color: 'var(--hub-fg-92400e, #92400E)',
                   fontWeight: 700,
                   cursor: 'pointer',
                 }}
@@ -1202,9 +1202,9 @@ export function ClinicalMasterPlanHub({
                       minHeight: '48px',
                       padding: '8px 13px',
                       borderRadius: '11px',
-                      border: isSelected ? '2px solid #2A5247' : '1px solid #D5E0DC',
-                      backgroundColor: isSelected ? '#2A5247' : '#FFFFFF',
-                      color: isSelected ? '#FFFFFF' : '#26353D',
+                      border: isSelected ? '2px solid var(--hub-bd-2a5247, #2A5247)' : '1px solid var(--hub-bd-d5e0dc, #D5E0DC)',
+                      backgroundColor: isSelected ? 'var(--hub-bg-2a5247, #2A5247)' : 'var(--hub-bg-ffffff, #FFFFFF)',
+                      color: isSelected ? 'var(--hub-fg-ffffff, #FFFFFF)' : 'var(--hub-fg-26353d, #26353D)',
                       fontWeight: 600,
                       fontSize: '0.83rem',
                       cursor: 'pointer',
@@ -1219,8 +1219,8 @@ export function ClinicalMasterPlanHub({
                         fontSize: '0.7rem',
                         padding: '1px 6px',
                         borderRadius: '6px',
-                        backgroundColor: isSelected ? 'rgba(255,255,255,0.2)' : '#EDF4F0',
-                        color: isSelected ? '#FFFFFF' : '#23533D',
+                        backgroundColor: isSelected ? 'rgba(255,255,255,0.2)' : 'var(--hub-bg-edf4f0, #EDF4F0)',
+                        color: isSelected ? 'var(--hub-fg-ffffff, #FFFFFF)' : 'var(--hub-fg-23533d, #23533D)',
                         fontWeight: 800,
                       }}
                     >
@@ -1237,14 +1237,14 @@ export function ClinicalMasterPlanHub({
             style={{
               padding: '20px',
               borderRadius: '18px',
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #D8E3DF',
+              backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)',
+              border: '1px solid var(--hub-bd-d8e3df, #D8E3DF)',
               boxShadow: '0 4px 16px rgba(0,0,0,0.03)',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '0.78rem', fontWeight: 700, color: '#4F7A65', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '0.78rem', fontWeight: 700, color: 'var(--hub-fg-4f7a65, #4F7A65)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   <span>
                     {activeProtocol.therapy_model}
                     {activeProtocol.dbt_domain ? ` • ${activeProtocol.dbt_domain}` : ''}
@@ -1270,7 +1270,7 @@ export function ClinicalMasterPlanHub({
                     );
                   })}
                 </div>
-                <h3 style={{ margin: '4px 0 0', fontSize: '1.15rem', color: '#1A272D' }}>
+                <h3 style={{ margin: '4px 0 0', fontSize: '1.15rem', color: 'var(--hub-fg-1a272d, #1A272D)' }}>
                   {lang === 'vi' ? activeProtocol.title_vi : activeProtocol.title}
                 </h3>
               </div>
@@ -1279,8 +1279,8 @@ export function ClinicalMasterPlanHub({
                   style={{
                     padding: '4px 10px',
                     borderRadius: '8px',
-                    backgroundColor: '#FEF3C7',
-                    color: '#92400E',
+                    backgroundColor: 'var(--hub-bg-fef3c7, #FEF3C7)',
+                    color: 'var(--hub-fg-92400e, #92400E)',
                     fontSize: '0.76rem',
                     fontWeight: 700,
                   }}
@@ -1309,8 +1309,8 @@ export function ClinicalMasterPlanHub({
                   style={{
                     padding: '4px 10px',
                     borderRadius: '8px',
-                    backgroundColor: '#F3F4F6',
-                    color: '#374151',
+                    backgroundColor: 'var(--hub-bg-f3f4f6, #F3F4F6)',
+                    color: 'var(--hub-fg-374151, #374151)',
                     fontSize: '0.76rem',
                     fontWeight: 600,
                   }}
@@ -1328,33 +1328,33 @@ export function ClinicalMasterPlanHub({
                 gap: '10px',
                 padding: '12px',
                 borderRadius: '12px',
-                backgroundColor: '#F8FAF9',
-                border: '1px solid #E5ECE9',
+                backgroundColor: 'var(--hub-bg-f8faf9, #F8FAF9)',
+                border: '1px solid var(--hub-bd-e5ece9, #E5ECE9)',
                 fontSize: '0.83rem',
                 marginBottom: '16px',
               }}
             >
               <div>
-                <strong style={{ color: '#1E3A32' }}>🎯 Mục tiêu bài tập:</strong>
-                <div style={{ marginTop: '4px', color: '#37474F' }}>
+                <strong style={{ color: 'var(--hub-fg-1e3a32, #1E3A32)' }}>🎯 Mục tiêu bài tập:</strong>
+                <div style={{ marginTop: '4px', color: 'var(--hub-fg-37474f, #37474F)' }}>
                   {lang === 'vi' ? humanizeClinicalListVi(activeProtocol.goals) : activeProtocol.goals.join('; ')}
                 </div>
               </div>
               <div>
-                <strong style={{ color: '#92400E' }}>⚠️ Lưu ý thận trọng:</strong>
-                <div style={{ marginTop: '4px', color: '#37474F' }}>
+                <strong style={{ color: 'var(--hub-fg-92400e, #92400E)' }}>⚠️ Lưu ý thận trọng:</strong>
+                <div style={{ marginTop: '4px', color: 'var(--hub-fg-37474f, #37474F)' }}>
                   {lang === 'vi' ? humanizeClinicalListVi(activeProtocol.precautions) : activeProtocol.precautions.join('; ')}
                 </div>
               </div>
               <div>
-                <strong style={{ color: '#991B1B' }}>⛔ Khi nào KHÔNG nên dùng:</strong>
-                <div style={{ marginTop: '4px', color: '#37474F' }}>
+                <strong style={{ color: 'var(--hub-fg-991b1b, #991B1B)' }}>⛔ Khi nào KHÔNG nên dùng:</strong>
+                <div style={{ marginTop: '4px', color: 'var(--hub-fg-37474f, #37474F)' }}>
                   {lang === 'vi' ? humanizeClinicalListVi(activeProtocol.contraindications) : activeProtocol.contraindications.join('; ')}
                 </div>
               </div>
               <div>
-                <strong style={{ color: '#1E40AF' }}>📚 Nguồn tham khảo chuyên môn:</strong>
-                <div style={{ marginTop: '4px', color: '#37474F' }}>
+                <strong style={{ color: 'var(--hub-fg-1e40af, #1E40AF)' }}>📚 Nguồn tham khảo chuyên môn:</strong>
+                <div style={{ marginTop: '4px', color: 'var(--hub-fg-37474f, #37474F)' }}>
                   {activeProtocol.evidence_references.map((r) => `${r.citation} (${r.relevant_section})`).join('; ')}
                 </div>
               </div>
@@ -1366,11 +1366,11 @@ export function ClinicalMasterPlanHub({
                 style={{
                   padding: '12px 14px',
                   borderRadius: '12px',
-                  backgroundColor: '#EFF6FF',
-                  border: '1px solid #BFDBFE',
+                  backgroundColor: 'var(--hub-bg-eff6ff, #EFF6FF)',
+                  border: '1px solid var(--hub-bd-bfdbfe, #BFDBFE)',
                   marginBottom: '14px',
                   fontSize: '0.84rem',
-                  color: '#1E3A8A',
+                  color: 'var(--hub-fg-1e3a8a, #1E3A8A)',
                 }}
               >
                 <div style={{ fontWeight: 700, marginBottom: '6px' }}>
@@ -1396,9 +1396,9 @@ export function ClinicalMasterPlanHub({
                 style={{
                   padding: '16px',
                   borderRadius: '14px',
-                  backgroundColor: '#FFFBEB',
-                  border: '1px solid #FDE68A',
-                  color: '#92400E',
+                  backgroundColor: 'var(--hub-bg-fffbeb, #FFFBEB)',
+                  border: '1px solid var(--hub-bd-fde68a, #FDE68A)',
+                  color: 'var(--hub-fg-92400e, #92400E)',
                   fontSize: '0.88rem',
                   lineHeight: 1.5,
                 }}
@@ -1413,12 +1413,12 @@ export function ClinicalMasterPlanHub({
               style={{
                 padding: '16px',
                 borderRadius: '14px',
-                backgroundColor: '#F4F8F6',
-                border: '1px solid #D5E2DD',
+                backgroundColor: 'var(--hub-bg-f4f8f6, #F4F8F6)',
+                border: '1px solid var(--hub-bd-d5e2dd, #D5E2DD)',
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
-                <div style={{ fontWeight: 700, fontSize: '0.92rem', color: '#1F2D33' }}>
+                <div style={{ fontWeight: 700, fontSize: '0.92rem', color: 'var(--hub-fg-1f2d33, #1F2D33)' }}>
                   🧭 Quy trình Thực hành Có Hướng dẫn (Bước {activeStepIdx + 1}/{activeProtocol.steps.length})
                 </div>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -1428,9 +1428,9 @@ export function ClinicalMasterPlanHub({
                     style={{
                       padding: '6px 11px',
                       borderRadius: '9px',
-                      border: '1px solid #3E6359',
-                      backgroundColor: useNonWritingMode ? '#3E6359' : '#FFFFFF',
-                      color: useNonWritingMode ? '#FFFFFF' : '#3E6359',
+                      border: '1px solid var(--hub-bd-3e6359, #3E6359)',
+                      backgroundColor: useNonWritingMode ? 'var(--hub-bg-3e6359, #3E6359)' : 'var(--hub-bg-ffffff, #FFFFFF)',
+                      color: useNonWritingMode ? 'var(--hub-fg-ffffff, #FFFFFF)' : 'var(--hub-fg-3e6359, #3E6359)',
                       fontSize: '0.8rem',
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -1444,9 +1444,9 @@ export function ClinicalMasterPlanHub({
                     style={{
                       padding: '6px 11px',
                       borderRadius: '9px',
-                      border: '1px solid #D97706',
-                      backgroundColor: '#FFFBEB',
-                      color: '#92400E',
+                      border: '1px solid var(--hub-bd-d97706, #D97706)',
+                      backgroundColor: 'var(--hub-bg-fffbeb, #FFFBEB)',
+                      color: 'var(--hub-fg-92400e, #92400E)',
                       fontSize: '0.8rem',
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -1462,9 +1462,9 @@ export function ClinicalMasterPlanHub({
                     style={{
                       padding: '6px 11px',
                       borderRadius: '9px',
-                      border: '1px solid #64748B',
-                      backgroundColor: '#FFFFFF',
-                      color: '#334155',
+                      border: '1px solid var(--hub-bd-64748b, #64748B)',
+                      backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)',
+                      color: 'var(--hub-fg-334155, #334155)',
                       fontSize: '0.8rem',
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -1478,9 +1478,9 @@ export function ClinicalMasterPlanHub({
                     style={{
                       padding: '6px 11px',
                       borderRadius: '9px',
-                      border: '1px solid #DC2626',
-                      backgroundColor: '#FEF2F2',
-                      color: '#991B1B',
+                      border: '1px solid var(--hub-bd-dc2626, #DC2626)',
+                      backgroundColor: 'var(--hub-bg-fef2f2, #FEF2F2)',
+                      color: 'var(--hub-fg-991b1b, #991B1B)',
                       fontSize: '0.8rem',
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -1492,9 +1492,9 @@ export function ClinicalMasterPlanHub({
               </div>
 
               {sessionState === 'stopped' ? (
-                <div style={{ padding: '14px', borderRadius: '12px', backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0' }}>
-                  <strong style={{ color: '#1E293B' }}>🌿 Bạn đã chủ động dừng bài tập an toàn.</strong>
-                  <p style={{ margin: '6px 0 10px', fontSize: '0.86rem', color: '#475569' }}>
+                <div style={{ padding: '14px', borderRadius: '12px', backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)', border: '1px solid var(--hub-bd-e2e8f0, #E2E8F0)' }}>
+                  <strong style={{ color: 'var(--hub-fg-1e293b, #1E293B)' }}>🌿 Bạn đã chủ động dừng bài tập an toàn.</strong>
+                  <p style={{ margin: '6px 0 10px', fontSize: '0.86rem', color: 'var(--hub-fg-475569, #475569)' }}>
                     Việc dừng lại khi thấy mệt hoặc chưa phù hợp là hoàn toàn bình thường (quyền tự quyết của người dùng theo §0.2). Bạn có thể thử một bước nhỏ hơn hoặc mở hỗ trợ con người.
                   </p>
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -1507,9 +1507,9 @@ export function ClinicalMasterPlanHub({
                       style={{
                         padding: '7px 13px',
                         borderRadius: '9px',
-                        border: '1px solid #3E6359',
-                        backgroundColor: '#3E6359',
-                        color: '#FFFFFF',
+                        border: '1px solid var(--hub-bd-3e6359, #3E6359)',
+                        backgroundColor: 'var(--hub-bg-3e6359, #3E6359)',
+                        color: 'var(--hub-fg-ffffff, #FFFFFF)',
                         fontSize: '0.82rem',
                         fontWeight: 600,
                         cursor: 'pointer',
@@ -1523,9 +1523,9 @@ export function ClinicalMasterPlanHub({
                       style={{
                         padding: '7px 13px',
                         borderRadius: '9px',
-                        border: '1px solid #BE123C',
-                        backgroundColor: '#FFF1F2',
-                        color: '#881337',
+                        border: '1px solid var(--hub-bd-be123c, #BE123C)',
+                        backgroundColor: 'var(--hub-bg-fff1f2, #FFF1F2)',
+                        color: 'var(--hub-fg-881337, #881337)',
                         fontSize: '0.82rem',
                         fontWeight: 600,
                         cursor: 'pointer',
@@ -1536,7 +1536,7 @@ export function ClinicalMasterPlanHub({
                   </div>
                 </div>
               ) : sessionState === 'paused' ? (
-                <div style={{ padding: '14px', borderRadius: '12px', backgroundColor: '#FFFBEB', color: '#92400E', fontSize: '0.88rem' }}>
+                <div style={{ padding: '14px', borderRadius: '12px', backgroundColor: 'var(--hub-bg-fffbeb, #FFFBEB)', color: 'var(--hub-fg-92400e, #92400E)', fontSize: '0.88rem' }}>
                   ⏸️ Phiên thực hành đang tạm dừng. Hãy hít thở nhẹ nhàng, uống một ngụm nước và bấm <strong>Tiếp tục</strong> bất cứ khi nào bạn sẵn sàng.
                 </div>
               ) : (
@@ -1544,14 +1544,14 @@ export function ClinicalMasterPlanHub({
                   const currentStep = activeProtocol.steps[activeStepIdx] ?? activeProtocol.steps[0]!;
                   const stepKey = `${activeProtocol.protocol_id}:${currentStep.id}`;
                   return (
-                    <div style={{ padding: '14px', borderRadius: '12px', backgroundColor: '#FFFFFF', border: '1px solid #DCE5E1' }}>
-                      <div style={{ fontWeight: 700, fontSize: '0.94rem', color: '#1F2D33', marginBottom: '8px' }}>
+                    <div style={{ padding: '14px', borderRadius: '12px', backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)', border: '1px solid var(--hub-bd-dce5e1, #DCE5E1)' }}>
+                      <div style={{ fontWeight: 700, fontSize: '0.94rem', color: 'var(--hub-fg-1f2d33, #1F2D33)', marginBottom: '8px' }}>
                         {lang === 'vi' ? currentStep.titleVi : currentStep.titleEn}
                       </div>
 
                       {useNonWritingMode ? (
                         <div>
-                          <div style={{ fontSize: '0.84rem', color: '#4B5E67', marginBottom: '8px' }}>
+                          <div style={{ fontSize: '0.84rem', color: 'var(--hub-fg-4b5e67, #4B5E67)', marginBottom: '8px' }}>
                             👆 <strong>Phương án không cần gõ chữ:</strong>{' '}
                             {lang === 'vi'
                               ? currentStep.nonWritingAlternativeVi ?? 'Chạm chọn một phản hồi phù hợp với bạn lúc này:'
@@ -1574,9 +1574,9 @@ export function ClinicalMasterPlanHub({
                                 style={{
                                   padding: '7px 12px',
                                   borderRadius: '16px',
-                                  border: selectedTapOption === opt ? '2px solid #3E6359' : '1px solid #CBD5E1',
-                                  backgroundColor: selectedTapOption === opt ? '#E6F2ED' : '#F8FAFC',
-                                  color: '#1E293B',
+                                  border: selectedTapOption === opt ? '2px solid var(--hub-bd-3e6359, #3E6359)' : '1px solid var(--hub-bd-cbd5e1, #CBD5E1)',
+                                  backgroundColor: selectedTapOption === opt ? 'var(--hub-bg-e6f2ed, #E6F2ED)' : 'var(--hub-bg-f8fafc, #F8FAFC)',
+                                  color: 'var(--hub-fg-1e293b, #1E293B)',
                                   fontSize: '0.82rem',
                                   cursor: 'pointer',
                                 }}
@@ -1599,7 +1599,7 @@ export function ClinicalMasterPlanHub({
                             boxSizing: 'border-box',
                             padding: '10px 12px',
                             borderRadius: '10px',
-                            border: '1px solid #CBD5E1',
+                            border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)',
                             fontSize: '0.88rem',
                             marginBottom: '10px',
                           }}
@@ -1612,8 +1612,8 @@ export function ClinicalMasterPlanHub({
                           style={{
                             padding: '10px 12px',
                             borderRadius: '10px',
-                            backgroundColor: '#F8FAF9',
-                            border: '1px solid #E2E8F0',
+                            backgroundColor: 'var(--hub-bg-f8faf9, #F8FAF9)',
+                            border: '1px solid var(--hub-bd-e2e8f0, #E2E8F0)',
                             marginBottom: '10px',
                             fontSize: '0.83rem',
                           }}
@@ -1651,9 +1651,9 @@ export function ClinicalMasterPlanHub({
                             style={{
                               padding: '7px 13px',
                               borderRadius: '9px',
-                              border: '1px solid #CBD5E1',
-                              backgroundColor: '#FFFFFF',
-                              color: '#334155',
+                              border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)',
+                              backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)',
+                              color: 'var(--hub-fg-334155, #334155)',
                               fontSize: '0.82rem',
                               fontWeight: 600,
                               cursor: activeStepIdx === 0 ? 'not-allowed' : 'pointer',
@@ -1673,8 +1673,8 @@ export function ClinicalMasterPlanHub({
                               padding: '7px 14px',
                               borderRadius: '9px',
                               border: 'none',
-                              backgroundColor: '#3E6359',
-                              color: '#FFFFFF',
+                              backgroundColor: 'var(--hub-bg-3e6359, #3E6359)',
+                              color: 'var(--hub-fg-ffffff, #FFFFFF)',
                               fontSize: '0.83rem',
                               fontWeight: 700,
                               cursor: 'pointer',
@@ -1685,7 +1685,7 @@ export function ClinicalMasterPlanHub({
                               : '✓ Hoàn tất & Lưu theo sự đồng ý của bạn'}
                           </button>
                         </div>
-                        <span style={{ fontSize: '0.76rem', color: '#64748B' }}>
+                        <span style={{ fontSize: '0.76rem', color: 'var(--hub-fg-64748b, #64748B)' }}>
                           ℹ️ {activeProtocol.limitations_statement_vi}
                         </span>
                       </div>
@@ -1705,11 +1705,11 @@ export function ClinicalMasterPlanHub({
       {subTab === 'safety-plan-directory' && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '16px' }}>
           {/* 6-Section Personal Safety Plan (§3.4) */}
-          <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#FFFFFF', border: '1px solid #D8E3DF' }}>
-            <h3 style={{ marginTop: 0, marginBottom: '6px', color: '#1A272D' }}>
+          <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)', border: '1px solid var(--hub-bd-d8e3df, #D8E3DF)' }}>
+            <h3 style={{ marginTop: 0, marginBottom: '6px', color: 'var(--hub-fg-1a272d, #1A272D)' }}>
               🛡️ Kế hoạch An toàn Cá nhân 6 Mục
             </h3>
-            <p style={{ marginTop: 0, fontSize: '0.83rem', color: '#4B5E67', marginBottom: '14px' }}>
+            <p style={{ marginTop: 0, fontSize: '0.83rem', color: 'var(--hub-fg-4b5e67, #4B5E67)', marginBottom: '14px' }}>
               Hoàn toàn tự nguyện, lưu ngoại tuyến trên thiết bị và khuyến khích thảo luận cùng chuyên gia y tế.
             </p>
 
@@ -1721,7 +1721,7 @@ export function ClinicalMasterPlanHub({
               ] as const
             ).map(([label, val, setter]) => (
               <div key={label} style={{ marginBottom: '10px' }}>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#26353D', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: 'var(--hub-fg-26353d, #26353D)', marginBottom: '4px' }}>
                   {label}
                 </label>
                 <input
@@ -1733,7 +1733,7 @@ export function ClinicalMasterPlanHub({
                     boxSizing: 'border-box',
                     padding: '8px 10px',
                     borderRadius: '9px',
-                    border: '1px solid #CBD5E1',
+                    border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)',
                     fontSize: '0.84rem',
                   }}
                 />
@@ -1742,25 +1742,25 @@ export function ClinicalMasterPlanHub({
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: '8px', marginBottom: '10px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#26353D', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: 'var(--hub-fg-26353d, #26353D)', marginBottom: '4px' }}>
                   4. Người tin cậy để nhờ giúp (Tên):
                 </label>
                 <input
                   type="text"
                   value={spTrustedContactName}
                   onChange={(e) => setSpTrustedContactName(e.target.value)}
-                  style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: '9px', border: '1px solid #CBD5E1', fontSize: '0.84rem' }}
+                  style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: '9px', border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)', fontSize: '0.84rem' }}
                 />
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#26353D', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: 'var(--hub-fg-26353d, #26353D)', marginBottom: '4px' }}>
                   Số điện thoại người tin cậy:
                 </label>
                 <input
                   type="text"
                   value={spTrustedContactPhone}
                   onChange={(e) => setSpTrustedContactPhone(e.target.value)}
-                  style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: '9px', border: '1px solid #CBD5E1', fontSize: '0.84rem' }}
+                  style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: '9px', border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)', fontSize: '0.84rem' }}
                 />
               </div>
             </div>
@@ -1771,7 +1771,7 @@ export function ClinicalMasterPlanHub({
               ] as const
             ).map(([label, val, setter]) => (
               <div key={label} style={{ marginBottom: '10px' }}>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#26353D', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: 'var(--hub-fg-26353d, #26353D)', marginBottom: '4px' }}>
                   {label}
                 </label>
                 <input
@@ -1783,7 +1783,7 @@ export function ClinicalMasterPlanHub({
                     boxSizing: 'border-box',
                     padding: '8px 10px',
                     borderRadius: '9px',
-                    border: '1px solid #CBD5E1',
+                    border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)',
                     fontSize: '0.84rem',
                   }}
                 />
@@ -1806,7 +1806,7 @@ export function ClinicalMasterPlanHub({
               ] as const
             ).map(([label, val, setter]) => (
               <div key={label} style={{ marginBottom: '10px' }}>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#26353D', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: 'var(--hub-fg-26353d, #26353D)', marginBottom: '4px' }}>
                   {label}
                 </label>
                 <input
@@ -1818,7 +1818,7 @@ export function ClinicalMasterPlanHub({
                     boxSizing: 'border-box',
                     padding: '8px 10px',
                     borderRadius: '9px',
-                    border: '1px solid #CBD5E1',
+                    border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)',
                     fontSize: '0.84rem',
                   }}
                 />
@@ -1857,8 +1857,8 @@ export function ClinicalMasterPlanHub({
                   padding: '8px 14px',
                   borderRadius: '10px',
                   border: 'none',
-                  backgroundColor: '#3E6359',
-                  color: '#FFFFFF',
+                  backgroundColor: 'var(--hub-bg-3e6359, #3E6359)',
+                  color: 'var(--hub-fg-ffffff, #FFFFFF)',
                   fontWeight: 700,
                   fontSize: '0.84rem',
                   cursor: 'pointer',
@@ -1885,9 +1885,9 @@ export function ClinicalMasterPlanHub({
                 style={{
                   padding: '8px 14px',
                   borderRadius: '10px',
-                  border: '1px solid #DC2626',
-                  backgroundColor: '#FEF2F2',
-                  color: '#991B1B',
+                  border: '1px solid var(--hub-bd-dc2626, #DC2626)',
+                  backgroundColor: 'var(--hub-bg-fef2f2, #FEF2F2)',
+                  color: 'var(--hub-fg-991b1b, #991B1B)',
                   fontWeight: 600,
                   fontSize: '0.84rem',
                   cursor: 'pointer',
@@ -1897,29 +1897,29 @@ export function ClinicalMasterPlanHub({
               </button>
             </div>
             {spSavedMessage && (
-              <div style={{ marginTop: '10px', padding: '10px', borderRadius: '9px', backgroundColor: '#F0FDF4', color: '#166534', fontSize: '0.83rem', fontWeight: 600 }}>
+              <div style={{ marginTop: '10px', padding: '10px', borderRadius: '9px', backgroundColor: 'var(--hub-bg-f0fdf4, #F0FDF4)', color: 'var(--hub-fg-166534, #166534)', fontSize: '0.83rem', fontWeight: 600 }}>
                 {spSavedMessage}
               </div>
             )}
           </div>
 
           {/* Reviewed Offline Emergency Directory (§3.3) */}
-          <details className="haven-collapsible" style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#FFFFFF', border: '1px solid #D8E3DF' }}>
-            <summary style={{ cursor: 'pointer', padding: '10px 0', fontWeight: 700, fontSize: '1.05rem', color: '#1A272D' }}>
+          <details className="haven-collapsible" style={{ padding: '20px', borderRadius: '18px', backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)', border: '1px solid var(--hub-bd-d8e3df, #D8E3DF)' }}>
+            <summary style={{ cursor: 'pointer', padding: '10px 0', fontWeight: 700, fontSize: '1.05rem', color: 'var(--hub-fg-1a272d, #1A272D)' }}>
               📞 Số điện thoại khẩn cấp
             </summary>
             <div style={{ display: 'flex', justifyContent: 'flex-end', margin: '8px 0' }}>
               <select
                 value={countryCode}
                 onChange={(e) => setCountryCode(e.target.value as 'VN' | 'US')}
-                style={{ padding: '5px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.83rem' }}
+                style={{ padding: '5px 10px', borderRadius: '8px', border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)', fontSize: '0.83rem' }}
               >
                 <option value="VN">🇻🇳 Việt Nam (VN)</option>
                 <option value="US">🇺🇸 Hoa Kỳ / Canada (US)</option>
               </select>
             </div>
 
-            <div style={{ padding: '10px 12px', borderRadius: '10px', backgroundColor: '#FFF1F2', border: '1px solid #FECDD3', color: '#881337', fontSize: '0.82rem', marginBottom: '12px' }}>
+            <div style={{ padding: '10px 12px', borderRadius: '10px', backgroundColor: 'var(--hub-bg-fff1f2, #FFF1F2)', border: '1px solid var(--hub-bd-fecdd3, #FECDD3)', color: 'var(--hub-fg-881337, #881337)', fontSize: '0.82rem', marginBottom: '12px' }}>
               <strong>⚠️ Lưu ý bắt buộc:</strong> {directoryStatus.nonMonitoringNoticeVi}
               <div style={{ marginTop: '4px', fontSize: '0.78rem', opacity: 0.9 }}>
                 Ngày xác minh danh bạ gần nhất: <strong>{directoryStatus.directory.lastVerifiedDate}</strong> • Không dùng số điện thoại do AI tự sinh.
@@ -1933,12 +1933,12 @@ export function ClinicalMasterPlanHub({
                   style={{
                     padding: '12px 14px',
                     borderRadius: '12px',
-                    backgroundColor: c.isEmergencyDispatch ? '#FEF2F2' : '#F8FAF9',
-                    border: `1px solid ${c.isEmergencyDispatch ? '#FCA5A5' : '#DCE5E1'}`,
+                    backgroundColor: c.isEmergencyDispatch ? 'var(--hub-bg-fef2f2, #FEF2F2)' : 'var(--hub-bg-f8faf9, #F8FAF9)',
+                    border: `1px solid ${c.isEmergencyDispatch ? 'var(--hub-bd-fca5a5, #FCA5A5)' : 'var(--hub-bd-dce5e1, #DCE5E1)'}`,
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                    <strong style={{ color: '#1E293B', fontSize: '0.9rem' }}>
+                    <strong style={{ color: 'var(--hub-fg-1e293b, #1E293B)', fontSize: '0.9rem' }}>
                       {lang === 'vi' ? c.nameVi : c.nameEn}
                     </strong>
                     <a
@@ -1946,8 +1946,8 @@ export function ClinicalMasterPlanHub({
                       style={{
                         padding: '6px 12px',
                         borderRadius: '8px',
-                        backgroundColor: c.isEmergencyDispatch ? '#DC2626' : '#3E6359',
-                        color: '#FFFFFF',
+                        backgroundColor: c.isEmergencyDispatch ? 'var(--hub-bg-dc2626, #DC2626)' : 'var(--hub-bg-3e6359, #3E6359)',
+                        color: 'var(--hub-fg-ffffff, #FFFFFF)',
                         textDecoration: 'none',
                         fontWeight: 700,
                         fontSize: '0.83rem',
@@ -1956,7 +1956,7 @@ export function ClinicalMasterPlanHub({
                       📞 Gọi {c.phone}
                     </a>
                   </div>
-                  <div style={{ fontSize: '0.8rem', color: '#475569', marginTop: '4px' }}>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--hub-fg-475569, #475569)', marginTop: '4px' }}>
                     Giờ hoạt động: {c.hours} • {c.notesVi}
                   </div>
                 </div>
@@ -1972,11 +1972,11 @@ export function ClinicalMasterPlanHub({
       {subTab === 'meds-and-bipolar' && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '16px' }}>
           {/* Medication Support (§7) */}
-          <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#FFFFFF', border: '1px solid #D8E3DF' }}>
-            <h3 style={{ marginTop: 0, marginBottom: '6px', color: '#1A272D' }}>
+          <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)', border: '1px solid var(--hub-bd-d8e3df, #D8E3DF)' }}>
+            <h3 style={{ marginTop: 0, marginBottom: '6px', color: 'var(--hub-fg-1a272d, #1A272D)' }}>
               💊 Hỗ trợ Nhắc lịch & Ghi chép Thuốc
             </h3>
-            <div style={{ padding: '10px 12px', borderRadius: '10px', backgroundColor: '#FFFBEB', border: '1px solid #FDE68A', color: '#92400E', fontSize: '0.82rem', marginBottom: '12px' }}>
+            <div style={{ padding: '10px 12px', borderRadius: '10px', backgroundColor: 'var(--hub-bg-fffbeb, #FFFBEB)', border: '1px solid var(--hub-bd-fde68a, #FDE68A)', color: 'var(--hub-fg-92400e, #92400E)', fontSize: '0.82rem', marginBottom: '12px' }}>
               <strong>Ranh giới Y khoa:</strong> Ứng dụng chỉ là công cụ nhắc lịch và ghi chép do bạn tự nhập. Ứng dụng <strong>không kê đơn, không thẩm định toa thuốc</strong> và tuyệt đối không khuyên tăng/giảm liều, uống bù gấp đôi hay ngưng thuốc.
             </div>
 
@@ -1989,14 +1989,14 @@ export function ClinicalMasterPlanHub({
                 value={medName}
                 onChange={(e) => setMedName(e.target.value)}
                 placeholder="Tên thuốc theo toa bác sĩ..."
-                style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: '9px', border: '1px solid #CBD5E1', marginBottom: '6px', fontSize: '0.84rem' }}
+                style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: '9px', border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)', marginBottom: '6px', fontSize: '0.84rem' }}
               />
               <input
                 type="text"
                 value={medSchedule}
                 onChange={(e) => setMedSchedule(e.target.value)}
                 placeholder="Khung giờ nhắc..."
-                style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: '9px', border: '1px solid #CBD5E1', fontSize: '0.84rem' }}
+                style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: '9px', border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)', fontSize: '0.84rem' }}
               />
             </div>
 
@@ -2019,8 +2019,8 @@ export function ClinicalMasterPlanHub({
                     style={{
                       padding: '6px 12px',
                       borderRadius: '9px',
-                      border: medIntakeStatus === st ? '2px solid #3E6359' : '1px solid #CBD5E1',
-                      backgroundColor: medIntakeStatus === st ? '#E6F2ED' : '#FFFFFF',
+                      border: medIntakeStatus === st ? '2px solid var(--hub-bd-3e6359, #3E6359)' : '1px solid var(--hub-bd-cbd5e1, #CBD5E1)',
+                      color: 'var(--hub-fg-1e293b, buttontext)', backgroundColor: medIntakeStatus === st ? 'var(--hub-bg-e6f2ed, #E6F2ED)' : 'var(--hub-bg-ffffff, #FFFFFF)',
                       fontWeight: 600,
                       fontSize: '0.82rem',
                       cursor: 'pointer',
@@ -2035,7 +2035,7 @@ export function ClinicalMasterPlanHub({
                 value={medSideEffectNote}
                 onChange={(e) => setMedSideEffectNote(e.target.value)}
                 placeholder="Ghi chú tác dụng phụ nghi ngờ để hỏi bác sĩ/dược sĩ (tùy chọn)..."
-                style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: '9px', border: '1px solid #CBD5E1', fontSize: '0.84rem' }}
+                style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: '9px', border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)', fontSize: '0.84rem' }}
               />
             </div>
 
@@ -2060,8 +2060,8 @@ export function ClinicalMasterPlanHub({
                 padding: '8px 14px',
                 borderRadius: '10px',
                 border: 'none',
-                backgroundColor: !medName.trim() || !medIntakeStatus ? '#94A3B8' : '#3E6359',
-                color: '#FFFFFF',
+                backgroundColor: !medName.trim() || !medIntakeStatus ? 'var(--hub-bg-94a3b8, #94A3B8)' : 'var(--hub-bg-3e6359, #3E6359)',
+                color: 'var(--hub-fg-ffffff, #FFFFFF)',
                 fontWeight: 700,
                 fontSize: '0.84rem',
                 cursor: !medName.trim() || !medIntakeStatus ? 'not-allowed' : 'pointer',
@@ -2070,7 +2070,7 @@ export function ClinicalMasterPlanHub({
               📝 Ghi nhận vào Nhật ký Thuốc
             </button>
 
-            <div style={{ marginTop: '10px', fontSize: '0.82rem', color: '#334155' }}>
+            <div style={{ marginTop: '10px', fontSize: '0.82rem', color: 'var(--hub-fg-334155, #334155)' }}>
               {medIntakeStatus
                 ? evaluateMedicationSupportAction({
                     intakeStatus: medIntakeStatus,
@@ -2080,7 +2080,7 @@ export function ClinicalMasterPlanHub({
             </div>
 
             {medLogs.length > 0 && (
-              <div style={{ marginTop: '10px', borderTop: '1px solid #E2E8F0', paddingTop: '8px', fontSize: '0.81rem' }}>
+              <div style={{ marginTop: '10px', borderTop: '1px solid var(--hub-bd-e2e8f0, #E2E8F0)', paddingTop: '8px', fontSize: '0.81rem' }}>
                 {medLogs.map((l) => (
                   <div key={l.id} style={{ marginBottom: '4px' }}>
                     • <strong>{l.name}</strong>: {l.status} ({l.time}) {l.note ? `— Lưu ý hỏi bác sĩ: ${l.note}` : ''}
@@ -2091,11 +2091,11 @@ export function ClinicalMasterPlanHub({
           </div>
 
           {/* Bipolar Multi-Signal Monitoring (§3.5 & §4.4) */}
-          <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#FFFFFF', border: '1px solid #D8E3DF' }}>
-            <h3 style={{ marginTop: 0, marginBottom: '6px', color: '#1A272D' }}>
+          <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)', border: '1px solid var(--hub-bd-d8e3df, #D8E3DF)' }}>
+            <h3 style={{ marginTop: 0, marginBottom: '6px', color: 'var(--hub-fg-1a272d, #1A272D)' }}>
               🌙 Theo dõi Đa Tín hiệu Lưỡng cực & Nhịp Sinh học
             </h3>
-            <p style={{ marginTop: 0, fontSize: '0.82rem', color: '#4B5E67', marginBottom: '12px' }}>
+            <p style={{ marginTop: 0, fontSize: '0.82rem', color: 'var(--hub-fg-4b5e67, #4B5E67)', marginBottom: '12px' }}>
               Nguyên tắc theo dõi: <strong>Không bao giờ dùng một ngưỡng giờ ngủ đơn lẻ để kết luận hưng cảm</strong>. Hệ thống chỉ khuyến nghị liên hệ bác sĩ khi có nhiều dấu hiệu thay đổi cùng lúc.
             </p>
 
@@ -2127,9 +2127,9 @@ export function ClinicalMasterPlanHub({
                 marginTop: '12px',
                 padding: '12px 14px',
                 borderRadius: '12px',
-                backgroundColor: bipolarMultiSignalEval.promptHumanClinicalContactRecommended ? '#FEF2F2' : '#F0FDF4',
-                border: `1px solid ${bipolarMultiSignalEval.promptHumanClinicalContactRecommended ? '#FCA5A5' : '#BBF7D0'}`,
-                color: bipolarMultiSignalEval.promptHumanClinicalContactRecommended ? '#991B1B' : '#166534',
+                backgroundColor: bipolarMultiSignalEval.promptHumanClinicalContactRecommended ? 'var(--hub-bg-fef2f2, #FEF2F2)' : 'var(--hub-bg-f0fdf4, #F0FDF4)',
+                border: `1px solid ${bipolarMultiSignalEval.promptHumanClinicalContactRecommended ? 'var(--hub-bd-fca5a5, #FCA5A5)' : 'var(--hub-bd-bbf7d0, #BBF7D0)'}`,
+                color: bipolarMultiSignalEval.promptHumanClinicalContactRecommended ? 'var(--hub-fg-991b1b, #991B1B)' : 'var(--hub-fg-166534, #166534)',
                 fontSize: '0.84rem',
               }}
             >
@@ -2146,11 +2146,11 @@ export function ClinicalMasterPlanHub({
           SUB-TAB 4: FFT FAMILY SUPPORT & GRANULAR CAREGIVER CONSENT (§4.7)
          ===================================================================== */}
       {subTab === 'fft-caregiver' && (
-        <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#FFFFFF', border: '1px solid #D8E3DF' }}>
-          <h3 style={{ marginTop: 0, marginBottom: '6px', color: '#1A272D' }}>
+        <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)', border: '1px solid var(--hub-bd-d8e3df, #D8E3DF)' }}>
+          <h3 style={{ marginTop: 0, marginBottom: '6px', color: 'var(--hub-fg-1a272d, #1A272D)' }}>
             🤝 Kiểm soát Quyền Riêng tư & Phân quyền Người thân Đồng hành
           </h3>
-          <p style={{ marginTop: 0, fontSize: '0.84rem', color: '#4B5E67', marginBottom: '14px' }}>
+          <p style={{ marginTop: 0, fontSize: '0.84rem', color: 'var(--hub-fg-4b5e67, #4B5E67)', marginBottom: '14px' }}>
             Chỉ chính bạn (người bệnh) mới có quyền mời hoặc thu hồi quyền của người thân. <strong>Nhật ký riêng tư, nội dung phiên trị liệu và câu trả lời thang đo luôn bị khóa mặc định.</strong> Người thân không bao giờ được phép chỉnh sửa hồ sơ lâm sàng của bạn.
           </p>
 
@@ -2162,7 +2162,7 @@ export function ClinicalMasterPlanHub({
               type="text"
               value={caregiverName}
               onChange={(e) => setCaregiverName(e.target.value)}
-              style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: '9px', border: '1px solid #CBD5E1', fontSize: '0.85rem' }}
+              style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: '9px', border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)', fontSize: '0.85rem' }}
             />
           </div>
 
@@ -2185,8 +2185,8 @@ export function ClinicalMasterPlanHub({
                   gap: '8px',
                   padding: '10px 12px',
                   borderRadius: '10px',
-                  backgroundColor: '#F8FAF9',
-                  border: '1px solid #E2E8F0',
+                  backgroundColor: 'var(--hub-bg-f8faf9, #F8FAF9)',
+                  border: '1px solid var(--hub-bd-e2e8f0, #E2E8F0)',
                   fontSize: '0.83rem',
                   cursor: 'pointer',
                 }}
@@ -2225,8 +2225,8 @@ export function ClinicalMasterPlanHub({
                 padding: '8px 14px',
                 borderRadius: '10px',
                 border: 'none',
-                backgroundColor: '#3E6359',
-                color: '#FFFFFF',
+                backgroundColor: 'var(--hub-bg-3e6359, #3E6359)',
+                color: 'var(--hub-fg-ffffff, #FFFFFF)',
                 fontWeight: 700,
                 fontSize: '0.84rem',
                 cursor: 'pointer',
@@ -2243,9 +2243,9 @@ export function ClinicalMasterPlanHub({
                 style={{
                   padding: '8px 14px',
                   borderRadius: '10px',
-                  border: '1px solid #DC2626',
-                  backgroundColor: '#FEF2F2',
-                  color: '#991B1B',
+                  border: '1px solid var(--hub-bd-dc2626, #DC2626)',
+                  backgroundColor: 'var(--hub-bg-fef2f2, #FEF2F2)',
+                  color: 'var(--hub-fg-991b1b, #991B1B)',
                   fontWeight: 700,
                   fontSize: '0.84rem',
                   cursor: 'pointer',
@@ -2262,8 +2262,8 @@ export function ClinicalMasterPlanHub({
                 marginTop: '14px',
                 padding: '12px 14px',
                 borderRadius: '12px',
-                backgroundColor: activeCaregiverGrant.revoked ? '#FEF2F2' : '#F0FDF4',
-                border: `1px solid ${activeCaregiverGrant.revoked ? '#FCA5A5' : '#BBF7D0'}`,
+                backgroundColor: activeCaregiverGrant.revoked ? 'var(--hub-bg-fef2f2, #FEF2F2)' : 'var(--hub-bg-f0fdf4, #F0FDF4)',
+                border: `1px solid ${activeCaregiverGrant.revoked ? 'var(--hub-bd-fca5a5, #FCA5A5)' : 'var(--hub-bd-bbf7d0, #BBF7D0)'}`,
                 fontSize: '0.83rem',
               }}
             >
@@ -2271,7 +2271,7 @@ export function ClinicalMasterPlanHub({
                 Trạng thái AccessGrant ({activeCaregiverGrant.caregiverUserId}):{' '}
                 {activeCaregiverGrant.revoked ? 'ĐÃ THU HỒI TOÀN BỘ QUYỀN (REVOKED)' : 'ĐANG HIỆU LỰC THEO PHÂN QUYỀN'}
               </strong>
-              <div style={{ marginTop: '4px', color: '#334155' }}>
+              <div style={{ marginTop: '4px', color: 'var(--hub-fg-334155, #334155)' }}>
                 • Quyền chỉnh sửa hồ sơ bệnh nhân: <strong>Bị khóa vĩnh viễn (false)</strong> • Nhật ký riêng tư:{' '}
                 <strong>{activeCaregiverGrant.permissions.viewPrivateJournalEntries ? 'Cho phép' : 'Đang ẩn'}</strong> • Nhật ký Audit:{' '}
                 {activeCaregiverGrant.auditTrail.map((a) => `${a.action} (${a.timestamp.slice(0, 19)})`).join(' → ')}
@@ -2287,11 +2287,11 @@ export function ClinicalMasterPlanHub({
       {subTab === 'who5-and-redaction' && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '16px' }}>
           {/* WHO-5 Well-Being Index (§6.2) */}
-          <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#FFFFFF', border: '1px solid #D8E3DF' }}>
-            <h3 style={{ marginTop: 0, marginBottom: '6px', color: '#1A272D' }}>
+          <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)', border: '1px solid var(--hub-bd-d8e3df, #D8E3DF)' }}>
+            <h3 style={{ marginTop: 0, marginBottom: '6px', color: 'var(--hub-fg-1a272d, #1A272D)' }}>
               ☀️ Chỉ số An vui Tinh thần WHO-5
             </h3>
-            <p style={{ marginTop: 0, fontSize: '0.82rem', color: '#4B5E67', marginBottom: '12px' }}>
+            <p style={{ marginTop: 0, fontSize: '0.82rem', color: 'var(--hub-fg-4b5e67, #4B5E67)', marginBottom: '12px' }}>
               Khoảng hồi tưởng: <strong>Trong 2 tuần qua</strong> (0 = Không lúc nào → 5 = Toàn bộ thời gian). Đây là thang theo dõi cảm nhận an vui chủ quan, không phải công cụ chẩn đoán.
             </p>
 
@@ -2303,7 +2303,7 @@ export function ClinicalMasterPlanHub({
               '5. Cuộc sống hằng ngày của tôi có những điều làm tôi quan tâm',
             ].map((qText, idx) => (
               <div key={qText} style={{ marginBottom: '10px' }}>
-                <div style={{ fontSize: '0.83rem', fontWeight: 600, color: '#1E293B', marginBottom: '4px' }}>
+                <div style={{ fontSize: '0.83rem', fontWeight: 600, color: 'var(--hub-fg-1e293b, #1E293B)', marginBottom: '4px' }}>
                   {qText}: <strong>{who5Items[idx] === null ? 'Chưa chọn' : `${who5Items[idx]}/5`}</strong>
                 </div>
                 <input
@@ -2322,23 +2322,23 @@ export function ClinicalMasterPlanHub({
             ))}
 
             {who5Result ? (
-              <div style={{ padding: '12px', borderRadius: '12px', backgroundColor: '#F0FDF4', border: '1px solid #BBF7D0', fontSize: '0.84rem', color: '#166534' }}>
+              <div style={{ padding: '12px', borderRadius: '12px', backgroundColor: 'var(--hub-bg-f0fdf4, #F0FDF4)', border: '1px solid var(--hub-bd-bbf7d0, #BBF7D0)', fontSize: '0.84rem', color: 'var(--hub-fg-166534, #166534)' }}>
                 <strong>{who5Result.labelVi}</strong> (Điểm thô: {who5Result.rawScore}/25)
                 <div style={{ marginTop: '4px', fontSize: '0.8rem' }}>{who5Result.interpretationVi}</div>
               </div>
             ) : (
-              <div style={{ padding: '12px', borderRadius: '12px', backgroundColor: '#F8FAFC', border: '1px solid #CBD5E1', fontSize: '0.83rem', color: '#475569' }}>
+              <div style={{ padding: '12px', borderRadius: '12px', backgroundColor: 'var(--hub-bg-f8fafc, #F8FAFC)', border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)', fontSize: '0.83rem', color: 'var(--hub-fg-475569, #475569)' }}>
                 Chưa có kết quả WHO-5 (Hãy trả lời đủ 5 câu hỏi ở trên nếu bạn muốn tự kiểm tra mức độ an vui).
               </div>
             )}
           </div>
 
           {/* User-Controlled Report Preview & Redaction (§10.3) */}
-          <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#FFFFFF', border: '1px solid #D8E3DF' }}>
-            <h3 style={{ marginTop: 0, marginBottom: '6px', color: '#1A272D' }}>
+          <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)', border: '1px solid var(--hub-bd-d8e3df, #D8E3DF)' }}>
+            <h3 style={{ marginTop: 0, marginBottom: '6px', color: 'var(--hub-fg-1a272d, #1A272D)' }}>
               📋 Xem trước & Ẩn Thông tin Nhạy cảm Trước Khi Chia sẻ Báo cáo
             </h3>
-            <p style={{ marginTop: 0, fontSize: '0.82rem', color: '#4B5E67', marginBottom: '12px' }}>
+            <p style={{ marginTop: 0, fontSize: '0.82rem', color: 'var(--hub-fg-4b5e67, #4B5E67)', marginBottom: '12px' }}>
               Bạn kiểm soát 100% nội dung xuất ra cho bác sĩ. Báo cáo gắn nhãn rõ nguồn dữ liệu (<code>Tự báo cáo</code> vs <code>Chuyên gia nhập</code>), phiên bản thang đo và không chứa chẩn đoán tự động.
             </p>
 
@@ -2366,14 +2366,14 @@ export function ClinicalMasterPlanHub({
                   marginTop: '12px',
                   padding: '12px 14px',
                   borderRadius: '12px',
-                  backgroundColor: '#F8FAF9',
-                  border: '1px solid #CBD5E1',
+                  backgroundColor: 'var(--hub-bg-f8faf9, #F8FAF9)',
+                  border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)',
                   fontSize: '0.81rem',
                   lineHeight: 1.5,
-                  color: '#1E293B',
+                  color: 'var(--hub-fg-1e293b, #1E293B)',
                 }}
               >
-                <div style={{ fontWeight: 800, color: '#3E6359', marginBottom: '6px' }}>
+                <div style={{ fontWeight: 800, color: 'var(--hub-fg-3e6359, #3E6359)', marginBottom: '6px' }}>
                   🔍 BẢN XEM TRƯỚC BÁO CÁO ĐÃ KIỂM DUYỆT (PREVIEW):
                 </div>
                 <div>• {reportPreview.data.selfReportedMoodSummary}</div>
@@ -2387,7 +2387,7 @@ export function ClinicalMasterPlanHub({
                     </div>
                   ))}
                 </div>
-                <div style={{ marginTop: '6px', fontSize: '0.77rem', color: '#64748B' }}>
+                <div style={{ marginTop: '6px', fontSize: '0.77rem', color: 'var(--hub-fg-64748b, #64748B)' }}>
                   {reportPreview.data.disclaimerVi}
                 </div>
               </div>
@@ -2397,7 +2397,7 @@ export function ClinicalMasterPlanHub({
       )}
 
       {/* Patient-Friendly Clinical Transparency Footnote */}
-      <div style={{ marginTop: '16px', padding: '12px 16px', borderRadius: '12px', backgroundColor: '#F8FAF9', border: '1px solid #E2E8F0', fontSize: '0.78rem', color: '#475569' }}>
+      <div style={{ marginTop: '16px', padding: '12px 16px', borderRadius: '12px', backgroundColor: 'var(--hub-bg-f8faf9, #F8FAF9)', border: '1px solid var(--hub-bd-e2e8f0, #E2E8F0)', fontSize: '0.78rem', color: 'var(--hub-fg-475569, #475569)' }}>
         <strong>Lưu ý Minh bạch:</strong> Các bài tự kiểm tra sức khỏe tâm trí chỉ mang tính tham khảo cá nhân, không thay thế đánh giá hay chẩn đoán của bác sĩ. Mọi bài tập chuyên sâu đều được chuyên gia lâm sàng kiểm duyệt trước khi mở cho người dùng tự thực hành.
       </div>
     </div>
