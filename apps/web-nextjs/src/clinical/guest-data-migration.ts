@@ -1,4 +1,5 @@
 import { localCheckInHistoryStorageKey } from './checkin-history-storage.ts';
+import { localPathwayProgressStorageKey } from './pathway-progress-storage.ts';
 import { localSafetyPlanStorageKey, parseLocalSafetyPlan, serializeLocalSafetyPlan } from './safety-plan-storage.ts';
 
 export const SUPPORT_NEED_STORAGE_KEY = 'haven.supportNeed.v1';
@@ -126,6 +127,7 @@ export function wipeGuestLocalNamespace(storageNamespace: string, storage: KV | 
     storage.removeItem(localCheckInHistoryStorageKey(storageNamespace));
     storage.removeItem(localSafetyPlanStorageKey(storageNamespace));
     storage.removeItem(supportNeedKey(storageNamespace));
+    storage.removeItem(localPathwayProgressStorageKey(storageNamespace));
   } catch {
     // Ignore
   }

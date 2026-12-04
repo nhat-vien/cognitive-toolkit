@@ -125,6 +125,30 @@ test('2. 1-Tap DBT SOS Portal: Paced Breathing (4-6 & 4-7-8), Offline Web Audio 
   assert.equal(blocked.redirectedToPacedBreathing, true);
   assert.equal(blocked.activeSkill, 'paced-breathing');
 
+  // An unanswered screen is not a cleared screen: cold water stays locked
+  const unanswered = evaluateTippColdWaterSafety({
+    hasHeartCondition: false,
+    takesBetaBlockers: false,
+    hasSlowHeartRateOrPacemaker: false,
+    hasColdAllergyOrRaynauds: false,
+    hasEatingDisorder: false,
+  });
+  assert.equal(unanswered.coldWaterAllowed, false);
+  assert.equal(unanswered.screeningIncomplete, true);
+  assert.equal(unanswered.activeSkill, 'paced-breathing');
+
+  // A ticked item wins over the "none apply" confirmation
+  const contradictory = evaluateTippColdWaterSafety({
+    hasHeartCondition: true,
+    takesBetaBlockers: false,
+    hasSlowHeartRateOrPacemaker: false,
+    hasColdAllergyOrRaynauds: false,
+    hasEatingDisorder: false,
+    confirmedNoneApply: true,
+  });
+  assert.equal(contradictory.coldWaterAllowed, false);
+  assert.equal(contradictory.screeningIncomplete, false);
+
   // Cleared medical screen allows 15-30s cold water facial dive reflex
   const cleared = evaluateTippColdWaterSafety({
     hasHeartCondition: false,
@@ -132,6 +156,7 @@ test('2. 1-Tap DBT SOS Portal: Paced Breathing (4-6 & 4-7-8), Offline Web Audio 
     hasSlowHeartRateOrPacemaker: false,
     hasColdAllergyOrRaynauds: false,
     hasEatingDisorder: false,
+    confirmedNoneApply: true,
   });
   assert.equal(cleared.coldWaterAllowed, true);
   assert.equal(cleared.activeSkill, 'temperature-cold-water');
@@ -2619,4 +2644,58 @@ test('Password reset: validates input and reports when the server has no auth pr
   assert.equal(res.ok, false);
   assert.equal(res.notConfigured, true);
   assert.equal((await completePasswordReset({ recoveryAccessToken: 't', newPassword: '123' })).ok, false);
+});
+
+test('check-in save reports when the browser refuses the write', async () => {
+  const { saveCheckInEntryWithStatus } = await import('../src/clinical/index.ts');
+  const entry = {
+    date: '2026-12-04',
+    moodPolarity: 0,
+    energyLevel: 0,
+    sleepHours: 7,
+    feltNeedForSleep: 'normal',
+    distressIntensity: 2,
+    irritability: 0,
+  } as Parameters<typeof saveCheckInEntryWithStatus>[1];
+  const refusing = {
+    getItem: () => null,
+    setItem: () => {
+      throw new Error('QuotaExceededError');
+    },
+  };
+  const failed = saveCheckInEntryWithStatus('ns-full', entry, refusing);
+  assert.equal(failed.persisted, false);
+  assert.equal(failed.history.length, 1);
+  assert.equal(saveCheckInEntryWithStatus('ns-none', entry, null).persisted, false);
+
+  const map = new Map<string, string>();
+  const working = { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v) };
+  assert.equal(saveCheckInEntryWithStatus('ns-ok', entry, working).persisted, true);
+});
+
+test('pathway progress survives a reload, stays per profile, and is wiped with guest data', async () => {
+  const m = await import('../src/clinical/index.ts');
+  const map = new Map<string, string>();
+  const storage = {
+    getItem: (k: string) => map.get(k) ?? null,
+    setItem: (k: string, v: string) => void map.set(k, v),
+    removeItem: (k: string) => void map.delete(k),
+  };
+  const guest = 'equilibria_guest_vault_abc';
+  assert.equal(m.savePathwayProgress(guest, { RLLA: [1, 2], TC: [], RLLC: [1] }, storage), true);
+  assert.deepEqual(m.loadPathwayProgress(guest, storage), { RLLA: [1, 2], TC: [], RLLC: [1] });
+  assert.deepEqual(m.loadPathwayProgress('other-account', storage), m.emptyPathwayProgress());
+
+  assert.deepEqual(m.parsePathwayProgress('{"RLLA":[2,2,9,"x",1],"TC":"no"}'), { RLLA: [1, 2], TC: [], RLLC: [] });
+  assert.deepEqual(m.parsePathwayProgress('not json'), m.emptyPathwayProgress());
+
+  const refusing = {
+    setItem: () => {
+      throw new Error('blocked');
+    },
+  };
+  assert.equal(m.savePathwayProgress(guest, m.emptyPathwayProgress(), refusing), false);
+
+  m.wipeGuestLocalNamespace(guest, storage);
+  assert.deepEqual(m.loadPathwayProgress(guest, storage), m.emptyPathwayProgress());
 });

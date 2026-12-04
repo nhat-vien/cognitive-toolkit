@@ -32,8 +32,11 @@ export interface DbtSosPortalDrawerProps {
   onChangeMedEatingDisorder: (checked: boolean) => void;
   medUnsure: boolean;
   onChangeMedUnsure: (checked: boolean) => void;
+  medNoneApplyConfirmed: boolean;
+  onChangeMedNoneApplyConfirmed: (checked: boolean) => void;
   tippColdWaterDecision: {
     coldWaterAllowed: boolean;
+    screeningIncomplete: boolean;
     guidanceVi: string;
     guidanceEn: string;
   };
@@ -82,6 +85,8 @@ export function DbtSosPortalDrawer({
   onChangeMedEatingDisorder,
   medUnsure,
   onChangeMedUnsure,
+  medNoneApplyConfirmed,
+  onChangeMedNoneApplyConfirmed,
   tippColdWaterDecision,
   isDark = false,
 }: DbtSosPortalDrawerProps) {
@@ -163,11 +168,13 @@ export function DbtSosPortalDrawer({
                 { href: 'tel:115', label: '🚑 Cấp cứu Y tế: 115' },
                 { href: 'tel:19001267', label: '🏥 Sức khỏe Tâm thần (Bạch Mai): 1900 1267' },
                 { href: 'tel:02839234675', label: '🏥 BV Tâm thần TP.HCM: 028 3923 4675' },
-                { href: 'tel:111', label: '🛡️ Bảo vệ & Khẩn cấp: 111' },
+                { href: 'tel:111', label: '🛡️ Bảo vệ trẻ em (dưới 18 tuổi): 111' },
               ]
             : [
-                { href: 'tel:988', label: '📞 Suicide & Crisis Lifeline: 988' },
-                { href: 'tel:112', label: '🚑 Emergency Medical: 112 / 911' },
+                { href: 'tel:115', label: '🚑 Vietnam ambulance: 115' },
+                { href: 'tel:112', label: '🚑 Emergency (EU & most GSM networks): 112' },
+                { href: 'tel:911', label: '🚑 Emergency (US & Canada): 911' },
+                { href: 'tel:988', label: '📞 Suicide & Crisis Lifeline (US & Canada only): 988' },
               ]
           ).map((hotline) => (
             <a
@@ -354,19 +361,23 @@ export function DbtSosPortalDrawer({
           <h3>
             {lang === 'vi'
               ? '2. Làm dịu bằng nước mát: kiểm tra an toàn trước'
-              : '2. DBT TIPP — Medical Exclusion Screen Before Cold Water'}
+              : '2. Calming with cool water: safety check first'}
           </h3>
           <p style={{ fontSize: '0.85rem', color: c.muted }}>
             {lang === 'vi'
-              ? 'Nếu bạn tích chọn bất kỳ mục nào dưới đây, hệ thống sẽ tự động khóa phương pháp nước lạnh để bảo vệ tim mạch và chuyển sang thở chậm:'
-              : 'Checking any item below blocks Cold Water and redirects automatically to Paced Breathing:'}
+              ? 'Nước lạnh không an toàn với một số tình trạng sức khỏe. Hãy đọc và tích mục nào đúng với bạn. Nếu không có mục nào, xác nhận ở dòng cuối.'
+              : 'Cold water is not safe with some health conditions. Read the list and tick anything that applies to you. If nothing applies, confirm on the last line.'}
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.9rem' }}>
             <label>
               <input
                 type="checkbox"
                 checked={medHeartCondition}
-                onChange={(e) => onChangeMedHeartCondition((e.target as HTMLInputElement).checked)}
+                onChange={(e) => {
+                  const checked = (e.target as HTMLInputElement).checked;
+                  if (checked) onChangeMedNoneApplyConfirmed(false);
+                  onChangeMedHeartCondition(checked);
+                }}
               />{' '}
               {lang === 'vi' ? 'Bệnh lý tim mạch hoặc huyết áp' : 'Heart condition or cardiovascular disorder'}
             </label>
@@ -374,7 +385,11 @@ export function DbtSosPortalDrawer({
               <input
                 type="checkbox"
                 checked={medBetaBlockers}
-                onChange={(e) => onChangeMedBetaBlockers((e.target as HTMLInputElement).checked)}
+                onChange={(e) => {
+                  const checked = (e.target as HTMLInputElement).checked;
+                  if (checked) onChangeMedNoneApplyConfirmed(false);
+                  onChangeMedBetaBlockers(checked);
+                }}
               />{' '}
               {lang === 'vi' ? 'Đang sử dụng thuốc chẹn beta' : 'Currently taking beta-blockers'}
             </label>
@@ -382,7 +397,11 @@ export function DbtSosPortalDrawer({
               <input
                 type="checkbox"
                 checked={medSlowHr}
-                onChange={(e) => onChangeMedSlowHr((e.target as HTMLInputElement).checked)}
+                onChange={(e) => {
+                  const checked = (e.target as HTMLInputElement).checked;
+                  if (checked) onChangeMedNoneApplyConfirmed(false);
+                  onChangeMedSlowHr(checked);
+                }}
               />{' '}
               {lang === 'vi' ? 'Nhịp tim chậm hoặc có máy tạo nhịp' : 'Slow heart rate or pacemaker'}
             </label>
@@ -390,7 +409,11 @@ export function DbtSosPortalDrawer({
               <input
                 type="checkbox"
                 checked={medColdAllergy}
-                onChange={(e) => onChangeMedColdAllergy((e.target as HTMLInputElement).checked)}
+                onChange={(e) => {
+                  const checked = (e.target as HTMLInputElement).checked;
+                  if (checked) onChangeMedNoneApplyConfirmed(false);
+                  onChangeMedColdAllergy(checked);
+                }}
               />{' '}
               {lang === 'vi' ? 'Dị ứng nhiệt độ lạnh hoặc hội chứng Raynaud' : 'Cold allergy or Raynaud syndrome'}
             </label>
@@ -398,7 +421,11 @@ export function DbtSosPortalDrawer({
               <input
                 type="checkbox"
                 checked={medEatingDisorder}
-                onChange={(e) => onChangeMedEatingDisorder((e.target as HTMLInputElement).checked)}
+                onChange={(e) => {
+                  const checked = (e.target as HTMLInputElement).checked;
+                  if (checked) onChangeMedNoneApplyConfirmed(false);
+                  onChangeMedEatingDisorder(checked);
+                }}
               />{' '}
               {lang === 'vi' ? 'Tiền sử rối loạn ăn uống' : 'History of eating disorders'}
             </label>
@@ -406,12 +433,37 @@ export function DbtSosPortalDrawer({
               <input
                 type="checkbox"
                 checked={medUnsure}
-                onChange={(e) => onChangeMedUnsure((e.target as HTMLInputElement).checked)}
+                onChange={(e) => {
+                  const checked = (e.target as HTMLInputElement).checked;
+                  if (checked) onChangeMedNoneApplyConfirmed(false);
+                  onChangeMedUnsure(checked);
+                }}
               />{' '}
-              {lang === 'vi' ? 'Chưa chắc chắn hoặc đang trong thai kỳ' : 'Unsure or pregnancy precautions'}
+              {lang === 'vi' ? 'Mình không chắc, hoặc đang mang thai' : 'I am not sure, or I am pregnant'}
+            </label>
+            <label
+              style={{
+                marginTop: '6px',
+                paddingTop: '10px',
+                borderTop: `1px solid ${c.cardBorder}`,
+                fontWeight: 600,
+                opacity: (medHeartCondition || medBetaBlockers || medSlowHr || medColdAllergy || medEatingDisorder || medUnsure) ? 0.55 : 1,
+              }}
+            >
+              <input
+                type="checkbox"
+                data-testid="sos-cold-water-none-apply"
+                checked={medNoneApplyConfirmed && !(medHeartCondition || medBetaBlockers || medSlowHr || medColdAllergy || medEatingDisorder || medUnsure)}
+                disabled={medHeartCondition || medBetaBlockers || medSlowHr || medColdAllergy || medEatingDisorder || medUnsure}
+                onChange={(e) => onChangeMedNoneApplyConfirmed((e.target as HTMLInputElement).checked)}
+              />{' '}
+              {lang === 'vi'
+                ? 'Mình đã đọc, không có mục nào ở trên đúng với mình'
+                : 'I have read the list and none of the items above apply to me'}
             </label>
           </div>
           <div
+            data-testid="sos-cold-water-decision"
             style={{
               marginTop: '12px',
               padding: '10px',
@@ -424,10 +476,14 @@ export function DbtSosPortalDrawer({
               {tippColdWaterDecision.coldWaterAllowed
                 ? (lang === 'vi'
                   ? 'Bạn có thể dùng nước mát: áp khăn mát lên mặt khoảng 25 giây'
-                  : 'Cleared for 25s cool water application (Mammalian dive reflex)')
-                : (lang === 'vi'
-                  ? 'Không dùng nước lạnh. Hãy thở chậm ở bước 1.'
-                  : 'Cold water locked -> Redirected to safe 4-6 Paced Breathing')}
+                  : 'You can use cool water: hold a cool cloth to your face for about 25 seconds')
+                : tippColdWaterDecision.screeningIncomplete
+                  ? (lang === 'vi'
+                    ? 'Nước mát chưa mở: bạn chưa trả lời phần kiểm tra ở trên.'
+                    : 'Cool water is locked: the check above has not been answered yet.')
+                  : (lang === 'vi'
+                    ? 'Không dùng nước lạnh. Hãy thở chậm ở bước 1.'
+                    : 'Do not use cold water. Use slow breathing in step 1.')}
             </strong>
             <p style={{ margin: '4px 0 0 0', fontSize: '0.85rem' }}>
               {lang === 'vi'

@@ -112,17 +112,31 @@ export function loadCheckInHistory(
   }
 }
 
+export interface CheckInSaveResult {
+  history: DailyCheckInEntry[];
+  /** False when the browser refused the write (storage disabled, blocked or full). */
+  persisted: boolean;
+}
+
+export function saveCheckInEntryWithStatus(
+  storageNamespace: string,
+  entry: DailyCheckInEntry,
+  storage: WritableStorage | null = browserStorage()
+): CheckInSaveResult {
+  const history = upsertCheckInEntry(loadCheckInHistory(storageNamespace, storage), entry);
+  if (!storage) return { history, persisted: false };
+  try {
+    storage.setItem(localCheckInHistoryStorageKey(storageNamespace), JSON.stringify(history));
+    return { history, persisted: true };
+  } catch {
+    return { history, persisted: false };
+  }
+}
+
 export function saveCheckInEntry(
   storageNamespace: string,
   entry: DailyCheckInEntry,
   storage: WritableStorage | null = browserStorage()
 ): DailyCheckInEntry[] {
-  const next = upsertCheckInEntry(loadCheckInHistory(storageNamespace, storage), entry);
-  if (!storage) return next;
-  try {
-    storage.setItem(localCheckInHistoryStorageKey(storageNamespace), JSON.stringify(next));
-  } catch {
-    // Storage full or disabled: keep the in-memory history only.
-  }
-  return next;
+  return saveCheckInEntryWithStatus(storageNamespace, entry, storage).history;
 }

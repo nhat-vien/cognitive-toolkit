@@ -1872,15 +1872,19 @@ export function ClinicalMasterPlanHub({
                   setSpTrustedContactName('');
                   setSpTrustedContactPhone('');
                   const lastSaved = loadLocalSafetyPlan(storageNamespace);
-                  if (lastSaved) {
+                  const removed =
+                    !lastSaved ||
                     saveLocalSafetyPlan(storageNamespace, {
                       ...lastSaved,
                       trustedContactName: '',
                       trustedContactPhone: '',
                       explicitContactConsent: lastSaved.explicitContactConsent && spExplicitContactConsent,
                     });
-                  }
-                  setSpSavedMessage('🗑️ Đã xóa thông tin liên hệ nhạy cảm khỏi Kế hoạch An toàn.');
+                  setSpSavedMessage(
+                    removed
+                      ? '🗑️ Đã xóa tên và số điện thoại của người tin cậy (mục 4). Mục 5 về bác sĩ / cơ sở y tế vẫn được giữ.'
+                      : '⚠️ Đã xóa trên màn hình, nhưng trình duyệt không cho ghi nên bản đã lưu trên thiết bị vẫn còn người tin cậy. Hãy thử lại.',
+                  );
                 }}
                 style={{
                   padding: '8px 14px',
@@ -1893,7 +1897,7 @@ export function ClinicalMasterPlanHub({
                   cursor: 'pointer',
                 }}
               >
-                🗑️ Xóa Liên hệ
+                🗑️ Xóa người tin cậy
               </button>
             </div>
             {spSavedMessage && (
@@ -2398,7 +2402,7 @@ export function ClinicalMasterPlanHub({
 
       {/* Patient-Friendly Clinical Transparency Footnote */}
       <div style={{ marginTop: '16px', padding: '12px 16px', borderRadius: '12px', backgroundColor: 'var(--hub-bg-f8faf9, #F6F9FA)', border: '1px solid var(--hub-bd-e2e8f0, #E2E8F0)', fontSize: '0.78rem', color: 'var(--hub-fg-475569, #475569)' }}>
-        <strong>Lưu ý Minh bạch:</strong> Các bài tự kiểm tra sức khỏe tâm trí chỉ mang tính tham khảo cá nhân, không thay thế đánh giá hay chẩn đoán của bác sĩ. Mọi bài tập chuyên sâu đều được chuyên gia lâm sàng kiểm duyệt trước khi mở cho người dùng tự thực hành.
+        <strong>Lưu ý Minh bạch:</strong> Các bài tự kiểm tra sức khỏe tâm trí chỉ mang tính tham khảo cá nhân, không thay thế đánh giá hay chẩn đoán của bác sĩ. Nội dung các bài tập đang ở bản nháp, chưa hoàn tất duyệt bởi chuyên gia lâm sàng.
       </div>
     </div>
   );
