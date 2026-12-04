@@ -1652,6 +1652,8 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
               Text('• 111 — Tổng đài Quốc gia Bảo vệ & Phòng chống Bạo lực (24/7)', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
               Text('• 1900 1267 — Viện Sức khỏe Tâm thần (Bệnh viện Bạch Mai, Hà Nội)', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
               Text('• 028 3923 4675 — Bệnh viện Tâm thần TP. Hồ Chí Minh (24/7)', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+              Text('• 0236 3842 326 — Bệnh viện Tâm thần Đà Nẵng', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+              Text('• 0234 3523 718 — Bệnh viện Tâm thần Huế', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
               SizedBox(height: 4),
               Text('Ngày xác minh gần nhất: 2026-11-23 • Không cần trả lời khảo sát để xem danh bạ này.', style: TextStyle(fontSize: 11, color: Color(0xFF9F1239))),
             ],

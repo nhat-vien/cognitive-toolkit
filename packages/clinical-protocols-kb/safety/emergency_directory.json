@@ -48,6 +48,24 @@
           "hours": "Trực chuyên môn 24/7",
           "is_emergency_dispatch": false,
           "notes_vi": "Liên hệ cấp cứu và thăm khám chuyên khoa tâm thần khu vực phía Nam."
+        },
+        {
+          "id": "vn-danang-psych",
+          "name_vi": "Bệnh viện Tâm thần Đà Nẵng",
+          "name_en": "Da Nang Psychiatric Hospital",
+          "phone": "0236 3842 326",
+          "hours": "Liên hệ bệnh viện",
+          "is_emergency_dispatch": false,
+          "notes_vi": "Thăm khám chuyên khoa tâm thần khu vực Đà Nẵng."
+        },
+        {
+          "id": "vn-hue-psych",
+          "name_vi": "Bệnh viện Tâm thần Huế",
+          "name_en": "Hue Psychiatric Hospital",
+          "phone": "0234 3523 718",
+          "hours": "Liên hệ bệnh viện",
+          "is_emergency_dispatch": false,
+          "notes_vi": "Thăm khám chuyên khoa tâm thần khu vực Huế."
         }
       ]
     },
