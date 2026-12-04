@@ -37,11 +37,27 @@ export interface DbtSosPortalDrawerProps {
     guidanceVi: string;
     guidanceEn: string;
   };
-  tippPostEval: {
-    messageVi: string;
-    messageEn: string;
-  };
+  isDark?: boolean;
 }
+
+const SOS_PALETTE = {
+  light: {
+    panel: '#F4F7F2', panelBorder: '#B9CDBF', text: '#22332B', heading: '#2F5D50', muted: '#4B5B53',
+    card: '#FFFFFF', cardBorder: '#DCE6DE',
+    helpBg: '#FBEFEA', helpBorder: '#E3B8A8', helpText: '#7A2E1D', call: '#B4533C',
+    chip: '#E8EFE9', chipBorder: '#B9CDBF', chipOn: '#2F5D50',
+    ring: '#6FA08C', inhale: '#2B7A9B', hold: '#2F7D6D', exhale: '#A8691A',
+    okBg: '#E3F1E7', okText: '#1E4631',
+  },
+  dark: {
+    panel: '#1C1917', panelBorder: '#4A4038', text: '#F3EBDD', heading: '#A9D3C1', muted: '#C9BEAE',
+    card: '#26211D', cardBorder: '#3A322C',
+    helpBg: '#33211B', helpBorder: '#7A4A3B', helpText: '#F3CFC2', call: '#A34A34',
+    chip: '#332C26', chipBorder: '#4A4038', chipOn: '#3E7565',
+    ring: '#7FB7A0', inhale: '#8CC7DE', hold: '#8FD1C0', exhale: '#E3B36B',
+    okBg: '#1E2F27', okText: '#BFE5D2',
+  },
+} as const;
 
 /**
  * 1-Tap DBT SOS Portal Drawer with emergency `tel:` hotlines, paced breathing,
@@ -67,8 +83,19 @@ export function DbtSosPortalDrawer({
   medUnsure,
   onChangeMedUnsure,
   tippColdWaterDecision,
-  tippPostEval,
+  isDark = false,
 }: DbtSosPortalDrawerProps) {
+  const c = isDark ? SOS_PALETTE.dark : SOS_PALETTE.light;
+  const phaseColor =
+    breathingFrame.phase === 'inhale' ? c.inhale : breathingFrame.phase === 'hold' ? c.hold : c.exhale;
+  const chipStyle = (on: boolean) => ({
+    padding: '8px 12px',
+    cursor: 'pointer',
+    borderRadius: '8px',
+    border: `1px solid ${on ? c.chipOn : c.chipBorder}`,
+    backgroundColor: on ? c.chipOn : c.chip,
+    color: on ? '#FFFFFF' : c.text,
+  });
   return (
     <section
       aria-label="DBT SOS Portal"
@@ -79,9 +106,9 @@ export function DbtSosPortalDrawer({
         margin: '16px auto',
         padding: 'clamp(14px, 3vw, 24px)',
         borderRadius: '16px',
-        backgroundColor: '#0f172a',
-        color: '#f8fafc',
-        border: '2px solid #e11d48',
+        backgroundColor: c.panel,
+        color: c.text,
+        border: `1px solid ${c.panelBorder}`,
         boxSizing: 'border-box',
         minWidth: 0,
         overflowWrap: 'anywhere',
@@ -90,7 +117,7 @@ export function DbtSosPortalDrawer({
       <h2
         style={{
           marginTop: 0,
-          color: '#fb7185',
+          color: c.heading,
           overflowWrap: 'anywhere',
           wordBreak: 'break-word',
           lineHeight: 1.35,
@@ -109,8 +136,8 @@ export function DbtSosPortalDrawer({
           padding: 'clamp(12px, 3vw, 16px)',
           marginBottom: '16px',
           borderRadius: '12px',
-          backgroundColor: 'rgba(225, 29, 72, 0.16)',
-          border: '1px solid #fb7185',
+          backgroundColor: c.helpBg,
+          border: `1px solid ${c.helpBorder}`,
           display: 'flex',
           flexDirection: 'column',
           gap: '10px',
@@ -122,7 +149,7 @@ export function DbtSosPortalDrawer({
           style={{
             fontSize: '0.92rem',
             fontWeight: 700,
-            color: '#fecdd3',
+            color: c.helpText,
             overflowWrap: 'anywhere',
             wordBreak: 'break-word',
             lineHeight: 1.45,
@@ -153,7 +180,7 @@ export function DbtSosPortalDrawer({
                 minHeight: '48px',
                 padding: '10px 14px',
                 borderRadius: '10px',
-                backgroundColor: '#be123c',
+                backgroundColor: c.call,
                 color: '#ffffff',
                 fontWeight: 700,
                 fontSize: '0.88rem',
@@ -187,7 +214,8 @@ export function DbtSosPortalDrawer({
         <div
           style={{
             padding: '16px',
-            backgroundColor: '#1e293b',
+            backgroundColor: c.card,
+            border: `1px solid ${c.cardBorder}`,
             borderRadius: '12px',
             minWidth: 0,
             maxWidth: '100%',
@@ -203,42 +231,24 @@ export function DbtSosPortalDrawer({
             <button
               type="button"
               onClick={() => onSelectBreathingPattern('4-6')}
-              style={{
-                padding: '6px 12px',
-                cursor: 'pointer',
-                borderRadius: '6px',
-                border: breathingPattern === '4-6' ? '2px solid #38bdf8' : '1px solid #475569',
-                backgroundColor: breathingPattern === '4-6' ? '#0369a1' : '#334155',
-                color: '#ffffff',
-              }}
+              aria-pressed={breathingPattern === '4-6'}
+              style={chipStyle(breathingPattern === '4-6')}
             >
               {lang === 'vi' ? BREATHING_PATTERNS['4-6'].nameVi : BREATHING_PATTERNS['4-6'].nameEn}
             </button>
             <button
               type="button"
               onClick={() => onSelectBreathingPattern('4-7-8')}
-              style={{
-                padding: '6px 12px',
-                cursor: 'pointer',
-                borderRadius: '6px',
-                border: breathingPattern === '4-7-8' ? '2px solid #38bdf8' : '1px solid #475569',
-                backgroundColor: breathingPattern === '4-7-8' ? '#0369a1' : '#334155',
-                color: '#ffffff',
-              }}
+              aria-pressed={breathingPattern === '4-7-8'}
+              style={chipStyle(breathingPattern === '4-7-8')}
             >
               {lang === 'vi' ? BREATHING_PATTERNS['4-7-8'].nameVi : BREATHING_PATTERNS['4-7-8'].nameEn}
             </button>
             <button
               type="button"
               onClick={onToggleAmbientAudio}
-              style={{
-                padding: '6px 12px',
-                backgroundColor: ambientAudioOn ? '#0d9488' : '#334155',
-                color: '#fff',
-                border: 'none',
-                borderRadius: '6px',
-                cursor: 'pointer',
-              }}
+              aria-pressed={ambientAudioOn}
+              style={chipStyle(ambientAudioOn)}
             >
               {ambientAudioOn
                 ? (lang === 'vi' ? 'Tắt Âm Thanh Thư Giãn' : 'Turn Off Ambient Tone')
@@ -248,64 +258,59 @@ export function DbtSosPortalDrawer({
           <div
             style={{
               textAlign: 'center',
-              padding: '20px',
-              border: '2px dashed #38bdf8',
+              padding: '12px',
+              border: `2px solid ${c.ring}`,
               borderRadius: '50%',
-              width: '210px',
-              height: '210px',
-              margin: '12px auto',
+              width: '150px',
+              height: '150px',
+              boxSizing: 'border-box',
+              // Room for the circle at its largest (1.3x) so it never covers the text around it.
+              margin: '36px auto',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              transform: `scale(${breathingFrame.circleScale})`,
+              gap: '2px',
+              transform: `scale(${1 + (breathingFrame.circleScale - 1) * 0.5})`,
               transition: 'transform 0.5s ease',
-              backgroundColor:
-                breathingFrame.phase === 'inhale'
-                  ? 'rgba(14, 165, 233, 0.18)'
-                  : breathingFrame.phase === 'hold'
-                    ? 'rgba(20, 184, 166, 0.18)'
-                    : 'rgba(245, 158, 11, 0.18)',
+              backgroundColor: `${phaseColor}22`,
             }}
           >
             {/* Vivid Nose (Inhale) & Mouth (Exhale) SVG Illustration */}
             {breathingFrame.phase === 'inhale' ? (
               <div style={{ marginBottom: '4px' }} aria-label="Minh họa hít vào bằng mũi">
-                <svg width="64" height="54" viewBox="0 0 64 54" fill="none">
+                <svg width="48" height="40" viewBox="0 0 64 54" fill="none">
                   <path
                     d="M32 6 C32 6 24 24 22 30 C20 35 24 38 28 38 C30 38 32 36 32 36 C32 36 34 38 36 38 C40 38 44 35 42 30 C40 24 32 6 32 6 Z"
-                    stroke="#38BDF8"
+                    stroke={phaseColor}
                     strokeWidth="2.5"
-                    fill="rgba(56, 189, 248, 0.2)"
+                    fill="none"
                   />
-                  <path d="M18 50 L26 40 M26 40 L21 41 M26 40 L25 45" stroke="#7DD3FC" strokeWidth="2.2" strokeLinecap="round" />
-                  <path d="M46 50 L38 40 M38 40 L39 45 M38 40 L43 41" stroke="#7DD3FC" strokeWidth="2.2" strokeLinecap="round" />
+                  <path d="M18 50 L26 40 M26 40 L21 41 M26 40 L25 45" stroke={phaseColor} strokeWidth="2.2" strokeLinecap="round" />
+                  <path d="M46 50 L38 40 M38 40 L39 45 M38 40 L43 41" stroke={phaseColor} strokeWidth="2.2" strokeLinecap="round" />
                 </svg>
-                <div style={{ fontSize: '0.75rem', color: '#7DD3FC', fontWeight: 700 }}>👃⬅️🌬️ Hít nhẹ bằng MŨI</div>
               </div>
             ) : breathingFrame.phase === 'hold' ? (
               <div style={{ marginBottom: '4px' }} aria-label="Minh họa giữ hơi nhẹ nhàng">
-                <div style={{ fontSize: '2rem', lineHeight: 1 }}>🫁✨</div>
-                <div style={{ fontSize: '0.75rem', color: '#5EEAD4', fontWeight: 700 }}>Giữ nhịp êm dịu</div>
+                <div style={{ fontSize: '1.6rem', lineHeight: 1 }}>🫁</div>
               </div>
             ) : (
               <div style={{ marginBottom: '4px' }} aria-label="Minh họa thở ra chậm bằng miệng">
-                <svg width="68" height="54" viewBox="0 0 68 54" fill="none">
+                <svg width="50" height="40" viewBox="0 0 68 54" fill="none">
                   <path
                     d="M14 26 Q24 18 32 22 Q40 18 50 26 Q40 35 32 33 Q24 35 14 26 Z"
-                    stroke="#FBBF24"
+                    stroke={phaseColor}
                     strokeWidth="2.5"
-                    fill="rgba(251, 191, 36, 0.22)"
+                    fill="none"
                   />
-                  <ellipse cx="32" cy="26" rx="6" ry="3.2" fill="#FEF3C7" />
-                  <path d="M32 36 L32 50 M32 50 L28 45 M32 50 L36 45" stroke="#FDE68A" strokeWidth="2.2" strokeLinecap="round" />
-                  <path d="M22 37 Q18 44 14 48" stroke="#FDE68A" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="3 2" />
-                  <path d="M42 37 Q46 44 50 48" stroke="#FDE68A" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="3 2" />
+                  <ellipse cx="32" cy="26" rx="6" ry="3.2" fill={phaseColor} />
+                  <path d="M32 36 L32 50 M32 50 L28 45 M32 50 L36 45" stroke={phaseColor} strokeWidth="2.2" strokeLinecap="round" />
+                  <path d="M22 37 Q18 44 14 48" stroke={phaseColor} strokeWidth="1.8" strokeLinecap="round" strokeDasharray="3 2" />
+                  <path d="M42 37 Q46 44 50 48" stroke={phaseColor} strokeWidth="1.8" strokeLinecap="round" strokeDasharray="3 2" />
                 </svg>
-                <div style={{ fontSize: '0.75rem', color: '#FDE68A', fontWeight: 700 }}>👄💨➡️ Thở chậm bằng MIỆNG</div>
               </div>
             )}
-            <strong style={{ fontSize: '1.1rem' }}>
+            <strong style={{ fontSize: '0.82rem', color: phaseColor }}>
               {breathingFrame.phase === 'inhale'
                 ? (lang === 'vi' ? 'HÍT VÀO (MŨI)' : 'INHALE (NOSE)')
                 : breathingFrame.phase === 'hold'
@@ -323,7 +328,8 @@ export function DbtSosPortalDrawer({
         <div
           style={{
             padding: '16px',
-            backgroundColor: '#1e293b',
+            backgroundColor: c.card,
+            border: `1px solid ${c.cardBorder}`,
             borderRadius: '12px',
             minWidth: 0,
             maxWidth: '100%',
@@ -335,7 +341,7 @@ export function DbtSosPortalDrawer({
               ? '2. Làm dịu bằng nước mát: kiểm tra an toàn trước'
               : '2. DBT TIPP — Medical Exclusion Screen Before Cold Water'}
           </h3>
-          <p style={{ fontSize: '0.85rem', color: '#cbd5e1' }}>
+          <p style={{ fontSize: '0.85rem', color: c.muted }}>
             {lang === 'vi'
               ? 'Nếu bạn tích chọn bất kỳ mục nào dưới đây, hệ thống sẽ tự động khóa phương pháp nước lạnh để bảo vệ tim mạch và chuyển sang thở chậm:'
               : 'Checking any item below blocks Cold Water and redirects automatically to Paced Breathing:'}
@@ -395,16 +401,17 @@ export function DbtSosPortalDrawer({
               marginTop: '12px',
               padding: '10px',
               borderRadius: '6px',
-              backgroundColor: tippColdWaterDecision.coldWaterAllowed ? '#064e3b' : '#7f1d1d',
+              backgroundColor: tippColdWaterDecision.coldWaterAllowed ? c.okBg : c.helpBg,
+              color: tippColdWaterDecision.coldWaterAllowed ? c.okText : c.helpText,
             }}
           >
             <strong>
               {tippColdWaterDecision.coldWaterAllowed
                 ? (lang === 'vi'
-                  ? 'Đủ điều kiện an toàn: Áp nước mát 25 giây (Kích hoạt phản xạ lặn làm dịu thần kinh)'
+                  ? 'Bạn có thể dùng nước mát: áp khăn mát lên mặt khoảng 25 giây'
                   : 'Cleared for 25s cool water application (Mammalian dive reflex)')
                 : (lang === 'vi'
-                  ? 'Đã khóa bước nước lạnh -> Chuyển sang thở chậm 4-6 an toàn'
+                  ? 'Không dùng nước lạnh. Hãy thở chậm ở bước 1.'
                   : 'Cold water locked -> Redirected to safe 4-6 Paced Breathing')}
             </strong>
             <p style={{ margin: '4px 0 0 0', fontSize: '0.85rem' }}>
@@ -413,16 +420,14 @@ export function DbtSosPortalDrawer({
                 : tippColdWaterDecision.guidanceEn}
             </p>
           </div>
-          <p style={{ marginTop: '10px', fontSize: '0.85rem' }}>
-            {lang === 'vi' ? tippPostEval.messageVi : tippPostEval.messageEn}
-          </p>
         </div>
 
         {/* 5-4-3-2-1 Grounding & DBT STOP */}
         <div
           style={{
             padding: '16px',
-            backgroundColor: '#1e293b',
+            backgroundColor: c.card,
+            border: `1px solid ${c.cardBorder}`,
             borderRadius: '12px',
             minWidth: 0,
             maxWidth: '100%',
@@ -441,7 +446,7 @@ export function DbtSosPortalDrawer({
             <li><strong>2</strong> {lang === 'vi' ? 'mùi hương bạn có thể nhận biết' : 'scents you can smell'}</li>
             <li><strong>1</strong> {lang === 'vi' ? 'vị trong khoang miệng hoặc 1 hơi thở sâu' : 'taste in your mouth or 1 deep conscious breath'}</li>
           </ul>
-          <hr style={{ borderColor: '#334155' }} />
+          <hr style={{ border: 'none', borderTop: `1px solid ${c.cardBorder}` }} />
           {DBT_STOP_STEPS.map((st) => (
             <div key={st.letter} style={{ marginBottom: '6px', fontSize: '0.85rem' }}>
               <strong>{st.letter} — {lang === 'vi' ? st.titleVi : st.titleEn}:</strong>{' '}

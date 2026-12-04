@@ -1897,7 +1897,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           medUnsure={medUnsure}
           onChangeMedUnsure={setMedUnsure}
           tippColdWaterDecision={tippColdWaterDecision}
-          tippPostEval={tippPostEval}
+          isDark={theme.mode === 'low-stimulus-mania'}
         />
       )}
 
