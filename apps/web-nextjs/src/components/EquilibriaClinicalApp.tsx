@@ -2893,7 +2893,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           activeUnifiedSession.stepsSnapshot[activeUnifiedSession.currentStepIndex] ??
                           activeUnifiedSession.stepsSnapshot[0];
                         return currentStep ? (
-                          <div style={{ padding: '12px', borderRadius: '10px', backgroundColor: '#FFFFFF', marginBottom: '12px' }}>
+                          <div style={{ padding: '12px', borderRadius: '10px', backgroundColor: theme.palette.surface, border: `1px solid ${theme.palette.border}`, marginBottom: '12px' }}>
                             <div style={{ fontWeight: 700, fontSize: '0.94rem' }}>
                               {lang === 'vi' ? currentStep.titleVi : currentStep.titleEn}
                             </div>
