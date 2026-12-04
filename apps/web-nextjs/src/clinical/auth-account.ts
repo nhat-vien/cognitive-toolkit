@@ -707,8 +707,10 @@ export async function registerUserAccount(params: {
           messageEn: 'Unable to create account. Please sign in or recover your password.',
         };
       }
-      const data = (await res.json()) as { access_token?: string; user?: { id?: string } };
-      if (!data.user?.id) {
+      // With email confirmation on, Supabase returns the new user at the top level instead of under `user`.
+      const data = (await res.json()) as { access_token?: string; id?: string; user?: { id?: string } };
+      const providerUserId = data.user?.id ?? data.id;
+      if (!providerUserId) {
         return {
           ok: false,
           session: null,
@@ -716,7 +718,7 @@ export async function registerUserAccount(params: {
           messageEn: 'Unable to verify provider user identity.',
         };
       }
-      userId = data.user.id;
+      userId = providerUserId;
       if (!data.access_token) {
         return {
           ok: true,
