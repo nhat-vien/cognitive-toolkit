@@ -310,8 +310,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
     };
   }, []);
 
-  const handleSwitchV2Tab = (nextTab: V2PrimaryTabId) => {
-    if (nextTab === v2PrimaryTab) return;
+  // Remembers where the person is inside the current tab, so coming back restores it.
+  const rememberCurrentTabState = () => {
     if (typeof window !== 'undefined' && v2PrimaryTab) {
       tabScrollYRef.current[v2PrimaryTab] = window.scrollY;
     }
@@ -323,6 +323,11 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
     } else if (v2PrimaryTab === 'progress') {
       tabSubStateRef.current.progressTab = activeTab;
     }
+  };
+
+  const handleSwitchV2Tab = (nextTab: V2PrimaryTabId) => {
+    if (nextTab === v2PrimaryTab) return;
+    rememberCurrentTabState();
 
     setV2PrimaryTab(nextTab);
     if (nextTab === 'today') {
@@ -8023,6 +8028,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   <button
                     type="button"
                     onClick={() => {
+                      rememberCurrentTabState();
                       setActiveTab('account-privacy-vault');
                       setAccountModalOpen(false);
                     }}
