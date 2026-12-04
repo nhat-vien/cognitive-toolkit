@@ -1,6 +1,7 @@
 // lib/presentation/screens/app_lock_gate_screen.dart
 // Holds the main shell back until the person unlocks the app, when they turned
-// the lock on. The SOS portal stays reachable from the lock screen.
+// the lock on, and locks again after the app has been in the background.
+// The SOS portal stays reachable from the lock screen.
 
 import 'package:flutter/material.dart';
 
@@ -26,18 +27,115 @@ class AppLockGate extends StatefulWidget {
   State<AppLockGate> createState() => _AppLockGateState();
 }
 
-class _AppLockGateState extends State<AppLockGate> {
-  late AppLockStatus _status;
-  bool _authInFlight = false;
+class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
+  late bool _unlocked;
+  bool _relockRouteShown = false;
 
   @override
   void initState() {
     super.initState();
-    _status =
-        widget.lockEnabled ? AppLockStatus.checking : AppLockStatus.unlocked;
-    if (widget.lockEnabled) {
+    _unlocked = !widget.lockEnabled;
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // `paused` only: a notification shade or the Face ID sheet (`inactive`)
+    // must not lock the app.
+    if (state != AppLifecycleState.paused) return;
+    if (!widget.lockEnabled || !_unlocked || _relockRouteShown) return;
+    _relockRouteShown = true;
+    // A route on the root navigator also covers any screen or dialog that was
+    // open above the main shell, and keeps their state for after the unlock.
+    Navigator.of(context, rootNavigator: true)
+        .push(
+          PageRouteBuilder<void>(
+            transitionDuration: Duration.zero,
+            reverseTransitionDuration: Duration.zero,
+            pageBuilder: (routeContext, _, __) => PopScope(
+              canPop: false,
+              child: AppLockView(
+                promptOnStart: false,
+                authenticate: widget.authenticate,
+                isDeviceLockAvailable: widget.isDeviceLockAvailable,
+                onUnlocked: () => Navigator.of(routeContext).pop(),
+              ),
+            ),
+          ),
+        )
+        .whenComplete(() => _relockRouteShown = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_unlocked) return widget.child;
+    return AppLockView(
+      promptOnStart: true,
+      authenticate: widget.authenticate,
+      isDeviceLockAvailable: widget.isDeviceLockAvailable,
+      onUnlocked: () => setState(() => _unlocked = true),
+    );
+  }
+}
+
+class AppLockView extends StatefulWidget {
+  /// True at app launch. False when shown while the app goes to the
+  /// background: the prompt then waits until the app is in front again.
+  final bool promptOnStart;
+  final Future<bool> Function() authenticate;
+  final Future<bool> Function() isDeviceLockAvailable;
+  final VoidCallback onUnlocked;
+
+  const AppLockView({
+    super.key,
+    required this.promptOnStart,
+    required this.authenticate,
+    required this.isDeviceLockAvailable,
+    required this.onUnlocked,
+  });
+
+  @override
+  State<AppLockView> createState() => _AppLockViewState();
+}
+
+class _AppLockViewState extends State<AppLockView> with WidgetsBindingObserver {
+  late AppLockStatus _status;
+  bool _authInFlight = false;
+  bool _promptedOnResume = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    if (widget.promptOnStart) {
+      _status = AppLockStatus.checking;
       _tryUnlock();
+    } else {
+      _status = AppLockStatus.locked;
     }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Prompt once when the app comes back. Later resumes (for example after
+    // cancelling the system passcode screen) wait for the "Mở khóa" button.
+    if (state != AppLifecycleState.resumed) return;
+    if (widget.promptOnStart || _promptedOnResume) return;
+    if (_status != AppLockStatus.locked) return;
+    _promptedOnResume = true;
+    _tryUnlock();
   }
 
   Future<void> _tryUnlock() async {
@@ -53,7 +151,7 @@ class _AppLockGateState extends State<AppLockGate> {
       final ok = await widget.authenticate();
       if (!mounted) return;
       if (ok) {
-        setState(() => _status = AppLockStatus.unlocked);
+        widget.onUnlocked();
         return;
       }
       // The attempt itself can reveal that nothing is enrolled on the device.
@@ -77,8 +175,6 @@ class _AppLockGateState extends State<AppLockGate> {
 
   @override
   Widget build(BuildContext context) {
-    if (_status == AppLockStatus.unlocked) return widget.child;
-
     final unavailable = _status == AppLockStatus.unavailable;
     return Scaffold(
       body: SafeArea(
@@ -110,8 +206,7 @@ class _AppLockGateState extends State<AppLockGate> {
               else if (unavailable)
                 FilledButton(
                   key: const Key('app-lock-continue-unprotected'),
-                  onPressed: () =>
-                      setState(() => _status = AppLockStatus.unlocked),
+                  onPressed: widget.onUnlocked,
                   child: const Text('Mình hiểu, vẫn mở'),
                 )
               else
