@@ -23,6 +23,19 @@ export function SleepMeditationPlayer({
   script = SCRIPT_1_BROOK_432HZ,
   lang = 'vi',
 }: SleepMeditationPlayerProps) {
+  const tr = (vi: string, en: string): string => (lang === 'vi' ? vi : en);
+  // The recordings are Vietnamese; the on-screen script and headings follow the interface language.
+  const partTitle = (titleVi: string): string =>
+    lang === 'vi'
+      ? titleVi
+      : ({
+          'Phần 1: Kết nối hơi thở và sự nâng đỡ': 'Part 1: Connecting with the breath and being supported',
+          'Phần 2: Thư giãn vùng đầu và khuôn mặt': 'Part 2: Relaxing the head and face',
+          'Phần 3: Buông thư vùng cổ, vai và đôi tay': 'Part 3: Releasing the neck, shoulders and arms',
+          'Phần 4: Buông thư lồng ngực, lưng và vùng bụng': 'Part 4: Releasing the chest, back and belly',
+          'Phần 5: Buông thư đôi chân và bàn chân': 'Part 5: Releasing the legs and feet',
+          'Phần 6: Chìm vào giấc ngủ sâu': 'Part 6: Drifting into deep sleep',
+        }[titleVi] ?? titleVi);
   const allCues = useMemo(() => flattenMeditationCues(script), [script]);
   const audioRef = useRef<SleepMeditationAudioEngine | null>(null);
   const voiceAudioElRef = useRef<HTMLAudioElement | null>(null);
@@ -378,7 +391,7 @@ export function SleepMeditationPlayer({
 
   return (
     <section
-      aria-label="Thiền Buông Thư Hỗ Trợ Giấc Ngủ"
+      aria-label={tr('Thiền Buông Thư Hỗ Trợ Giấc Ngủ', 'Guided relaxation meditation for sleep')}
       style={{
         padding: '24px',
         borderRadius: '20px',
@@ -415,16 +428,16 @@ export function SleepMeditationPlayer({
             🌙 {lang === 'vi' ? 'Bộ 3 Bài Thiền Buông Thư Phòng Thu' : '3 Studio Guided Sleep Meditations'}
           </span>
           <h3 style={{ margin: '0 0 4px 0', fontSize: '1.3rem', color: '#f7faf9' }}>
-            🌊 Thiền Buông Thư Hỗ Trợ Giấc Ngủ Sâu
+            {tr('🌊 Thiền Buông Thư Hỗ Trợ Giấc Ngủ Sâu', '🌊 Guided Relaxation Meditation for Deep Sleep')}
           </h3>
           <p style={{ margin: 0, fontSize: '0.88rem', color: '#b4c9c5' }}>
-            Chọn 1 trong 3 giọng đọc trầm ấm chuẩn phòng thu kết hợp tiếng suối chảy êm dịu.
+            {tr('Chọn 1 trong 3 giọng đọc trầm ấm chuẩn phòng thu kết hợp tiếng suối chảy êm dịu.', 'Choose 1 of 3 warm studio-recorded voices over a gentle flowing stream. The recordings are in Vietnamese.')}
           </p>
         </div>
 
         {/* Sleep Timer Selector */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '0.8rem', color: '#9eb6b3' }}>Hẹn giờ ngủ:</span>
+          <span style={{ fontSize: '0.8rem', color: '#9eb6b3' }}>{tr('Hẹn giờ ngủ:', 'Sleep timer:')}</span>
           {[15, 30, 45].map((mins) => (
             <button
               key={mins}
@@ -445,7 +458,7 @@ export function SleepMeditationPlayer({
                 cursor: 'pointer',
               }}
             >
-              {mins} phút
+              {mins}{' '}{tr('phút', 'min')}
             </button>
           ))}
         </div>
@@ -496,17 +509,17 @@ export function SleepMeditationPlayer({
                     color: '#a3e8d9',
                   }}
                 >
-                  {track.voiceStyleBadgeVi}
+                  {lang === 'vi' ? track.voiceStyleBadgeVi : track.voiceStyleBadgeEn}
                 </span>
                 <span style={{ fontSize: '0.76rem', color: '#9eb6b3', fontWeight: 600 }}>
-                  {isPlayingThis ? '🔊 Đang phát' : `⏱ ${formatMeditationClock(track.durationSeconds)}`}
+                  {isPlayingThis ? tr('🔊 Đang phát', '🔊 Playing') : `⏱ ${formatMeditationClock(track.durationSeconds)}`}
                 </span>
               </div>
               <div style={{ fontWeight: 700, fontSize: '0.94rem', color: '#f7fbfa', lineHeight: 1.35 }}>
-                {track.titleVi}
+                {lang === 'vi' ? track.titleVi : track.titleEn}
               </div>
               <div style={{ fontSize: '0.8rem', color: '#b9ceca', lineHeight: 1.45 }}>
-                {track.descriptionVi}
+                {lang === 'vi' ? track.descriptionVi : track.descriptionEn}
               </div>
             </button>
           );
@@ -538,15 +551,15 @@ export function SleepMeditationPlayer({
             marginBottom: '10px',
           }}
         >
-          {phase === 'idle' && `✨ Sẵn sàng: ${selectedTrack.titleVi}`}
+          {phase === 'idle' && `✨ ${tr('Sẵn sàng:', 'Ready:')} ${lang === 'vi' ? selectedTrack.titleVi : selectedTrack.titleEn}`}
           {phase === 'speaking' &&
             (mode === 'studio-3'
-              ? `🎙️ ${selectedTrack.voiceNameVi}`
-              : `🎙️ ${currentCue.partTitleVi}`)}
-          {phase === 'pausing' && `🍃 ${currentCue.partTitleVi} • Thả lỏng (${countdownSeconds}s)`}
+              ? `🎙️ ${lang === 'vi' ? selectedTrack.voiceNameVi : selectedTrack.voiceNameEn}`
+              : `🎙️ ${partTitle(currentCue.partTitleVi)}`)}
+          {phase === 'pausing' && `🍃 ${partTitle(currentCue.partTitleVi)} • ${tr('Thả lỏng', 'Relax')} (${countdownSeconds}s)`}
           {phase === 'outro-ambient' &&
-            '🌌 Giọng đọc đã kết thúc — Giữ tiếng suối chảy êm dịu ru ngủ'}
-          {phase === 'completed' && '🌙 Phiên thiền đã kết thúc êm dịu. Chúc bạn ngủ ngon.'}
+            tr('🌌 Giọng đọc đã kết thúc — Giữ tiếng suối chảy êm dịu ru ngủ', '🌌 The voice has finished — the gentle stream keeps playing to help you sleep')}
+          {phase === 'completed' && tr('🌙 Phiên thiền đã kết thúc êm dịu. Chúc bạn ngủ ngon.', '🌙 The session has ended gently. Sleep well.')}
         </div>
 
         <p
@@ -561,9 +574,11 @@ export function SleepMeditationPlayer({
         >
           {mode === 'studio-3'
             ? phase === 'outro-ambient'
-              ? 'Hãy thả lỏng toàn thân và tiếp tục lắng nghe tiếng suối chảy róc rách để chìm vào giấc ngủ sâu…'
-              : selectedTrack.descriptionVi
-            : `“${currentCue.textVi}”`}
+              ? tr('Hãy thả lỏng toàn thân và tiếp tục lắng nghe tiếng suối chảy róc rách để chìm vào giấc ngủ sâu…', 'Let your whole body relax and keep listening to the stream as you drift into deep sleep…')
+              : lang === 'vi'
+                ? selectedTrack.descriptionVi
+                : selectedTrack.descriptionEn
+            : `“${lang === 'vi' ? currentCue.textVi : currentCue.textEn}”`}
         </p>
 
         {/* Seek Bar for Studio Track */}
@@ -587,7 +602,7 @@ export function SleepMeditationPlayer({
               }}
             >
               <span>{formatMeditationClock(trackPositionSec)}</span>
-              <span>Hẹn giờ còn lại: {formatMeditationClock(remainingSessionSeconds)}</span>
+              <span>{tr('Hẹn giờ còn lại:', 'Timer remaining:')}{' '}{formatMeditationClock(remainingSessionSeconds)}</span>
               <span>{formatMeditationClock(trackDurationSec)}</span>
             </div>
           </div>
@@ -619,10 +634,10 @@ export function SleepMeditationPlayer({
             }}
           >
             {phase === 'idle' || phase === 'completed'
-              ? `▶ Phát ${selectedTrack.titleVi.split(':')[0]}`
+              ? `▶ ${tr('Phát', 'Play')} ${(lang === 'vi' ? selectedTrack.titleVi : selectedTrack.titleEn).split(':')[0]}`
               : isPaused
-                ? '▶ Tiếp tục phát'
-                : '⏸ Tạm dừng'}
+                ? tr('▶ Tiếp tục phát', '▶ Resume')
+                : tr('⏸ Tạm dừng', '⏸ Pause')}
           </button>
 
           <button
@@ -643,7 +658,7 @@ export function SleepMeditationPlayer({
               cursor: 'pointer',
             }}
           >
-            {loopTrack ? '🔁 Lặp bài: Đang bật' : '🔁 Lặp bài: Tắt'}
+            {loopTrack ? tr('🔁 Lặp bài: Đang bật', '🔁 Repeat: On') : tr('🔁 Lặp bài: Tắt', '🔁 Repeat: Off')}
           </button>
 
           <button
@@ -664,7 +679,7 @@ export function SleepMeditationPlayer({
               cursor: 'pointer',
             }}
           >
-            🎛️ Tùy chỉnh âm thanh ({voiceRate.toFixed(2)}x · 432Hz {Math.round(freq432Volume * 100)}%)
+            {tr('🎛️ Tùy chỉnh âm thanh (', '🎛️ Sound settings (')}{voiceRate.toFixed(2)}x · 432Hz {Math.round(freq432Volume * 100)}%)
           </button>
 
           {phase !== 'idle' && (
@@ -682,7 +697,7 @@ export function SleepMeditationPlayer({
                 cursor: 'pointer',
               }}
             >
-              ⏹ Dừng hẳn
+              {tr('⏹ Dừng hẳn', '⏹ Stop')}
             </button>
           )}
         </div>
@@ -713,7 +728,7 @@ export function SleepMeditationPlayer({
                 checked={voiceEnabled}
                 onChange={(e) => setVoiceEnabled(e.target.checked)}
               />
-              <span>🎙️ Âm lượng giọng đọc</span>
+              <span>{tr('🎙️ Âm lượng giọng đọc', '🎙️ Voice volume')}</span>
             </label>
             <strong>{Math.round(voiceVolume * 100)}%</strong>
           </div>
@@ -728,7 +743,7 @@ export function SleepMeditationPlayer({
             style={{ width: '100%' }}
           />
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#c4dad6', marginTop: '8px', marginBottom: '4px' }}>
-            <span>⏩ Tốc độ đọc</span>
+            <span>{tr('⏩ Tốc độ đọc', '⏩ Reading speed')}</span>
             <strong>{voiceRate.toFixed(2)}x</strong>
           </div>
           <input
@@ -741,8 +756,8 @@ export function SleepMeditationPlayer({
             style={{ width: '100%' }}
           />
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: '#8fa9a5' }}>
-            <span>Chậm (0.70x)</span>
-            <span>Chuẩn (1.0x)</span>
+            <span>{tr('Chậm (0.70x)', 'Slow (0.70x)')}</span>
+            <span>{tr('Chuẩn (1.0x)', 'Normal (1.0x)')}</span>
             <span>Nhanh (1.15x)</span>
           </div>
         </div>
@@ -756,7 +771,7 @@ export function SleepMeditationPlayer({
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '0.84rem' }}>
-            <span>🌊 Tiếng suối chảy róc rách</span>
+            <span>{tr('🌊 Tiếng suối chảy róc rách', '🌊 Flowing stream sound')}</span>
             <strong>{Math.round(brookVolume * 100)}%</strong>
           </div>
           <input
@@ -769,7 +784,7 @@ export function SleepMeditationPlayer({
             style={{ width: '100%' }}
           />
           <div style={{ fontSize: '0.74rem', color: '#9eb6b3', marginTop: '4px' }}>
-            Tiếp tục chảy êm dịu ru ngủ sau khi giọng đọc kết thúc
+            {tr('Tiếp tục chảy êm dịu ru ngủ sau khi giọng đọc kết thúc', 'Keeps flowing gently after the voice has finished')}
           </div>
         </div>
 
@@ -782,7 +797,7 @@ export function SleepMeditationPlayer({
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '0.84rem' }}>
-            <span>🎵 Sóng âm tần số 432Hz</span>
+            <span>{tr('🎵 Sóng âm tần số 432Hz', '🎵 432Hz tone')}</span>
             <strong>{Math.round(freq432Volume * 100)}%</strong>
           </div>
           <input
@@ -795,7 +810,7 @@ export function SleepMeditationPlayer({
             style={{ width: '100%' }}
           />
           <div style={{ fontSize: '0.74rem', color: '#9eb6b3', marginTop: '4px' }}>
-            Mặc định 30% dịu ấm (có thể kéo về 0% nếu muốn tắt)
+            {tr('Mặc định 30% dịu ấm (có thể kéo về 0% nếu muốn tắt)', 'Default is a soft 30% (drag to 0% to turn it off)')}
           </div>
         </div>
       </div>
@@ -826,8 +841,8 @@ export function SleepMeditationPlayer({
           }}
         >
           {mode === 'studio-3'
-            ? '🎧 Chuyển sang bản 27 câu có đếm ngược [Nghỉ Xs] (VieNeu-TTS)'
-            : '🎙️ Quay lại 3 bài Thiền Phòng Thu'}
+            ? tr('🎧 Chuyển sang bản 27 câu có đếm ngược [Nghỉ Xs] (VieNeu-TTS)', '🎧 Switch to the 27-line version with countdown pauses (VieNeu-TTS)')
+            : tr('🎙️ Quay lại 3 bài Thiền Phòng Thu', '🎙️ Back to the 3 Studio Meditations')}
         </button>
 
         <button
@@ -842,7 +857,7 @@ export function SleepMeditationPlayer({
             fontWeight: 600,
           }}
         >
-          {showFullScript ? '▲ Ẩn kịch bản chữ' : '▼ Xem kịch bản chữ 6 phần'}
+          {showFullScript ? tr('▲ Ẩn kịch bản chữ', '▲ Hide the written script') : tr('▼ Xem kịch bản chữ 6 phần', '▼ Show the 6-part written script')}
         </button>
       </div>
 
@@ -863,14 +878,14 @@ export function SleepMeditationPlayer({
           {script.parts.map((part) => (
             <div key={part.index} style={{ marginBottom: '14px' }}>
               <div style={{ fontWeight: 700, color: '#9ee2d4', marginBottom: '4px' }}>
-                {part.titleVi}
+                {partTitle(part.titleVi)}
               </div>
               {part.cues.map((cue) => (
                 <p key={cue.id} style={{ margin: '0 0 6px 0', color: '#dce8e6' }}>
-                  {cue.textVi}{' '}
+                  {lang === 'vi' ? cue.textVi : cue.textEn}{' '}
                   {cue.pauseAfterSeconds > 0 && (
                     <span style={{ color: '#7ec8b8', fontSize: '0.78rem', fontWeight: 700 }}>
-                      [Nghỉ {cue.pauseAfterSeconds}s]
+                      {tr('[Nghỉ', '[Pause')}{' '}{cue.pauseAfterSeconds}s]
                     </span>
                   )}
                 </p>

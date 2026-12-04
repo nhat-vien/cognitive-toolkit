@@ -71,6 +71,14 @@ export function ClinicalMasterPlanHub({
   storageNamespace,
 }: ClinicalMasterPlanHubProps) {
   const tr = (vi: string, en: string): string => (lang === 'vi' ? vi : en);
+  // The report builder labels data sources bilingually; show only the English half in English.
+  const reportTag = (text: string = ''): string =>
+    lang === 'vi'
+      ? text
+      : text
+          .replace('[Dữ liệu Người dùng Tự báo cáo / Self-Reported]', '[Self-Reported]')
+          .replace('[Dữ liệu Chuyên gia Nhập / Clinician-Entered]', '[Clinician-Entered]')
+          .replace('[ĐÃ ẨN THEO LỰA CHỌN NGƯỜI DÙNG / REDACTED BY USER]', '[REDACTED BY USER]');
   const [subTab, setSubTab] = useState<MasterPlanSection>(sections[0] ?? 'three-tier-journey');
   const sectionsKey = sections.join(',');
   useEffect(() => {
@@ -304,8 +312,11 @@ export function ClinicalMasterPlanHub({
         redactSessionTranscripts: redactSessions,
         redactRawAssessmentItems: redactRawItems,
         redactMedicationNotes: redactMedNotes,
-        selfReportedMoodSummary: `Khí sắc hiện tại: ${moodPolarity}, Năng lượng: ${energyLevel}, Mức căng thẳng: ${distressIntensity}/10${who5Result ? `, WHO-5: ${who5Result.percentageScore}/100` : ' (WHO-5: Chưa thực hiện)'}.`,
-        clinicianEnteredNotesSummary: 'Chưa có ghi chú trực tiếp từ bác sĩ điều trị trong kỳ này.',
+        selfReportedMoodSummary:
+          lang === 'vi'
+            ? `Khí sắc hiện tại: ${moodPolarity}, Năng lượng: ${energyLevel}, Mức căng thẳng: ${distressIntensity}/10${who5Result ? `, WHO-5: ${who5Result.percentageScore}/100` : ' (WHO-5: Chưa thực hiện)'}.`
+            : `Current mood: ${moodPolarity}, Energy: ${energyLevel}, Tension: ${distressIntensity}/10${who5Result ? `, WHO-5: ${who5Result.percentageScore}/100` : ' (WHO-5: not taken)'}.`,
+        clinicianEnteredNotesSummary: tr('Chưa có ghi chú trực tiếp từ bác sĩ điều trị trong kỳ này.', 'No direct notes from your treating doctor for this period.'),
         privateJournals: [],
         assessments: who5Result
           ? [{ instrumentCode: 'WHO-5', date: new Date().toISOString().slice(0, 10), totalScore: who5Result.percentageScore }]
@@ -399,10 +410,10 @@ export function ClinicalMasterPlanHub({
         >
           <div>
             <div style={{ fontWeight: 800, fontSize: '0.94rem' }}>
-              📌 ĐÃ GHIM LÊN ĐẦU TRANG CHỦ: Kế hoạch An toàn Cá nhân 6 Mục (Do Câu số 9 PHQ-9 ≥ 1 hoặc Cờ đỏ 48h)
+              {tr('📌 ĐÃ GHIM LÊN ĐẦU TRANG CHỦ: Kế hoạch An toàn Cá nhân 6 Mục (Do Câu số 9 PHQ-9 ≥ 1 hoặc Cờ đỏ 48h)', '📌 PINNED TO THE TOP: your Personal Safety Plan (because PHQ-9 question 9 was 1 or more, or a 48-hour red flag)')}
             </div>
             <div style={{ fontSize: '0.83rem', marginTop: '3px' }}>
-              • Chiến lược tự làm dịu: <strong>{spInternalCoping}</strong> • Người tin cậy: <strong>{spTrustedContactName} ({spTrustedContactPhone})</strong> • Cấp cứu: <strong>115 / 1900 1267</strong>
+              {tr('• Chiến lược tự làm dịu:', '• Ways I calm myself:')}{' '}<strong>{spInternalCoping}</strong>{' '}{tr('• Người tin cậy:', '• Trusted person:')}{' '}<strong>{spTrustedContactName} ({spTrustedContactPhone})</strong>{' '}{tr('• Cấp cứu:', '• Emergency:')}{' '}<strong>115 / 1900 1267</strong>
             </div>
           </div>
           <div style={{ display: 'flex', gap: '8px' }}>
@@ -420,7 +431,7 @@ export function ClinicalMasterPlanHub({
                 cursor: 'pointer',
               }}
             >
-              🛡️ Xem / Sửa Kế hoạch An toàn
+              {tr('🛡️ Xem / Sửa Kế hoạch An toàn', '🛡️ View / Edit Safety Plan')}
             </button>
             <button
               type="button"
@@ -436,7 +447,7 @@ export function ClinicalMasterPlanHub({
                 cursor: 'pointer',
               }}
             >
-              🚨 Mở Cổng SOS & DBT TIPP
+              {tr('🚨 Mở Cổng SOS & DBT TIPP', '🚨 Open SOS & Calming Skills')}
             </button>
           </div>
         </div>
@@ -460,10 +471,10 @@ export function ClinicalMasterPlanHub({
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
               <div>
                 <div style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--hub-fg-3e6359, #396476)', textTransform: 'uppercase' }}>
-                  SÀNG LỌC AN TOÀN & GỢI Ý LỘ TRÌNH
+                  {tr('SÀNG LỌC AN TOÀN & GỢI Ý LỘ TRÌNH', 'SAFETY CHECK & PATHWAY SUGGESTION')}
                 </div>
                 <h3 style={{ margin: '3px 0 0', fontSize: '1.1rem', color: 'var(--hub-fg-1a272d, #1A272D)' }}>
-                  Quy trình Phân luồng 4 Màn hình Ngắn (3–4 phút • Tự động định tuyến lộ trình phù hợp)
+                  {tr('Quy trình Phân luồng 4 Màn hình Ngắn (3–4 phút • Tự động định tuyến lộ trình phù hợp)', 'Short 4-Screen Check (3–4 minutes • suggests a pathway that fits you)')}
                 </h3>
               </div>
               <div style={{ display: 'flex', gap: '6px' }}>
@@ -483,7 +494,7 @@ export function ClinicalMasterPlanHub({
                       cursor: 'pointer',
                     }}
                   >
-                    Màn hình {stepNum}/4
+                    {tr('Màn hình', 'Screen')}{' '}{stepNum}/4
                   </button>
                 ))}
               </div>
@@ -493,11 +504,11 @@ export function ClinicalMasterPlanHub({
             {onboardingScreenStep === 1 && (
               <div style={{ padding: '14px 16px', borderRadius: '14px', backgroundColor: 'var(--hub-bg-f8faf9, #F6F9FA)', border: '1px solid var(--hub-bd-e2e8f0, #E2E8F0)' }}>
                 <div style={{ fontWeight: 800, color: 'var(--hub-fg-1e293b, #1E293B)', marginBottom: '10px' }}>
-                  Bước 1 (Màn hình 1/4): Kiểm tra An toàn & Vai trò
+                  {tr('Bước 1 (Màn hình 1/4): Kiểm tra An toàn & Vai trò', 'Step 1 (Screen 1/4): Safety & Role Check')}
                 </div>
                 <div style={{ marginBottom: '12px' }}>
                   <div style={{ fontSize: '0.88rem', fontWeight: 700, marginBottom: '6px' }}>
-                    Câu hỏi 1 (Vai trò): Bạn sử dụng ứng dụng cho chính mình hay để hỗ trợ người thân?
+                    {tr('Câu hỏi 1 (Vai trò): Bạn sử dụng ứng dụng cho chính mình hay để hỗ trợ người thân?', 'Question 1 (Role): Are you using the app for yourself or to support someone close to you?')}
                   </div>
                   <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                     <button
@@ -513,7 +524,7 @@ export function ClinicalMasterPlanHub({
                         cursor: 'pointer',
                       }}
                     >
-                      🙋 Cho chính mình
+                      {tr('🙋 Cho chính mình', '🙋 For myself')}
                     </button>
                     <button
                       type="button"
@@ -528,14 +539,14 @@ export function ClinicalMasterPlanHub({
                         cursor: 'pointer',
                       }}
                     >
-                      🤝 Để hỗ trợ người thân (→ Chuyển sang Hướng dẫn Hỗ trợ Gia đình)
+                      {tr('🤝 Để hỗ trợ người thân (→ Chuyển sang Hướng dẫn Hỗ trợ Gia đình)', '🤝 To support someone close to me (→ goes to the Family Support Guide)')}
                     </button>
                   </div>
                 </div>
 
                 <div style={{ marginBottom: '12px' }}>
                   <div style={{ fontSize: '0.88rem', fontWeight: 700, marginBottom: '6px' }}>
-                    Câu hỏi 2: Trong 48 giờ qua, bạn có đang có ý định làm hại bản thân, hoặc trải qua tình trạng không ngủ nhiều ngày liên tục kèm kích động mất kiểm soát không?
+                    {tr('Câu hỏi 2: Trong 48 giờ qua, bạn có đang có ý định làm hại bản thân, hoặc trải qua tình trạng không ngủ nhiều ngày liên tục kèm kích động mất kiểm soát không?', 'Question 2: In the past 48 hours, have you had thoughts of harming yourself, or gone several days without sleep together with agitation you could not control?')}
                   </div>
                   <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                     <button
@@ -558,7 +569,7 @@ export function ClinicalMasterPlanHub({
                         cursor: 'pointer',
                       }}
                     >
-                      <span style={{ color: 'var(--hub-fg-16a34a, #16A34A)', fontSize: '1rem' }}>✅</span> Không có
+                      <span style={{ color: 'var(--hub-fg-16a34a, #16A34A)', fontSize: '1rem' }}>✅</span>{' '}{tr('Không có', 'No')}
                     </button>
                     <button
                       type="button"
@@ -580,7 +591,7 @@ export function ClinicalMasterPlanHub({
                         cursor: 'pointer',
                       }}
                     >
-                      <span style={{ color: 'var(--hub-fg-dc2626, #DC2626)', fontSize: '1rem' }}>🚨</span> Có
+                      <span style={{ color: 'var(--hub-fg-dc2626, #DC2626)', fontSize: '1rem' }}>🚨</span>{' '}{tr('Có', 'Yes')}
                     </button>
                   </div>
                 </div>
@@ -588,12 +599,12 @@ export function ClinicalMasterPlanHub({
                 {threeTierEval.tier1SafetyAndTriage.acuteSosGateBlockedNormalFlow && (
                   <div style={{ padding: '14px', borderRadius: '12px', backgroundColor: 'var(--hub-bg-fef2f2, #FEF2F2)', border: '2px solid var(--hub-bd-dc2626, #DC2626)', color: 'var(--hub-fg-7f1d1d, #7F1D1D)', marginTop: '10px' }}>
                     <div style={{ fontWeight: 800, fontSize: '0.94rem', marginBottom: '6px' }}>
-                      🚨 LUỒNG THÔNG THƯỜNG ĐÃ TẠM KHÓA ĐỂ BẢO VỆ AN TOÀN TỨC THÌ CỦA BẠN
+                      {tr('🚨 LUỒNG THÔNG THƯỜNG ĐÃ TẠM KHÓA ĐỂ BẢO VỆ AN TOÀN TỨC THÌ CỦA BẠN', '🚨 THE REGULAR FLOW IS PAUSED TO PROTECT YOUR IMMEDIATE SAFETY')}
                     </div>
                     <div style={{ fontSize: '0.84rem', marginBottom: '10px', lineHeight: 1.5 }}>
-                      • Tổng đài Cấp cứu Y tế: <strong>115</strong> • Viện Sức khỏe Tâm thần (BV Bạch Mai): <strong>1900 1267</strong> • BV Tâm thần TP.HCM: <strong>028 3923 4675</strong><br />
-                      • Người thân tin cậy: <strong>{spTrustedContactName} ({spTrustedContactPhone})</strong><br />
-                      • Bài tập hạ nhiệt sinh lý tức thì: <strong>DBT TIPP (Thở chậm vào 4 giây – thở ra 6 giây, thả lỏng cơ vai)</strong>
+                      {tr('• Tổng đài Cấp cứu Y tế:', '• Emergency medical services (Vietnam):')}{' '}<strong>115</strong>{' '}{tr('• Viện Sức khỏe Tâm thần (BV Bạch Mai):', '• National Institute of Mental Health (Bach Mai Hospital):')}{' '}<strong>1900 1267</strong>{' '}{tr('• BV Tâm thần TP.HCM:', '• Ho Chi Minh City Psychiatric Hospital:')}{' '}<strong>028 3923 4675</strong><br />
+                      {tr('• Người thân tin cậy:', '• Trusted person:')}{' '}<strong>{spTrustedContactName} ({spTrustedContactPhone})</strong><br />
+                      {tr('• Bài tập hạ nhiệt sinh lý tức thì:', '• Immediate body-calming exercise:')}{' '}<strong>{tr('DBT TIPP (Thở chậm vào 4 giây – thở ra 6 giây, thả lỏng cơ vai)', 'DBT TIPP (breathe in slowly for 4 seconds, out for 6 seconds, relax your shoulders)')}</strong>
                     </div>
                     <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
                       <button
@@ -610,7 +621,7 @@ export function ClinicalMasterPlanHub({
                           cursor: 'pointer',
                         }}
                       >
-                        🚨 Mở Toàn màn hình Cổng SOS & Thở Hạ nhiệt TIPP
+                        {tr('🚨 Mở Toàn màn hình Cổng SOS & Thở Hạ nhiệt TIPP', '🚨 Open full-screen SOS & Calming Breath')}
                       </button>
                       <button
                         type="button"
@@ -626,7 +637,7 @@ export function ClinicalMasterPlanHub({
                           cursor: 'pointer',
                         }}
                       >
-                        ✓ Tôi xác nhận đã ở trạng thái an toàn để vào ứng dụng (Ghim Kế hoạch An toàn ở đầu trang)
+                        {tr('✓ Tôi xác nhận đã ở trạng thái an toàn để vào ứng dụng (Ghim Kế hoạch An toàn ở đầu trang)', '✓ I confirm I am safe enough to enter the app (the Safety Plan stays pinned at the top)')}
                       </button>
                     </div>
                   </div>
@@ -648,7 +659,7 @@ export function ClinicalMasterPlanHub({
                         cursor: 'pointer',
                       }}
                     >
-                      Tiếp tục sang Màn hình 2 (Sàng lọc PHQ-9 & GAD-7) →
+                      {tr('Tiếp tục sang Màn hình 2 (Sàng lọc PHQ-9 & GAD-7) →', 'Continue to Screen 2 (PHQ-9 & GAD-7 check) →')}
                     </button>
                   </div>
                 )}
@@ -659,12 +670,12 @@ export function ClinicalMasterPlanHub({
             {onboardingScreenStep === 2 && (
               <div style={{ padding: '14px 16px', borderRadius: '14px', backgroundColor: 'var(--hub-bg-f8faf9, #F6F9FA)', border: '1px solid var(--hub-bd-e2e8f0, #E2E8F0)' }}>
                 <div style={{ fontWeight: 800, color: 'var(--hub-fg-1e293b, #1E293B)', marginBottom: '10px' }}>
-                  Bước 2a (Màn hình 2/4): Sàng lọc Trầm cảm (PHQ-9) & Lo âu (GAD-7)
+                  {tr('Bước 2a (Màn hình 2/4): Sàng lọc Trầm cảm (PHQ-9) & Lo âu (GAD-7)', 'Step 2a (Screen 2/4): Depression (PHQ-9) & Anxiety (GAD-7) Check')}
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '4px' }}>
-                      Câu 1. Mức độ trầm buồn, mệt mỏi, mất hứng thú trong 2 tuần qua (Thang PHQ-9: {ttPhq9Total}/27 — <span style={{ color: 'var(--hub-fg-3e6359, #396476)' }}>{threeTierEval.tier1SafetyAndTriage.phq9SeverityBandVi}</span>)
+                      {tr('Câu 1. Mức độ trầm buồn, mệt mỏi, mất hứng thú trong 2 tuần qua (Thang PHQ-9:', 'Question 1. How much low mood, tiredness or loss of interest over the past 2 weeks (PHQ-9 scale:')}{' '}{ttPhq9Total}/27 — <span style={{ color: 'var(--hub-fg-3e6359, #396476)' }}>{lang === 'vi' ? threeTierEval.tier1SafetyAndTriage.phq9SeverityBandVi : threeTierEval.tier1SafetyAndTriage.phq9SeverityBandEn}</span>)
                     </label>
                     <input
                       type="range"
@@ -675,13 +686,13 @@ export function ClinicalMasterPlanHub({
                       style={{ width: '100%' }}
                     />
                     <div style={{ fontSize: '0.78rem', color: 'var(--hub-fg-64748b, #64748B)' }}>
-                      0–4: Bình thường | 5–9: Nhẹ | 10–14: Trung bình | ≥ 15: Nặng
+                      {tr('0–4: Bình thường | 5–9: Nhẹ | 10–14: Trung bình | ≥ 15: Nặng', '0–4: Minimal | 5–9: Mild | 10–14: Moderate | ≥ 15: Severe')}
                     </div>
                   </div>
 
                   <div>
                     <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '4px' }}>
-                      Câu 2. Tần suất xuất hiện ý nghĩ tự làm hại bản thân hoặc nghĩ rằng mình biến mất sẽ tốt hơn ({ttPhq9Item9}/3):
+                      {tr('Câu 2. Tần suất xuất hiện ý nghĩ tự làm hại bản thân hoặc nghĩ rằng mình biến mất sẽ tốt hơn (', 'Question 2. How often you have had thoughts of harming yourself or that you would be better off gone (')}{ttPhq9Item9}/3):
                     </label>
                     <input
                       type="range"
@@ -693,14 +704,14 @@ export function ClinicalMasterPlanHub({
                     />
                     <div style={{ fontSize: '0.78rem', color: ttPhq9Item9 >= 1 ? 'var(--hub-fg-be123c, #BE123C)' : 'var(--hub-fg-64748b, #64748B)', fontWeight: ttPhq9Item9 >= 1 ? 700 : 400 }}>
                       {ttPhq9Item9 >= 1
-                        ? '📌 Điểm ≥ 1 (Vài ngày → Gần như mỗi ngày): Đã tự động ghim thẻ Kế hoạch An toàn lên đầu trang chủ!'
-                        : '0: Không lúc nào | 1: Vài ngày | 2: Hơn nửa số ngày | 3: Gần như mỗi ngày (Nếu ≥ 1 sẽ tự động ghim Kế hoạch An toàn).'}
+                        ? tr('📌 Điểm ≥ 1 (Vài ngày → Gần như mỗi ngày): Đã tự động ghim thẻ Kế hoạch An toàn lên đầu trang chủ!', '📌 Score ≥ 1 (several days → nearly every day): the Safety Plan card has been pinned to the top!')
+                        : tr('0: Không lúc nào | 1: Vài ngày | 2: Hơn nửa số ngày | 3: Gần như mỗi ngày (Nếu ≥ 1 sẽ tự động ghim Kế hoạch An toàn).', '0: Not at all | 1: Several days | 2: More than half the days | 3: Nearly every day (1 or more pins the Safety Plan automatically).')}
                     </div>
                   </div>
 
                   <div>
                     <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '4px' }}>
-                      Câu 3. Mức độ lo âu, bồn chồn, căng thẳng khó kiểm soát trong 2 tuần qua (Thang GAD-7: {ttGad7Total}/21 — <span style={{ color: 'var(--hub-fg-3e6359, #396476)' }}>{threeTierEval.tier1SafetyAndTriage.gad7SeverityBandVi}</span>)
+                      {tr('Câu 3. Mức độ lo âu, bồn chồn, căng thẳng khó kiểm soát trong 2 tuần qua (Thang GAD-7:', 'Question 3. How much anxiety, restlessness or hard-to-control tension over the past 2 weeks (GAD-7 scale:')}{' '}{ttGad7Total}/21 — <span style={{ color: 'var(--hub-fg-3e6359, #396476)' }}>{lang === 'vi' ? threeTierEval.tier1SafetyAndTriage.gad7SeverityBandVi : threeTierEval.tier1SafetyAndTriage.gad7SeverityBandEn}</span>)
                     </label>
                     <input
                       type="range"
@@ -711,7 +722,7 @@ export function ClinicalMasterPlanHub({
                       style={{ width: '100%' }}
                     />
                     <div style={{ fontSize: '0.78rem', color: 'var(--hub-fg-64748b, #64748B)' }}>
-                      0–4: Bình thường | 5–9: Nhẹ | 10–14: Trung bình | ≥ 15: Nặng
+                      {tr('0–4: Bình thường | 5–9: Nhẹ | 10–14: Trung bình | ≥ 15: Nặng', '0–4: Minimal | 5–9: Mild | 10–14: Moderate | ≥ 15: Severe')}
                     </div>
                   </div>
                 </div>
@@ -721,14 +732,14 @@ export function ClinicalMasterPlanHub({
                     onClick={() => setOnboardingScreenStep(1)}
                     style={{ padding: '7px 14px', borderRadius: '9px', border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)', color: 'var(--hub-fg-1e293b, buttontext)', backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)', cursor: 'pointer', fontWeight: 600 }}
                   >
-                    ← Quay lại Màn hình 1
+                    {tr('← Quay lại Màn hình 1', '← Back to Screen 1')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setOnboardingScreenStep(3)}
                     style={{ padding: '8px 16px', borderRadius: '10px', border: 'none', backgroundColor: 'var(--hub-bg-3e6359, #396476)', color: 'var(--hub-fg-ffffff, #FFFFFF)', fontWeight: 700, cursor: 'pointer' }}
                   >
-                    Tiếp tục sang Màn hình 3 (Sàng lọc Lưỡng cực MDQ) →
+                    {tr('Tiếp tục sang Màn hình 3 (Sàng lọc Lưỡng cực MDQ) →', 'Continue to Screen 3 (bipolar MDQ check) →')}
                   </button>
                 </div>
               </div>
@@ -738,7 +749,7 @@ export function ClinicalMasterPlanHub({
             {onboardingScreenStep === 3 && (
               <div style={{ padding: '14px 16px', borderRadius: '14px', backgroundColor: 'var(--hub-bg-f8faf9, #F6F9FA)', border: '1px solid var(--hub-bd-e2e8f0, #E2E8F0)' }}>
                 <div style={{ fontWeight: 800, color: 'var(--hub-fg-1e293b, #1E293B)', marginBottom: '10px' }}>
-                  Bước 2b (Màn hình 3/4): Sàng lọc Khí sắc Lưỡng cực (MDQ Rút gọn + Tiền sử Y tế)
+                  {tr('Bước 2b (Màn hình 3/4): Sàng lọc Khí sắc Lưỡng cực (MDQ Rút gọn + Tiền sử Y tế)', 'Step 2b (Screen 3/4): Bipolar Mood Check (short MDQ + medical history)')}
                 </div>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.86rem', marginBottom: '10px', cursor: 'pointer' }}>
                   <input
@@ -747,7 +758,7 @@ export function ClinicalMasterPlanHub({
                     onChange={(e) => setTtReportedBipolarHistory(e.target.checked)}
                   />
                   <span>
-                    <strong>Tiền sử y tế:</strong> Tôi từng được bác sĩ chẩn đoán hoặc theo dõi Rối loạn Lưỡng cực (Bipolar I, II, Cyclothymia).
+                    <strong>{tr('Tiền sử y tế:', 'Medical history:')}</strong>{' '}{tr('Tôi từng được bác sĩ chẩn đoán hoặc theo dõi Rối loạn Lưỡng cực (Bipolar I, II, Cyclothymia).', 'A doctor has diagnosed or monitored me for a bipolar disorder (Bipolar I, II, Cyclothymia).')}
                   </span>
                 </label>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.86rem', marginBottom: '10px', cursor: 'pointer' }}>
@@ -757,7 +768,7 @@ export function ClinicalMasterPlanHub({
                     onChange={(e) => setTtBipolarMdqPositive(e.target.checked)}
                   />
                   <span>
-                    <strong>MDQ rút gọn:</strong> Tôi từng có những giai đoạn nhiều ngày liền tăng năng lượng bất thường, ngủ rất ít (3–4 tiếng) mà không thấy mệt, suy nghĩ/nói rất nhanh kèm hành vi bốc đồng (tiêu tiền, làm nhiều dự án cùng lúc).
+                    <strong>{tr('MDQ rút gọn:', 'Short MDQ:')}</strong>{' '}{tr('Tôi từng có những giai đoạn nhiều ngày liền tăng năng lượng bất thường, ngủ rất ít (3–4 tiếng) mà không thấy mệt, suy nghĩ/nói rất nhanh kèm hành vi bốc đồng (tiêu tiền, làm nhiều dự án cùng lúc).', 'I have had periods of several days in a row with unusually high energy, very little sleep (3–4 hours) without feeling tired, and very fast thoughts or speech together with impulsive behaviour (spending, many projects at once).')}
                   </span>
                 </label>
                 <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'space-between' }}>
@@ -766,14 +777,14 @@ export function ClinicalMasterPlanHub({
                     onClick={() => setOnboardingScreenStep(2)}
                     style={{ padding: '7px 14px', borderRadius: '9px', border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)', color: 'var(--hub-fg-1e293b, buttontext)', backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)', cursor: 'pointer', fontWeight: 600 }}
                   >
-                    ← Quay lại Màn hình 2
+                    {tr('← Quay lại Màn hình 2', '← Back to Screen 2')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setOnboardingScreenStep(4)}
                     style={{ padding: '8px 16px', borderRadius: '10px', border: 'none', backgroundColor: 'var(--hub-bg-3e6359, #396476)', color: 'var(--hub-fg-ffffff, #FFFFFF)', fontWeight: 700, cursor: 'pointer' }}
                   >
-                    Tiếp tục sang Màn hình 4 (Phong cách Tâm lý & Rào cản) →
+                    {tr('Tiếp tục sang Màn hình 4 (Phong cách Tâm lý & Rào cản) →', 'Continue to Screen 4 (Coping Style & Barriers) →')}
                   </button>
                 </div>
               </div>
@@ -783,11 +794,11 @@ export function ClinicalMasterPlanHub({
             {onboardingScreenStep === 4 && (
               <div style={{ padding: '14px 16px', borderRadius: '14px', backgroundColor: 'var(--hub-bg-f8faf9, #F6F9FA)', border: '1px solid var(--hub-bd-e2e8f0, #E2E8F0)' }}>
                 <div style={{ fontWeight: 800, color: 'var(--hub-fg-1e293b, #1E293B)', marginBottom: '10px' }}>
-                  Bước 3 (Màn hình 4/4): Khảo sát Phong cách Tâm lý & Mức độ Trì hoãn / Rào cản (TEAM-CBT)
+                  {tr('Bước 3 (Màn hình 4/4): Khảo sát Phong cách Tâm lý & Mức độ Trì hoãn / Rào cản (TEAM-CBT)', 'Step 3 (Screen 4/4): Coping Style & Procrastination / Barriers (TEAM-CBT)')}
                 </div>
                 <div style={{ marginBottom: '12px' }}>
                   <div style={{ fontSize: '0.86rem', fontWeight: 700, marginBottom: '6px' }}>
-                    1. Khi căng thẳng hoặc buồn phiền, trải nghiệm nào giống với bạn hơn?
+                    {tr('1. Khi căng thẳng hoặc buồn phiền, trải nghiệm nào giống với bạn hơn?', '1. When you are stressed or upset, which experience is closer to yours?')}
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '10px' }}>
                     <button
@@ -803,10 +814,10 @@ export function ClinicalMasterPlanHub({
                       }}
                     >
                       <div style={{ fontWeight: 800, fontSize: '0.88rem', color: 'var(--hub-fg-1e293b, #1E293B)' }}>
-                        🅰️ Lựa chọn A (Thiên về Nhận thức → Ưu tiên CBT / TEAM-CBT)
+                        {tr('🅰️ Lựa chọn A (Thiên về Nhận thức → Ưu tiên CBT / TEAM-CBT)', '🅰️ Option A (more thought-focused → CBT / TEAM-CBT first)')}
                       </div>
                       <div style={{ fontSize: '0.81rem', color: 'var(--hub-fg-475569, #475569)', marginTop: '4px' }}>
-                        Suy nghĩ luẩn quẩn, tự trách móc bản thân, hay lo xa các kịch bản xấu chưa xảy ra.
+                        {tr('Suy nghĩ luẩn quẩn, tự trách móc bản thân, hay lo xa các kịch bản xấu chưa xảy ra.', 'Thoughts going in circles, blaming myself, worrying about bad scenarios that have not happened.')}
                       </div>
                     </button>
                     <button
@@ -822,10 +833,10 @@ export function ClinicalMasterPlanHub({
                       }}
                     >
                       <div style={{ fontWeight: 800, fontSize: '0.88rem', color: 'var(--hub-fg-1e293b, #1E293B)' }}>
-                        🅱️ Lựa chọn B (Thiên về Điều tiết Cảm xúc → Ưu tiên DBT)
+                        {tr('🅱️ Lựa chọn B (Thiên về Điều tiết Cảm xúc → Ưu tiên DBT)', '🅱️ Option B (more emotion-regulation-focused → DBT first)')}
                       </div>
                       <div style={{ fontSize: '0.81rem', color: 'var(--hub-fg-475569, #475569)', marginTop: '4px' }}>
-                        Cảm xúc bùng nổ dữ dội, hoảng loạn cơ thể, tức giận hoặc cảm giác trống rỗng sâu sắc.
+                        {tr('Cảm xúc bùng nổ dữ dội, hoảng loạn cơ thể, tức giận hoặc cảm giác trống rỗng sâu sắc.', 'Intense emotional outbursts, physical panic, anger, or a deep feeling of emptiness.')}
                       </div>
                     </button>
                   </div>
@@ -833,7 +844,7 @@ export function ClinicalMasterPlanHub({
 
                 <div>
                   <label style={{ display: 'block', fontSize: '0.86rem', fontWeight: 700, marginBottom: '4px' }}>
-                    2. Đo lường Rào cản / Tâm lý "Biết nhưng mệt, trì hoãn chưa làm được" ({ttResistanceScore}/10):
+                    {tr('2. Đo lường Rào cản / Tâm lý "Biết nhưng mệt, trì hoãn chưa làm được" (', '2. Barriers / "I know, but I am tired and keep putting it off" (')}{ttResistanceScore}/10):
                   </label>
                   <input
                     type="range"
@@ -845,8 +856,8 @@ export function ClinicalMasterPlanHub({
                   />
                   <div style={{ fontSize: '0.8rem', color: 'var(--hub-fg-3e6359, #396476)', fontWeight: 600 }}>
                     {ttResistanceScore >= 4
-                      ? '🔓 Điểm ≥ 4: Hệ thống tự động mở khóa Chặng 2 (Module Gỡ rào cản TEAM-CBT) để bạn không bị áp lực khi bắt đầu!'
-                      : 'Điểm < 4: Bạn sẵn sàng đi thẳng vào bài tập can thiệp lõi (vẫn có thể mở Chặng 2 bất cứ lúc nào).'}
+                      ? tr('🔓 Điểm ≥ 4: Hệ thống tự động mở khóa Chặng 2 (Module Gỡ rào cản TEAM-CBT) để bạn không bị áp lực khi bắt đầu!', '🔓 Score ≥ 4: Stage 2 (the TEAM-CBT barrier module) is unlocked automatically so starting feels less pressured!')
+                      : tr('Điểm < 4: Bạn sẵn sàng đi thẳng vào bài tập can thiệp lõi (vẫn có thể mở Chặng 2 bất cứ lúc nào).', 'Score < 4: you are ready to go straight to the core exercises (Stage 2 can still be opened at any time).')}
                   </div>
                 </div>
               </div>
@@ -864,13 +875,13 @@ export function ClinicalMasterPlanHub({
               }}
             >
               <div style={{ fontWeight: 800, fontSize: '0.94rem' }}>
-                🎯 Lộ trình Gợi ý Dành Cho Bạn (Không phải chẩn đoán y khoa):
+                {tr('🎯 Lộ trình Gợi ý Dành Cho Bạn (Không phải chẩn đoán y khoa):', '🎯 Suggested Pathway For You (not a medical diagnosis):')}
               </div>
               <div style={{ fontWeight: 700, fontSize: '0.9rem', marginTop: '4px', color: 'var(--hub-fg-065f46, #065F46)' }}>
-                {threeTierEval.tier1SafetyAndTriage.suggestedTrackTitleVi.replace(/^Track \d+:\s*/i, '')}
+                {(lang === 'vi' ? threeTierEval.tier1SafetyAndTriage.suggestedTrackTitleVi : threeTierEval.tier1SafetyAndTriage.suggestedTrackTitleEn).replace(/^Track \d+:\s*/i, '')}
               </div>
               <div style={{ fontSize: '0.83rem', marginTop: '4px' }}>
-                {threeTierEval.tier1SafetyAndTriage.suggestedTrackRationaleVi}
+                {lang === 'vi' ? threeTierEval.tier1SafetyAndTriage.suggestedTrackRationaleVi : threeTierEval.tier1SafetyAndTriage.suggestedTrackRationaleEn}
               </div>
             </div>
           </section>
@@ -886,13 +897,13 @@ export function ClinicalMasterPlanHub({
             }}
           >
             <div style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--hub-fg-3e6359, #396476)', textTransform: 'uppercase' }}>
-              LỘ TRÌNH 4 CHẶNG
+              {tr('LỘ TRÌNH 4 CHẶNG', 'THE 4-STAGE PATHWAY')}
             </div>
             <h3 style={{ margin: '3px 0 6px', fontSize: '1.1rem', color: 'var(--hub-fg-1a272d, #1A272D)' }}>
-              1. Ổn định cấp tính → 2. Gỡ rào cản → 3. Can thiệp lõi → 4. Duy trì & Phòng tái phát
+              {tr('1. Ổn định cấp tính → 2. Gỡ rào cản → 3. Can thiệp lõi → 4. Duy trì & Phòng tái phát', '1. Stabilise → 2. Remove barriers → 3. Core work → 4. Maintain & prevent relapse')}
             </h3>
             <p style={{ margin: '0 0 12px', fontSize: '0.84rem', color: 'var(--hub-fg-475569, #475569)', lineHeight: 1.5 }}>
-              💡 <strong>Cách dùng:</strong> Thay vì bắt bạn làm ngay bài tập phân tích sâu khi đang kiệt sức hay hoảng loạn, hệ thống chia hành trình hồi phục thành <strong>4 bước đi tuần tự vừa sức</strong>. Hãy bấm vào nút <strong>&ldquo;Bắt đầu Chặng...&rdquo;</strong> ở bất kỳ chặng nào để mở ngay bài tập thực hành của chặng đó.
+              💡 <strong>{tr('Cách dùng:', 'How to use:')}</strong>{' '}{tr('Thay vì bắt bạn làm ngay bài tập phân tích sâu khi đang kiệt sức hay hoảng loạn, hệ thống chia hành trình hồi phục thành', 'Instead of asking you to do deep analysis while exhausted or panicking, the app splits recovery into')}{' '}<strong>{tr('4 bước đi tuần tự vừa sức', '4 manageable steps in order')}</strong>{tr('. Hãy bấm vào nút', '. Press the')}{' '}<strong>{tr('“Bắt đầu Chặng...”', '“Start Stage...”')}</strong>{' '}{tr('ở bất kỳ chặng nào để mở ngay bài tập thực hành của chặng đó.', 'button on any stage to open its practice exercises right away.')}
             </p>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
@@ -921,20 +932,20 @@ export function ClinicalMasterPlanHub({
                           fontWeight: 700,
                         }}
                       >
-                        {st.isRecommendedCurrentStage ? '⭐ Chặng Đề xuất Hiện tại' : `Chặng ${st.stageNumber}/4`}
+                        {st.isRecommendedCurrentStage ? tr('⭐ Chặng Đề xuất Hiện tại', '⭐ Currently Suggested Stage') : `${tr('Chặng', 'Stage')} ${st.stageNumber}/4`}
                       </span>
                       <span style={{ fontSize: '0.74rem', fontWeight: 700, color: st.unlocked ? 'var(--hub-fg-065f46, #065F46)' : 'var(--hub-fg-64748b, #64748B)' }}>
-                        {st.unlocked ? '🔓 Đã mở' : 'Tùy chọn'}
+                        {st.unlocked ? tr('🔓 Đã mở', '🔓 Unlocked') : tr('Tùy chọn', 'Optional')}
                       </span>
                     </div>
                     <div style={{ fontWeight: 800, fontSize: '0.92rem', color: 'var(--hub-fg-1e293b, #1E293B)', marginBottom: '4px' }}>
-                      {st.titleVi}
+                      {lang === 'vi' ? st.titleVi : st.titleEn}
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--hub-fg-475569, #475569)', marginBottom: '8px', lineHeight: 1.4 }}>
-                      {st.subtitleVi}
+                      {lang === 'vi' ? st.subtitleVi : st.subtitleEn}
                     </div>
                     <ul style={{ margin: '0 0 10px', paddingLeft: '16px', fontSize: '0.8rem', color: 'var(--hub-fg-334155, #334155)', lineHeight: 1.45 }}>
-                      {st.activitiesVi.map((act) => (
+                      {(lang === 'vi' ? st.activitiesVi : st.activitiesEn).map((act) => (
                         <li key={act} style={{ marginBottom: '4px' }}>{act}</li>
                       ))}
                     </ul>
@@ -963,7 +974,7 @@ export function ClinicalMasterPlanHub({
                       cursor: 'pointer',
                     }}
                   >
-                    Bắt đầu Chặng {st.stageNumber} →
+                    {tr('Bắt đầu Chặng', 'Start Stage')}{' '}{st.stageNumber} →
                   </button>
                 </div>
               ))}
@@ -1110,11 +1121,11 @@ export function ClinicalMasterPlanHub({
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
               {(
                 [
-                  ['ALL', 'Tất cả 19 kỹ năng DBT'],
-                  ['Mindfulness', '1. Chánh niệm (Mindfulness • 4)'],
-                  ['Distress Tolerance', '2. Chịu đựng Căng thẳng (Distress Tolerance • 6)'],
-                  ['Emotion Regulation', '3. Điều hòa Cảm xúc (Emotion Regulation • 5)'],
-                  ['Interpersonal Effectiveness', '4. Hiệu quả Giao tiếp (Interpersonal • 4)'],
+                  ['ALL', tr('Tất cả 19 kỹ năng DBT', 'All 19 DBT skills')],
+                  ['Mindfulness', tr('1. Chánh niệm (Mindfulness • 4)', '1. Mindfulness (4)')],
+                  ['Distress Tolerance', tr('2. Chịu đựng Căng thẳng (Distress Tolerance • 6)', '2. Distress Tolerance (6)')],
+                  ['Emotion Regulation', tr('3. Điều hòa Cảm xúc (Emotion Regulation • 5)', '3. Emotion Regulation (5)')],
+                  ['Interpersonal Effectiveness', tr('4. Hiệu quả Giao tiếp (Interpersonal • 4)', '4. Interpersonal Effectiveness (4)')],
                 ] as const
               ).map(([domId, domLabel]) => (
                 <button
@@ -1141,7 +1152,7 @@ export function ClinicalMasterPlanHub({
 
           {/* Protocol Pills within the selected Therapy Model (with RLLA / TC / RLLC Suitability Badges) */}
           <div style={{ fontSize: '0.78rem', color: 'var(--hub-fg-475569, #475569)', marginBottom: '8px' }}>
-            💡 <strong>Chú thích nhóm phù hợp tham khảo:</strong> <code>[RLLA]</code> Rối loạn Lo âu • <code>[TC]</code> Trầm cảm • <code>[RLLC]</code> Rối loạn Lưỡng cực
+            💡 <strong>{tr('Chú thích nhóm phù hợp tham khảo:', 'Reference suitability groups:')}</strong> <code>[RLLA]</code>{' '}{tr('Rối loạn Lo âu •', 'Anxiety disorders •')}{' '}<code>[TC]</code>{' '}{tr('Trầm cảm •', 'Depression •')}{' '}<code>[RLLC]</code>{' '}{tr('Rối loạn Lưỡng cực', 'Bipolar disorder')}
           </div>
           {filteredProtocols.length === 0 ? (
             <div
@@ -1255,7 +1266,7 @@ export function ClinicalMasterPlanHub({
                     return (
                       <span
                         key={c}
-                        title={spec.fullLabelVi}
+                        title={lang === 'vi' ? spec.fullLabelVi : spec.fullLabelEn}
                         style={{
                           padding: '2px 7px',
                           borderRadius: '6px',
@@ -1336,25 +1347,25 @@ export function ClinicalMasterPlanHub({
               }}
             >
               <div>
-                <strong style={{ color: 'var(--hub-fg-1e3a32, #1E3A32)' }}>🎯 Mục tiêu bài tập:</strong>
+                <strong style={{ color: 'var(--hub-fg-1e3a32, #1E3A32)' }}>{tr('🎯 Mục tiêu bài tập:', '🎯 Exercise goals:')}</strong>
                 <div style={{ marginTop: '4px', color: 'var(--hub-fg-37474f, #37474F)' }}>
                   {lang === 'vi' ? humanizeClinicalListVi(activeProtocol.goals) : activeProtocol.goals.join('; ')}
                 </div>
               </div>
               <div>
-                <strong style={{ color: 'var(--hub-fg-92400e, #92400E)' }}>⚠️ Lưu ý thận trọng:</strong>
+                <strong style={{ color: 'var(--hub-fg-92400e, #92400E)' }}>{tr('⚠️ Lưu ý thận trọng:', '⚠️ Precautions:')}</strong>
                 <div style={{ marginTop: '4px', color: 'var(--hub-fg-37474f, #37474F)' }}>
                   {lang === 'vi' ? humanizeClinicalListVi(activeProtocol.precautions) : activeProtocol.precautions.join('; ')}
                 </div>
               </div>
               <div>
-                <strong style={{ color: 'var(--hub-fg-991b1b, #991B1B)' }}>⛔ Khi nào KHÔNG nên dùng:</strong>
+                <strong style={{ color: 'var(--hub-fg-991b1b, #991B1B)' }}>{tr('⛔ Khi nào KHÔNG nên dùng:', '⛔ When NOT to use:')}</strong>
                 <div style={{ marginTop: '4px', color: 'var(--hub-fg-37474f, #37474F)' }}>
                   {lang === 'vi' ? humanizeClinicalListVi(activeProtocol.contraindications) : activeProtocol.contraindications.join('; ')}
                 </div>
               </div>
               <div>
-                <strong style={{ color: 'var(--hub-fg-1e40af, #1E40AF)' }}>📚 Nguồn tham khảo chuyên môn:</strong>
+                <strong style={{ color: 'var(--hub-fg-1e40af, #1E40AF)' }}>{tr('📚 Nguồn tham khảo chuyên môn:', '📚 Professional references:')}</strong>
                 <div style={{ marginTop: '4px', color: 'var(--hub-fg-37474f, #37474F)' }}>
                   {activeProtocol.evidence_references.map((r) => `${r.citation} (${r.relevant_section})`).join('; ')}
                 </div>
@@ -1375,10 +1386,10 @@ export function ClinicalMasterPlanHub({
                 }}
               >
                 <div style={{ fontWeight: 700, marginBottom: '6px' }}>
-                  🍃 Lưu ý An toàn Chánh niệm:
+                  {tr('🍃 Lưu ý An toàn Chánh niệm:', '🍃 Mindfulness safety note:')}
                 </div>
                 <div style={{ marginBottom: '8px' }}>
-                  • Bạn luôn có thể <strong>mở mắt nhìn một điểm cố định hoặc đặt bàn chân chạm sàn (Tiếp đất / Grounding)</strong> thay vì nhắm mắt theo dõi hơi thở. Nếu bài tập làm tăng cảm giác phân ly, bồn chồn hoặc gợi lại ký ức khó chịu, hãy bấm <strong>Dừng bài tập</strong> ngay.
+                  {tr('• Bạn luôn có thể', '• You can always')}{' '}<strong>{tr('mở mắt nhìn một điểm cố định hoặc đặt bàn chân chạm sàn (Tiếp đất / Grounding)', 'keep your eyes open on a fixed point or rest your feet on the floor (grounding)')}</strong>{' '}{tr('thay vì nhắm mắt theo dõi hơi thở. Nếu bài tập làm tăng cảm giác phân ly, bồn chồn hoặc gợi lại ký ức khó chịu, hãy bấm', 'instead of closing your eyes to follow your breath. If the exercise increases dissociation, restlessness or brings back upsetting memories, press')}{' '}<strong>{tr('Dừng bài tập', 'Stop exercise')}</strong> ngay.
                 </div>
                 <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 600 }}>
                   <input
@@ -1386,7 +1397,7 @@ export function ClinicalMasterPlanHub({
                     checked={mbctEyesOpenGrounding}
                     onChange={(e) => setMbctEyesOpenGrounding(e.target.checked)}
                   />
-                  Bật chế độ Thực hành Mở mắt & Tiếp đất an toàn (Eyes-Open Grounding Alternative)
+                  {tr('Bật chế độ Thực hành Mở mắt & Tiếp đất an toàn (Eyes-Open Grounding Alternative)', 'Turn on Eyes-Open & Grounding practice mode')}
                 </label>
               </div>
             )}
@@ -1420,7 +1431,7 @@ export function ClinicalMasterPlanHub({
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
                 <div style={{ fontWeight: 700, fontSize: '0.92rem', color: 'var(--hub-fg-1f2d33, #1F2D33)' }}>
-                  🧭 Quy trình Thực hành Có Hướng dẫn (Bước {activeStepIdx + 1}/{activeProtocol.steps.length})
+                  {tr('🧭 Quy trình Thực hành Có Hướng dẫn (Bước', '🧭 Guided Practice (Step')}{' '}{activeStepIdx + 1}/{activeProtocol.steps.length})
                 </div>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                   <button
@@ -1437,7 +1448,7 @@ export function ClinicalMasterPlanHub({
                       cursor: 'pointer',
                     }}
                   >
-                    {useNonWritingMode ? '✓ Đang bật: Chạm chọn (Không cần gõ chữ)' : '👆 Chuyển sang Chạm chọn (Không cần gõ chữ)'}
+                    {useNonWritingMode ? tr('✓ Đang bật: Chạm chọn (Không cần gõ chữ)', '✓ On: tap to choose (no typing needed)') : tr('👆 Chuyển sang Chạm chọn (Không cần gõ chữ)', '👆 Switch to tap to choose (no typing needed)')}
                   </button>
                   <button
                     type="button"
@@ -1453,7 +1464,7 @@ export function ClinicalMasterPlanHub({
                       cursor: 'pointer',
                     }}
                   >
-                    {sessionState === 'paused' ? '▶️ Tiếp tục' : '⏸️ Tạm dừng (Pause)'}
+                    {sessionState === 'paused' ? tr('▶️ Tiếp tục', '▶️ Resume') : tr('⏸️ Tạm dừng (Pause)', '⏸️ Pause')}
                   </button>
                   <button
                     type="button"
@@ -1471,7 +1482,7 @@ export function ClinicalMasterPlanHub({
                       cursor: 'pointer',
                     }}
                   >
-                    ⏭️ Bỏ qua bước này (Skip)
+                    {tr('⏭️ Bỏ qua bước này (Skip)', '⏭️ Skip this step')}
                   </button>
                   <button
                     type="button"
@@ -1487,16 +1498,16 @@ export function ClinicalMasterPlanHub({
                       cursor: 'pointer',
                     }}
                   >
-                    ⏹️ Dừng bài tập (Stop)
+                    {tr('⏹️ Dừng bài tập (Stop)', '⏹️ Stop exercise')}
                   </button>
                 </div>
               </div>
 
               {sessionState === 'stopped' ? (
                 <div style={{ padding: '14px', borderRadius: '12px', backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)', border: '1px solid var(--hub-bd-e2e8f0, #E2E8F0)' }}>
-                  <strong style={{ color: 'var(--hub-fg-1e293b, #1E293B)' }}>🌿 Bạn đã chủ động dừng bài tập an toàn.</strong>
+                  <strong style={{ color: 'var(--hub-fg-1e293b, #1E293B)' }}>{tr('🌿 Bạn đã chủ động dừng bài tập an toàn.', '🌿 You chose to stop the exercise safely.')}</strong>
                   <p style={{ margin: '6px 0 10px', fontSize: '0.86rem', color: 'var(--hub-fg-475569, #475569)' }}>
-                    Việc dừng lại khi thấy mệt hoặc chưa phù hợp là hoàn toàn bình thường (quyền tự quyết của người dùng theo §0.2). Bạn có thể thử một bước nhỏ hơn hoặc mở hỗ trợ con người.
+                    {tr('Việc dừng lại khi thấy mệt hoặc chưa phù hợp là hoàn toàn bình thường (quyền tự quyết của người dùng theo §0.2). Bạn có thể thử một bước nhỏ hơn hoặc mở hỗ trợ con người.', 'Stopping when you feel tired or it does not fit is completely fine; it is your decision. You can try a smaller step or open human support.')}
                   </p>
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                     <button
@@ -1516,7 +1527,7 @@ export function ClinicalMasterPlanHub({
                         cursor: 'pointer',
                       }}
                     >
-                      🔄 Mở lại từ Bước 1
+                      {tr('🔄 Mở lại từ Bước 1', '🔄 Restart from Step 1')}
                     </button>
                     <button
                       type="button"
@@ -1532,13 +1543,13 @@ export function ClinicalMasterPlanHub({
                         cursor: 'pointer',
                       }}
                     >
-                      🆘 Mở Kế hoạch An toàn & Liên hệ Người hỗ trợ
+                      {tr('🆘 Mở Kế hoạch An toàn & Liên hệ Người hỗ trợ', '🆘 Open Safety Plan & Contact a Support Person')}
                     </button>
                   </div>
                 </div>
               ) : sessionState === 'paused' ? (
                 <div style={{ padding: '14px', borderRadius: '12px', backgroundColor: 'var(--hub-bg-fffbeb, #FFFBEB)', color: 'var(--hub-fg-92400e, #92400E)', fontSize: '0.88rem' }}>
-                  ⏸️ Phiên thực hành đang tạm dừng. Hãy hít thở nhẹ nhàng, uống một ngụm nước và bấm <strong>Tiếp tục</strong> bất cứ khi nào bạn sẵn sàng.
+                  {tr('⏸️ Phiên thực hành đang tạm dừng. Hãy hít thở nhẹ nhàng, uống một ngụm nước và bấm', '⏸️ The session is paused. Breathe gently, take a sip of water and press')}{' '}<strong>{tr('Tiếp tục', 'Resume')}</strong>{' '}{tr('bất cứ khi nào bạn sẵn sàng.', 'whenever you are ready.')}
                 </div>
               ) : (
                 (() => {
@@ -1553,17 +1564,17 @@ export function ClinicalMasterPlanHub({
                       {useNonWritingMode ? (
                         <div>
                           <div style={{ fontSize: '0.84rem', color: 'var(--hub-fg-4b5e67, #4B5E67)', marginBottom: '8px' }}>
-                            👆 <strong>Phương án không cần gõ chữ:</strong>{' '}
+                            👆 <strong>{tr('Phương án không cần gõ chữ:', 'No-typing option:')}</strong>{' '}
                             {lang === 'vi'
                               ? currentStep.nonWritingAlternativeVi ?? 'Chạm chọn một phản hồi phù hợp với bạn lúc này:'
                               : currentStep.nonWritingAlternativeEn ?? 'Tap an option that fits right now:'}
                           </div>
                           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
                             {[
-                              'Mình muốn đi từng bước thật nhỏ và chậm rãi',
-                              'Mình nhận thấy cơ thể đang hơi căng nhưng vẫn trong tầm kiểm soát',
-                              'Mình muốn ghi nhận cảm xúc này mà không tự trách bản thân',
-                              'Chưa chắc chắn lắm — mình muốn giữ ở mức quan sát nhẹ nhàng',
+                              tr('Mình muốn đi từng bước thật nhỏ và chậm rãi', 'I want to go in very small, slow steps'),
+                              tr('Mình nhận thấy cơ thể đang hơi căng nhưng vẫn trong tầm kiểm soát', 'I notice my body is a little tense but still within my control'),
+                              tr('Mình muốn ghi nhận cảm xúc này mà không tự trách bản thân', 'I want to acknowledge this feeling without blaming myself'),
+                              tr('Chưa chắc chắn lắm — mình muốn giữ ở mức quan sát nhẹ nhàng', 'Not really sure yet — I want to stay with gentle observing'),
                             ].map((opt) => (
                               <button
                                 key={opt}
@@ -1594,7 +1605,7 @@ export function ClinicalMasterPlanHub({
                           onChange={(e) =>
                             setStepNotes((prev) => ({ ...prev, [stepKey]: e.target.value }))
                           }
-                          placeholder="Ghi chú ngắn gọn (tùy chọn — không bắt buộc viết dài)..."
+                          placeholder={tr('Ghi chú ngắn gọn (tùy chọn — không bắt buộc viết dài)...', 'Short note (optional — no need to write much)...')}
                           style={{
                             width: '100%',
                             boxSizing: 'border-box',
@@ -1620,10 +1631,10 @@ export function ClinicalMasterPlanHub({
                           }}
                         >
                           <div style={{ fontWeight: 700, marginBottom: '6px' }}>
-                            📊 Ghi nhận Trải nghiệm Sau Bài tập (Phản hồi cá nhân, không dùng làm đánh giá y khoa):
+                            {tr('📊 Ghi nhận Trải nghiệm Sau Bài tập (Phản hồi cá nhân, không dùng làm đánh giá y khoa):', '📊 How it felt after the exercise (personal feedback, not used as a medical assessment):')}
                           </div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '6px' }}>
-                            <span>Mức độ căng thẳng hiện tại: <strong>{postSkillDistress}/10</strong></span>
+                            <span>{tr('Mức độ căng thẳng hiện tại:', 'Current tension level:')}{' '}<strong>{postSkillDistress}/10</strong></span>
                             <input
                               type="range"
                               min={0}
@@ -1638,7 +1649,7 @@ export function ClinicalMasterPlanHub({
                               checked={adverseExperienceReported}
                               onChange={(e) => setAdverseExperienceReported(e.target.checked)}
                             />
-                            Bài tập này làm mình thấy khó chịu / căng thẳng hơn (Ghi nhận trải nghiệm không mong muốn để điều chỉnh lộ trình)
+                            {tr('Bài tập này làm mình thấy khó chịu / căng thẳng hơn (Ghi nhận trải nghiệm không mong muốn để điều chỉnh lộ trình)', 'This exercise made me feel more uncomfortable / tense (records an unwanted experience so the pathway can be adjusted)')}
                           </label>
                         </div>
                       )}
@@ -1661,7 +1672,7 @@ export function ClinicalMasterPlanHub({
                               opacity: activeStepIdx === 0 ? 0.5 : 1,
                             }}
                           >
-                            ← Bước trước
+                            {tr('← Bước trước', '← Previous step')}
                           </button>
                           <button
                             type="button"
@@ -1682,12 +1693,12 @@ export function ClinicalMasterPlanHub({
                             }}
                           >
                             {activeStepIdx + 1 < activeProtocol.steps.length
-                              ? 'Bước tiếp theo →'
-                              : '✓ Hoàn tất & Lưu theo sự đồng ý của bạn'}
+                              ? tr('Bước tiếp theo →', 'Next step →')
+                              : tr('✓ Hoàn tất & Lưu theo sự đồng ý của bạn', '✓ Finish & Save with your consent')}
                           </button>
                         </div>
                         <span style={{ fontSize: '0.76rem', color: 'var(--hub-fg-64748b, #64748B)' }}>
-                          ℹ️ {activeProtocol.limitations_statement_vi}
+                          ℹ️ {lang === 'vi' ? activeProtocol.limitations_statement_vi : activeProtocol.limitations_statement_en}
                         </span>
                       </div>
                     </div>
@@ -2349,22 +2360,22 @@ export function ClinicalMasterPlanHub({
           {/* WHO-5 Well-Being Index (§6.2) */}
           <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)', border: '1px solid var(--hub-bd-d8e3df, #DCE7EB)' }}>
             <h3 style={{ marginTop: 0, marginBottom: '6px', color: 'var(--hub-fg-1a272d, #1A272D)' }}>
-              ☀️ Chỉ số An vui Tinh thần WHO-5
+              {tr('☀️ Chỉ số An vui Tinh thần WHO-5', '☀️ WHO-5 Well-Being Index')}
             </h3>
             <p style={{ marginTop: 0, fontSize: '0.82rem', color: 'var(--hub-fg-4b5e67, #4B5E67)', marginBottom: '12px' }}>
-              Khoảng hồi tưởng: <strong>Trong 2 tuần qua</strong> (0 = Không lúc nào → 5 = Toàn bộ thời gian). Đây là thang theo dõi cảm nhận an vui chủ quan, không phải công cụ chẩn đoán.
+              {tr('Khoảng hồi tưởng:', 'Recall period:')}{' '}<strong>{tr('Trong 2 tuần qua', 'Over the past 2 weeks')}</strong>{' '}{tr('(0 = Không lúc nào → 5 = Toàn bộ thời gian). Đây là thang theo dõi cảm nhận an vui chủ quan, không phải công cụ chẩn đoán.', '(0 = At no time → 5 = All of the time). This scale tracks how you feel about your own well-being; it is not a diagnostic tool.')}
             </p>
 
             {[
-              '1. Tôi cảm thấy vui vẻ và có tinh thần tốt',
-              '2. Tôi cảm thấy bình tĩnh và thư thái',
-              '3. Tôi cảm thấy năng động và có sinh lực',
-              '4. Khi thức dậy tôi cảm thấy khỏe khoắn và được nghỉ ngơi',
-              '5. Cuộc sống hằng ngày của tôi có những điều làm tôi quan tâm',
+              tr('1. Tôi cảm thấy vui vẻ và có tinh thần tốt', '1. I have felt cheerful and in good spirits'),
+              tr('2. Tôi cảm thấy bình tĩnh và thư thái', '2. I have felt calm and relaxed'),
+              tr('3. Tôi cảm thấy năng động và có sinh lực', '3. I have felt active and vigorous'),
+              tr('4. Khi thức dậy tôi cảm thấy khỏe khoắn và được nghỉ ngơi', '4. I woke up feeling fresh and rested'),
+              tr('5. Cuộc sống hằng ngày của tôi có những điều làm tôi quan tâm', '5. My daily life has been filled with things that interest me'),
             ].map((qText, idx) => (
               <div key={qText} style={{ marginBottom: '10px' }}>
                 <div style={{ fontSize: '0.83rem', fontWeight: 600, color: 'var(--hub-fg-1e293b, #1E293B)', marginBottom: '4px' }}>
-                  {qText}: <strong>{who5Items[idx] === null ? 'Chưa chọn' : `${who5Items[idx]}/5`}</strong>
+                  {qText}: <strong>{who5Items[idx] === null ? tr('Chưa chọn', 'Not chosen') : `${who5Items[idx]}/5`}</strong>
                 </div>
                 <input
                   type="range"
@@ -2383,12 +2394,12 @@ export function ClinicalMasterPlanHub({
 
             {who5Result ? (
               <div style={{ padding: '12px', borderRadius: '12px', backgroundColor: 'var(--hub-bg-f0fdf4, #F0FDF4)', border: '1px solid var(--hub-bd-bbf7d0, #BBF7D0)', fontSize: '0.84rem', color: 'var(--hub-fg-166534, #166534)' }}>
-                <strong>{who5Result.labelVi}</strong> (Điểm thô: {who5Result.rawScore}/25)
-                <div style={{ marginTop: '4px', fontSize: '0.8rem' }}>{who5Result.interpretationVi}</div>
+                <strong>{lang === 'vi' ? who5Result.labelVi : who5Result.labelEn}</strong>{' '}{tr('(Điểm thô:', '(Raw score:')}{' '}{who5Result.rawScore}/25)
+                <div style={{ marginTop: '4px', fontSize: '0.8rem' }}>{lang === 'vi' ? who5Result.interpretationVi : who5Result.interpretationEn}</div>
               </div>
             ) : (
               <div style={{ padding: '12px', borderRadius: '12px', backgroundColor: 'var(--hub-bg-f8fafc, #F8FAFC)', border: '1px solid var(--hub-bd-cbd5e1, #CBD5E1)', fontSize: '0.83rem', color: 'var(--hub-fg-475569, #475569)' }}>
-                Chưa có kết quả WHO-5 (Hãy trả lời đủ 5 câu hỏi ở trên nếu bạn muốn tự kiểm tra mức độ an vui).
+                {tr('Chưa có kết quả WHO-5 (Hãy trả lời đủ 5 câu hỏi ở trên nếu bạn muốn tự kiểm tra mức độ an vui).', 'No WHO-5 result yet (answer all 5 questions above if you want to check your well-being).')}
               </div>
             )}
           </div>
@@ -2396,18 +2407,18 @@ export function ClinicalMasterPlanHub({
           {/* User-Controlled Report Preview & Redaction (§10.3) */}
           <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: 'var(--hub-bg-ffffff, #FFFFFF)', border: '1px solid var(--hub-bd-d8e3df, #DCE7EB)' }}>
             <h3 style={{ marginTop: 0, marginBottom: '6px', color: 'var(--hub-fg-1a272d, #1A272D)' }}>
-              📋 Xem trước & Ẩn Thông tin Nhạy cảm Trước Khi Chia sẻ Báo cáo
+              {tr('📋 Xem trước & Ẩn Thông tin Nhạy cảm Trước Khi Chia sẻ Báo cáo', '📋 Preview & Hide Sensitive Information Before Sharing the Report')}
             </h3>
             <p style={{ marginTop: 0, fontSize: '0.82rem', color: 'var(--hub-fg-4b5e67, #4B5E67)', marginBottom: '12px' }}>
-              Bạn kiểm soát 100% nội dung xuất ra cho bác sĩ. Báo cáo gắn nhãn rõ nguồn dữ liệu (<code>Tự báo cáo</code> vs <code>Chuyên gia nhập</code>), phiên bản thang đo và không chứa chẩn đoán tự động.
+              {tr('Bạn kiểm soát 100% nội dung xuất ra cho bác sĩ. Báo cáo gắn nhãn rõ nguồn dữ liệu (', 'You control 100% of what is exported for your doctor. The report clearly labels where data came from (')}<code>{tr('Tự báo cáo', 'Self-reported')}</code> vs <code>{tr('Chuyên gia nhập', 'Entered by clinician')}</code>{tr('), phiên bản thang đo và không chứa chẩn đoán tự động.', '), the scale version, and contains no automatic diagnosis.')}
             </p>
 
             {(
               [
-                ['Ẩn toàn bộ nội dung Nhật ký Tâm sự Riêng tư (Redact Private Journals)', redactJournals, setRedactJournals],
-                ['Ẩn bản ghi chi tiết Phiên Thực hành (Redact Session Transcripts)', redactSessions, setRedactSessions],
-                ['Chỉ hiện Tổng điểm Thang đo, ẩn từng câu trả lời lẻ (Redact Raw Items)', redactRawItems, setRedactRawItems],
-                ['Ẩn ghi chú thuốc cá nhân (Redact Medication Notes)', redactMedNotes, setRedactMedNotes],
+                [tr('Ẩn toàn bộ nội dung Nhật ký Tâm sự Riêng tư (Redact Private Journals)', 'Hide all Private Journal content'), redactJournals, setRedactJournals],
+                [tr('Ẩn bản ghi chi tiết Phiên Thực hành (Redact Session Transcripts)', 'Hide detailed Practice Session records'), redactSessions, setRedactSessions],
+                [tr('Chỉ hiện Tổng điểm Thang đo, ẩn từng câu trả lời lẻ (Redact Raw Items)', 'Show total scale scores only, hide individual answers'), redactRawItems, setRedactRawItems],
+                [tr('Ẩn ghi chú thuốc cá nhân (Redact Medication Notes)', 'Hide personal medication notes'), redactMedNotes, setRedactMedNotes],
               ] as const
             ).map(([label, checked, setter]) => (
               <label key={label} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.83rem', marginBottom: '8px', cursor: 'pointer' }}>
@@ -2434,21 +2445,21 @@ export function ClinicalMasterPlanHub({
                 }}
               >
                 <div style={{ fontWeight: 800, color: 'var(--hub-fg-3e6359, #396476)', marginBottom: '6px' }}>
-                  🔍 BẢN XEM TRƯỚC BÁO CÁO ĐÃ KIỂM DUYỆT (PREVIEW):
+                  {tr('🔍 BẢN XEM TRƯỚC BÁO CÁO ĐÃ KIỂM DUYỆT (PREVIEW):', '🔍 REDACTED REPORT PREVIEW:')}
                 </div>
-                <div>• {reportPreview.data.selfReportedMoodSummary}</div>
-                <div>• {reportPreview.data.clinicianEnteredNotesSummary}</div>
-                <div>• Nhật ký: {reportPreview.data.privateJournalsDisplayed.join('; ')}</div>
+                <div>• {reportTag(reportPreview.data.selfReportedMoodSummary)}</div>
+                <div>• {reportTag(reportPreview.data.clinicianEnteredNotesSummary)}</div>
+                <div>{tr('• Nhật ký:', '• Journal:')}{' '}{reportTag(reportPreview.data.privateJournalsDisplayed.join('; '))}</div>
                 <div style={{ marginTop: '6px' }}>
-                  <strong>Thang đo & Giới hạn Diễn giải:</strong>
+                  <strong>{tr('Thang đo & Giới hạn Diễn giải:', 'Scales & Interpretation Limits:')}</strong>
                   {reportPreview.data.assessmentsDisplayed.map((a) => (
                     <div key={a.instrumentCode} style={{ marginTop: '3px' }}>
-                      - <strong>{a.instrumentCode} (v{a.version})</strong>: {a.totalScore} điểm [{a.provenance}] — <em>{a.limitationVi}</em>
+                      - <strong>{a.instrumentCode} (v{a.version})</strong>: {a.totalScore}{' '}{tr('điểm [', 'points [')}{a.provenance}] — <em>{lang === 'vi' ? a.limitationVi : a.limitationEn}</em>
                     </div>
                   ))}
                 </div>
                 <div style={{ marginTop: '6px', fontSize: '0.77rem', color: 'var(--hub-fg-64748b, #64748B)' }}>
-                  {reportPreview.data.disclaimerVi}
+                  {lang === 'vi' ? reportPreview.data.disclaimerVi : reportPreview.data.disclaimerEn}
                 </div>
               </div>
             )}

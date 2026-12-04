@@ -10,6 +10,7 @@ export interface MeditationCue {
   readonly partIndex: number;
   readonly partTitleVi: string;
   readonly textVi: string;
+  readonly textEn: string;
   readonly pauseAfterSeconds: number;
   readonly isFinalFadeOut?: boolean;
 }
@@ -54,6 +55,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partTitleVi: 'Phần 1: Kết nối hơi thở và sự nâng đỡ',
           textVi:
             'Hãy nằm xuống, để cơ thể bạn được nâng niu bởi mặt đất, như được ôm trọn trong vòng tay của đất mẹ dịu dàng.',
+          textEn:
+            'Lie down and let your body be held by the ground, as if resting in the gentle arms of the earth.',
           pauseAfterSeconds: 5,
         },
         {
@@ -62,6 +65,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partTitleVi: 'Phần 1: Kết nối hơi thở và sự nâng đỡ',
           textVi:
             'Hãy khép nhẹ đôi mắt lại, thả lỏng từng nhịp thở, để mọi lo lắng của ngày dài tan dần như những làn khói mỏng, bay nhẹ trong gió.',
+          textEn:
+            'Gently close your eyes and soften each breath, letting the worries of the long day fade like thin wisps of smoke drifting on the wind.',
           pauseAfterSeconds: 8,
         },
         {
@@ -70,6 +75,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partTitleVi: 'Phần 1: Kết nối hơi thở và sự nâng đỡ',
           textVi:
             'Bây giờ, hãy để tâm trí bạn trôi nhẹ theo hơi thở. Khi hít vào, cảm nhận làn khí mát lành chảy vào lồng ngực, như một dòng suối trong lành đang tưới mát từng tế bào. Khi thở ra, hãy thả lỏng, buông thư… để mọi căng thẳng theo hơi thở mà tan biến.',
+          textEn:
+            'Now let your mind drift lightly with your breath. As you breathe in, feel the cool, fresh air flow into your chest like a clear stream refreshing every cell. As you breathe out, relax and let go… let all tension dissolve with the breath.',
           pauseAfterSeconds: 10,
         },
         {
@@ -77,6 +84,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partIndex: 1,
           partTitleVi: 'Phần 1: Kết nối hơi thở và sự nâng đỡ',
           textVi: 'Tôi biết ơn hơi thở này. Tôi biết ơn sự sống đang chảy tràn trong tôi.',
+          textEn:
+            'I am grateful for this breath. I am grateful for the life flowing through me.',
           pauseAfterSeconds: 10,
         },
       ],
@@ -92,6 +101,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partTitleVi: 'Phần 2: Thư giãn vùng đầu và khuôn mặt',
           textVi:
             'Bây giờ, hãy đưa sự chú ý về vùng trán. Cảm nhận sự mềm mại, buông lỏng từng nếp nhăn, từng nét căng trên trán. Hãy để trán bạn được buông thư, nhẹ nhàng và mềm mại như những áng mây lững lờ trôi trên bầu trời.',
+          textEn:
+            'Now bring your attention to your forehead. Feel it soften, releasing every line and every bit of tightness. Let your forehead rest, light and soft like clouds drifting slowly across the sky.',
           pauseAfterSeconds: 10,
         },
         {
@@ -100,6 +111,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partTitleVi: 'Phần 2: Thư giãn vùng đầu và khuôn mặt',
           textVi:
             'Di chuyển sự chú ý xuống đôi mắt. Hãy để đôi mắt khép lại thật êm đềm, thả lỏng, để ánh sáng của sự bình yên xoa dịu từng tế bào. Nếu đôi mắt đã mệt mỏi, hãy cho phép chúng nghỉ ngơi, trôi vào miền mơ dịu nhẹ.',
+          textEn:
+            'Move your attention down to your eyes. Let them close very gently and relax, letting the light of calm soothe every cell. If your eyes are tired, allow them to rest and drift into a soft dream.',
           pauseAfterSeconds: 8,
         },
         {
@@ -107,6 +120,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partIndex: 2,
           partTitleVi: 'Phần 2: Thư giãn vùng đầu và khuôn mặt',
           textVi: 'Tôi biết ơn đôi mắt. Tôi biết ơn đôi mắt đã nhìn ngắm thế giới này.',
+          textEn:
+            'I am grateful for my eyes. I am grateful that they have looked upon this world.',
           pauseAfterSeconds: 10,
         },
         {
@@ -115,6 +130,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partTitleVi: 'Phần 2: Thư giãn vùng đầu và khuôn mặt',
           textVi:
             'Tiếp tục thả lỏng cơ mặt, buông thư đôi má, thả lỏng đôi môi, để mọi căng thẳng tan đi như giọt sương tan vào ánh bình minh.',
+          textEn:
+            'Keep relaxing your face: release your cheeks, soften your lips, and let all tension melt away like dew in the morning light.',
           pauseAfterSeconds: 8,
         },
         {
@@ -123,6 +140,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partTitleVi: 'Phần 2: Thư giãn vùng đầu và khuôn mặt',
           textVi:
             'Hãy để hàm dưới của bạn hơi tách nhẹ, lưỡi đặt êm ái bên trong khoang miệng. Mọi biểu cảm trên gương mặt lúc này đều được xóa nhòa, chỉ còn lại nét bình thản, dịu dàng.',
+          textEn:
+            'Let your lower jaw part slightly, your tongue resting softly inside your mouth. Every expression on your face fades now, leaving only calm and gentleness.',
           pauseAfterSeconds: 12,
         },
       ],
@@ -138,6 +157,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partTitleVi: 'Phần 3: Buông thư vùng cổ, vai và đôi tay',
           textVi:
             'Từ khuôn mặt, hãy nhẹ nhàng dẫn sự chú ý xuống vùng cổ và gáy. Cảm nhận hơi ấm lan tỏa, làm mềm đi những nút thắt mỏi mệt tích tụ suốt cả ngày dài.',
+          textEn:
+            'From your face, gently guide your attention down to your neck and the back of your neck. Feel warmth spreading, softening the tired knots gathered over the long day.',
           pauseAfterSeconds: 10,
         },
         {
@@ -146,6 +167,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partTitleVi: 'Phần 3: Buông thư vùng cổ, vai và đôi tay',
           textVi:
             'Di chuyển ý thức sang đôi vai. Hãy để đôi vai của bạn chìm sâu xuống mặt giường. Bạn không cần phải gồng mình gánh vác bất cứ điều gì vào lúc này nữa. Mọi trách nhiệm, mọi suy tư đều được đặt sang một bên. Đôi vai bạn trở nên nhẹ nhõm, mềm mại và hoàn toàn được nâng đỡ.',
+          textEn:
+            'Move your awareness to your shoulders. Let them sink deep into the bed. You do not need to carry anything right now. Every responsibility and every thought is set aside. Your shoulders become light, soft and fully supported.',
           pauseAfterSeconds: 12,
         },
         {
@@ -153,6 +176,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partIndex: 3,
           partTitleVi: 'Phần 3: Buông thư vùng cổ, vai và đôi tay',
           textVi: 'Tôi biết ơn đôi vai này đã luôn vững vàng nâng đỡ tôi qua bao bộn bề cuộc sống.',
+          textEn:
+            'I am grateful for these shoulders that have steadily carried me through the busyness of life.',
           pauseAfterSeconds: 12,
         },
         {
@@ -161,6 +186,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partTitleVi: 'Phần 3: Buông thư vùng cổ, vai và đôi tay',
           textVi:
             'Dòng chảy thư giãn tiếp tục lan xuống hai cánh tay… qua khuỷu tay… cẳng tay… cổ tay… và chạm tới từng đầu ngón tay. Cảm nhận đôi bàn tay đang nằm yên bất động, ấm áp và thảnh thơi. Không còn nắm giữ, không còn vội vã.',
+          textEn:
+            'The flow of relaxation continues down both arms… past the elbows… forearms… wrists… and reaches every fingertip. Feel your hands lying still, warm and at ease. Nothing to hold on to, nothing to hurry for.',
           pauseAfterSeconds: 12,
         },
         {
@@ -168,6 +195,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partIndex: 3,
           partTitleVi: 'Phần 3: Buông thư vùng cổ, vai và đôi tay',
           textVi: 'Tôi biết ơn đôi tay đã giúp tôi làm việc, chăm sóc bản thân và kết nối yêu thương với cuộc đời.',
+          textEn:
+            'I am grateful for my hands, which help me work, care for myself and connect with life in love.',
           pauseAfterSeconds: 15,
         },
       ],
@@ -183,6 +212,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partTitleVi: 'Phần 4: Buông thư lồng ngực, lưng và vùng bụng',
           textVi:
             'Bây giờ, hãy quay trở về với vùng ngực. Cảm nhận lồng ngực bạn khẽ nâng lên khi hít vào, và hạ xuống thật êm ái khi thở ra. Hơi thở lúc này đã trở nên chậm rãi, sâu lắng và tự nhiên như nhịp sóng vỗ bờ.',
+          textEn:
+            'Now return to your chest. Feel it rise softly as you breathe in and settle gently as you breathe out. Your breath is now slow, deep and natural, like waves reaching the shore.',
           pauseAfterSeconds: 12,
         },
         {
@@ -191,6 +222,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partTitleVi: 'Phần 4: Buông thư lồng ngực, lưng và vùng bụng',
           textVi:
             'Lắng nghe nhịp đập dịu dàng nơi trái tim. Trái tim bạn đã làm việc cần mẫn suốt cả ngày, và giờ là lúc nó được nghỉ ngơi trong sự bình an tuyệt đối.',
+          textEn:
+            'Listen to the gentle beat of your heart. Your heart has worked diligently all day, and now it can rest in complete peace.',
           pauseAfterSeconds: 10,
         },
         {
@@ -198,6 +231,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partIndex: 4,
           partTitleVi: 'Phần 4: Buông thư lồng ngực, lưng và vùng bụng',
           textVi: 'Tôi biết ơn trái tim luôn đập nhịp nhàng, nuôi dưỡng sự sống và tình yêu thương bên trong tôi.',
+          textEn:
+            'I am grateful for my heart, beating steadily, nourishing life and love within me.',
           pauseAfterSeconds: 15,
         },
         {
@@ -206,6 +241,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partTitleVi: 'Phần 4: Buông thư lồng ngực, lưng và vùng bụng',
           textVi:
             'Đưa sự chú ý ra phía sau lưng. Cảm nhận toàn bộ cột sống, từ đốt sống cổ xuống tận thắt lưng, đang trải dài và áp sát vào mặt đệm êm ái. Mọi áp lực dồn nén lên lưng đều tan biến, nhường chỗ cho cảm giác vững chãi và dễ chịu.',
+          textEn:
+            'Bring your attention to your back. Feel your whole spine, from your neck down to your lower back, lengthening and resting against the soft mattress. All the pressure on your back dissolves, leaving steadiness and comfort.',
           pauseAfterSeconds: 12,
         },
         {
@@ -214,6 +251,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partTitleVi: 'Phần 4: Buông thư lồng ngực, lưng và vùng bụng',
           textVi:
             'Chuyển sự chú ý sang vùng bụng. Hãy để vùng bụng hoàn toàn mềm mại, không còn bất kỳ sự co thắt nào. Mọi cơ quan bên trong cơ thể đang được vỗ về, phục hồi và tái tạo năng lượng trong sự tĩnh lặng.',
+          textEn:
+            'Move your attention to your belly. Let it be completely soft, with no tightness at all. Every organ inside your body is being soothed, restoring and renewing its energy in the stillness.',
           pauseAfterSeconds: 15,
         },
       ],
@@ -229,6 +268,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partTitleVi: 'Phần 5: Buông thư đôi chân và bàn chân',
           textVi:
             'Từ vùng hông, hãy để sự thư giãn chảy tràn xuống hai đùi… qua đầu gối… bắp chân… cổ chân… và lan tỏa khắp lòng bàn chân đến tận từng ngón chân.',
+          textEn:
+            'From your hips, let relaxation flow down your thighs… past your knees… calves… ankles… and spread across the soles of your feet to every toe.',
           pauseAfterSeconds: 12,
         },
         {
@@ -237,6 +278,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partTitleVi: 'Phần 5: Buông thư đôi chân và bàn chân',
           textVi:
             'Cảm nhận đôi chân bạn đang nặng dần, chìm sâu vào sự êm ái của chiếc giường. Bao nhiêu bước đi, bao nhiêu chặng đường mệt nhoài của ngày hôm nay đều đang tan chảy vào mặt đất, trả lại sự thanh thản cho đôi chân.',
+          textEn:
+            'Feel your legs growing heavy, sinking into the softness of the bed. All the steps and all the tiring distances of today are melting into the ground, returning ease to your legs.',
           pauseAfterSeconds: 12,
         },
         {
@@ -244,6 +287,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partIndex: 5,
           partTitleVi: 'Phần 5: Buông thư đôi chân và bàn chân',
           textVi: 'Tôi biết ơn đôi chân đã vững bước, đưa tôi đi qua biết bao hành trình.',
+          textEn:
+            'I am grateful for my legs, which have carried me steadily through so many journeys.',
           pauseAfterSeconds: 15,
         },
       ],
@@ -259,6 +304,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partTitleVi: 'Phần 6: Chìm vào giấc ngủ sâu',
           textVi:
             'Lúc này, từ đỉnh đầu xuống tới tận các đầu ngón chân, toàn bộ cơ thể bạn là một khối thống nhất của sự bình yên, ấm áp và nhẹ bẫng.',
+          textEn:
+            'Now, from the top of your head to the tips of your toes, your whole body is one whole of peace, warmth and lightness.',
           pauseAfterSeconds: 10,
         },
         {
@@ -267,6 +314,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partTitleVi: 'Phần 6: Chìm vào giấc ngủ sâu',
           textVi:
             'Bạn đang được bảo vệ, được che chở trong không gian tĩnh mịch của màn đêm. Bên tai chỉ còn lại tiếng suối chảy róc rách, trong lành, cuốn trôi đi những suy nghĩ cuối cùng còn sót lại trong tâm trí.',
+          textEn:
+            'You are protected and sheltered in the quiet of the night. All you hear is the clear murmur of the stream, carrying away the last thoughts left in your mind.',
           pauseAfterSeconds: 12,
         },
         {
@@ -275,6 +324,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partTitleVi: 'Phần 6: Chìm vào giấc ngủ sâu',
           textVi:
             'Không cần cố gắng ngủ… cũng không cần điều khiển hơi thở nữa… Hãy cứ để cơ thể tự do trôi bồng bềnh trên dòng suối bình yên ấy…',
+          textEn:
+            'No need to try to sleep… no need to control your breath any more… Just let your body float freely on that peaceful stream…',
           pauseAfterSeconds: 15,
         },
         {
@@ -282,6 +333,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partIndex: 6,
           partTitleVi: 'Phần 6: Chìm vào giấc ngủ sâu',
           textVi: 'Tôi an toàn. Tôi bình yên. Tôi xứng đáng có một giấc ngủ sâu và trọn vẹn.',
+          textEn:
+            'I am safe. I am at peace. I deserve deep and complete sleep.',
           pauseAfterSeconds: 15,
         },
         {
@@ -289,6 +342,8 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
           partIndex: 6,
           partTitleVi: 'Phần 6: Chìm vào giấc ngủ sâu',
           textVi: 'Hãy thả lỏng… buông thư… và chìm sâu vào giấc ngủ ngon…',
+          textEn:
+            'Relax… let go… and sink into a restful sleep…',
           pauseAfterSeconds: 0,
           isFinalFadeOut: true,
         },
@@ -304,6 +359,10 @@ export interface StudioMeditationTrack {
   readonly voiceNameVi: string;
   readonly voiceStyleBadgeVi: string;
   readonly descriptionVi: string;
+  readonly titleEn: string;
+  readonly voiceNameEn: string;
+  readonly voiceStyleBadgeEn: string;
+  readonly descriptionEn: string;
   readonly durationSeconds: number;
   readonly audioUrl: string;
 }
@@ -317,6 +376,11 @@ export const STUDIO_MEDITATION_TRACKS: readonly StudioMeditationTrack[] = [
     voiceStyleBadgeVi: 'Nam · Miền Bắc · Trầm ấm',
     descriptionVi:
       'Hãy nằm xuống để cơ thể được nâng niu bởi đất mẹ dịu dàng, thả lỏng từng nhịp thở cho mọi lo lắng tan dần.',
+    titleEn: 'Track 1: Relaxation Meditation by the Cool Stream',
+    voiceNameEn: 'Warm low male voice (DgNguyen)',
+    voiceStyleBadgeEn: 'Male · Northern Vietnamese · Warm',
+    descriptionEn:
+      'Lie down and let the ground hold your body gently; soften each breath so your worries fade little by little.',
     durationSeconds: 264, // 04:24
     audioUrl: '/audio/meditation/voice_1_suoi_mat_nam_tram.mp3',
   },
@@ -328,6 +392,11 @@ export const STUDIO_MEDITATION_TRACKS: readonly StudioMeditationTrack[] = [
     voiceStyleBadgeVi: 'Nữ · Dịu dàng · Ấm áp',
     descriptionVi:
       'Thiết kế dành riêng cho bạn để gột rửa mọi phiền lo và vỗ về tâm trí sau một ngày dài vất vả.',
+    titleEn: 'Track 2: Relaxation Meditation with Haven — Washing Worries Away',
+    voiceNameEn: 'Gentle warm female voice (Vita)',
+    voiceStyleBadgeEn: 'Female · Gentle · Warm',
+    descriptionEn:
+      'Made to wash away your worries and soothe your mind after a long, hard day.',
     durationSeconds: 359, // 05:59
     audioUrl: '/audio/meditation/voice_2_haven_got_rua_phien_lo_nu_am.mp3',
   },
@@ -339,6 +408,11 @@ export const STUDIO_MEDITATION_TRACKS: readonly StudioMeditationTrack[] = [
     voiceStyleBadgeVi: 'Nam · Miền Bắc · Trầm sâu',
     descriptionVi:
       'Thả lỏng toàn thân trên chiếc giường êm ái, dẫn dắt nhịp chậm rãi giúp bạn dễ dàng chìm vào giấc ngủ sâu.',
+    titleEn: 'Track 3: Deep Sleep Relaxation Meditation — Held in Peace',
+    voiceNameEn: 'Deep male voice (DgNguyen)',
+    voiceStyleBadgeEn: 'Male · Northern Vietnamese · Deep',
+    descriptionEn:
+      'Relax your whole body on a soft bed; the slow pace helps you drift easily into deep sleep.',
     durationSeconds: 363, // 06:03
     audioUrl: '/audio/meditation/voice_3_giac_ngu_sau_nam_tram_sau.mp3',
   },

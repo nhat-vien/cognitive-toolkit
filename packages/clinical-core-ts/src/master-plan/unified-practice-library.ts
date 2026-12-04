@@ -150,6 +150,9 @@ export interface UnifiedPracticeItem {
   reviewedAt?: string;
   goals: string[];
   precautions: string[];
+  /** English goals / precautions; fall back to `goals` / `precautions` when absent. */
+  goalsEn?: string[];
+  precautionsEn?: string[];
   contraindications: string[];
   references: UnifiedPracticeReference[];
   steps: UnifiedPracticeStep[];
@@ -772,6 +775,8 @@ function mapCbt36ToolToUnifiedItem(tool: Cbt36ToolDefinition): UnifiedPracticeIt
     reviewedAt: requiresClinician ? undefined : '2026-03-01T00:00:00.000Z',
     goals: [tool.whenToUseVi, tool.whenToUseEn],
     precautions: [tool.whenNotToUseVi],
+    goalsEn: [tool.whenToUseEn],
+    precautionsEn: [tool.whenNotToUseEn],
     contraindications: [
       'active_emergency_guidance_workflow',
       tool.whenNotToUseEn,
@@ -842,6 +847,8 @@ const UNIFIED_AUDIO_AND_BREATHING_ITEMS: UnifiedPracticeItem[] = [
     reviewedAt: '2026-03-01T00:00:00.000Z',
     goals: ['Thả lỏng từng vùng cơ thể và lắng dịu hệ thần kinh trước giấc ngủ'],
     precautions: ['Nghe ở nơi an toàn, không nghe khi đang lái xe hoặc vận hành máy móc'],
+    goalsEn: ['Relax each part of the body and settle the nervous system before sleep'],
+    precautionsEn: ['Listen somewhere safe; do not listen while driving or operating machinery'],
     contraindications: ['active_emergency_guidance_workflow'],
     references: [
       {
@@ -907,6 +914,8 @@ const UNIFIED_AUDIO_AND_BREATHING_ITEMS: UnifiedPracticeItem[] = [
     reviewedAt: '2026-03-01T00:00:00.000Z',
     goals: ['Gột rửa căng thẳng cuối ngày và vỗ về tâm trí'],
     precautions: ['Không nghe khi đang lái xe'],
+    goalsEn: ['Wash away the tension of the day and soothe the mind'],
+    precautionsEn: ['Do not listen while driving'],
     contraindications: ['active_emergency_guidance_workflow'],
     references: [
       {
@@ -961,6 +970,8 @@ const UNIFIED_AUDIO_AND_BREATHING_ITEMS: UnifiedPracticeItem[] = [
     reviewedAt: '2026-03-01T00:00:00.000Z',
     goals: ['Dẫn dắt nhịp chậm rãi giúp dễ dàng chìm vào giấc ngủ sâu'],
     precautions: ['Không nghe khi đang lái xe'],
+    goalsEn: ['A slow, guided pace that makes it easier to drift into deep sleep'],
+    precautionsEn: ['Do not listen while driving'],
     contraindications: ['active_emergency_guidance_workflow'],
     references: [
       {
@@ -1015,6 +1026,8 @@ const UNIFIED_AUDIO_AND_BREATHING_ITEMS: UnifiedPracticeItem[] = [
     reviewedAt: '2026-03-01T00:00:00.000Z',
     goals: ['Kích hoạt hệ thần kinh phó giao cảm qua nhịp thở ra dài hơn hít vào'],
     precautions: ['Thở nhẹ nhàng không gắng sức; dừng lại nếu thấy choáng nhẹ'],
+    goalsEn: ['Activate the parasympathetic nervous system by breathing out longer than you breathe in'],
+    precautionsEn: ['Breathe gently without straining; stop if you feel light-headed'],
     contraindications: ['active_emergency_guidance_workflow'],
     references: [
       {
@@ -1070,6 +1083,8 @@ const UNIFIED_AUDIO_AND_BREATHING_ITEMS: UnifiedPracticeItem[] = [
     reviewedAt: '2026-03-01T00:00:00.000Z',
     goals: ['Hạ nhiệt kích thích thần kinh trước khi ngủ hoặc khi lo âu'],
     precautions: ['Nếu không quen nín thở 7 giây, có thể chuyển sang nhịp thở 4-6'],
+    goalsEn: ['Lower nervous-system arousal before sleep or when anxious'],
+    precautionsEn: ['If holding your breath for 7 seconds is uncomfortable, switch to the 4-6 pattern'],
     contraindications: ['active_emergency_guidance_workflow'],
     references: [
       {
@@ -1125,6 +1140,8 @@ const UNIFIED_AUDIO_AND_BREATHING_ITEMS: UnifiedPracticeItem[] = [
     reviewedAt: '2026-03-01T00:00:00.000Z',
     goals: ['Đưa tâm trí trở về thực tại an toàn qua 5 giác quan khi choáng ngợp'],
     precautions: ['Mở mắt và quan sát chậm rãi xung quanh căn phòng'],
+    goalsEn: ['Bring the mind back to the safe present through the 5 senses when overwhelmed'],
+    precautionsEn: ['Keep your eyes open and slowly look around the room'],
     contraindications: ['active_emergency_guidance_workflow'],
     references: [
       {
@@ -1309,6 +1326,7 @@ export function evaluateUnifiedItemSelfGuidedEligibility(
     | 'WITHDRAWN_BLOCKED'
     | 'CLINICIAN_ASSISTED_REQUIRED';
   messageVi: string;
+  messageEn: string;
 } {
   if (!item) {
     return {
@@ -1316,6 +1334,7 @@ export function evaluateUnifiedItemSelfGuidedEligibility(
       canStartWithClinicianGrant: false,
       blockReasonCode: 'ITEM_NOT_FOUND',
       messageVi: 'Không tìm thấy mục thực hành trong thư viện.',
+      messageEn: 'This practice item was not found in the library.',
     };
   }
 
@@ -1326,6 +1345,7 @@ export function evaluateUnifiedItemSelfGuidedEligibility(
       canStartWithClinicianGrant: false,
       blockReasonCode: 'SCHEMA_SAFETY_MISSING_FAIL_CLOSED',
       messageVi: `Đã khóa an toàn (Fail-Closed): Thiếu thông tin an toàn bắt buộc (${schemaCheck.errors[0]}).`,
+      messageEn: `Locked for safety: required safety information is missing (${schemaCheck.errors[0]}).`,
     };
   }
 
@@ -1335,6 +1355,7 @@ export function evaluateUnifiedItemSelfGuidedEligibility(
       canStartWithClinicianGrant: false,
       blockReasonCode: 'WITHDRAWN_BLOCKED',
       messageVi: 'Nội dung này đã được thu hồi và không thể mở phiên thực hành.',
+      messageEn: 'This content has been withdrawn and a practice session cannot be opened.',
     };
   }
 
@@ -1345,6 +1366,8 @@ export function evaluateUnifiedItemSelfGuidedEligibility(
       blockReasonCode: 'DRAFT_OR_UNPUBLISHED_BLOCKED',
       messageVi:
         'Bản nháp tham khảo học thuật (Draft / Unpublished) — Chưa phê duyệt lâm sàng nên không thể bắt đầu tự thực hành.',
+      messageEn:
+        'Reference draft (unpublished): not clinically approved yet, so self-guided practice cannot be started.',
     };
   }
 
@@ -1356,6 +1379,8 @@ export function evaluateUnifiedItemSelfGuidedEligibility(
       blockReasonCode: 'CLINICIAN_ASSISTED_REQUIRED',
       messageVi:
         'Mục này yêu cầu hướng dẫn trực tiếp từ chuyên gia lâm sàng (Clinician-Assisted) và không mở tự thực hành độc lập.',
+      messageEn:
+        'This item requires direct guidance from a clinician and is not open for independent self-guided practice.',
     };
   }
 
@@ -1364,6 +1389,7 @@ export function evaluateUnifiedItemSelfGuidedEligibility(
     canStartWithClinicianGrant: true,
     blockReasonCode: null,
     messageVi: 'Đủ điều kiện tự thực hành an toàn.',
+    messageEn: 'Eligible for safe self-guided practice.',
   };
 }
 
