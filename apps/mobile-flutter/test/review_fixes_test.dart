@@ -181,10 +181,12 @@ void main() {
       await tester.pumpAndSettle();
       // No prompt while the app is in the background.
       expect(prompts, equals(1));
-      expect(find.byKey(const Key('app-lock-title')), findsOneWidget);
-      expect(find.text('MAIN SHELL'), findsNothing);
 
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      // The first frame after coming back already shows the lock screen.
+      await tester.pump();
+      expect(find.byKey(const Key('app-lock-title')), findsOneWidget);
+      expect(find.text('MAIN SHELL'), findsNothing);
       await tester.pumpAndSettle();
       expect(prompts, equals(2));
       expect(find.text('MAIN SHELL'), findsNothing);

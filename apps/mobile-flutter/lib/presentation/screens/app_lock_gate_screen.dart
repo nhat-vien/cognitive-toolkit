@@ -118,7 +118,21 @@ class _AppLockViewState extends State<AppLockView> with WidgetsBindingObserver {
       _tryUnlock();
     } else {
       _status = AppLockStatus.locked;
+      // Flutter stops drawing frames while paused, so this view is usually
+      // first built after the app is already back in front and the `resumed`
+      // event has passed.
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+        _promptOnceAfterResume();
+      }
     }
+  }
+
+  void _promptOnceAfterResume() {
+    if (_promptedOnResume) return;
+    _promptedOnResume = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _status == AppLockStatus.locked) _tryUnlock();
+    });
   }
 
   @override
@@ -132,10 +146,9 @@ class _AppLockViewState extends State<AppLockView> with WidgetsBindingObserver {
     // Prompt once when the app comes back. Later resumes (for example after
     // cancelling the system passcode screen) wait for the "Mở khóa" button.
     if (state != AppLifecycleState.resumed) return;
-    if (widget.promptOnStart || _promptedOnResume) return;
-    if (_status != AppLockStatus.locked) return;
-    _promptedOnResume = true;
-    _tryUnlock();
+    if (widget.promptOnStart) return;
+    _promptOnceAfterResume();
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   Future<void> _tryUnlock() async {
