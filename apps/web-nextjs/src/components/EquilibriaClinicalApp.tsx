@@ -204,6 +204,8 @@ export type ActiveHubTab =
 
 type BipolarHubSubView = 'mood-chart' | 'ipsrt-rhythm' | 'decision-vault' | 'sleep-meditation';
 
+const THEME_PREFERENCE_STORAGE_KEY = 'haven.themePreference.v1';
+
 export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; initialOpenSos?: boolean }) {
   // Global Bilingual & Clinical State
   const [lang, setLang] = useState<Language>('vi');
@@ -295,6 +297,26 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
     useState<DailyMoodAndRhythmLog['feltNeedForSleep']>('normal');
   const [asrmScore, setAsrmScore] = useState<number>(0);
   const [manualThemeOverride, setManualThemeOverride] = useState<UIThemeMode | null>(null);
+
+  // Display preference is per device, not per account: restore it after mount to avoid a hydration mismatch.
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(THEME_PREFERENCE_STORAGE_KEY);
+      if (saved === 'standard' || saved === 'low-stimulus-mania') setManualThemeOverride(saved);
+    } catch {
+      /* storage unavailable: stay on automatic */
+    }
+  }, []);
+
+  const handleChooseThemePreference = (next: UIThemeMode | null) => {
+    setManualThemeOverride(next);
+    try {
+      if (next) window.localStorage.setItem(THEME_PREFERENCE_STORAGE_KEY, next);
+      else window.localStorage.removeItem(THEME_PREFERENCE_STORAGE_KEY);
+    } catch {
+      /* storage unavailable: preference lasts for this visit only */
+    }
+  };
 
   // Track browser online/offline state for explicit calm offline feedback (UX-007)
   useEffect(() => {
@@ -589,15 +611,19 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   const isGuestSession = accountSession?.user.authMode === 'guest-local-only';
 
   // 1. Adaptive Theme & UI Mode System
-  const theme = useMemo(
-    () =>
-      resolveAdaptiveTheme({
-        moodPolarity: isBipolarFocus ? moodPolarity : (Math.min(moodPolarity, 1) as MoodPole),
-        asrmScore,
-        manualOverride: manualThemeOverride,
-      }),
-    [moodPolarity, asrmScore, manualThemeOverride, isBipolarFocus]
-  );
+  const theme = useMemo(() => {
+    const checkInTheme = resolveAdaptiveTheme({
+      moodPolarity: isBipolarFocus ? moodPolarity : (Math.min(moodPolarity, 1) as MoodPole),
+      asrmScore,
+    });
+    if (!manualThemeOverride) return checkInTheme;
+    // A Light/Dark choice only changes how the app looks. Guidance banners keep following the check-in.
+    return {
+      ...resolveAdaptiveTheme({ moodPolarity: 0, manualOverride: manualThemeOverride }),
+      show48hImpulseVaultBanner: checkInTheme.show48hImpulseVaultBanner,
+      simplifiedOneSmallStep: checkInTheme.simplifiedOneSmallStep,
+    };
+  }, [moodPolarity, asrmScore, manualThemeOverride, isBipolarFocus]);
 
   // Soft Sanctuary surface tokens replacing harsh dark terminal boxes (#0f172a / #1e293b)
   const resultSurfaceBg = theme.mode === 'low-stimulus-mania' ? '#251F1B' : '#F3F1F8';
@@ -663,6 +689,48 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
         </select>
       </label>
     ) : null;
+
+  const themePreferencePicker = (
+    <div role="group" aria-label={lang === 'vi' ? 'Giao diện' : 'Appearance'} style={{ fontSize: '0.88rem' }}>
+      <div style={{ marginBottom: '6px' }}>{lang === 'vi' ? 'Giao diện:' : 'Appearance:'}</div>
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        {(
+          [
+            [null, lang === 'vi' ? 'Tự động' : 'Automatic'],
+            ['standard', lang === 'vi' ? 'Sáng' : 'Light'],
+            ['low-stimulus-mania', lang === 'vi' ? 'Tối' : 'Dark'],
+          ] as Array<[UIThemeMode | null, string]>
+        ).map(([value, label]) => {
+          const selected = manualThemeOverride === value;
+          return (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => handleChooseThemePreference(value)}
+              style={{
+                minHeight: '44px',
+                padding: '8px 16px',
+                borderRadius: '12px',
+                cursor: 'pointer',
+                fontWeight: selected ? 700 : 500,
+                border: `1px solid ${selected ? theme.palette.primary : theme.palette.border}`,
+                backgroundColor: selected ? theme.palette.primary : 'transparent',
+                color: selected ? '#ffffff' : theme.palette.textPrimary,
+              }}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
+      <p style={{ margin: '6px 0 0', fontSize: '0.8rem', color: theme.palette.textSecondary }}>
+        {lang === 'vi'
+          ? 'Tự động: app chuyển sang nền tối khi check-in cho thấy bạn cần ít kích thích hơn.'
+          : 'Automatic: the app switches to a dark background when your check-in suggests less stimulation would help.'}
+      </p>
+    </div>
+  );
   const activeContainerBg: string =
     theme.mode === 'low-stimulus-mania' ? 'rgba(217, 119, 6, 0.20)' : V2_LIGHT_DESIGN_TOKENS.primaryContainer;
   const resultSurfaceBorder = theme.mode === 'low-stimulus-mania' ? '#42372F' : '#DCD7E8';
@@ -1897,7 +1965,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           medUnsure={medUnsure}
           onChangeMedUnsure={setMedUnsure}
           tippColdWaterDecision={tippColdWaterDecision}
-          tippPostEval={tippPostEval}
+          isDark={theme.mode === 'low-stimulus-mania'}
         />
       )}
 
@@ -2825,7 +2893,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           activeUnifiedSession.stepsSnapshot[activeUnifiedSession.currentStepIndex] ??
                           activeUnifiedSession.stepsSnapshot[0];
                         return currentStep ? (
-                          <div style={{ padding: '12px', borderRadius: '10px', backgroundColor: '#FFFFFF', marginBottom: '12px' }}>
+                          <div style={{ padding: '12px', borderRadius: '10px', backgroundColor: theme.palette.surface, border: `1px solid ${theme.palette.border}`, marginBottom: '12px' }}>
                             <div style={{ fontWeight: 700, fontSize: '0.94rem' }}>
                               {lang === 'vi' ? currentStep.titleVi : currentStep.titleEn}
                             </div>
@@ -7396,6 +7464,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       />
                     </label>
                   {supportNeedPicker}
+                {themePreferencePicker}
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '16px' }}>
@@ -7896,6 +7965,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     />
                   </label>
                 {supportNeedPicker}
+                {themePreferencePicker}
                 </div>
 
                 {authStatusMessage && (

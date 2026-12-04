@@ -236,7 +236,7 @@ export function evaluateTippColdWaterSafety(
       redirectedToPacedBreathing: true,
       exclusionReasons: reasons,
       guidanceVi:
-        'An toàn Y khoa: Phản xạ lặn bằng nước lạnh có thể làm giảm nhịp tim đột ngột và KHÔNG an toàn với tình trạng bạn vừa chọn. Hệ thống đã khóa bước Nước lạnh và tự động chuyển sang Thở Dẫn Nhịp (Paced Breathing 4-6).',
+        'Nước lạnh có thể làm nhịp tim chậm lại đột ngột, nên không an toàn với tình trạng bạn vừa chọn. Thay vào đó, hãy thở chậm: hít 4 giây, thở ra 6 giây.',
       guidanceEn:
         'Medical Safety Gate: Cold water triggers the mammalian dive reflex (rapid vagal bradycardia) and is contraindicated for your checked items. Cold Water is blocked; automatically redirecting to Paced Breathing (4-6).',
       timerSeconds: 60,
@@ -249,7 +249,7 @@ export function evaluateTippColdWaterSafety(
     redirectedToPacedBreathing: false,
     exclusionReasons: [],
     guidanceVi:
-      'Đã qua sàng lọc y khoa: Hãy cúi người nhẹ, nín thở và áp khăn lạnh / túi chườm lạnh hoặc nước mát lên vùng mắt và hai gò má trong 15–30 giây để kích hoạt Phản xạ Lặn giúp hạ nhịp tim tức thì. (Không ngâm toàn thân trong bồn đá).',
+      'Cúi người nhẹ, nín thở và áp khăn lạnh, túi chườm lạnh hoặc nước mát lên vùng mắt và hai gò má trong 15–30 giây. Cách này giúp nhịp tim chậm lại. Không ngâm cả người trong nước đá.',
     guidanceEn:
       'Medical screen cleared: Lean forward slightly, hold your breath, and apply cool water or a cold pack to your eyes and upper cheeks for 15–30 seconds to activate the Mammalian Dive Reflex. (Never use full-body ice baths).',
     timerSeconds: 25,
