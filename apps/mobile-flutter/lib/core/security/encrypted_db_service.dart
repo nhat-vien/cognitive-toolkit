@@ -260,12 +260,12 @@ class EncryptedDbService {
     }
   }
 
-  /// Whether this device can show a biometric / device-credential prompt at all.
+  /// Whether this device has something to authenticate with: an enrolled
+  /// biometric or a screen passcode. A fingerprint sensor with nothing
+  /// enrolled does not count, so `canCheckBiometrics` is not used here.
   Future<bool> isDeviceLockAvailable() async {
-    if (_deviceCannotAuthenticate) return false;
     try {
-      return await _localAuth.canCheckBiometrics ||
-          await _localAuth.isDeviceSupported();
+      return await _localAuth.isDeviceSupported();
     } catch (_) {
       return false;
     }
@@ -280,9 +280,7 @@ class EncryptedDbService {
         'Xác thực sinh trắc học để mở khóa Nhật ký Lâm sàng Mã hóa (AES-256)',
   }) async {
     try {
-      final canCheck = await _localAuth.canCheckBiometrics;
-      final isSupported = await _localAuth.isDeviceSupported();
-      if (!canCheck && !isSupported) {
+      if (!await _localAuth.isDeviceSupported()) {
         return false;
       }
       return await _localAuth.authenticate(
@@ -292,26 +290,12 @@ class EncryptedDbService {
           biometricOnly: false,
         ),
       );
-    } on PlatformException catch (e) {
-      // Nothing enrolled, no screen credential, or the platform cannot show
-      // the prompt: retrying can never succeed, so report it as "no lock".
-      if (_kNoLockPossibleCodes.contains(e.code)) {
-        _deviceCannotAuthenticate = true;
-      }
+    } on PlatformException {
       return false;
     } catch (_) {
       return false;
     }
   }
-
-  bool _deviceCannotAuthenticate = false;
-  // 'NotAvailable' is deliberately absent: some platforms report it for a
-  // failed attempt on a device that does have a passcode.
-  static const Set<String> _kNoLockPossibleCodes = {
-    'NotEnrolled',
-    'PasscodeNotSet',
-    'no_fragment_activity',
-  };
 
   /// Saves a DailyMoodAndRhythmLog into the encrypted local store.
   Future<void> saveDailyMoodLog(DailyMoodAndRhythmLog log) async {
