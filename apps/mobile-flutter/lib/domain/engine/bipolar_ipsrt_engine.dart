@@ -185,7 +185,7 @@ class BipolarIpsrtEngine {
       );
     }
 
-    if (ipsrtScore < 65.0) {
+    if (ipsrtScore != null && ipsrtScore < 65.0) {
       warnings.add(
         'Nhịp sinh học IPSRT đang dao động mạnh (Độ ổn định: ${ipsrtScore.toStringAsFixed(0)}/100).',
       );
