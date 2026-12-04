@@ -1216,7 +1216,7 @@ export async function loginWithGoogleOAuth(params?: {
     };
   }
 
-  const oauthUrl = `${supa.supabaseUrl}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectUri)}`;
+  const oauthUrl = `${supa.supabaseUrl}/auth/v1/authorize?provider=google&prompt=select_account&redirect_to=${encodeURIComponent(redirectUri)}`;
 
   try {
     const probeRes = await fetch(oauthUrl, { method: 'GET', redirect: 'manual' });
