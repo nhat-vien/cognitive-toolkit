@@ -508,7 +508,7 @@ export async function verifyServerSessionTokenAsync(authHeaderOrToken?: string |
                 user.email.split('@')[0] ||
                 'Bạn đồng hành',
               role: authoritativeRole,
-              avatarMoodColor: '#426B57',
+              avatarMoodColor: '#396476',
               disorderFocus: 'anxiety',
               preferredPushbackLevel: 'moderate',
               emergencyContactName: '',
@@ -804,7 +804,7 @@ export async function registerUserAccount(params: {
     email: emailNormalized,
     displayName: params.displayName.trim() || emailNormalized.split('@')[0] || 'Bạn đồng hành',
     role: authoritativeRole,
-    avatarMoodColor: params.avatarMoodColor || '#426B57',
+    avatarMoodColor: params.avatarMoodColor || '#396476',
     disorderFocus: params.disorderFocus || 'anxiety',
     preferredPushbackLevel: params.preferredPushbackLevel || 'moderate',
     emergencyContactName: params.emergencyContactName?.trim() || '',
@@ -962,7 +962,7 @@ export async function loginUserAccount(params: {
               emailNormalized.split('@')[0] ||
               'Bạn đồng hành',
             role: authoritativeRole,
-            avatarMoodColor: '#426B57',
+            avatarMoodColor: '#396476',
             disorderFocus:
               (data.user.user_metadata?.disorder_focus as AccountDisorderFocus) || 'anxiety',
             preferredPushbackLevel:
@@ -1163,7 +1163,7 @@ export async function verifySupabaseOAuthHash(hashString: string): Promise<UserA
       email,
       displayName,
       role: authoritativeRole,
-      avatarMoodColor: '#426B57',
+      avatarMoodColor: '#396476',
       disorderFocus: 'anxiety',
       preferredPushbackLevel: 'moderate',
       emergencyContactName: '',

@@ -140,7 +140,7 @@ export function WelcomeAuthScreen(props: WelcomeAuthScreenProps) {
     width: '100%',
     minHeight: '52px',
     padding: '12px 18px',
-    borderRadius: '14px',
+    borderRadius: '10px',
     backgroundColor: palette.primary,
     color: '#ffffff',
     border: 'none',
@@ -345,6 +345,62 @@ export function WelcomeAuthScreen(props: WelcomeAuthScreenProps) {
     </fieldset>
   );
 
+  if (step === 'welcome') {
+    return (
+      <main
+        id="haven-main-content"
+        tabIndex={-1}
+        style={{
+          width: '100%',
+          maxWidth: '1120px',
+          margin: '0 auto',
+          padding: 'clamp(40px, 9vw, 96px) clamp(22px, 4vw, 40px) 48px',
+          boxSizing: 'border-box',
+          color: palette.textPrimary,
+        }}
+      >
+        <div style={{ maxWidth: '560px' }}>
+          <div
+            style={{
+              textTransform: 'uppercase',
+              letterSpacing: '0.13em',
+              fontSize: '0.8rem',
+              fontWeight: 700,
+              color: palette.textSecondary,
+            }}
+          >
+            {vi ? 'Chào mừng bạn' : 'Welcome'}
+          </div>
+          <h1 className="haven-serif" style={{ margin: '18px 0', fontSize: 'clamp(2.25rem, 5vw, 3.6rem)', lineHeight: 1.14 }}>
+            {vi ? 'Mình cùng chậm lại một chút nhé.' : 'Let us slow down for a moment.'}
+          </h1>
+          <p style={{ margin: '0 0 28px', maxWidth: '480px', color: palette.textSecondary, lineHeight: 1.6, fontSize: '1.05rem' }}>
+            {vi ? 'Một nơi yên tĩnh để lắng lại, mỗi ngày vài phút.' : 'A quiet place to settle, a few minutes a day.'}
+          </p>
+          <button
+            type="button"
+            onClick={props.onStartAsGuest}
+            style={{ ...primaryBtn, width: 'auto', minHeight: '52px', padding: '12px 26px', borderRadius: '8px', fontWeight: 600 }}
+          >
+            {vi ? 'Bắt đầu ngay' : 'Start now'} <span aria-hidden="true">&nbsp;→</span>
+          </button>
+          <p style={{ margin: '10px 0 0', fontSize: '0.88rem', color: palette.textSecondary }}>
+            {vi ? 'Không cần tài khoản.' : 'No account needed.'}
+          </p>
+          <button type="button" onClick={() => goTo('login')} style={{ ...linkBtn, marginTop: '14px', paddingLeft: 0 }}>
+            {vi ? 'Tôi đã có tài khoản · Đăng nhập' : 'I already have an account · Sign in'}
+          </button>
+          <p style={{ margin: '14px 0 0', fontSize: '0.82rem', color: palette.textSecondary, lineHeight: 1.5 }}>
+            {vi
+              ? 'Dữ liệu chỉ lưu trên máy này cho tới khi bạn tạo tài khoản.'
+              : 'Your data stays on this device until you create an account.'}
+          </p>
+        </div>
+        {props.demoSlot}
+      </main>
+    );
+  }
+
   return (
     <main
       id="haven-main-content"
@@ -354,38 +410,14 @@ export function WelcomeAuthScreen(props: WelcomeAuthScreenProps) {
       <section
         style={{
           padding: 'clamp(18px, 4vw, 28px)',
-          borderRadius: '24px',
+          borderRadius: '14px',
           backgroundColor: palette.surface,
           border: `1px solid ${palette.border}`,
-          boxShadow: '0 12px 32px rgba(47, 47, 43, 0.06)',
+          boxShadow: '0 8px 28px rgba(38, 63, 75, 0.06)',
           boxSizing: 'border-box',
           color: palette.textPrimary,
         }}
       >
-        {step === 'welcome' && (
-          <div style={{ textAlign: 'center' }}>
-            <h1 style={{ margin: '8px 0 8px', fontSize: '1.5rem' }}>{vi ? 'Chào bạn 🌿' : 'Welcome 🌿'}</h1>
-            <p style={{ margin: '0 0 24px', color: palette.textSecondary, lineHeight: 1.55, fontSize: '0.98rem' }}>
-              {vi ? 'Một nơi yên tĩnh để lắng lại, mỗi ngày vài phút.' : 'A quiet place to settle, a few minutes a day.'}
-            </p>
-            <button type="button" onClick={props.onStartAsGuest} style={{ ...primaryBtn, minHeight: '64px' }}>
-              {vi ? 'Bắt đầu ngay' : 'Start now'}
-              <span style={{ display: 'block', fontWeight: 400, fontSize: '0.82rem', marginTop: '2px' }}>
-                {vi ? 'Không cần tài khoản' : 'No account needed'}
-              </span>
-            </button>
-            <button type="button" onClick={() => goTo('login')} style={{ ...linkBtn, marginTop: '10px' }}>
-              {vi ? 'Tôi đã có tài khoản · Đăng nhập' : 'I already have an account · Sign in'}
-            </button>
-            <p style={{ margin: '18px 0 0', fontSize: '0.82rem', color: palette.textSecondary, lineHeight: 1.5 }}>
-              {vi
-                ? '🔒 Dữ liệu chỉ lưu trên máy này cho tới khi bạn tạo tài khoản.'
-                : '🔒 Your data stays on this device until you create an account.'}
-            </p>
-            {props.demoSlot}
-          </div>
-        )}
-
         {(step === 'login' || step === 'register') && (
           <div>
             {backButton}

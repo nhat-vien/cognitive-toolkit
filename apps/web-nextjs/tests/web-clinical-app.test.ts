@@ -1482,11 +1482,11 @@ test('14. V2 Cross-User Isolation & Safety Release Blockers (AUTH-07, AUTH-08, S
 
 test('15. V2 Design Tokens, AppShell 4-Tab Navigation, Route Redirects & Today Screen Contract (T05 & T06 — UX-01..04)', () => {
   // 1. UX-01 & UX-03: Verify exact V2 Design Tokens from UI_UX_V2_DESIGN_SPEC.md
-  assert.equal(V2_LIGHT_DESIGN_TOKENS.primary, '#426B57');
-  assert.equal(V2_LIGHT_DESIGN_TOKENS.primaryContainer, '#DFEBE1');
-  assert.equal(V2_LIGHT_DESIGN_TOKENS.background, '#F7F6F2');
+  assert.equal(V2_LIGHT_DESIGN_TOKENS.primary, '#396476');
+  assert.equal(V2_LIGHT_DESIGN_TOKENS.primaryContainer, '#E4EFF2');
+  assert.equal(V2_LIGHT_DESIGN_TOKENS.background, '#F6F9FA');
   assert.equal(V2_LIGHT_DESIGN_TOKENS.surface, '#FFFFFF');
-  assert.equal(V2_LIGHT_DESIGN_TOKENS.text, '#263B33');
+  assert.equal(V2_LIGHT_DESIGN_TOKENS.text, '#263F4B');
   assert.equal(V2_LIGHT_DESIGN_TOKENS.caution, '#B58B51');
   assert.equal(V2_LIGHT_DESIGN_TOKENS.emergency, '#A34C48');
   assert.equal(V2_LIGHT_DESIGN_TOKENS.bodyFontSizePx, 16);
@@ -1498,9 +1498,9 @@ test('15. V2 Design Tokens, AppShell 4-Tab Navigation, Route Redirects & Today S
 
   // Standard adaptive theme uses V2 tokens and disables streak pressure
   const standardTheme = resolveAdaptiveTheme({ moodPolarity: 0 });
-  assert.equal(standardTheme.palette.primary, '#426B57');
-  assert.equal(standardTheme.palette.background, '#F7F6F2');
-  assert.equal(standardTheme.palette.textPrimary, '#263B33');
+  assert.equal(standardTheme.palette.primary, '#396476');
+  assert.equal(standardTheme.palette.background, '#F6F9FA');
+  assert.equal(standardTheme.palette.textPrimary, '#263F4B');
   assert.equal(standardTheme.palette.sosBanner, '#A34C48');
   assert.equal(standardTheme.showStreaks, false);
 

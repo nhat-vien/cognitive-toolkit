@@ -1,14 +1,14 @@
 :root {
   /* V2 Official Design Tokens (UI_UX_V2_DESIGN_SPEC.md) */
-  --v2-primary: #426B57;
-  --v2-primary-container: #DFEBE1;
-  --v2-background: #F7F6F2;
+  --v2-primary: #396476;
+  --v2-primary-container: #E4EFF2;
+  --v2-background: #F6F9FA;
   --v2-surface: #FFFFFF;
-  --v2-text: #263B33;
-  --v2-text-secondary: #4A6157;
+  --v2-text: #263F4B;
+  --v2-text-secondary: #455E66;
   --v2-caution: #B58B51;
   --v2-emergency: #A34C48;
-  --v2-border: #DCE5DF;
+  --v2-border: #DCE7EB;
   --v2-radius-md: 12px;
   --v2-radius-lg: 16px;
   --v2-touch-target: 48px;
@@ -26,7 +26,7 @@
   --text-secondary: var(--v2-text-secondary);
   --border-color: var(--v2-border);
   --sos-color: var(--v2-emergency);
-  --card-shadow: 0 4px 16px rgba(38, 59, 51, 0.05);
+  --card-shadow: 0 2px 10px rgba(38, 63, 75, 0.04);
 }
 
 * {
@@ -269,34 +269,40 @@ code {
 }
 
 .sanctuary-card {
-  border-radius: 20px;
+  border-radius: 14px;
   box-shadow: var(--card-shadow);
   transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-/* Stylised misty-hills backdrop per theme mode */
+/* Misty-lake photo backdrop per theme mode; a light veil keeps it quiet behind the content. */
 .theme-standard,
 .theme-low-energy-depression,
 .theme-low-stimulus-mania {
   background-repeat: no-repeat;
-  background-size: 100% 100%;
-  background-position: center bottom;
+  background-size: cover;
+  background-position: 72% center;
   background-attachment: fixed;
 }
 
 .theme-standard {
-  background-color: #F8F3E9;
-  background-image: url('/bg/hills-standard.svg');
+  background-color: #F6F9FA;
+  background-image: linear-gradient(180deg, rgba(246, 249, 250, 0.35), rgba(246, 249, 250, 0.15)), url('/bg/lake-mist.webp');
 }
 
 .theme-low-energy-depression {
-  background-color: #F8EEDC;
-  background-image: url('/bg/hills-warm.svg');
+  background-color: #F8F4EC;
+  background-image: linear-gradient(180deg, rgba(250, 246, 238, 0.4), rgba(250, 246, 238, 0.2)), url('/bg/lake-mist-warm.webp');
 }
 
 .theme-low-stimulus-mania {
   background-color: #14110F;
-  background-image: url('/bg/hills-night.svg');
+  background-image: url('/bg/lake-mist-night.webp');
+}
+
+.haven-serif {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
 }
 
 .haven-header {
@@ -492,6 +498,10 @@ input[type="checkbox"] {
 
   h1 {
     font-size: 1.32rem !important;
+  }
+
+  h1.haven-serif {
+    font-size: 2.2rem !important;
   }
 
   h2 {

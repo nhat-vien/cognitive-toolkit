@@ -19,13 +19,13 @@ export function SanctuaryHeroBanner(props: {
   const bgGradient = props.isDark
     ? 'linear-gradient(135deg, #231D19 0%, #1B1613 100%)'
     : props.scene === 'sunrise-hills'
-      ? 'linear-gradient(135deg, #F4EFFA 0%, #EAF4EE 55%, #FDF6EC 100%)'
+      ? 'linear-gradient(135deg, #F4EFFA 0%, #E4EFF2 55%, #FDF6EC 100%)'
       : props.scene === 'calm-waves'
         ? 'linear-gradient(135deg, #EBF3F5 0%, #F2EFF9 60%, #FAF8F5 100%)'
         : props.scene === 'moon-stars'
           ? 'linear-gradient(135deg, #EFEBF7 0%, #F9F3E8 100%)'
           : props.scene === 'botanical-garden'
-            ? 'linear-gradient(135deg, #EAF4EE 0%, #F6F3EB 100%)'
+            ? 'linear-gradient(135deg, #E4EFF2 0%, #F6F3EB 100%)'
             : 'linear-gradient(135deg, #F3F0F8 0%, #EEF5F0 100%)';
 
   return (

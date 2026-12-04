@@ -129,11 +129,11 @@ export const FULL_SPECTRUM_AFFECT_CARDS: readonly FullSpectrumAffectCard[] = [
 /**
  * V2 Official Design Tokens & Information Architecture Contract (T05 & T06 — `UI_UX_V2_DESIGN_SPEC.md` & `INFORMATION_ARCHITECTURE.md`):
  * - Light Tokens:
- *   primary: #426B57 (WCAG AA compliant sage green)
- *   primaryContainer: #DFEBE1
- *   background: #F7F6F2
+ *   primary: #396476 (WCAG AA compliant blue-gray)
+ *   primaryContainer: #E4EFF2
+ *   background: #F6F9FA
  *   surface: #FFFFFF
- *   text: #263B33
+ *   text: #263F4B
  *   caution: #B58B51
  *   emergency: #A34C48
  * - Typography: Be Vietnam Pro / Inter, body 16px, line-height 1.5, headings 24/20/18px
@@ -164,13 +164,13 @@ export interface V2DesignTokens {
 }
 
 export const V2_LIGHT_DESIGN_TOKENS: V2DesignTokens = {
-  primary: '#426B57',
-  primaryContainer: '#DFEBE1',
-  background: '#F7F6F2',
+  primary: '#396476',
+  primaryContainer: '#E4EFF2',
+  background: '#F6F9FA',
   surface: '#FFFFFF',
-  text: '#263B33',
-  textSecondary: '#4A6157',
-  border: '#DCE5DF',
+  text: '#263F4B',
+  textSecondary: '#455E66',
+  border: '#DCE7EB',
   caution: '#B58B51',
   emergency: '#A34C48',
   fontFamily: "'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif",
@@ -484,13 +484,13 @@ export function resolveAdaptiveTheme(params: {
     reasonEn:
       'Relax your shoulders and take a slow breath. You are in your safe, judgment-free sanctuary.',
     palette: {
-      background: '#F7F6F2',
+      background: '#F6F9FA',
       surface: '#FFFFFF',
-      primary: '#426B57',
-      accent: '#426B57',
-      textPrimary: '#263B33',
-      textSecondary: '#4A6157',
-      border: '#DCE5DF',
+      primary: '#396476',
+      accent: '#396476',
+      textPrimary: '#263F4B',
+      textSecondary: '#455E66',
+      border: '#DCE7EB',
       sosBanner: '#A34C48',
     },
     animationsEnabled: true,
