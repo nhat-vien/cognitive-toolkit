@@ -2106,10 +2106,10 @@ export function ClinicalMasterPlanHub({
             </button>
 
             <div style={{ marginTop: '10px', fontSize: '0.82rem', color: 'var(--hub-fg-334155, #334155)' }}>
-              {medIntakeStatus
+              {medLogs[0]
                 ? evaluateMedicationSupportAction({
-                    intakeStatus: medIntakeStatus,
-                    possibleSideEffectNote: medSideEffectNote,
+                    intakeStatus: medLogs[0].status,
+                    possibleSideEffectNote: medLogs[0].note,
                   })[lang === 'vi' ? 'guidanceVi' : 'guidanceEn']
                 : tr(
                     'Chưa ghi nhận trạng thái uống thuốc hôm nay (Vui lòng nhập tên thuốc và chọn trạng thái).',
