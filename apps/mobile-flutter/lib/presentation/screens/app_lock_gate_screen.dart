@@ -52,8 +52,17 @@ class _AppLockGateState extends State<AppLockGate> {
       }
       final ok = await widget.authenticate();
       if (!mounted) return;
+      if (ok) {
+        setState(() => _status = AppLockStatus.unlocked);
+        return;
+      }
+      // The attempt itself can reveal that nothing is enrolled on the device.
+      final stillAvailable = await widget.isDeviceLockAvailable();
+      if (!mounted) return;
       setState(
-        () => _status = ok ? AppLockStatus.unlocked : AppLockStatus.locked,
+        () => _status = stillAvailable
+            ? AppLockStatus.locked
+            : AppLockStatus.unavailable,
       );
     } finally {
       _authInFlight = false;

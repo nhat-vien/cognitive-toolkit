@@ -262,6 +262,7 @@ class EncryptedDbService {
 
   /// Whether this device can show a biometric / device-credential prompt at all.
   Future<bool> isDeviceLockAvailable() async {
+    if (_deviceCannotAuthenticate) return false;
     try {
       return await _localAuth.canCheckBiometrics ||
           await _localAuth.isDeviceSupported();
@@ -291,12 +292,25 @@ class EncryptedDbService {
           biometricOnly: false,
         ),
       );
-    } on PlatformException {
+    } on PlatformException catch (e) {
+      // Nothing enrolled, no screen credential, or the platform cannot show
+      // the prompt: retrying can never succeed, so report it as "no lock".
+      if (_kNoLockPossibleCodes.contains(e.code)) {
+        _deviceCannotAuthenticate = true;
+      }
       return false;
     } catch (_) {
       return false;
     }
   }
+
+  bool _deviceCannotAuthenticate = false;
+  static const Set<String> _kNoLockPossibleCodes = {
+    'NotAvailable',
+    'NotEnrolled',
+    'PasscodeNotSet',
+    'no_fragment_activity',
+  };
 
   /// Saves a DailyMoodAndRhythmLog into the encrypted local store.
   Future<void> saveDailyMoodLog(DailyMoodAndRhythmLog log) async {

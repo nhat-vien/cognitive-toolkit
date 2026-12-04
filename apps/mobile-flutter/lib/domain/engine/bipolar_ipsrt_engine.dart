@@ -210,8 +210,14 @@ class BipolarIpsrtEngine {
   /// A log written between 00:00 and 03:59 still belongs to the previous day,
   /// matching the late-bedtime rule used for the rhythm anchors.
   static DateTime sleepNightKey(DateTime loggedAt) {
-    final local = loggedAt.toLocal().subtract(const Duration(hours: 4));
-    return DateTime.utc(local.year, local.month, local.day);
+    // Read the wall-clock fields directly: subtracting a duration would shift
+    // the day on a daylight-saving change.
+    final local = loggedAt.toLocal();
+    return DateTime.utc(
+      local.year,
+      local.month,
+      local.hour < 4 ? local.day - 1 : local.day,
+    );
   }
 
   /// Keeps the most recent log of each night, newest night first.

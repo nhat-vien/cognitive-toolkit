@@ -71,6 +71,28 @@ void main() {
     });
   });
 
+  group('App lock gate recovers when the device has nothing enrolled', () {
+    testWidgets('a failed attempt that reveals no credential offers the unprotected option', (tester) async {
+      var available = true;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AppLockGate(
+            lockEnabled: true,
+            authenticate: () async {
+              available = false;
+              return false;
+            },
+            isDeviceLockAvailable: () async => available,
+            child: const Text('MAIN SHELL'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('MAIN SHELL'), findsNothing);
+      expect(find.byKey(const Key('app-lock-continue-unprotected')), findsOneWidget);
+    });
+  });
+
   group('Unanswered check-in fields stay empty', () {
     test('missing fields survive a save / load round trip as null', () {
       final log = _log('a', DateTime(2026, 12, 4, 9), felt: null);
