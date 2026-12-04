@@ -322,6 +322,12 @@ code {
     display: inline;
   }
 
+  .haven-header-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
   .haven-header-actions > button {
     padding-left: 10px !important;
     padding-right: 10px !important;
