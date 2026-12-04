@@ -163,8 +163,6 @@ export function DbtSosPortalDrawer({
                 { href: 'tel:115', label: '🚑 Cấp cứu Y tế: 115' },
                 { href: 'tel:19001267', label: '🏥 Sức khỏe Tâm thần (Bạch Mai): 1900 1267' },
                 { href: 'tel:02839234675', label: '🏥 BV Tâm thần TP.HCM: 028 3923 4675' },
-                { href: 'tel:02363842326', label: '🏥 BV Tâm thần Đà Nẵng: 0236 3842 326' },
-                { href: 'tel:02343523718', label: '🏥 BV Tâm thần Huế: 0234 3523 718' },
                 { href: 'tel:111', label: '🛡️ Bảo vệ & Khẩn cấp: 111' },
               ]
             : [
@@ -199,6 +197,42 @@ export function DbtSosPortalDrawer({
             </a>
           ))}
         </div>
+        {lang === 'vi' && (
+          <div style={{ marginTop: '12px', minWidth: 0 }}>
+            {/* Regional hospitals are not crisis lines: no confirmed 24/7 phone cover, so they stay visually secondary. */}
+            <div style={{ fontSize: '0.82rem', color: c.helpText, lineHeight: 1.45, marginBottom: '6px' }}>
+              Bệnh viện tâm thần gần bạn (không phải đường dây cấp cứu, có thể chỉ nghe máy trong giờ làm việc). Nguy hiểm ngay lúc này: gọi 115.
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+              {[
+                { href: 'tel:02363842326', label: 'BV Tâm thần Đà Nẵng: 0236 3842 326' },
+                { href: 'tel:02343523718', label: 'BV Tâm thần Huế: 0234 3523 718' },
+              ].map((h) => (
+                <a
+                  key={h.href}
+                  href={h.href}
+                  style={{
+                    minHeight: '44px',
+                    padding: '8px 12px',
+                    borderRadius: '10px',
+                    border: `1px solid ${c.call}`,
+                    color: c.helpText,
+                    fontWeight: 600,
+                    fontSize: '0.85rem',
+                    textDecoration: 'none',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    maxWidth: '100%',
+                    boxSizing: 'border-box',
+                    overflowWrap: 'anywhere',
+                  }}
+                >
+                  {h.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Paced Breathing Visual Circle & Offline Web Audio API Tone Generator */}
