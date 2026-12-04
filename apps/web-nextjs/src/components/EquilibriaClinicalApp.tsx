@@ -714,46 +714,48 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       </label>
     ) : null;
 
-  const themePreferencePicker = (
-    <div role="group" aria-label={lang === 'vi' ? 'Giao diện' : 'Appearance'} style={{ fontSize: '0.88rem' }}>
-      <div style={{ marginBottom: '6px' }}>{lang === 'vi' ? 'Giao diện:' : 'Appearance:'}</div>
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-        {(
-          [
-            [null, lang === 'vi' ? 'Tự động' : 'Automatic'],
-            ['standard', lang === 'vi' ? 'Sáng' : 'Light'],
-            ['low-stimulus-mania', lang === 'vi' ? 'Tối' : 'Dark'],
-          ] as Array<[UIThemeMode | null, string]>
-        ).map(([value, label]) => {
-          const selected = manualThemeOverride === value;
-          return (
-            <button
-              key={label}
-              type="button"
-              aria-pressed={selected}
-              onClick={() => handleChooseThemePreference(value)}
-              style={{
-                minHeight: '44px',
-                padding: '8px 16px',
-                borderRadius: '12px',
-                cursor: 'pointer',
-                fontWeight: selected ? 700 : 500,
-                border: `1px solid ${selected ? theme.palette.primary : theme.palette.border}`,
-                backgroundColor: selected ? theme.palette.primary : 'transparent',
-                color: selected ? (theme.palette.onPrimary ?? '#FFFFFF') : theme.palette.textPrimary,
-              }}
-            >
-              {label}
-            </button>
-          );
-        })}
-      </div>
-      <p style={{ margin: '6px 0 0', fontSize: '0.8rem', color: theme.palette.textSecondary }}>
-        {lang === 'vi'
-          ? 'Tự động: app chuyển sang nền tối khi check-in cho thấy bạn cần ít kích thích hơn.'
-          : 'Automatic: the app switches to a dark background when your check-in suggests less stimulation would help.'}
-      </p>
-    </div>
+  const themePreferenceCycle: Array<[UIThemeMode | null, string, string]> = [
+    [null, '◐', lang === 'vi' ? 'Tự động' : 'Auto'],
+    ['standard', '☀', lang === 'vi' ? 'Sáng' : 'Light'],
+    ['low-stimulus-mania', '☾', lang === 'vi' ? 'Tối' : 'Dark'],
+  ];
+  const themePreferenceIndex = Math.max(
+    0,
+    themePreferenceCycle.findIndex(([value]) => value === manualThemeOverride),
+  );
+  const [, themePreferenceIcon, themePreferenceLabel] =
+    themePreferenceCycle[themePreferenceIndex] ?? themePreferenceCycle[0]!;
+  const [nextThemePreference, , nextThemePreferenceLabel] =
+    themePreferenceCycle[(themePreferenceIndex + 1) % themePreferenceCycle.length] ?? themePreferenceCycle[0]!;
+  const themePreferenceHint =
+    lang === 'vi'
+      ? `Giao diện: ${themePreferenceLabel}. Bấm để chuyển sang ${nextThemePreferenceLabel}. Tự động: app chuyển sang nền tối khi check-in cho thấy bạn cần ít kích thích hơn.`
+      : `Appearance: ${themePreferenceLabel}. Press to switch to ${nextThemePreferenceLabel}. Auto: the app switches to a dark background when your check-in suggests less stimulation would help.`;
+  const themePreferenceToggle = (
+    <button
+      type="button"
+      aria-label={themePreferenceHint}
+      title={themePreferenceHint}
+      onClick={() => handleChooseThemePreference(nextThemePreference)}
+      style={{
+        minHeight: '48px',
+        minWidth: '48px',
+        padding: '8px 12px',
+        borderRadius: '10px',
+        border: `1px solid ${theme.palette.border}`,
+        backgroundColor: theme.palette.surface,
+        color: theme.palette.textPrimary,
+        cursor: 'pointer',
+        fontWeight: 600,
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '6px',
+      }}
+    >
+      <span aria-hidden="true">{themePreferenceIcon}</span>
+      <span className="haven-header-wide">{themePreferenceLabel}</span>
+    </button>
   );
   const activeContainerBg: string =
     theme.mode === 'low-stimulus-mania' ? 'rgba(110, 160, 180, 0.16)' : V2_LIGHT_DESIGN_TOKENS.primaryContainer;
@@ -1982,6 +1984,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
 
                           </>
           )}
+
+          {themePreferenceToggle}
 
           {/* Language Switcher */}
           <button
@@ -7634,7 +7638,6 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       />
                     </label>
                   {supportNeedPicker}
-                {themePreferencePicker}
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '16px' }}>
@@ -8135,7 +8138,6 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     />
                   </label>
                 {supportNeedPicker}
-                {themePreferencePicker}
                 </div>
 
                 {authStatusMessage && (
