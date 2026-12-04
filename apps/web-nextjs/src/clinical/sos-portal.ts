@@ -206,12 +206,16 @@ export interface TippMedicalExclusionInput {
   hasColdAllergyOrRaynauds: boolean;
   hasEatingDisorder: boolean;
   isUnsureOrPregnantWithComplications?: boolean;
+  /** The person actively confirmed, after reading the list, that none of the items apply. */
+  confirmedNoneApply?: boolean;
 }
 
 export interface TippMedicalExclusionDecision {
   coldWaterAllowed: boolean;
   activeSkill: 'temperature-cold-water' | 'paced-breathing';
   redirectedToPacedBreathing: boolean;
+  /** True while the screen is unanswered: no item ticked and no active "none apply" confirmation. */
+  screeningIncomplete: boolean;
   exclusionReasons: string[];
   guidanceVi: string;
   guidanceEn: string;
@@ -234,11 +238,28 @@ export function evaluateTippColdWaterSafety(
       coldWaterAllowed: false,
       activeSkill: 'paced-breathing',
       redirectedToPacedBreathing: true,
+      screeningIncomplete: false,
       exclusionReasons: reasons,
       guidanceVi:
         'Nước lạnh có thể làm nhịp tim chậm lại đột ngột, nên không an toàn với tình trạng bạn vừa chọn. Thay vào đó, hãy thở chậm: hít 4 giây, thở ra 6 giây.',
       guidanceEn:
-        'Medical Safety Gate: Cold water triggers the mammalian dive reflex (rapid vagal bradycardia) and is contraindicated for your checked items. Cold Water is blocked; automatically redirecting to Paced Breathing (4-6).',
+        'Cold water can slow the heart rate suddenly, so it is not safe with what you selected. Breathe slowly instead: in for 4 seconds, out for 6.',
+      timerSeconds: 60,
+    };
+  }
+
+  // An unanswered screen is not a cleared screen.
+  if (!input.confirmedNoneApply) {
+    return {
+      coldWaterAllowed: false,
+      activeSkill: 'paced-breathing',
+      redirectedToPacedBreathing: true,
+      screeningIncomplete: true,
+      exclusionReasons: [],
+      guidanceVi:
+        'Hãy đọc các mục ở trên trước. Nước mát chỉ mở khi bạn xác nhận không có mục nào đúng với mình. Trong lúc đó, hãy thở chậm: hít 4 giây, thở ra 6 giây.',
+      guidanceEn:
+        'Please read the items above first. Cool water only unlocks once you confirm that none of them apply to you. Meanwhile, breathe slowly: in for 4 seconds, out for 6.',
       timerSeconds: 60,
     };
   }
@@ -247,6 +268,7 @@ export function evaluateTippColdWaterSafety(
     coldWaterAllowed: true,
     activeSkill: 'temperature-cold-water',
     redirectedToPacedBreathing: false,
+    screeningIncomplete: false,
     exclusionReasons: [],
     guidanceVi:
       'Cúi người nhẹ, nín thở và áp khăn lạnh, túi chườm lạnh hoặc nước mát lên vùng mắt và hai gò má trong 15–30 giây. Cách này giúp nhịp tim chậm lại. Không ngâm cả người trong nước đá.',

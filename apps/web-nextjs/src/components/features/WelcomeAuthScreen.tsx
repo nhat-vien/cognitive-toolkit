@@ -471,8 +471,8 @@ export function WelcomeAuthScreen(props: WelcomeAuthScreenProps) {
             {step === 'register' && (
               <p style={{ margin: '10px 0 0', fontSize: '0.8rem', color: palette.textSecondary, lineHeight: 1.5 }}>
                 {vi
-                  ? '🔒 Nhật ký và bài tập được mã hóa trên máy bạn. Google chỉ dùng để xác thực.'
-                  : '🔒 Journals and exercises are encrypted on your device. Google is only used to verify you.'}
+                  ? 'Check-in và kế hoạch của bạn lưu trên máy này. Google chỉ dùng để xác thực.'
+                  : 'Your check-ins and plans are stored on this device. Google is only used to verify you.'}
               </p>
             )}
           </div>

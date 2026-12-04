@@ -186,7 +186,10 @@ import {
   type GuestMigrationCategory,
   type SupportNeed,
   localDateKey,
-  saveCheckInEntry,
+  saveCheckInEntryWithStatus,
+  emptyPathwayProgress,
+  loadPathwayProgress,
+  savePathwayProgress,
   type DailyCheckInEntry,
 } from '../clinical/index.ts';
 
@@ -243,6 +246,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
     TC: [],
     RLLC: [],
   });
+  const [pathwayProgressNotSaved, setPathwayProgressNotSaved] = useState<boolean>(false);
   const [pathwayRequestedStep, setPathwayRequestedStep] = useState<number | undefined>(undefined);
   const [pathwayStepNote, setPathwayStepNote] = useState<string>('');
   const [pathwayStatusNote, setPathwayStatusNote] = useState<string>('');
@@ -458,6 +462,26 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
     setPathwayCondition(code);
     setUnifiedConditionFilter(isNeutralProfile ? undefined : code);
   }, [sessionDisorderFocus, isNeutralProfile]);
+
+  // "Not sure yet" has no pathway of its own: Practice opens on the unfiltered library.
+  useEffect(() => {
+    if (!isNeutralProfile) return;
+    setPracticeViewMode('library');
+    tabSubStateRef.current.practiceViewMode = 'library';
+  }, [isNeutralProfile]);
+
+  // Pathway progress is kept per profile on this device so a reload does not reset it.
+  useEffect(() => {
+    setPathwayCompletedSteps(sessionStorageNamespace ? loadPathwayProgress(sessionStorageNamespace) : emptyPathwayProgress());
+    setPathwayProgressNotSaved(false);
+  }, [sessionStorageNamespace]);
+  const updatePathwayCompletedSteps = (
+    updater: (prev: Record<ClinicalConditionCode, number[]>) => Record<ClinicalConditionCode, number[]>,
+  ) => {
+    const next = updater(pathwayCompletedSteps);
+    setPathwayCompletedSteps(next);
+    setPathwayProgressNotSaved(!sessionStorageNamespace || !savePathwayProgress(sessionStorageNamespace, next));
+  };
 
   const handleAnswerOAuthMigrationPrompt = (move: boolean) => {
     setOauthMigrationPromptOpen(false);
@@ -755,6 +779,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   const [medColdAllergy, setMedColdAllergy] = useState<boolean>(false);
   const [medEatingDisorder, setMedEatingDisorder] = useState<boolean>(false);
   const [medUnsure, setMedUnsure] = useState<boolean>(false);
+  const [medNoneApplyConfirmed, setMedNoneApplyConfirmed] = useState<boolean>(false);
   const [tippSkillsCount, setTippSkillsCount] = useState<number>(1);
   const [tippPostIntensity, setTippPostIntensity] = useState<IntensityScore>(5);
 
@@ -767,6 +792,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
         hasColdAllergyOrRaynauds: medColdAllergy,
         hasEatingDisorder: medEatingDisorder,
         isUnsureOrPregnantWithComplications: medUnsure,
+        confirmedNoneApply: medNoneApplyConfirmed,
       }),
     [
       medHeartCondition,
@@ -775,6 +801,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       medColdAllergy,
       medEatingDisorder,
       medUnsure,
+      medNoneApplyConfirmed,
     ]
   );
 
@@ -1459,6 +1486,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
     setFeltNeedForSleep('normal');
     setDistressIntensity(2);
     setTodayCheckInCompleted(false);
+    setCheckInTouched(false);
+    setCheckInDefaultsPending(false);
+    setCheckInNotPersisted(false);
     if (!checkInStorageNamespace) {
       setCheckInHistory([]);
       return;
@@ -1474,8 +1504,13 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       setDistressIntensity(Math.round(today.distressIntensity) as IntensityScore);
       setIrritability(Math.round(today.irritability ?? 0) as IntensityScore);
       setTodayCheckInCompleted(true);
+      setCheckInTouched(true);
     }
   }, [checkInStorageNamespace, profileDefaultMood]);
+
+  const [checkInTouched, setCheckInTouched] = useState<boolean>(false);
+  const [checkInDefaultsPending, setCheckInDefaultsPending] = useState<boolean>(false);
+  const [checkInNotPersisted, setCheckInNotPersisted] = useState<boolean>(false);
 
   const handleSaveTodayCheckIn = () => {
     const entry: DailyCheckInEntry = {
@@ -1487,10 +1522,24 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       distressIntensity,
       irritability,
     };
+    setCheckInDefaultsPending(false);
     if (checkInStorageNamespace) {
-      setCheckInHistory(saveCheckInEntry(checkInStorageNamespace, entry));
+      const result = saveCheckInEntryWithStatus(checkInStorageNamespace, entry);
+      setCheckInHistory(result.history);
+      setCheckInNotPersisted(!result.persisted);
+    } else {
+      setCheckInNotPersisted(true);
     }
     setTodayCheckInCompleted(true);
+  };
+
+  // Untouched sliders are placeholders, not answers: ask before recording them.
+  const handleRequestSaveTodayCheckIn = () => {
+    if (!checkInTouched) {
+      setCheckInDefaultsPending(true);
+      return;
+    }
+    handleSaveTodayCheckIn();
   };
 
   // 8. Grounded AI Companion State: Local Ollama / RAG 0.46, 2-Tier Memory Inspector, Voice Burst WPM Studio & Baseline HRV/Sleep Context
@@ -2003,6 +2052,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           onChangeMedEatingDisorder={setMedEatingDisorder}
           medUnsure={medUnsure}
           onChangeMedUnsure={setMedUnsure}
+          medNoneApplyConfirmed={medNoneApplyConfirmed}
+          onChangeMedNoneApplyConfirmed={setMedNoneApplyConfirmed}
           tippColdWaterDecision={tippColdWaterDecision}
           isDark={theme.mode === 'low-stimulus-mania'}
         />
@@ -2346,7 +2397,10 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     marginBottom: '16px',
                   }}
                 >
-                    <div style={{ marginBottom: '14px' }}>
+                    <div
+                      style={{ marginBottom: '14px' }}
+                      onChange={() => { setCheckInTouched(true); setCheckInDefaultsPending(false); }}
+                    >
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', marginTop: '4px', fontSize: '0.92rem' }}>
                     <label>
                       <span style={{ fontWeight: 600 }}>
@@ -2439,7 +2493,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           <button
                             key={val}
                             type="button"
-                            onClick={() => setFeltNeedForSleep(val)}
+                            onClick={() => { setFeltNeedForSleep(val); setCheckInTouched(true); setCheckInDefaultsPending(false); }}
                             style={{
                               padding: '6px 12px',
                               borderRadius: '10px',
@@ -2468,13 +2522,17 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         min={0}
                         max={10}
                         value={distressIntensity}
-                        onChange={(e) => setDistressIntensity(Number(e.target.value) as IntensityScore)}
+                        onChange={(e) => {
+                          setDistressIntensity(Number(e.target.value) as IntensityScore);
+                          setCheckInTouched(true);
+                          setCheckInDefaultsPending(false);
+                        }}
                         style={{ width: '100%', marginTop: '6px' }}
                       />
                     </label>
                     <button
                       type="button"
-                      onClick={handleSaveTodayCheckIn}
+                      onClick={handleRequestSaveTodayCheckIn}
                       style={{
                         minHeight: '44px',
                         padding: '8px 16px',
@@ -2489,6 +2547,43 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       {lang === 'vi' ? '✓ Ghi nhận Check-in' : '✓ Save Check-In'}
                     </button>
                   </div>
+                  {checkInDefaultsPending && (
+                    <div
+                      role="alert"
+                      data-testid="checkin-defaults-confirm"
+                      style={{
+                        marginTop: '12px',
+                        padding: '12px 14px',
+                        borderRadius: '12px',
+                        border: `1px solid ${theme.palette.border}`,
+                        backgroundColor: theme.palette.surface,
+                        fontSize: '0.88rem',
+                        lineHeight: 1.5,
+                      }}
+                    >
+                      {lang === 'vi'
+                        ? 'Bạn chưa chỉnh mục nào. Các số ở trên là giá trị có sẵn, chưa phải câu trả lời của bạn. Hãy kéo thanh trượt cho đúng với hôm nay, hoặc ghi đúng như đang hiện.'
+                        : 'You have not changed anything yet. The values above are placeholders, not your answers. Adjust them to match today, or record them as shown.'}
+                      <div style={{ marginTop: '10px' }}>
+                        <button
+                          type="button"
+                          onClick={handleSaveTodayCheckIn}
+                          style={{
+                            minHeight: '44px',
+                            padding: '8px 14px',
+                            borderRadius: '10px',
+                            border: `1px solid ${theme.palette.primary}`,
+                            backgroundColor: 'transparent',
+                            color: theme.palette.primary,
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {lang === 'vi' ? 'Đúng như đang hiện, ghi lại' : 'These are right, record them'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div style={{ marginBottom: '14px', fontSize: '0.85rem', color: theme.palette.textSecondary }}>
@@ -2512,6 +2607,26 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   >
                     {lang === 'vi' ? 'Mở lại check-in' : 'Re-open check-in'}
                   </button>
+                  {todayCheckInCompleted && checkInNotPersisted && (
+                    <div
+                      role="alert"
+                      data-testid="checkin-not-persisted"
+                      style={{
+                        marginTop: '10px',
+                        padding: '10px 12px',
+                        borderRadius: '10px',
+                        border: '1px solid #E3B8A8',
+                        backgroundColor: '#FBEFEA',
+                        color: '#7A2E1D',
+                        fontWeight: 600,
+                        lineHeight: 1.5,
+                      }}
+                    >
+                      {lang === 'vi'
+                        ? 'Chưa lưu được check-in vào máy này (bộ nhớ trình duyệt đang bị chặn hoặc đã đầy). Check-in sẽ mất khi bạn đóng hoặc tải lại trang. Hãy thử tắt chế độ ẩn danh hoặc giải phóng bộ nhớ, rồi mở lại check-in và ghi lần nữa.'
+                        : 'This check-in could not be saved on this device (browser storage is blocked or full). It will be lost when you close or reload the page. Try leaving private mode or freeing up storage, then re-open the check-in and save again.'}
+                    </div>
+                  )}
                   {todayCheckInCompleted && bipolarCheckInAlert}
                 </div>
               )}
@@ -5275,6 +5390,19 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                             ? 'Từng bước một — xong bước này rồi mới mở bước sau'
                             : 'One step at a time'}
                         </div>
+                        <div
+                          data-testid="pathway-progress-scope"
+                          role={pathwayProgressNotSaved ? 'alert' : undefined}
+                          style={{ fontSize: '0.78rem', color: pathwayProgressNotSaved ? '#7A2E1D' : theme.palette.textSecondary, marginTop: '2px' }}
+                        >
+                          {pathwayProgressNotSaved
+                            ? (lang === 'vi'
+                              ? 'Chưa lưu được tiến độ vào máy này. Tiến độ sẽ mất khi bạn tải lại trang.'
+                              : 'Progress could not be saved on this device. It will be lost when you reload.')
+                            : (lang === 'vi'
+                              ? 'Tiến độ được lưu trên máy này, chưa đồng bộ sang thiết bị khác.'
+                              : 'Progress is saved on this device and is not synced to other devices.')}
+                        </div>
                         <h3 style={{ margin: '4px 0', fontSize: '1.14rem', color: theme.palette.textPrimary }}>
                           {lang === 'vi' ? pathwayState.pathway.titleVi : pathwayState.pathway.titleEn}
                         </h3>
@@ -5452,7 +5580,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                               currentStep.stepNumber,
                             );
                             if (res.valid && res.data) {
-                              setPathwayCompletedSteps((prev) => ({
+                              updatePathwayCompletedSteps((prev) => ({
                                 ...prev,
                                 [pathwayCondition]: res.data!.completedSteps,
                               }));
@@ -5574,7 +5702,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                             <button
                               type="button"
                               onClick={() => {
-                                setPathwayCompletedSteps((prev) => ({
+                                updatePathwayCompletedSteps((prev) => ({
                                   ...prev,
                                   [pathwayCondition]: [],
                                 }));
@@ -6546,7 +6674,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                                   toolReturnContext.stepNumber,
                                 );
                                 if (res.valid && res.data) {
-                                  setPathwayCompletedSteps((prev) => ({
+                                  updatePathwayCompletedSteps((prev) => ({
                                     ...prev,
                                     [toolReturnContext.condition]: res.data!.completedSteps,
                                   }));
@@ -7489,8 +7617,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     <span style={{ fontSize: '1.3rem' }}>🔒</span>
                     <span>
                       {lang === 'vi'
-                        ? 'Không gian cá nhân riêng tư: Hồ sơ này chỉ thuộc về một mình bạn trên thiết bị này. Mọi ghi chép tâm trạng, nhật ký giấc ngủ và bài tập CBT đều được mã hóa an toàn, không bị chia sẻ trừ khi bạn chủ động gửi liên kết cho Bác sĩ điều trị.'
-                        : 'Private Sanctuary: This profile belongs exclusively to you on this device. All mood logs, sleep rhythm charts, and CBT exercises remain strictly encrypted and are never shared unless you generate a doctor link.'}
+                        ? 'Không gian cá nhân riêng tư: Hồ sơ này chỉ thuộc về một mình bạn trên thiết bị này. Check-in, Kế hoạch An toàn và tiến độ bài tập được lưu trong trình duyệt của máy này, chưa mã hóa; ai mở được trình duyệt này đều có thể xem. Dữ liệu không được chia sẻ trừ khi bạn chủ động gửi liên kết cho bác sĩ điều trị.'
+                        : 'Private Sanctuary: This profile belongs exclusively to you on this device. Check-ins, the Safety Plan and exercise progress are stored in the browser on this device without encryption; anyone who can open this browser can read them. Nothing is shared unless you generate a doctor link.'}
                     </span>
                   </div>
 
@@ -7989,8 +8117,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   <span style={{ fontSize: '1.2rem' }}>🔒</span>
                   <span>
                     {lang === 'vi'
-                      ? 'Không gian trị liệu riêng tư: Tài khoản này chỉ thuộc về một mình bạn. Dữ liệu tâm trạng và bài tập được lưu trữ và mã hóa an toàn trên thiết bị.'
-                      : 'Private sanctuary: This account belongs solely to you. All logs and exercises are encrypted and kept safe on your device.'}
+                      ? 'Không gian trị liệu riêng tư: Tài khoản này chỉ thuộc về một mình bạn. Check-in, Kế hoạch An toàn và tiến độ bài tập được lưu trong trình duyệt của máy này, chưa mã hóa.'
+                      : 'Private sanctuary: This account belongs solely to you. Check-ins, the Safety Plan and exercise progress are stored in the browser on this device without encryption.'}
                   </span>
                 </div>
 
