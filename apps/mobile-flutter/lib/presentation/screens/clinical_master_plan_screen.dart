@@ -11,6 +11,7 @@
 
 import 'package:flutter/material.dart';
 import '../../domain/engine/master_plan_governance.dart';
+import '../theme/adaptive_clinical_theme.dart';
 
 class MobileProtocolSummary {
   final String id;
@@ -1009,15 +1010,20 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
           child: widget.fixedSection == null
               ? _buildActiveSectionBody(activeSignalsCount)
               // These forms use fixed dark text, so they sit on a light card
-              // in every theme instead of straight on the page background.
-              : Container(
-                  margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF6F9FA),
-                    borderRadius: BorderRadius.circular(20),
+              // with the light theme, whatever theme the app is in.
+              : Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                  child: Theme(
+                    data: AdaptiveClinicalTheme.buildThemeData(
+                      ClinicalThemeMode.standard,
+                    ),
+                    child: Material(
+                      color: const Color(0xFFF6F9FA),
+                      borderRadius: BorderRadius.circular(20),
+                      clipBehavior: Clip.antiAlias,
+                      child: _buildActiveSectionBody(activeSignalsCount),
+                    ),
                   ),
-                  child: _buildActiveSectionBody(activeSignalsCount),
                 ),
         ),
       ],
