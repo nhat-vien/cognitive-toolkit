@@ -147,33 +147,28 @@ class _WelcomeGateScreenState extends State<WelcomeGateScreen> {
               child: Column(
                 children: [
                   Image.asset(
-                    Theme.of(context).brightness == Brightness.dark
-                        ? 'assets/brand/haven-mark-light.png'
-                        : 'assets/brand/haven-mark.png',
+                    'assets/brand/haven-mark.png',
                     width: 104,
                     height: 104,
                     excludeFromSemantics: true,
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  const Text(
                     'HAVEN',
                     style: TextStyle(
                       fontFamily: 'Lora',
                       fontSize: 28,
                       letterSpacing: 4.5,
-                      color: Theme.of(context).colorScheme.onSurface,
+                      color: Color(0xFF263F4B),
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  const Text(
                     'Nơi bình tâm',
                     style: TextStyle(
                       fontSize: 14,
                       letterSpacing: 0.6,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withValues(alpha: 0.72),
+                      color: Color(0xFF455E66),
                     ),
                   ),
                   const SizedBox(height: 6),
