@@ -24,6 +24,15 @@ class TodayCheckInAnswers {
 
 /// Answers given so far; a null field has not been answered.
 class TodayCheckInDraft {
+  /// The calendar day these answers were given for.
+  final DateTime day;
+
+  TodayCheckInDraft({DateTime? now}) : day = _dayOf(now ?? DateTime.now());
+
+  static DateTime _dayOf(DateTime t) => DateTime(t.year, t.month, t.day);
+
+  bool isFor(DateTime now) => day == _dayOf(now);
+
   int? mood;
   int? energy;
   double? sleepHours;

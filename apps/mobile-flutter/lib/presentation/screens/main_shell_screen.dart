@@ -106,7 +106,7 @@ class MainShellScreen extends StatefulWidget {
 
 class _MainShellScreenState extends State<MainShellScreen> {
   int _navIndex = 0; // 0: Hôm nay, 1: Thực hành, 2: Kế hoạch, 3: Tiến trình
-  final TodayCheckInDraft _checkInDraft = TodayCheckInDraft();
+  TodayCheckInDraft _checkInDraft = TodayCheckInDraft();
   bool _isCheckingOta = false;
   String? _biometricStatusVi;
   final OtaUpdateService _otaService = const OtaUpdateService();
@@ -172,6 +172,13 @@ class _MainShellScreenState extends State<MainShellScreen> {
         builder: (_) => SosPortalScreen(initialIntensity: intensity),
       ),
     );
+  }
+
+  TodayCheckInDraft _todayDraft() {
+    if (!_checkInDraft.isFor(DateTime.now())) {
+      _checkInDraft = TodayCheckInDraft();
+    }
+    return _checkInDraft;
   }
 
   void _saveTodayCheckIn(TodayCheckInAnswers answers) {
@@ -950,8 +957,10 @@ class _MainShellScreenState extends State<MainShellScreen> {
         const SizedBox(height: 10),
 
         TodayCheckInCard(
+          // A new day starts a blank check-in instead of reusing yesterday's.
+          key: ValueKey(_todayDraft().day),
           onSave: _saveTodayCheckIn,
-          draft: _checkInDraft,
+          draft: _todayDraft(),
         ),
 
         const SizedBox(height: 14),

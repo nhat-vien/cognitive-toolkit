@@ -112,6 +112,12 @@ void main() {
     expect(find.text('Chưa chọn'), findsNWidgets(3));
   });
 
+  test('a draft belongs to one calendar day', () {
+    final draft = TodayCheckInDraft(now: DateTime(2026, 12, 5, 23, 50));
+    expect(draft.isFor(DateTime(2026, 12, 5, 0, 1)), isTrue);
+    expect(draft.isFor(DateTime(2026, 12, 6, 0, 1)), isFalse);
+  });
+
   test('distress survives a JSON round trip; old logs stay null', () {
     final log = DailyMoodAndRhythmLog.createValidated(
       id: 'a',
