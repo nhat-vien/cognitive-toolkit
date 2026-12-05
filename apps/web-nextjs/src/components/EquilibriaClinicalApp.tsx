@@ -1967,7 +1967,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     background: 'none',
                     cursor: 'pointer',
                     font: 'inherit',
-                    fontFamily: "Georgia, 'Times New Roman', serif",
+                    fontFamily: "var(--haven-font-serif), 'Times New Roman', serif",
                     fontWeight: 400,
                     fontSize: '1.2rem',
                     color: theme.palette.textPrimary,
