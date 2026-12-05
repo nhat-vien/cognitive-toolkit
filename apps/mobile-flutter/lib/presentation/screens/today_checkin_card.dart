@@ -372,7 +372,7 @@ class _TodayCheckInCardState extends State<TodayCheckInCard> {
 }
 
 /// A page scroll that begins on a slider must not count as an answer: when the
-/// touch turns out to be mostly vertical, the value from before it is put back.
+/// page moved during the touch, the value from before it is put back.
 class _ScrollGuard extends StatefulWidget {
   final VoidCallback Function() snapshot;
   final VoidCallback onRestored;
@@ -390,14 +390,14 @@ class _ScrollGuard extends StatefulWidget {
 
 class _ScrollGuardState extends State<_ScrollGuard> {
   VoidCallback? _restore;
-  Offset _travel = Offset.zero;
+  double? _scrollAtDown;
 
   void _finish() {
     final restore = _restore;
     _restore = null;
-    final vertical =
-        _travel.dy.abs() > 18 && _travel.dy.abs() > _travel.dx.abs();
-    if (restore == null || !vertical) return;
+    final scrolled =
+        Scrollable.maybeOf(context)?.position.pixels != _scrollAtDown;
+    if (restore == null || !scrolled) return;
     // After the slider's own callbacks for this touch have run.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -412,9 +412,8 @@ class _ScrollGuardState extends State<_ScrollGuard> {
     return Listener(
       onPointerDown: (_) {
         _restore = widget.snapshot();
-        _travel = Offset.zero;
+        _scrollAtDown = Scrollable.maybeOf(context)?.position.pixels;
       },
-      onPointerMove: (e) => _travel += e.delta,
       onPointerUp: (_) => _finish(),
       onPointerCancel: (_) => _finish(),
       child: widget.child,

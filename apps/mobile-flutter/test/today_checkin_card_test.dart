@@ -72,6 +72,34 @@ void main() {
     expect(find.text('Chưa chọn'), findsNWidgets(4));
   });
 
+  testWidgets('a sideways drag that drifts down still counts as an answer',
+      (tester) async {
+    await tester.pumpWidget(
+      _host(
+        Column(
+          children: [
+            TodayCheckInCard(onSave: (_) {}),
+            const SizedBox(height: 1200),
+          ],
+        ),
+      ),
+    );
+    final g = await tester.startGesture(
+      tester.getCenter(find.byKey(const Key('checkin-mood'))),
+    );
+    for (var i = 0; i < 6; i++) {
+      await g.moveBy(const Offset(12, 0));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    for (var i = 0; i < 10; i++) {
+      await g.moveBy(const Offset(0, 14));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(find.text('Chưa chọn'), findsNWidgets(3));
+  });
+
   testWidgets('answers survive the card being rebuilt from scratch',
       (tester) async {
     final draft = TodayCheckInDraft();
