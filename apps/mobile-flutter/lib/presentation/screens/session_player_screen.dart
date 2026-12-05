@@ -576,7 +576,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: Color(0xFF6E9883), width: 1.5),
+                borderSide: const BorderSide(color: Color(0xFF5C8496), width: 1.5),
               ),
             ),
           ),
@@ -604,7 +604,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
                     : const Color(0xFFEDE7F6),
                 checkmarkColor: const Color(0xFF3E6B55),
                 side: BorderSide(
-                  color: selected ? const Color(0xFF6E9883) : Colors.transparent,
+                  color: selected ? const Color(0xFF5C8496) : Colors.transparent,
                 ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(999),
@@ -695,7 +695,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
             height: 50,
             child: FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF6E9883),
+                backgroundColor: const Color(0xFF5C8496),
                 foregroundColor: Colors.white,
                 shape: const StadiumBorder(),
               ),

@@ -133,7 +133,7 @@ class _AiCompanionBiometricsScreenState
             children: [
               CircleAvatar(
                 backgroundColor: Color(0xFFE5F1EB),
-                child: Icon(Icons.spa_outlined, color: Color(0xFF4F7A65)),
+                child: Icon(Icons.spa_outlined, color: Color(0xFF3F6A7C)),
               ),
               SizedBox(width: 12),
               Expanded(
@@ -173,7 +173,7 @@ class _AiCompanionBiometricsScreenState
             runSpacing: 8,
             children: [
               ActionChip(
-                backgroundColor: const Color(0xFFF3F7F5),
+                backgroundColor: const Color(0xFFF3F6F8),
                 side: BorderSide.none,
                 label: const Text('Mình đang thấy hơi lo lắng'),
                 onPressed: () => _handleSendChat(
@@ -181,7 +181,7 @@ class _AiCompanionBiometricsScreenState
                 ),
               ),
               ActionChip(
-                backgroundColor: const Color(0xFFF3F7F5),
+                backgroundColor: const Color(0xFFF3F6F8),
                 side: BorderSide.none,
                 label: const Text('Gợi ý cách thư giãn nhanh'),
                 onPressed: () => _handleSendChat(
@@ -189,7 +189,7 @@ class _AiCompanionBiometricsScreenState
                 ),
               ),
               ActionChip(
-                backgroundColor: const Color(0xFFF3F7F5),
+                backgroundColor: const Color(0xFFF3F6F8),
                 side: BorderSide.none,
                 label: const Text('Làm sao để dễ ngủ hơn tối nay?'),
                 onPressed: () => _handleSendChat(
@@ -224,7 +224,7 @@ class _AiCompanionBiometricsScreenState
               const SizedBox(width: 8),
               FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF6E9883),
+                  backgroundColor: const Color(0xFF5C8496),
                   shape: const CircleBorder(),
                   padding: const EdgeInsets.all(14),
                 ),
@@ -269,7 +269,7 @@ class _AiCompanionBiometricsScreenState
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: ExpansionTile(
-        leading: const Icon(Icons.mic_none_rounded, color: Color(0xFF4F7A65)),
+        leading: const Icon(Icons.mic_none_rounded, color: Color(0xFF3F6A7C)),
         title: const Text(
           'Tâm sự nhanh bằng giọng nói',
           style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
@@ -351,7 +351,7 @@ class _AiCompanionBiometricsScreenState
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: ExpansionTile(
         leading: const Icon(Icons.favorite_border_rounded,
-            color: Color(0xFF4F7A65)),
+            color: Color(0xFF3F6A7C)),
         title: const Text(
           'Đồng bộ Nhịp tim & Giấc ngủ',
           style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
@@ -409,7 +409,7 @@ class _AiCompanionBiometricsScreenState
                   '${_simulatedLatestHrvMs.toStringAsFixed(0)} ms',
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF4F7A65),
+                    color: Color(0xFF3F6A7C),
                   ),
                 ),
               ],
@@ -447,7 +447,7 @@ class _AiCompanionBiometricsScreenState
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: ExpansionTile(
-        leading: const Icon(Icons.tune_rounded, color: Color(0xFF4F7A65)),
+        leading: const Icon(Icons.tune_rounded, color: Color(0xFF3F6A7C)),
         title: const Text(
           'Bộ nhớ Cá nhân hóa & Kết nối AI',
           style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),

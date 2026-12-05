@@ -70,7 +70,15 @@ class _WelcomeGateScreenState extends State<WelcomeGateScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAF9F6),
-      body: SafeArea(
+      body: DecoratedBox(
+        decoration: const BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage('assets/bg/lake-mist.webp'),
+            fit: BoxFit.cover,
+            opacity: 0.75,
+          ),
+        ),
+        child: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(18, 16, 18, 32),
           children: [
@@ -312,6 +320,7 @@ class _WelcomeGateScreenState extends State<WelcomeGateScreen> {
               ),
             ),
           ],
+        ),
         ),
       ),
     );

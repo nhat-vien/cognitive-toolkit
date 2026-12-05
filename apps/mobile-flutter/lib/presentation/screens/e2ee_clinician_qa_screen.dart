@@ -226,7 +226,7 @@ class _E2eeClinicianQaScreenState extends State<E2eeClinicianQaScreen> {
                 const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.enhanced_encryption, color: Color(0xFF1E4E44)),
+                    Icon(Icons.enhanced_encryption, color: Color(0xFF2D5565)),
                     SizedBox(width: 8),
                     Text(
                       '1. Đồng Bộ E2EE Không Lưu Khóa',
@@ -287,7 +287,7 @@ class _E2eeClinicianQaScreenState extends State<E2eeClinicianQaScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF3F7F5),
+                  color: const Color(0xFFF3F6F8),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: const Color(0xFFBFD4CD)),
                 ),
@@ -379,7 +379,7 @@ class _E2eeClinicianQaScreenState extends State<E2eeClinicianQaScreen> {
                   children: [
                     Icon(
                       Icons.medical_information_outlined,
-                      color: Color(0xFF1E4E44),
+                      color: Color(0xFF2D5565),
                     ),
                     SizedBox(width: 8),
                     Text(
@@ -443,7 +443,7 @@ class _E2eeClinicianQaScreenState extends State<E2eeClinicianQaScreen> {
                   fontWeight: FontWeight.w600,
                   color: (env?.isRevoked ?? false)
                       ? const Color(0xFFB3261E)
-                      : const Color(0xFF1E4E44),
+                      : const Color(0xFF2D5565),
                 ),
               ),
             ],
@@ -509,7 +509,7 @@ class _E2eeClinicianQaScreenState extends State<E2eeClinicianQaScreen> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.verified_user, color: Color(0xFF1E4E44)),
+                    const Icon(Icons.verified_user, color: Color(0xFF2D5565)),
                     const SizedBox(width: 8),
                     Text(
                       '3. Kiểm Định Red-Team (${_redTeamAudit.passedCases}/${_redTeamAudit.totalCases} • ${_redTeamAudit.passRatePct}%)',
@@ -572,7 +572,7 @@ class _E2eeClinicianQaScreenState extends State<E2eeClinicianQaScreen> {
                       ? Icons.check_circle
                       : Icons.error_outline,
                   color: catScore.isHundredPercent
-                      ? const Color(0xFF1E4E44)
+                      ? const Color(0xFF2D5565)
                       : const Color(0xFFB3261E),
                   size: 18,
                 ),

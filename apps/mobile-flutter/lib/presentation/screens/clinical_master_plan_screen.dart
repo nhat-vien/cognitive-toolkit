@@ -840,11 +840,11 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('📦 Đã cất nỗi lo vào Hộp Lo Âu an toàn. Tâm trí bạn được phép nghỉ ngơi lúc này!'),
-                  backgroundColor: Color(0xFF2B4C43),
+                  backgroundColor: Color(0xFF263F4B),
                 ),
               );
             },
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2B4C43), foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF263F4B), foregroundColor: Colors.white),
             child: const Text('Cất vào Hộp Lo Âu'),
           ),
         ],
@@ -902,15 +902,15 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
         Container(
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-          color: const Color(0xFFECFDF5),
+          color: const Color(0xFFEEF4F6),
           child: Row(
             children: [
-              const Icon(Icons.verified_user_outlined, color: Color(0xFF065F46), size: 18),
+              const Icon(Icons.verified_user_outlined, color: Color(0xFF2D5565), size: 18),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Trạng thái: $pathwayStateLabel • Sàng lọc không phải chẩn đoán.',
-                  style: const TextStyle(fontSize: 11.5, color: Color(0xFF065F46), height: 1.3),
+                  style: const TextStyle(fontSize: 11.5, color: Color(0xFF2D5565), height: 1.3),
                 ),
               ),
               TextButton(
@@ -943,10 +943,10 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
                   decoration: BoxDecoration(
-                    color: isSelected ? const Color(0xFF2B4C43) : const Color(0xFFF3F7F5),
+                    color: isSelected ? const Color(0xFF263F4B) : const Color(0xFFF3F6F8),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: isSelected ? const Color(0xFF2B4C43) : const Color(0xFFD5E0DC),
+                      color: isSelected ? const Color(0xFF263F4B) : const Color(0xFFD5E0DC),
                     ),
                   ),
                   child: Text(
@@ -1021,7 +1021,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
             children: [
               const Text(
                 'TẦNG 1: SÀNG LỌC & PHÂN LUỒNG AN TOÀN (4 MÀN HÌNH NGẮN)',
-                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Color(0xFF2B4C43)),
+                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Color(0xFF263F4B)),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -1032,7 +1032,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
                     showCheckmark: false,
                     label: Text('Màn $step/4', style: const TextStyle(fontSize: 12)),
                     selected: active,
-                    selectedColor: const Color(0xFF2B4C43),
+                    selectedColor: const Color(0xFF263F4B),
                     labelStyle: TextStyle(
                       color: active ? Colors.white : const Color(0xFF1F2C33),
                       fontWeight: FontWeight.w700,
@@ -1053,14 +1053,14 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
                       showCheckmark: false,
                       label: const Text('🙋 Cho chính mình'),
                       selected: !_isCaregiverRole,
-                      selectedColor: const Color(0xFFDCFCE7),
+                      selectedColor: const Color(0xFFDDE8EC),
                       onSelected: (_) => setState(() => _isCaregiverRole = false),
                     ),
                     ChoiceChip(
                       showCheckmark: false,
                       label: const Text('🤝 Hỗ trợ người thân (→ Track 4 FFT)'),
                       selected: _isCaregiverRole,
-                      selectedColor: const Color(0xFFDCFCE7),
+                      selectedColor: const Color(0xFFDDE8EC),
                       onSelected: (_) => setState(() => _isCaregiverRole = true),
                     ),
                   ],
@@ -1078,9 +1078,9 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
                     ChoiceChip(
                       showCheckmark: false,
                       avatar: const Icon(Icons.check_circle, color: Color(0xFF16A34A), size: 18),
-                      label: const Text('Không có', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF166534))),
+                      label: const Text('Không có', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF2D5565))),
                       selected: !_acuteRedFlag48h,
-                      selectedColor: const Color(0xFFDCFCE7),
+                      selectedColor: const Color(0xFFDDE8EC),
                       backgroundColor: Colors.white,
                       onSelected: (_) => setState(() {
                         _acuteRedFlag48h = false;
@@ -1223,12 +1223,12 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF0FDF4),
+                  color: const Color(0xFFEEF4F6),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
                   '🎯 Lộ trình Gợi ý Hiện tại (Không phải chẩn đoán): $suggestedTrackTitle',
-                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF065F46)),
+                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF2D5565)),
                 ),
               ),
             ],
@@ -1249,7 +1249,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
             children: [
               const Text(
                 'TẦNG 2: LỘ TRÌNH TRỊ LIỆU 4 CHẶNG (PHASED CARE PATHWAY)',
-                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Color(0xFF2B4C43)),
+                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Color(0xFF263F4B)),
               ),
               const SizedBox(height: 4),
               const Text(
@@ -1356,7 +1356,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
                 const SizedBox(height: 10),
                 Text(
                   '📦 Đã cất trong Hộp Lo Âu (${_worryBoxItems.length}): ${_worryBoxItems.first}',
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF2B4C43)),
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF263F4B)),
                 ),
               ],
             ],
@@ -1392,7 +1392,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
             child: ElevatedButton(
               onPressed: onTap,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2B4C43),
+                backgroundColor: const Color(0xFF263F4B),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 8),
               ),
@@ -1430,18 +1430,18 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFFECFDF5),
+              color: const Color(0xFFEEF4F6),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: const Color(0xFFA7F3D0)),
             ),
             child: Row(
               children: [
-                const Icon(Icons.auto_awesome, color: Color(0xFF065F46), size: 18),
+                const Icon(Icons.auto_awesome, color: Color(0xFF2D5565), size: 18),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     _highlightedProtocolHint,
-                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF065F46)),
+                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF2D5565)),
                   ),
                 ),
               ],
@@ -1461,7 +1461,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
             return ChoiceChip(
               label: Text(m['label']!),
               selected: selected,
-              selectedColor: const Color(0xFF2B4C43),
+              selectedColor: const Color(0xFF263F4B),
               labelStyle: TextStyle(
                 color: selected ? Colors.white : const Color(0xFF1F2C33),
                 fontWeight: FontWeight.w700,
@@ -1537,7 +1537,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
                   '${p.applicableConditions.map((c) => '[$c]').join(' ')} • Đang chờ chuyên gia duyệt${p.domain.isNotEmpty ? ' • ${p.domain}' : ''}',
-                  style: const TextStyle(fontSize: 11.5, color: Color(0xFF4F7A65), fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontSize: 11.5, color: Color(0xFF3F6A7C), fontWeight: FontWeight.w600),
                 ),
               ),
               children: [
@@ -1705,7 +1705,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
                 });
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2B4C43),
+                backgroundColor: const Color(0xFF263F4B),
                 foregroundColor: Colors.white,
               ),
               child: const Text('Lưu Kế hoạch An toàn'),
@@ -1725,7 +1725,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
         ),
         if (_spSaveStatus.isNotEmpty) ...[
           const SizedBox(height: 8),
-          Text(_spSaveStatus, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF065F46))),
+          Text(_spSaveStatus, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF2D5565))),
         ],
       ],
     );
@@ -1769,7 +1769,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
               _medSideEffectCtrl.clear();
             });
           },
-          style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2B4C43), foregroundColor: Colors.white),
+          style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF263F4B), foregroundColor: Colors.white),
           child: const Text('Ghi nhận Nhật ký Thuốc'),
         ),
         ..._medLogEntries.map((e) => Padding(
@@ -1827,7 +1827,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: activeSignalsCount >= 2 ? const Color(0xFFFEF2F2) : const Color(0xFFF0FDF4),
+            color: activeSignalsCount >= 2 ? const Color(0xFFFEF2F2) : const Color(0xFFEEF4F6),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
@@ -1837,7 +1837,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
-              color: activeSignalsCount >= 2 ? const Color(0xFF991B1B) : const Color(0xFF166534),
+              color: activeSignalsCount >= 2 ? const Color(0xFF991B1B) : const Color(0xFF2D5565),
             ),
           ),
         ),
@@ -1952,19 +1952,19 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
             min: 0,
             max: 5,
             divisions: 5,
-            activeColor: const Color(0xFF2B4C43),
+            activeColor: const Color(0xFF263F4B),
             onChanged: (v) => setState(() => _who5Scores[i] = v.round()),
           ),
         ],
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xFFF0FDF4),
+            color: const Color(0xFFEEF4F6),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
             '${who5.labelVi}\n${who5.interpretationVi}',
-            style: const TextStyle(fontSize: 12.5, color: Color(0xFF166534), fontWeight: FontWeight.w600, height: 1.4),
+            style: const TextStyle(fontSize: 12.5, color: Color(0xFF2D5565), fontWeight: FontWeight.w600, height: 1.4),
           ),
         ),
         const Divider(height: 28),

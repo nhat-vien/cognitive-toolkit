@@ -53,6 +53,7 @@ flutter:
     - assets/icon/haven_icon.png
     - assets/brand/haven-mark.png
     - assets/brand/haven-mark-light.png
+    - assets/bg/
     - assets/audio/brook_432hz_loop.wav
     - assets/audio/freq_432hz_loop.wav
     - assets/audio/meditation/

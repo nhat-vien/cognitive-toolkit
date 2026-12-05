@@ -45,7 +45,7 @@ class _OtaUpdateDialogState extends State<OtaUpdateDialog> {
             'Đang mở liên kết tải file APK cập nhật...',
             style: TextStyle(fontWeight: FontWeight.w600),
           ),
-          backgroundColor: Color(0xFF2F4A3B),
+          backgroundColor: Color(0xFF2D4856),
         ),
       );
       navigator.pop();
@@ -94,12 +94,12 @@ class _OtaUpdateDialogState extends State<OtaUpdateDialog> {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF2F4A3B).withValues(alpha: 0.12),
+                    color: const Color(0xFF2D4856).withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(
                     Icons.system_update,
-                    color: Color(0xFF2F4A3B),
+                    color: Color(0xFF2D4856),
                     size: 24,
                   ),
                 ),
@@ -145,7 +145,7 @@ class _OtaUpdateDialogState extends State<OtaUpdateDialog> {
                   const Icon(
                     Icons.auto_awesome,
                     size: 16,
-                    color: Color(0xFF2F4A3B),
+                    color: Color(0xFF2D4856),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -154,7 +154,7 @@ class _OtaUpdateDialogState extends State<OtaUpdateDialog> {
                       style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF2F4A3B),
+                        color: Color(0xFF2D4856),
                       ),
                     ),
                   ),
@@ -206,7 +206,7 @@ class _OtaUpdateDialogState extends State<OtaUpdateDialog> {
               children: [
                 FilledButton.icon(
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF2F4A3B),
+                    backgroundColor: const Color(0xFF2D4856),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
