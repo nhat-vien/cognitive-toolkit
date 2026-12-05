@@ -1,5 +1,6 @@
 'use client';
 
+import { IconLabel } from './features/HavenIcon.tsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   MASTER_PROTOCOL_CATALOG,
@@ -383,7 +384,7 @@ export function ClinicalMasterPlanHub({
                 cursor: 'pointer',
               }}
             >
-              {icon} {label}
+              <IconLabel icon={icon} text={label} />
             </button>
           );
         })}
@@ -1393,6 +1394,8 @@ export function ClinicalMasterPlanHub({
                 </div>
                 <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 600 }}>
                   <input
+                    className="haven-switch"
+                    role="switch"
                     type="checkbox"
                     checked={mbctEyesOpenGrounding}
                     onChange={(e) => setMbctEyesOpenGrounding(e.target.checked)}
@@ -2257,6 +2260,8 @@ export function ClinicalMasterPlanHub({
                 }}
               >
                 <input
+                  className="haven-switch"
+                  role="switch"
                   type="checkbox"
                   checked={checked}
                   onChange={(e) => setter(e.target.checked)}
@@ -2423,6 +2428,8 @@ export function ClinicalMasterPlanHub({
             ).map(([label, checked, setter]) => (
               <label key={label} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.83rem', marginBottom: '8px', cursor: 'pointer' }}>
                 <input
+                  className="haven-switch"
+                  role="switch"
                   type="checkbox"
                   checked={checked}
                   onChange={(e) => setter(e.target.checked)}

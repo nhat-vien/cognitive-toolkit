@@ -7,6 +7,7 @@ import {
   renderClinicalBadge,
   ConditionSuitabilityBadges,
 } from './features/SanctuarySharedUi.tsx';
+import { HavenIcon, IconLabel, type HavenIconName } from './features/HavenIcon.tsx';
 import { DbtSosPortalDrawer } from './features/DbtSosPortalDrawer.tsx';
 import { SupportNeedQuestion, WelcomeAuthScreen } from './features/WelcomeAuthScreen.tsx';
 
@@ -307,11 +308,67 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(THEME_PREFERENCE_STORAGE_KEY);
-      if (saved === 'standard' || saved === 'low-stimulus-mania') setManualThemeOverride(saved);
+      if (saved === 'standard' || saved === 'dim-evening' || saved === 'low-stimulus-mania') setManualThemeOverride(saved);
     } catch {
       /* storage unavailable: stay on automatic */
     }
   }, []);
+
+  // Automatic appearance uses the dim palette in the evening (18:00–22:00, device time).
+  const [isEveningHour, setIsEveningHour] = useState<boolean>(false);
+  useEffect(() => {
+    const update = () => {
+      const hour = new Date().getHours();
+      setIsEveningHour(hour >= 18 && hour < 22);
+    };
+    update();
+    const timer = window.setInterval(update, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // Sliders show their filled part: keep each range input's --haven-fill in step with its value.
+  useEffect(() => {
+    const paint = (input: HTMLInputElement) => {
+      const min = Number(input.min || 0);
+      const max = Number(input.max || 100);
+      const pct = max > min ? ((Number(input.value) - min) / (max - min)) * 100 : 0;
+      const fill = `${pct}%`;
+      if (input.style.getPropertyValue('--haven-fill') !== fill) input.style.setProperty('--haven-fill', fill);
+    };
+    const paintAll = () => document.querySelectorAll<HTMLInputElement>('input[type="range"]').forEach(paint);
+    const onInput = (event: Event) => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement && target.type === 'range') paint(target);
+    };
+    paintAll();
+    // Values also change without an input event (audio playback, resets), so repaint on a short timer too.
+    const timer = window.setInterval(paintAll, 250);
+    document.addEventListener('input', onInput);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('input', onInput);
+    };
+  }, []);
+
+  const [profileMenuOpen, setProfileMenuOpen] = useState<boolean>(false);
+  const profileMenuRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!profileMenuOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!profileMenuRef.current?.contains(event.target as Node)) setProfileMenuOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setProfileMenuOpen(false);
+      profileMenuRef.current?.querySelector<HTMLButtonElement>('.haven-avatar-btn')?.focus();
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [profileMenuOpen]);
 
   const handleChooseThemePreference = (next: UIThemeMode | null) => {
     setManualThemeOverride(next);
@@ -641,14 +698,21 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       moodPolarity: isBipolarFocus ? moodPolarity : (Math.min(moodPolarity, 1) as MoodPole),
       asrmScore,
     });
-    if (!manualThemeOverride) return checkInTheme;
+    if (!manualThemeOverride) {
+      if (checkInTheme.mode !== 'standard' || !isEveningHour) return checkInTheme;
+      return {
+        ...resolveAdaptiveTheme({ moodPolarity: 0, manualOverride: 'dim-evening' }),
+        show48hImpulseVaultBanner: checkInTheme.show48hImpulseVaultBanner,
+        simplifiedOneSmallStep: checkInTheme.simplifiedOneSmallStep,
+      };
+    }
     // A Light/Dark choice only changes how the app looks. Guidance banners keep following the check-in.
     return {
       ...resolveAdaptiveTheme({ moodPolarity: 0, manualOverride: manualThemeOverride }),
       show48hImpulseVaultBanner: checkInTheme.show48hImpulseVaultBanner,
       simplifiedOneSmallStep: checkInTheme.simplifiedOneSmallStep,
     };
-  }, [moodPolarity, asrmScore, manualThemeOverride, isBipolarFocus]);
+  }, [moodPolarity, asrmScore, manualThemeOverride, isBipolarFocus, isEveningHour]);
 
   // Soft Sanctuary surface tokens replacing harsh dark terminal boxes (#0f172a / #1e293b)
   const resultSurfaceBg = theme.mode === 'low-stimulus-mania' ? '#263943' : '#F3F1F8';
@@ -715,48 +779,53 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       </label>
     ) : null;
 
-  const themePreferenceCycle: Array<[UIThemeMode | null, string, string]> = [
-    [null, '◐', lang === 'vi' ? 'Tự động' : 'Auto'],
-    ['standard', '☀', lang === 'vi' ? 'Sáng' : 'Light'],
-    ['low-stimulus-mania', '☾', lang === 'vi' ? 'Tối' : 'Dark'],
+  const headerUser = accountSession && !oauthMigrationPromptOpen ? accountSession.user : null;
+  const themePreferenceOptions: Array<[UIThemeMode | null, HavenIconName, string]> = [
+    ['standard', 'sun', lang === 'vi' ? 'Sáng' : 'Light'],
+    ['dim-evening', 'sunset', lang === 'vi' ? 'Dịu' : 'Dim'],
+    ['low-stimulus-mania', 'moon', lang === 'vi' ? 'Tối' : 'Dark'],
+    [null, 'auto', lang === 'vi' ? 'Tự động' : 'Auto'],
   ];
-  const themePreferenceIndex = Math.max(
-    0,
-    themePreferenceCycle.findIndex(([value]) => value === manualThemeOverride),
-  );
-  const [, themePreferenceIcon, themePreferenceLabel] =
-    themePreferenceCycle[themePreferenceIndex] ?? themePreferenceCycle[0]!;
-  const [nextThemePreference, , nextThemePreferenceLabel] =
-    themePreferenceCycle[(themePreferenceIndex + 1) % themePreferenceCycle.length] ?? themePreferenceCycle[0]!;
-  const themePreferenceHint =
+  const themeAutoHint =
     lang === 'vi'
-      ? `Giao diện: ${themePreferenceLabel}. Bấm để chuyển sang ${nextThemePreferenceLabel}. Tự động: app chuyển sang nền tối khi check-in cho thấy bạn cần ít kích thích hơn.`
-      : `Appearance: ${themePreferenceLabel}. Press to switch to ${nextThemePreferenceLabel}. Auto: the app switches to a dark background when your check-in suggests less stimulation would help.`;
-  const themePreferenceToggle = (
-    <button
-      type="button"
-      aria-label={themePreferenceHint}
-      title={themePreferenceHint}
-      onClick={() => handleChooseThemePreference(nextThemePreference)}
-      style={{
-        minHeight: '48px',
-        minWidth: '48px',
-        padding: '8px 12px',
-        borderRadius: '10px',
-        border: `1px solid ${theme.palette.border}`,
-        backgroundColor: theme.palette.surface,
-        color: theme.palette.textPrimary,
-        cursor: 'pointer',
-        fontWeight: 600,
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: '6px',
-      }}
+      ? 'Tự động: Dịu từ 18 đến 22 giờ; chuyển Tối khi check-in cho thấy bạn cần ít kích thích hơn.'
+      : 'Auto: Dim from 6 pm to 10 pm; switches to Dark when your check-in suggests less stimulation would help.';
+  const renderThemeSegmented = (withLabels: boolean) => (
+    <div
+      role="group"
+      aria-label={lang === 'vi' ? 'Giao diện' : 'Appearance'}
+      className={withLabels ? 'haven-segmented haven-segmented-labelled' : 'haven-segmented'}
     >
-      <span aria-hidden="true">{themePreferenceIcon}</span>
-      <span className="haven-header-wide">{themePreferenceLabel}</span>
-    </button>
+      {themePreferenceOptions.map(([value, icon, label]) => (
+        <button
+          key={icon}
+          type="button"
+          aria-pressed={manualThemeOverride === value}
+          aria-label={value === null ? `${label}. ${themeAutoHint}` : label}
+          title={value === null ? themeAutoHint : label}
+          onClick={() => handleChooseThemePreference(value)}
+        >
+          <HavenIcon name={icon} size={17} />
+          {withLabels && <span>{label}</span>}
+        </button>
+      ))}
+    </div>
+  );
+  const languageSegmented = (
+    <div role="group" aria-label={lang === 'vi' ? 'Ngôn ngữ' : 'Language'} className="haven-segmented">
+      {(['vi', 'en'] as const).map((code) => (
+        <button
+          key={code}
+          type="button"
+          aria-pressed={lang === code}
+          aria-label={code === 'vi' ? 'Tiếng Việt' : 'English'}
+          title={code === 'vi' ? 'Tiếng Việt' : 'English'}
+          onClick={() => setLang(code)}
+        >
+          {code.toUpperCase()}
+        </button>
+      ))}
+    </div>
   );
   const activeContainerBg: string =
     theme.mode === 'low-stimulus-mania' ? 'rgba(110, 160, 180, 0.16)' : V2_LIGHT_DESIGN_TOKENS.primaryContainer;
@@ -1840,7 +1909,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 cursor: 'pointer',
               }}
             >
-              {label}
+              <IconLabel text={label} />
             </button>
           ))}
         </div>
@@ -1867,7 +1936,6 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           position: 'sticky',
           top: 0,
           zIndex: 50,
-          backgroundColor: theme.palette.surface,
           borderBottom: `1px solid ${theme.palette.border}`,
           display: 'flex',
           flexWrap: 'wrap',
@@ -1943,102 +2011,19 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
         </div>
 
         <div className="haven-header-actions" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          {accountSession && !oauthMigrationPromptOpen && (
-            <>
-              {/* Patient Account Quick Profile Pill */}
-              <button
-                type="button"
-                onClick={() => setAccountModalOpen(true)}
-                aria-label={lang === 'vi' ? 'Mở Hồ sơ cá nhân & Cài đặt tài khoản' : 'Open Personal Profile & Account Settings'}
-                title={lang === 'vi' ? 'Mở Hồ sơ cá nhân & Cài đặt tài khoản' : 'Open Personal Profile & Account Settings'}
-                style={{
-                  minHeight: '48px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  padding: '6px 14px',
-                  borderRadius: '24px',
-                  border: `1px solid ${theme.palette.border}`,
-                  backgroundColor: theme.palette.surface,
-                  cursor: 'pointer',
-                  boxShadow: '0 2px 6px rgba(0,0,0,0.04)',
-                }}
-              >
-                <span
-                  style={{
-                    width: '28px',
-                    height: '28px',
-                    flexShrink: 0,
-                    borderRadius: '50%',
-                    backgroundColor:
-                      !accountSession.user.avatarMoodColor || accountSession.user.avatarMoodColor === '#4285F4'
-                        ? theme.palette.primary
-                        : accountSession.user.avatarMoodColor,
-                    color: (theme.palette.onPrimary ?? '#FFFFFF'),
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '0.82rem',
-                    fontWeight: 700,
-                  }}
-                >
-                  {accountSession.user.displayName ? accountSession.user.displayName.charAt(0).toUpperCase() : '👤'}
-                </span>
-                <div className="haven-header-wide" style={{ textAlign: 'left', lineHeight: 1.25 }}>
-                  <div style={{ fontSize: '0.86rem', fontWeight: 600, color: theme.palette.textPrimary }}>
-                    {accountSession.user.displayName}
-                  </div>
-                  <div style={{ fontSize: '0.73rem', color: theme.palette.accent }}>
-                    {accountSession.user.e2eeSyncEnabled
-                      ? (lang === 'vi' ? '🟢 Đã bảo mật riêng tư' : '🟢 Private & Encrypted')
-                      : (lang === 'vi' ? '🔒 Lưu riêng trên máy' : '🔒 Local Device Only')}
-                  </div>
-                </div>
-              </button>
-
-                          </>
-          )}
-
-          {themePreferenceToggle}
-
-          {/* Language Switcher */}
-          <button
-            type="button"
-            aria-label={lang === 'vi' ? 'Chuyển ngôn ngữ sang tiếng Anh' : 'Switch language to Vietnamese'}
-            title={lang === 'vi' ? 'Tiếng Việt — bấm để chuyển sang English' : 'English — press to switch to Tiếng Việt'}
-            onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')}
-            style={{
-              minHeight: '48px',
-              minWidth: '48px',
-              padding: '8px 12px',
-              borderRadius: '10px',
-              border: `1px solid ${theme.palette.border}`,
-              backgroundColor: theme.palette.surface,
-              color: theme.palette.textPrimary,
-              cursor: 'pointer',
-              fontWeight: 600,
-            }}
-          >
-            {lang === 'vi' ? 'VI' : 'EN'}
-          </button>
+          <div className="haven-header-wide-flex">{languageSegmented}</div>
+          <div className="haven-header-wide-flex">{renderThemeSegmented(false)}</div>
 
           {/* Persistent 1-Tap SOS Portal Button at Top Corner of Every Screen */}
           <button
             type="button"
+            className="haven-sos-pill"
             onClick={() => setSosOpen(!sosOpen)}
             aria-label={lang === 'vi' ? 'Cổng Bình Tĩnh 1 chạm SOS' : '1-Tap DBT SOS Portal'}
             aria-expanded={sosOpen}
-            style={{
-              minHeight: '48px',
-              padding: '8px 16px',
-              borderRadius: '10px',
-              border: 'none',
-              backgroundColor: theme.palette.sosBanner,
-              color: '#ffffff',
-              fontWeight: 700,
-              cursor: 'pointer',
-            }}
+            style={{ backgroundColor: theme.palette.sosBanner }}
           >
+            {!sosOpen && <HavenIcon name="heart" size={17} />}
             {sosOpen
               ? lang === 'vi'
                 ? 'Mình ổn rồi'
@@ -2047,6 +2032,87 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 ? 'Bình tĩnh ngay'
                 : 'Calm now'}
           </button>
+
+          {/* Avatar: opens a dropdown with language, appearance and Settings */}
+          <div ref={profileMenuRef} className={headerUser ? undefined : 'haven-menu-narrow-only'} style={{ position: 'relative' }}>
+            <button
+              type="button"
+              className="haven-avatar-btn"
+              onClick={() => setProfileMenuOpen((open) => !open)}
+              aria-expanded={profileMenuOpen}
+              aria-label={lang === 'vi' ? 'Mở menu tài khoản và cài đặt' : 'Open account and settings menu'}
+              title={lang === 'vi' ? 'Tài khoản & Cài đặt' : 'Account & Settings'}
+              style={{
+                backgroundColor:
+                  !headerUser?.avatarMoodColor || headerUser.avatarMoodColor === '#4285F4'
+                    ? theme.palette.primary
+                    : headerUser.avatarMoodColor,
+                color: theme.palette.onPrimary ?? '#FFFFFF',
+              }}
+            >
+              {headerUser?.displayName ? headerUser.displayName.charAt(0).toUpperCase() : <HavenIcon name="user" size={19} />}
+            </button>
+            {profileMenuOpen && (
+              <div
+                role="group"
+                aria-label={lang === 'vi' ? 'Tài khoản & Cài đặt' : 'Account & Settings'}
+                className="haven-profile-menu"
+                style={{
+                  backgroundColor: theme.palette.surface,
+                  border: `1px solid ${theme.palette.border}`,
+                  color: theme.palette.textPrimary,
+                }}
+              >
+                {headerUser && (
+                  <div style={{ padding: '4px 8px 10px', borderBottom: `1px solid ${theme.palette.border}`, marginBottom: '8px' }}>
+                    <div style={{ fontWeight: 700, fontSize: '0.95rem', overflowWrap: 'anywhere' }}>{headerUser.displayName}</div>
+                    <div style={{ fontSize: '0.78rem', color: theme.palette.textSecondary, marginTop: '2px' }}>
+                      {headerUser.e2eeSyncEnabled
+                        ? (lang === 'vi' ? 'Đã bảo mật riêng tư' : 'Private & Encrypted')
+                        : (lang === 'vi' ? 'Lưu riêng trên máy' : 'Local Device Only')}
+                    </div>
+                  </div>
+                )}
+                <div className="haven-menu-row haven-menu-narrow-only">
+                  <span>{lang === 'vi' ? 'Ngôn ngữ' : 'Language'}</span>
+                  {languageSegmented}
+                </div>
+                <div className="haven-menu-row haven-menu-narrow-only" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+                  <span>{lang === 'vi' ? 'Giao diện' : 'Appearance'}</span>
+                  {renderThemeSegmented(true)}
+                  <span style={{ fontSize: '0.74rem', color: theme.palette.textSecondary, lineHeight: 1.4 }}>{themeAutoHint}</span>
+                </div>
+                {headerUser && (
+                  <>
+                    <button
+                      type="button"
+                      className="haven-menu-item"
+                      onClick={() => {
+                        setProfileMenuOpen(false);
+                        setAccountModalOpen(true);
+                      }}
+                    >
+                      <HavenIcon name="settings" />
+                      {lang === 'vi' ? 'Cài đặt' : 'Settings'}
+                    </button>
+                    <button
+                      type="button"
+                      className="haven-menu-item"
+                      onClick={() => {
+                        setProfileMenuOpen(false);
+                        handleSignOut();
+                      }}
+                    >
+                      <HavenIcon name="logout" />
+                      {headerUser.authMode === 'guest-local-only'
+                        ? (lang === 'vi' ? 'Thoát chế độ khách' : 'Leave guest mode')
+                        : (lang === 'vi' ? 'Đăng xuất' : 'Sign Out')}
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
@@ -2313,7 +2379,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     color: isSelected ? (theme.palette.onPrimary ?? '#FFFFFF') : theme.palette.textPrimary,
                   }}
                 >
-                  <span aria-hidden="true">{tab.iconSymbol}</span>
+                  <IconLabel text={tab.iconSymbol} size={19} />
                   <span>{lang === 'vi' ? tab.labelVi : tab.labelEn}</span>
                 </button>
               );
@@ -2524,7 +2590,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                               cursor: 'pointer',
                             }}
                           >
-                            {label}
+                            <IconLabel text={label} />
                           </button>
                         );
                       })}
@@ -2769,7 +2835,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         gap: '6px',
                       }}
                     >
-                      <span aria-hidden="true">{chip.icon}</span>
+                      <IconLabel text={chip.icon} size={19} />
                       <span>{lang === 'vi' ? chip.labelVi : chip.labelEn}</span>
                     </button>
                   ))}
@@ -2825,7 +2891,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         cursor: 'pointer',
                       }}
                     >
-                      {label}
+                      <IconLabel text={label} />
                     </button>
                   ))}
                 </div>
@@ -2866,7 +2932,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   cursor: 'pointer',
                 }}
               >
-                {lang === 'vi' ? '🪜 Lộ trình của bạn' : '🪜 Your Pathway'}
+                <IconLabel text={lang === 'vi' ? '🪜 Lộ trình của bạn' : '🪜 Your Pathway'} />
               </button>
               <button
                 type="button"
@@ -2884,7 +2950,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   cursor: 'pointer',
                 }}
               >
-                {lang === 'vi' ? '🧰 Thư viện' : '🧰 Library'}
+                <IconLabel text={lang === 'vi' ? '🧰 Thư viện' : '🧰 Library'} />
               </button>
             </div>
           )}
@@ -2967,7 +3033,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         cursor: 'pointer',
                       }}
                     >
-                      {label}
+                      <IconLabel text={label} />
                     </button>
                   );
                 })}
@@ -3425,7 +3491,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           cursor: 'pointer',
                         }}
                       >
-                        {label}
+                        <IconLabel text={label} />
                       </button>
                     ))}
                   </div>
@@ -3465,7 +3531,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     cursor: 'pointer',
                   }}
                 >
-                  {lang === 'vi' ? '📊 Biểu đồ Tâm trạng & Giấc ngủ' : '📊 Mood & Sleep Chart'}
+                  <IconLabel text={lang === 'vi' ? '📊 Biểu đồ Tâm trạng & Giấc ngủ' : '📊 Mood & Sleep Chart'} />
                 </button>
               <button
                 type="button"
@@ -3483,7 +3549,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   cursor: 'pointer',
                 }}
               >
-                {lang === 'vi' ? '📋 Tự kiểm tra & Báo cáo Bác sĩ' : '📋 Self-Checks & Doctor Report'}
+                <IconLabel text={lang === 'vi' ? '📋 Tự kiểm tra & Báo cáo Bác sĩ' : '📋 Self-Checks & Doctor Report'} />
               </button>
               <button
                 type="button"
@@ -3501,7 +3567,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   cursor: 'pointer',
                 }}
               >
-                {lang === 'vi' ? '🤝 Người thân & Tóm tắt' : '🤝 Family & Summary'}
+                <IconLabel text={lang === 'vi' ? '🤝 Người thân & Tóm tắt' : '🤝 Family & Summary'} />
               </button>
             </div>
           )}
@@ -3561,7 +3627,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       cursor: 'pointer',
                     }}
                   >
-                    {icon} {label}
+                    <IconLabel icon={icon} text={label} />
                   </button>
                 );
               })}
@@ -3736,7 +3802,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       cursor: 'pointer',
                     }}
                   >
-                    {icon} {label}
+                    <IconLabel icon={icon} text={label} />
                   </button>
                 ))}
               </div>
@@ -4320,7 +4386,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       cursor: 'pointer',
                     }}
                   >
-                    {icon} {label}
+                    <IconLabel icon={icon} text={label} />
                   </button>
                 ))}
               </div>
@@ -4775,7 +4841,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       cursor: 'pointer',
                     }}
                   >
-                    {icon} {label}
+                    <IconLabel icon={icon} text={label} />
                   </button>
                 ))}
               </div>
@@ -5393,7 +5459,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           cursor: 'pointer',
                         }}
                       >
-                        {icon} {label}
+                        <IconLabel icon={icon} text={label} />
                       </button>
                     );
                   })}
@@ -5483,7 +5549,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                                 cursor: 'pointer',
                               }}
                             >
-                              {icon} {label}
+                              <IconLabel icon={icon} text={label} />
                             </button>
                           );
                         })}
@@ -5731,7 +5797,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                                 cursor: 'pointer',
                               }}
                             >
-                              {lang === 'vi' ? '📊 Xem Tiến trình của bạn →' : '📊 View Your Progress →'}
+                              <IconLabel text={lang === 'vi' ? '📊 Xem Tiến trình của bạn →' : '📊 View Your Progress →'} />
                             </button>
                             <button
                               type="button"
@@ -7225,7 +7291,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                             cursor: 'pointer',
                           }}
                         >
-                          {label}
+                          <IconLabel text={label} />
                         </button>
                       ))}
                     </div>
@@ -7282,7 +7348,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           }}
                           style={{ minHeight: '44px', padding: '6px 12px', borderRadius: '11px', border: `1px solid ${theme.palette.border}`, backgroundColor: 'transparent', color: theme.palette.textPrimary, fontSize: '0.82rem', cursor: 'pointer' }}
                         >
-                          {label}
+                          <IconLabel text={label} />
                         </button>
                       ))}
                     </div>
@@ -7541,7 +7607,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       cursor: 'pointer',
                     }}
                   >
-                    {icon} {label}
+                    <IconLabel icon={icon} text={label} />
                   </button>
                 ))}
               </div>

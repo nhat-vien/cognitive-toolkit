@@ -1268,7 +1268,7 @@ export function runWebClinicalRedTeamAudit(
 // ============================================================================
 
 export interface ThemeContrastAuditItem {
-  themeMode: 'standard' | 'low-energy-depression' | 'low-stimulus-mania';
+  themeMode: 'standard' | 'dim-evening' | 'low-energy-depression' | 'low-stimulus-mania';
   backgroundHex: string;
   textPrimaryHex: string;
   contrastRatio: number;
@@ -1324,7 +1324,9 @@ export function runWcagAndOwaspSecurityAudit(): WcagAndOwaspAuditReport {
   const depressionTheme = resolveAdaptiveTheme({ moodPolarity: -4, asrmScore: 1 });
   const maniaTheme = resolveAdaptiveTheme({ moodPolarity: 3, asrmScore: 7 });
 
-  const themes = [standardTheme, depressionTheme, maniaTheme];
+  const dimTheme = resolveAdaptiveTheme({ moodPolarity: 0, manualOverride: 'dim-evening' });
+
+  const themes = [standardTheme, dimTheme, depressionTheme, maniaTheme];
   const themeContrastAudits: ThemeContrastAuditItem[] = themes.map((t) => {
     const ratio = computeWcagContrastRatio(t.palette.background, t.palette.textPrimary);
     return {
