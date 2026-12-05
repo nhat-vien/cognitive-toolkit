@@ -84,8 +84,14 @@ class PracticeTab extends StatefulWidget {
 
 class _PracticeTabState extends State<PracticeTab> {
   int _subTab = 0; // 0: Lộ trình, 1: Thư viện
-  String _query = '';
+  final TextEditingController _searchCtrl = TextEditingController();
   PracticeCategory? _filter;
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -189,7 +195,7 @@ class _PracticeTabState extends State<PracticeTab> {
 
   Widget _buildLibrary() {
     final scheme = Theme.of(context).colorScheme;
-    final q = _fold(_query.trim());
+    final q = _fold(_searchCtrl.text.trim());
     final shown = widget.items.where((i) {
       if (_filter != null && i.category != _filter) return false;
       return q.isEmpty || _fold('${i.title} ${i.subtitle}').contains(q);
@@ -199,7 +205,8 @@ class _PracticeTabState extends State<PracticeTab> {
       children: [
         TextField(
           key: const Key('practice-search'),
-          onChanged: (v) => setState(() => _query = v),
+          controller: _searchCtrl,
+          onChanged: (_) => setState(() {}),
           style: const TextStyle(fontSize: 14),
           decoration: InputDecoration(
             hintText: 'Tìm bài tập',
