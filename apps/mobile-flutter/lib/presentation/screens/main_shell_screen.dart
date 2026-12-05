@@ -123,6 +123,33 @@ class _MainShellScreenState extends State<MainShellScreen> {
     persist: widget.onSaveMasterPlan,
   );
 
+  /// Signing out deletes the stored plan, so ask first when there is one.
+  Future<void> _confirmSignOut() async {
+    if (_masterPlanDraft.hasStoredData) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Đăng xuất?'),
+          content: const Text(
+            'Kế hoạch An toàn và nhật ký thuốc đã lưu trên máy này sẽ bị xóa khi bạn đăng xuất.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Ở lại'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('Xóa và đăng xuất'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+    }
+    widget.onSignOut();
+  }
+
   @override
   void dispose() {
     _masterPlanDraft.dispose();
@@ -493,7 +520,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
                   _progressSubTab = 2;
                 });
               } else if (value == 'signout') {
-                widget.onSignOut();
+                unawaited(_confirmSignOut());
               } else if (value.startsWith('theme:')) {
                 final code = value.substring(6);
                 widget.onThemePreferenceChanged(
@@ -1634,7 +1661,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton(
-                    onPressed: widget.onSignOut,
+                    onPressed: () => unawaited(_confirmSignOut()),
                     child: const Text('Đổi Không gian / Đăng xuất'),
                   ),
                 ),
