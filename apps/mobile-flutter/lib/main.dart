@@ -278,11 +278,17 @@ Future<void> main() async {
   );
 }
 
+/// Ticks every minute so the automatic appearance follows the clock at 18:00 and 22:00.
+final _themeClockProvider = StreamProvider<int>((ref) {
+  return Stream<int>.periodic(const Duration(minutes: 1), (tick) => tick);
+});
+
 class EquilibriaMobileApp extends ConsumerWidget {
   const EquilibriaMobileApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(_themeClockProvider);
     final clinicalState = ref.watch(appClinicalStateProvider);
     final notifier = ref.read(appClinicalStateProvider.notifier);
     final themeMode = clinicalState.adaptiveThemeMode;
