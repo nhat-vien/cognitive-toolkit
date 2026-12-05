@@ -111,6 +111,14 @@ class _MainShellScreenState extends State<MainShellScreen> {
       0; // 0: An toàn, 1: Nhịp & 48 giờ, 2: Thuốc, 3: Việc hôm nay
   int _progressSubTab = 0; // 0: Biểu đồ, 1: Tự kiểm tra, 2: Báo cáo & tài khoản
   TodayCheckInDraft _checkInDraft = TodayCheckInDraft();
+  final MasterPlanDraft _masterPlanDraft = MasterPlanDraft();
+
+  @override
+  void dispose() {
+    _masterPlanDraft.dispose();
+    super.dispose();
+  }
+
   bool _isCheckingOta = false;
   String? _biometricStatusVi;
   final OtaUpdateService _otaService = const OtaUpdateService();
@@ -775,6 +783,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
               index: _planSubTab,
               children: [
                 ClinicalMasterPlanScreen(
+                  draft: _masterPlanDraft,
                   fixedSection: 2,
                   currentMoodPolarity: widget.moodPolarity,
                   currentEnergyLevel: widget.energyLevel,
@@ -790,6 +799,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
                   onUpdateUlyssesContract: widget.onUpdateUlyssesContract,
                 ),
                 ClinicalMasterPlanScreen(
+                  draft: _masterPlanDraft,
                   fixedSection: 3,
                   currentMoodPolarity: widget.moodPolarity,
                   currentEnergyLevel: widget.energyLevel,
@@ -899,6 +909,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
                         onPressed: () => _pushToolScreen(
                           'Lộ trình và các bài hướng dẫn',
                           ClinicalMasterPlanScreen(
+                            draft: _masterPlanDraft,
                             currentMoodPolarity: widget.moodPolarity,
                             currentEnergyLevel: widget.energyLevel,
                             onOpenEmergencySos: _openSosPortal,

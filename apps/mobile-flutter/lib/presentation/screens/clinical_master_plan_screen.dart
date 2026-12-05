@@ -699,6 +699,43 @@ const List<MobileProtocolSummary> kMasterPlanMobileProtocols = <MobileProtocolSu
   ),
 ];
 
+/// What the user typed into the Safety Plan and medication diary. The shell
+/// owns one, so every place that shows these forms shows the same content.
+class MasterPlanDraft {
+  final TextEditingController sp1 = TextEditingController();
+  final TextEditingController sp2 = TextEditingController();
+  final TextEditingController sp3 = TextEditingController();
+  final TextEditingController sp4Name = TextEditingController();
+  final TextEditingController sp4Phone = TextEditingController();
+  final TextEditingController sp5 = TextEditingController();
+  final TextEditingController sp6 = TextEditingController();
+  bool consentContacts = false;
+  String saveStatus = '';
+
+  final TextEditingController medName = TextEditingController();
+  final TextEditingController medSchedule = TextEditingController();
+  final TextEditingController medSideEffect = TextEditingController();
+  String medIntakeStatus = '';
+  final List<String> medLogEntries = <String>[];
+
+  void dispose() {
+    for (final c in [
+      sp1,
+      sp2,
+      sp3,
+      sp4Name,
+      sp4Phone,
+      sp5,
+      sp6,
+      medName,
+      medSchedule,
+      medSideEffect,
+    ]) {
+      c.dispose();
+    }
+  }
+}
+
 class ClinicalMasterPlanScreen extends StatefulWidget {
   final int currentMoodPolarity;
   final int currentEnergyLevel;
@@ -707,12 +744,16 @@ class ClinicalMasterPlanScreen extends StatefulWidget {
   /// Shows only this section, without the section picker.
   final int? fixedSection;
 
+  /// Shared form content; without one the screen keeps its own.
+  final MasterPlanDraft? draft;
+
   const ClinicalMasterPlanScreen({
     super.key,
     required this.currentMoodPolarity,
     required this.currentEnergyLevel,
     required this.onOpenEmergencySos,
     this.fixedSection,
+    this.draft,
   });
 
   @override
@@ -742,22 +783,26 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
   final List<String> _worryBoxItems = <String>[];
 
   // Safety Plan 6 Sections (§3.4 — T04 SAFE-01: Empty unfabricated defaults!)
-  final TextEditingController _sp1Ctrl = TextEditingController();
-  final TextEditingController _sp2Ctrl = TextEditingController();
-  final TextEditingController _sp3Ctrl = TextEditingController();
-  final TextEditingController _sp4NameCtrl = TextEditingController();
-  final TextEditingController _sp4PhoneCtrl = TextEditingController();
-  final TextEditingController _sp5Ctrl = TextEditingController();
-  final TextEditingController _sp6Ctrl = TextEditingController();
-  bool _spConsentContacts = false;
-  String _spSaveStatus = '';
+  late final MasterPlanDraft _d = widget.draft ?? MasterPlanDraft();
+  TextEditingController get _sp1Ctrl => _d.sp1;
+  TextEditingController get _sp2Ctrl => _d.sp2;
+  TextEditingController get _sp3Ctrl => _d.sp3;
+  TextEditingController get _sp4NameCtrl => _d.sp4Name;
+  TextEditingController get _sp4PhoneCtrl => _d.sp4Phone;
+  TextEditingController get _sp5Ctrl => _d.sp5;
+  TextEditingController get _sp6Ctrl => _d.sp6;
+  bool get _spConsentContacts => _d.consentContacts;
+  set _spConsentContacts(bool v) => _d.consentContacts = v;
+  String get _spSaveStatus => _d.saveStatus;
+  set _spSaveStatus(String v) => _d.saveStatus = v;
 
   // Medication (§7) & Multi-Signal Bipolar (§3.5) (T04 SAFE-01: Empty regimen & unanswered status!)
-  final TextEditingController _medNameCtrl = TextEditingController();
-  final TextEditingController _medScheduleCtrl = TextEditingController();
-  final TextEditingController _medSideEffectCtrl = TextEditingController();
-  String _medIntakeStatus = '';
-  final List<String> _medLogEntries = <String>[];
+  TextEditingController get _medNameCtrl => _d.medName;
+  TextEditingController get _medScheduleCtrl => _d.medSchedule;
+  TextEditingController get _medSideEffectCtrl => _d.medSideEffect;
+  String get _medIntakeStatus => _d.medIntakeStatus;
+  set _medIntakeStatus(String v) => _d.medIntakeStatus = v;
+  List<String> get _medLogEntries => _d.medLogEntries;
 
   bool _sigReducedSleepNeed = false;
   bool _sigElevatedIrritable = false;
@@ -783,16 +828,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
 
   @override
   void dispose() {
-    _sp1Ctrl.dispose();
-    _sp2Ctrl.dispose();
-    _sp3Ctrl.dispose();
-    _sp4NameCtrl.dispose();
-    _sp4PhoneCtrl.dispose();
-    _sp5Ctrl.dispose();
-    _sp6Ctrl.dispose();
-    _medNameCtrl.dispose();
-    _medScheduleCtrl.dispose();
-    _medSideEffectCtrl.dispose();
+    if (widget.draft == null) _d.dispose();
     super.dispose();
   }
 
@@ -970,7 +1006,19 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
         ),
         if (widget.fixedSection == null) const Divider(height: 1),
         Expanded(
-          child: _buildActiveSectionBody(activeSignalsCount),
+          child: widget.fixedSection == null
+              ? _buildActiveSectionBody(activeSignalsCount)
+              // These forms use fixed dark text, so they sit on a light card
+              // in every theme instead of straight on the page background.
+              : Container(
+                  margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF6F9FA),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: _buildActiveSectionBody(activeSignalsCount),
+                ),
         ),
       ],
     );
@@ -1706,7 +1754,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
                 );
                 setState(() {
                   _spSaveStatus = model.isValid
-                      ? '✓ Đã lưu Kế hoạch An toàn 6 mục ngoại tuyến trên thiết bị.'
+                      ? '✓ Đã ghi Kế hoạch An toàn. Bản này được giữ đến khi bạn đóng app.'
                       : '⚠️ Vui lòng tích đồng ý lưu thông tin liên hệ nhạy cảm (§3.4).';
                 });
               },
