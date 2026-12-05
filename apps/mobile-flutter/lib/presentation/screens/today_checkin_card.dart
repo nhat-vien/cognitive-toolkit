@@ -22,6 +22,17 @@ class TodayCheckInAnswers {
   });
 }
 
+/// Answers given so far; a null field has not been answered.
+class TodayCheckInDraft {
+  int? mood;
+  int? energy;
+  double? sleepHours;
+  int? distress;
+  FeltNeedForSleep? feltNeedForSleep;
+  bool saved = false;
+  bool skipped = false;
+}
+
 const Map<FeltNeedForSleep, String> _kSleepFeelingOptions = {
   FeltNeedForSleep.exhausted: 'Mệt, thiếu ngủ',
   FeltNeedForSleep.normal: 'Bình thường',
@@ -32,7 +43,10 @@ const Map<FeltNeedForSleep, String> _kSleepFeelingOptions = {
 class TodayCheckInCard extends StatefulWidget {
   final ValueChanged<TodayCheckInAnswers> onSave;
 
-  const TodayCheckInCard({super.key, required this.onSave});
+  /// Held by the caller so answers survive leaving and reopening the tab.
+  final TodayCheckInDraft? draft;
+
+  const TodayCheckInCard({super.key, required this.onSave, this.draft});
 
   @override
   State<TodayCheckInCard> createState() => _TodayCheckInCardState();
@@ -40,25 +54,19 @@ class TodayCheckInCard extends StatefulWidget {
 
 class _TodayCheckInCardState extends State<TodayCheckInCard> {
   // Null until the person moves the slider: a resting thumb is not an answer.
-  int? _mood;
-  int? _energy;
-  double? _sleepHours;
-  int? _distress;
-  FeltNeedForSleep? _feltNeedForSleep;
+  late final TodayCheckInDraft _d = widget.draft ?? TodayCheckInDraft();
   bool _showMissing = false;
-  bool _saved = false;
-  bool _skipped = false;
 
   /// Short sleep means something different when the person feels rested, so
   /// the question must be answered rather than guessed.
-  bool get _sleepFeelingRequired => (_sleepHours ?? 24) < 6.0;
+  bool get _sleepFeelingRequired => (_d.sleepHours ?? 24) < 6.0;
 
   List<String> get _missing => [
-        if (_mood == null) 'tâm trạng',
-        if (_energy == null) 'năng lượng',
-        if (_sleepHours == null) 'giờ ngủ',
-        if (_distress == null) 'căng thẳng',
-        if (_sleepFeelingRequired && _feltNeedForSleep == null)
+        if (_d.mood == null) 'tâm trạng',
+        if (_d.energy == null) 'năng lượng',
+        if (_d.sleepHours == null) 'giờ ngủ',
+        if (_d.distress == null) 'căng thẳng',
+        if (_sleepFeelingRequired && _d.feltNeedForSleep == null)
           'cảm giác sau khi ngủ ít',
       ];
 
@@ -69,15 +77,15 @@ class _TodayCheckInCardState extends State<TodayCheckInCard> {
     }
     widget.onSave(
       TodayCheckInAnswers(
-        moodPolarity: _mood!,
-        energyLevel: _energy!,
-        sleepHours: _sleepHours!,
-        distressIntensity: _distress!,
-        feltNeedForSleep: _feltNeedForSleep,
+        moodPolarity: _d.mood!,
+        energyLevel: _d.energy!,
+        sleepHours: _d.sleepHours!,
+        distressIntensity: _d.distress!,
+        feltNeedForSleep: _d.feltNeedForSleep,
       ),
     );
     setState(() {
-      _saved = true;
+      _d.saved = true;
       _showMissing = false;
     });
   }
@@ -126,20 +134,20 @@ class _TodayCheckInCardState extends State<TodayCheckInCard> {
                   ),
                 ),
               ),
-              if (!_saved && !_skipped)
+              if (!_d.saved && !_d.skipped)
                 TextButton(
                   key: const Key('checkin-skip'),
-                  onPressed: () => setState(() => _skipped = true),
+                  onPressed: () => setState(() => _d.skipped = true),
                   child: const Text('Bỏ qua'),
                 ),
             ],
           ),
-          if (_saved || _skipped)
+          if (_d.saved || _d.skipped)
             Row(
               children: [
                 Expanded(
                   child: Text(
-                    _saved
+                    _d.saved
                         ? '✓ Đã ghi nhận check-in hôm nay.'
                         : 'Bạn đã bỏ qua check-in hôm nay.',
                     style: TextStyle(fontSize: 13.5, color: muted),
@@ -148,10 +156,10 @@ class _TodayCheckInCardState extends State<TodayCheckInCard> {
                 TextButton(
                   key: const Key('checkin-reopen'),
                   onPressed: () => setState(() {
-                    _saved = false;
-                    _skipped = false;
+                    _d.saved = false;
+                    _d.skipped = false;
                   }),
-                  child: Text(_saved ? 'Ghi lại' : 'Mở lại'),
+                  child: Text(_d.saved ? 'Ghi lại' : 'Mở lại'),
                 ),
               ],
             )
@@ -163,47 +171,59 @@ class _TodayCheckInCardState extends State<TodayCheckInCard> {
             const SizedBox(height: 10),
             _field(
               key: 'mood',
+              undo: () {
+                final before = _d.mood;
+                return () => _d.mood = before;
+              },
               title: 'Tâm trạng',
-              value: _mood == null ? null : _moodLabel(_mood!),
+              value: _d.mood == null ? null : _moodLabel(_d.mood!),
               slider: Slider(
-                value: (_mood ?? 0).toDouble(),
+                value: (_d.mood ?? 0).toDouble(),
                 min: -5,
                 max: 5,
                 divisions: 10,
-                onChangeStart: (v) => setState(() => _mood = v.round()),
-                onChanged: (v) => setState(() => _mood = v.round()),
+                onChangeEnd: (v) => setState(() => _d.mood = v.round()),
+                onChanged: (v) => setState(() => _d.mood = v.round()),
               ),
-              answered: _mood != null,
+              answered: _d.mood != null,
             ),
             _field(
               key: 'energy',
+              undo: () {
+                final before = _d.energy;
+                return () => _d.energy = before;
+              },
               title: 'Năng lượng',
-              value: _energy == null ? null : _energyLabel(_energy!),
+              value: _d.energy == null ? null : _energyLabel(_d.energy!),
               slider: Slider(
-                value: (_energy ?? 0).toDouble(),
+                value: (_d.energy ?? 0).toDouble(),
                 min: -5,
                 max: 5,
                 divisions: 10,
-                onChangeStart: (v) => setState(() => _energy = v.round()),
-                onChanged: (v) => setState(() => _energy = v.round()),
+                onChangeEnd: (v) => setState(() => _d.energy = v.round()),
+                onChanged: (v) => setState(() => _d.energy = v.round()),
               ),
-              answered: _energy != null,
+              answered: _d.energy != null,
             ),
             _field(
               key: 'sleep',
+              undo: () {
+                final before = _d.sleepHours;
+                return () => _d.sleepHours = before;
+              },
               title: 'Giờ ngủ đêm qua',
-              value: _sleepHours == null ? null : _hours(_sleepHours!),
+              value: _d.sleepHours == null ? null : _hours(_d.sleepHours!),
               slider: Slider(
-                value: _sleepHours ?? 7,
+                value: _d.sleepHours ?? 7,
                 min: 0,
                 max: 14,
                 divisions: 28,
-                onChangeStart: (v) => setState(() => _sleepHours = v),
-                onChanged: (v) => setState(() => _sleepHours = v),
+                onChangeEnd: (v) => setState(() => _d.sleepHours = v),
+                onChanged: (v) => setState(() => _d.sleepHours = v),
               ),
-              answered: _sleepHours != null,
+              answered: _d.sleepHours != null,
             ),
-            if (_sleepHours != null) ...[
+            if (_d.sleepHours != null) ...[
               Text(
                 _sleepFeelingRequired
                     ? 'Ngủ ít như vậy, sáng nay bạn thấy thế nào? (chọn một)'
@@ -227,9 +247,9 @@ class _TodayCheckInCardState extends State<TodayCheckInCard> {
                         style: const TextStyle(fontSize: 12.5),
                       ),
                       visualDensity: VisualDensity.compact,
-                      selected: _feltNeedForSleep == entry.key,
+                      selected: _d.feltNeedForSleep == entry.key,
                       onSelected: (sel) => setState(
-                        () => _feltNeedForSleep = sel ? entry.key : null,
+                        () => _d.feltNeedForSleep = sel ? entry.key : null,
                       ),
                     ),
                 ],
@@ -238,17 +258,21 @@ class _TodayCheckInCardState extends State<TodayCheckInCard> {
             ],
             _field(
               key: 'stress',
+              undo: () {
+                final before = _d.distress;
+                return () => _d.distress = before;
+              },
               title: 'Căng thẳng',
-              value: _distress == null ? null : '$_distress/10',
+              value: _d.distress == null ? null : '$_d.distress/10',
               slider: Slider(
-                value: (_distress ?? 0).toDouble(),
+                value: (_d.distress ?? 0).toDouble(),
                 min: 0,
                 max: 10,
                 divisions: 10,
-                onChangeStart: (v) => setState(() => _distress = v.round()),
-                onChanged: (v) => setState(() => _distress = v.round()),
+                onChangeEnd: (v) => setState(() => _d.distress = v.round()),
+                onChanged: (v) => setState(() => _d.distress = v.round()),
               ),
-              answered: _distress != null,
+              answered: _d.distress != null,
             ),
             if (_showMissing && _missing.isNotEmpty)
               Padding(
@@ -293,6 +317,7 @@ class _TodayCheckInCardState extends State<TodayCheckInCard> {
     required String? value,
     required Slider slider,
     required bool answered,
+    required VoidCallback Function() undo,
   }) {
     final scheme = Theme.of(context).colorScheme;
     return Column(
@@ -334,10 +359,65 @@ class _TodayCheckInCardState extends State<TodayCheckInCard> {
           ),
           child: Semantics(
             label: title,
-            child: KeyedSubtree(key: Key('checkin-$key'), child: slider),
+            child: _ScrollGuard(
+              snapshot: undo,
+              onRestored: () => setState(() {}),
+              child: KeyedSubtree(key: Key('checkin-$key'), child: slider),
+            ),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// A page scroll that begins on a slider must not count as an answer: when the
+/// touch turns out to be mostly vertical, the value from before it is put back.
+class _ScrollGuard extends StatefulWidget {
+  final VoidCallback Function() snapshot;
+  final VoidCallback onRestored;
+  final Widget child;
+
+  const _ScrollGuard({
+    required this.snapshot,
+    required this.onRestored,
+    required this.child,
+  });
+
+  @override
+  State<_ScrollGuard> createState() => _ScrollGuardState();
+}
+
+class _ScrollGuardState extends State<_ScrollGuard> {
+  VoidCallback? _restore;
+  Offset _travel = Offset.zero;
+
+  void _finish() {
+    final restore = _restore;
+    _restore = null;
+    final vertical =
+        _travel.dy.abs() > 18 && _travel.dy.abs() > _travel.dx.abs();
+    if (restore == null || !vertical) return;
+    // After the slider's own callbacks for this touch have run.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      restore();
+      widget.onRestored();
+    });
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Listener(
+      onPointerDown: (_) {
+        _restore = widget.snapshot();
+        _travel = Offset.zero;
+      },
+      onPointerMove: (e) => _travel += e.delta,
+      onPointerUp: (_) => _finish(),
+      onPointerCancel: (_) => _finish(),
+      child: widget.child,
     );
   }
 }

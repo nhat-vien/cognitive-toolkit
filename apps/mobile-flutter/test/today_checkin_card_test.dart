@@ -47,6 +47,43 @@ void main() {
     expect(saved!.feltNeedForSleep, isNull);
   });
 
+  testWidgets('a scroll that starts on a slider records nothing',
+      (tester) async {
+    await tester.pumpWidget(
+      _host(
+        Column(
+          children: [
+            TodayCheckInCard(onSave: (_) {}),
+            const SizedBox(height: 1200),
+          ],
+        ),
+      ),
+    );
+    final g = await tester.startGesture(
+      tester.getCenter(find.byKey(const Key('checkin-mood'))),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    for (var i = 0; i < 10; i++) {
+      await g.moveBy(const Offset(0, -12));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(find.text('Chưa chọn'), findsNWidgets(4));
+  });
+
+  testWidgets('answers survive the card being rebuilt from scratch',
+      (tester) async {
+    final draft = TodayCheckInDraft();
+    await tester
+        .pumpWidget(_host(TodayCheckInCard(onSave: (_) {}, draft: draft)));
+    await tester.tap(find.byKey(const Key('checkin-mood')));
+    await tester.pumpWidget(const SizedBox());
+    await tester
+        .pumpWidget(_host(TodayCheckInCard(onSave: (_) {}, draft: draft)));
+    expect(find.text('Chưa chọn'), findsNWidgets(3));
+  });
+
   test('distress survives a JSON round trip; old logs stay null', () {
     final log = DailyMoodAndRhythmLog.createValidated(
       id: 'a',
@@ -96,5 +133,12 @@ void main() {
     await tester.tap(find.byKey(const Key('practice-filter-breathing')));
     await tester.pump();
     expect(find.byKey(const Key('practice-empty')), findsOneWidget);
+
+    // The typed text and the filter it applies stay together across sub-tabs.
+    await tester.tap(find.byKey(const Key('practice-subtab-0')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('practice-subtab-1')));
+    await tester.pump();
+    expect(find.text('thien'), findsOneWidget);
   });
 }

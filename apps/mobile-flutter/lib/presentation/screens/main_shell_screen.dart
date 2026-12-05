@@ -110,6 +110,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
   int _planSubTab =
       0; // 0: An toàn, 1: Nhịp & 48 giờ, 2: Thuốc, 3: Việc hôm nay
   int _progressSubTab = 0; // 0: Biểu đồ, 1: Tự kiểm tra, 2: Báo cáo & tài khoản
+  final TodayCheckInDraft _checkInDraft = TodayCheckInDraft();
   bool _isCheckingOta = false;
   String? _biometricStatusVi;
   final OtaUpdateService _otaService = const OtaUpdateService();
@@ -950,7 +951,10 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
         const SizedBox(height: 10),
 
-        TodayCheckInCard(onSave: _saveTodayCheckIn),
+        TodayCheckInCard(
+          onSave: _saveTodayCheckIn,
+          draft: _checkInDraft,
+        ),
 
         const SizedBox(height: 14),
 
