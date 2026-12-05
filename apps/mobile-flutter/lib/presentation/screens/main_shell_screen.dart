@@ -35,6 +35,7 @@ import 'sleep_meditation_screen.dart';
 import 'sos_portal_screen.dart';
 import 'today_checkin_card.dart';
 import 'tools_36_and_team_cbt_screen.dart';
+import '../widgets/haven_segmented.dart';
 
 class MainShellScreen extends StatefulWidget {
   final HavenAccountProfile accountProfile;
@@ -106,6 +107,9 @@ class MainShellScreen extends StatefulWidget {
 
 class _MainShellScreenState extends State<MainShellScreen> {
   int _navIndex = 0; // 0: Hôm nay, 1: Thực hành, 2: Kế hoạch, 3: Tiến trình
+  int _planSubTab =
+      0; // 0: An toàn, 1: Nhịp & 48 giờ, 2: Thuốc, 3: Việc hôm nay
+  int _progressSubTab = 0; // 0: Biểu đồ, 1: Tự kiểm tra, 2: Báo cáo & tài khoản
   bool _isCheckingOta = false;
   String? _biometricStatusVi;
   final OtaUpdateService _otaService = const OtaUpdateService();
@@ -122,7 +126,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
     ),
     (
       title: 'Giữ giờ đi ngủ ổn định tối nay',
-      note: 'Nhịp sinh học IPSRT — không áp lực hoàn hảo',
+      note: 'Giữ nhịp ngủ đều — không cần hoàn hảo',
       done: false,
     ),
   ];
@@ -458,7 +462,10 @@ class _MainShellScreenState extends State<MainShellScreen> {
             ),
             onSelected: (value) {
               if (value == 'settings') {
-                setState(() => _navIndex = 3);
+                setState(() {
+                  _navIndex = 3;
+                  _progressSubTab = 2;
+                });
               } else if (value == 'signout') {
                 widget.onSignOut();
               } else if (value.startsWith('theme:')) {
@@ -741,168 +748,163 @@ class _MainShellScreenState extends State<MainShellScreen> {
   // ===========================================================================
   Widget _buildPlanTab() {
     final completedCount = _planItems.where((e) => e.done).length;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 168),
+    return Column(
       children: [
-        const Text(
-          'Kế hoạch',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF1D292F),
-            letterSpacing: -0.4,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+          child: HavenSegmented(
+            keyPrefix: 'plan-subtab',
+            labels: const ['An toàn', 'Nhịp & 48 giờ', 'Thuốc', 'Việc hôm nay'],
+            selected: _planSubTab,
+            onChanged: (i) => setState(() => _planSubTab = i),
           ),
         ),
-        const SizedBox(height: 6),
-        const Text(
-          'Mục tiêu nhỏ, lịch nhịp sinh học và kế hoạch an toàn. Chưa hoàn thành cũng không sao — bạn luôn có thể dời sang lúc khác.',
-          style:
-              TextStyle(fontSize: 13.5, color: Color(0xFF54646D), height: 1.4),
-        ),
-        const SizedBox(height: 16),
-
-        // Section 1: Mục tiêu & Việc đã chọn hôm nay
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFDCE5DF)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Việc đã chọn hôm nay',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF22333C),
+        Expanded(
+          // Kept alive so a half-filled Safety Plan survives switching sub-tabs.
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 76),
+            child: IndexedStack(
+              index: _planSubTab,
+              children: [
+                ClinicalMasterPlanScreen(
+                  fixedSection: 2,
+                  currentMoodPolarity: widget.moodPolarity,
+                  currentEnergyLevel: widget.energyLevel,
+                  onOpenEmergencySos: _openSosPortal,
+                ),
+                BipolarHubScreen(
+                  moodLogs: widget.moodLogs,
+                  impulseVaultItems: widget.impulseVaultItems,
+                  ulyssesContract: widget.ulyssesContract,
+                  latestAsrmScore: widget.latestAsrmScore,
+                  onAddMoodLog: (_) {},
+                  onAddImpulseVaultItem: widget.onAddImpulseVaultItem,
+                  onUpdateUlyssesContract: widget.onUpdateUlyssesContract,
+                ),
+                ClinicalMasterPlanScreen(
+                  fixedSection: 3,
+                  currentMoodPolarity: widget.moodPolarity,
+                  currentEnergyLevel: widget.energyLevel,
+                  onOpenEmergencySos: _openSosPortal,
+                ),
+                ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+                  children: [
+                    // Section 1: Mục tiêu & Việc đã chọn hôm nay
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0xFFDCE5DF)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'Việc đã chọn hôm nay',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w800,
+                                        color: Color(0xFF22333C),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '$completedCount / ${_planItems.length} bước nhỏ đã hoàn thành',
+                                      style: const TextStyle(
+                                        fontSize: 12.5,
+                                        color: Color(0xFF54646D),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              FilledButton.tonalIcon(
+                                onPressed: _showAddPlanItemDialog,
+                                icon: const Icon(Icons.add_rounded, size: 18),
+                                label: const Text('Thêm mục'),
+                              ),
+                            ],
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '$completedCount / ${_planItems.length} bước nhỏ đã hoàn thành',
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            color: Color(0xFF54646D),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  FilledButton.tonalIcon(
-                    onPressed: _showAddPlanItemDialog,
-                    icon: const Icon(Icons.add_rounded, size: 18),
-                    label: const Text('Thêm mục'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              if (_planItems.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 12),
-                  child: Text(
-                    'Chưa có mục tiêu nào hôm nay. Nghỉ ngơi cũng là một lựa chọn tốt, hoặc bạn có thể thêm một việc thật nhỏ.',
-                    style: TextStyle(fontSize: 13, color: Color(0xFF54646D)),
-                  ),
-                )
-              else
-                for (int i = 0; i < _planItems.length; i++)
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    activeColor: const Color(0xFF396476),
-                    value: _planItems[i].done,
-                    onChanged: (val) {
-                      setState(() {
-                        final item = _planItems[i];
-                        _planItems[i] = (
-                          title: item.title,
-                          note: item.note,
-                          done: val ?? false,
-                        );
-                      });
-                    },
-                    title: Text(
-                      _planItems[i].title,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        decoration: _planItems[i].done
-                            ? TextDecoration.lineThrough
-                            : null,
-                        color: const Color(0xFF22333C),
+                          const SizedBox(height: 12),
+                          if (_planItems.isEmpty)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 12),
+                              child: Text(
+                                'Chưa có mục tiêu nào hôm nay. Nghỉ ngơi cũng là một lựa chọn tốt, hoặc bạn có thể thêm một việc thật nhỏ.',
+                                style: TextStyle(
+                                    fontSize: 13, color: Color(0xFF54646D)),
+                              ),
+                            )
+                          else
+                            for (int i = 0; i < _planItems.length; i++)
+                              CheckboxListTile(
+                                contentPadding: EdgeInsets.zero,
+                                controlAffinity:
+                                    ListTileControlAffinity.leading,
+                                activeColor: const Color(0xFF396476),
+                                value: _planItems[i].done,
+                                onChanged: (val) {
+                                  setState(() {
+                                    final item = _planItems[i];
+                                    _planItems[i] = (
+                                      title: item.title,
+                                      note: item.note,
+                                      done: val ?? false,
+                                    );
+                                  });
+                                },
+                                title: Text(
+                                  _planItems[i].title,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    decoration: _planItems[i].done
+                                        ? TextDecoration.lineThrough
+                                        : null,
+                                    color: const Color(0xFF22333C),
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  _planItems[i].note,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Color(0xFF54646D),
+                                  ),
+                                ),
+                              ),
+                        ],
                       ),
                     ),
-                    subtitle: Text(
-                      _planItems[i].note,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFF54646D),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: () => _pushToolScreen(
+                          'Lộ trình và các bài hướng dẫn',
+                          ClinicalMasterPlanScreen(
+                            currentMoodPolarity: widget.moodPolarity,
+                            currentEnergyLevel: widget.energyLevel,
+                            onOpenEmergencySos: _openSosPortal,
+                          ),
+                        ),
+                        child: const Text('Xem lộ trình và các bài hướng dẫn'),
                       ),
                     ),
-                  ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-
-        // Section 2: Kế hoạch An toàn 6 Mục
-        const Text(
-          'An toàn & Phác đồ Cá nhân',
-          style: TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF1F2C33),
-          ),
-        ),
-        const SizedBox(height: 10),
-        _buildVisualToolBanner(
-          icon: Icons.verified_user_outlined,
-          title: 'Kế hoạch An toàn 6 Mục & 68 Phác đồ Lâm sàng',
-          subtitle:
-              'Dấu hiệu cảnh báo sớm, danh bạ tin cậy ngoại tuyến và 7 liệu pháp chuẩn',
-          colors: const [Color(0xFF3F6A7C), Color(0xFF2D4856)],
-          onTap: () => _pushToolScreen(
-            'Kế hoạch An toàn & 68 Phác đồ Lâm sàng',
-            ClinicalMasterPlanScreen(
-              currentMoodPolarity: widget.moodPolarity,
-              currentEnergyLevel: widget.energyLevel,
-              onOpenEmergencySos: _openSosPortal,
+                  ],
+                ),
+              ],
             ),
           ),
         ),
-
-        // Section 3: Lịch & Nhịp sinh học
-        _buildVisualToolBanner(
-          icon: Icons.nights_stay_outlined,
-          title: 'Nhịp sinh hoạt & Chờ 48 giờ rồi quyết',
-          subtitle:
-              'Giữ đều 5 mốc thức – ngủ IPSRT, Chờ 48 giờ rồi quyết & Lời hẹn với chính mình',
-          colors: const [Color(0xFF3F6A7C), Color(0xFF2D4856)],
-          onTap: () => _pushToolScreen(
-            'Nhịp sinh hoạt & Chờ 48 giờ rồi quyết',
-            BipolarHubScreen(
-              moodLogs: widget.moodLogs,
-              impulseVaultItems: widget.impulseVaultItems,
-              ulyssesContract: widget.ulyssesContract,
-              latestAsrmScore: widget.latestAsrmScore,
-              onAddMoodLog: (_) {},
-              onAddImpulseVaultItem: widget.onAddImpulseVaultItem,
-              onUpdateUlyssesContract: widget.onUpdateUlyssesContract,
-            ),
-          ),
-        ),
-
-        // Quick bridge to Tools inside Thực hành
       ],
     );
   }
@@ -1221,58 +1223,55 @@ class _MainShellScreenState extends State<MainShellScreen> {
     );
   }
 
-  Widget _buildCleanScalesListScreen() {
+  List<Widget> _buildScaleCards() {
     final latestByScale = <String, AssessmentRecord>{};
     for (final rec in widget.assessments) {
       latestByScale.putIfAbsent(rec.scaleCode, () => rec);
     }
     const codes = ['BMS', 'PHQ-9', 'GAD-7', 'ISI', 'ASRM', 'MDQ'];
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        for (final code in codes)
-          Builder(
-            builder: (_) {
-              final def = kClinicalScalesRegistry[code]!;
-              final latest = latestByScale[code];
-              return Card(
-                margin: const EdgeInsets.only(bottom: 12),
-                color: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  side: const BorderSide(color: Color(0xFFE5ECE9)),
-                ),
-                child: ListTile(
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  title: Text(
-                    def.titleVi,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
-                    ),
-                  ),
-                  subtitle: Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      latest != null
-                          ? 'Kết quả gần nhất: ${latest.totalScore}/${def.maxScore}đ — ${latest.interpretationVi}'
-                          : def.introVi,
-                      style: const TextStyle(fontSize: 12.5, height: 1.4),
-                    ),
-                  ),
-                  trailing: FilledButton.tonal(
-                    onPressed: () => unawaited(_openAssessmentRunner(code)),
-                    child: Text(latest != null ? 'Làm lại' : 'Bắt đầu'),
+    return [
+      for (final code in codes)
+        Builder(
+          builder: (_) {
+            final def = kClinicalScalesRegistry[code]!;
+            final latest = latestByScale[code];
+            return Card(
+              margin: const EdgeInsets.only(bottom: 12),
+              color: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+                side: const BorderSide(color: Color(0xFFE5ECE9)),
+              ),
+              child: ListTile(
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                title: Text(
+                  def.titleVi,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
                   ),
                 ),
-              );
-            },
-          ),
-      ],
-    );
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    latest != null
+                        ? 'Kết quả gần nhất: ${latest.totalScore}/${def.maxScore}đ — ${latest.interpretationVi}'
+                        : def.introVi,
+                    style: const TextStyle(fontSize: 12.5, height: 1.4),
+                  ),
+                ),
+                trailing: FilledButton.tonal(
+                  onPressed: () => unawaited(_openAssessmentRunner(code)),
+                  child: Text(latest != null ? 'Làm lại' : 'Bắt đầu'),
+                ),
+              ),
+            );
+          },
+        ),
+    ];
   }
 
   // ===========================================================================
@@ -1287,330 +1286,328 @@ class _MainShellScreenState extends State<MainShellScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 168),
       children: [
-        const Text(
-          'Lịch sử',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF1D292F),
-            letterSpacing: -0.4,
-          ),
+        HavenSegmented(
+          keyPrefix: 'progress-subtab',
+          labels: const ['Biểu đồ', 'Tự kiểm tra', 'Báo cáo & tài khoản'],
+          selected: _progressSubTab,
+          onChanged: (i) => setState(() => _progressSubTab = i),
         ),
-        const SizedBox(height: 16),
-
-        // Weekly 7-Day Mood Calendar Card
-        Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.03),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              Text(
-                'Tuần ${monday.day} – ${monday.add(const Duration(days: 6)).day} thg ${now.month}',
-                style: const TextStyle(
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF1F2B31),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '${widget.moodLogs.length.clamp(0, 7)} / 7 ngày đã ghi nhận',
-                style:
-                    const TextStyle(fontSize: 12.5, color: Color(0xFF74838B)),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  for (int i = 0; i < 7; i++)
-                    Builder(
-                      builder: (_) {
-                        final day = monday.add(Duration(days: i));
-                        final isToday =
-                            day.day == now.day && day.month == now.month;
-                        return Column(
-                          children: [
-                            Text(
-                              dayLabels[i],
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Color(0xFF7A8890),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Container(
-                              width: 36,
-                              height: 36,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: isToday
-                                    ? const Color(0xFFE3ECF0)
-                                    : const Color(0xFFF2F4F6),
-                                borderRadius: BorderRadius.circular(12),
-                                border: isToday
-                                    ? Border.all(
-                                        color: const Color(0xFF3F6A7C),
-                                        width: 1.5,
-                                      )
-                                    : null,
-                              ),
-                              child: Text(
-                                '${day.day}',
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  fontWeight: isToday
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  color: const Color(0xFF28343A),
-                                ),
-                              ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-
         const SizedBox(height: 14),
-
-        _buildVisualToolBanner(
-          icon: Icons.show_chart,
-          title: 'Biểu đồ Tâm trạng & Giấc ngủ',
-          subtitle:
-              'Xem lại tâm trạng, năng lượng và số giờ ngủ 7 ngày gần nhất',
-          colors: const [Color(0xFF3F6A7C), Color(0xFF2D4856)],
-          onTap: () => _pushToolScreen(
-            'Biểu đồ Tâm trạng & Giấc ngủ',
-            BipolarHubScreen(
-              view: BipolarHubView.moodChart,
-              showBipolarAlerts:
-                  widget.accountProfile.disorderFocus.conditionCode == 'RLLC' ||
-                      widget.accountProfile.authMode == 'guest-local-only',
-              moodLogs: widget.moodLogs,
-              impulseVaultItems: widget.impulseVaultItems,
-              ulyssesContract: widget.ulyssesContract,
-              latestAsrmScore: widget.latestAsrmScore,
-              onAddMoodLog: (_) {},
-              onAddImpulseVaultItem: widget.onAddImpulseVaultItem,
-              onUpdateUlyssesContract: widget.onUpdateUlyssesContract,
+        if (_progressSubTab == 0) ...[
+          // Weekly 7-Day Mood Calendar Card
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.03),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
             ),
-          ),
-        ),
-        _buildVisualToolBanner(
-          icon: Icons.assignment_outlined,
-          title: 'Tự kiểm tra Sức khỏe Tâm trí',
-          subtitle:
-              '6 thang đo chuẩn y khoa (BMS, PHQ-9, GAD-7, ISI, ASRM, MDQ)',
-          colors: const [Color(0xFF3F6A7C), Color(0xFF2D4856)],
-          onTap: () => _pushToolScreen(
-            'Tự kiểm tra Sức khỏe Tâm trí',
-            _buildCleanScalesListScreen(),
-          ),
-        ),
-        _buildVisualToolBanner(
-          icon: Icons.medical_information_outlined,
-          title: 'Báo cáo Bác sĩ PDF & Mã hóa E2EE',
-          subtitle: 'Xuất tóm tắt chuẩn A4 & liên kết Zero-Knowledge',
-          colors: const [Color(0xFF3F6A7C), Color(0xFF2D4856)],
-          onTap: () => _pushToolScreen(
-            'Báo cáo Bác sĩ & Bảo mật E2EE',
-            ListView(
-              padding: const EdgeInsets.all(16),
+            child: Column(
               children: [
-                FilledButton.icon(
-                  onPressed: _exportPrintableA4ClinicianPdf,
-                  icon: const Icon(Icons.picture_as_pdf_outlined),
-                  label: const Text('Xuất & In Báo Cáo Bác Sĩ PDF (A4)'),
+                Text(
+                  'Tuần ${monday.day} – ${monday.add(const Duration(days: 6)).day} thg ${now.month}',
+                  style: const TextStyle(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF1F2B31),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${widget.moodLogs.length.clamp(0, 7)} / 7 ngày đã ghi nhận',
+                  style:
+                      const TextStyle(fontSize: 12.5, color: Color(0xFF74838B)),
                 ),
                 const SizedBox(height: 16),
-                SizedBox(
-                  height: 620,
-                  child: E2eeClinicianQaScreen(
-                    moodLogs: widget.moodLogs,
-                    sessions: widget.sessions,
-                    assessments: widget.assessments,
-                    onExportClinicianPdf: _exportPrintableA4ClinicianPdf,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    for (int i = 0; i < 7; i++)
+                      Builder(
+                        builder: (_) {
+                          final day = monday.add(Duration(days: i));
+                          final isToday =
+                              day.day == now.day && day.month == now.month;
+                          return Column(
+                            children: [
+                              Text(
+                                dayLabels[i],
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFF7A8890),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Container(
+                                width: 36,
+                                height: 36,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: isToday
+                                      ? const Color(0xFFE3ECF0)
+                                      : const Color(0xFFF2F4F6),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: isToday
+                                      ? Border.all(
+                                          color: const Color(0xFF3F6A7C),
+                                          width: 1.5,
+                                        )
+                                      : null,
+                                ),
+                                child: Text(
+                                  '${day.day}',
+                                  style: TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: isToday
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    color: const Color(0xFF28343A),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 14),
+
+          // 2 Summary Stat Cards
+          Row(
+            children: [
+              Expanded(
+                child: _buildStatCard(
+                  label: 'Check-in gần nhất',
+                  value: widget.moodLogs.isEmpty
+                      ? 'Chưa có'
+                      : 'Tâm trạng ${widget.moodLogs.first.moodPolarity > 0 ? '+' : ''}${widget.moodLogs.first.moodPolarity}',
+                  caption: widget.moodLogs.isEmpty
+                      ? 'Ghi ở tab Hôm nay'
+                      : 'Ngủ ${widget.moodLogs.first.sleepDurationHours.toStringAsFixed(1)} giờ',
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildStatCard(
+                  label: 'Phiên thực hành',
+                  value: '${widget.sessions.length} phiên',
+                  caption: '${widget.assessments.length} bài tự kiểm tra',
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 18),
+
+          const SizedBox(height: 14),
+          BipolarHubScreen(
+            embedded: true,
+            view: BipolarHubView.moodChart,
+            showBipolarAlerts:
+                widget.accountProfile.disorderFocus.conditionCode == 'RLLC' ||
+                    widget.accountProfile.authMode == 'guest-local-only',
+            moodLogs: widget.moodLogs,
+            impulseVaultItems: widget.impulseVaultItems,
+            ulyssesContract: widget.ulyssesContract,
+            latestAsrmScore: widget.latestAsrmScore,
+            onAddMoodLog: (_) {},
+            onAddImpulseVaultItem: widget.onAddImpulseVaultItem,
+            onUpdateUlyssesContract: widget.onUpdateUlyssesContract,
+          ),
+          const SizedBox(height: 14),
+          // Warm Gentle Haven Reminder Card
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFDFBFA),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: const Color(0xFFECEAE6)),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'HAVEN NHẮN NHỦ',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.7,
+                    color: Color(0xFF849198),
+                  ),
+                ),
+                SizedBox(height: 8),
+                Text(
+                  'Không phải ngày nào cũng thuận lợi. Điều quan trọng là bạn vẫn có thể bắt đầu lại nhẹ nhàng bất cứ lúc nào.',
+                  style: TextStyle(
+                    fontSize: 15,
+                    height: 1.5,
+                    color: Color(0xFF253137),
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
             ),
           ),
-        ),
 
-        // Warm Gentle Haven Reminder Card
-        Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFDFBFA),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: const Color(0xFFECEAE6)),
-          ),
-          child: const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'HAVEN NHẮN NHỦ',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.7,
-                  color: Color(0xFF849198),
-                ),
-              ),
-              SizedBox(height: 8),
-              Text(
-                'Không phải ngày nào cũng thuận lợi. Điều quan trọng là bạn vẫn có thể bắt đầu lại nhẹ nhàng bất cứ lúc nào.',
-                style: TextStyle(
-                  fontSize: 15,
-                  height: 1.5,
-                  color: Color(0xFF253137),
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 14),
-
-        // 2 Summary Stat Cards
-        Row(
-          children: [
-            Expanded(
-              child: _buildStatCard(
-                label: 'Check-in gần nhất',
-                value: widget.moodLogs.isEmpty
-                    ? 'Chưa có'
-                    : 'Tâm trạng ${widget.moodLogs.first.moodPolarity > 0 ? '+' : ''}${widget.moodLogs.first.moodPolarity}',
-                caption: widget.moodLogs.isEmpty
-                    ? 'Ghi ở tab Hôm nay'
-                    : 'Ngủ ${widget.moodLogs.first.sleepDurationHours.toStringAsFixed(1)} giờ',
-              ),
+          const SizedBox(height: 14),
+        ],
+        if (_progressSubTab == 1) ...[
+          Text(
+            'Các bảng hỏi ngắn giúp bạn tự nhìn lại. Kết quả không phải là chẩn đoán.',
+            style: TextStyle(
+              fontSize: 13.5,
+              height: 1.45,
+              color: Theme.of(context)
+                  .colorScheme
+                  .onSurface
+                  .withValues(alpha: 0.7),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildStatCard(
-                label: 'Phiên thực hành',
-                value: '${widget.sessions.length} phiên',
-                caption: '${widget.assessments.length} bài tự kiểm tra',
-              ),
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 18),
-
-        // Compact Profile, Biometrics & OTA Update Card
-        Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(22),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+          const SizedBox(height: 12),
+          ..._buildScaleCards(),
+        ],
+        if (_progressSubTab == 2) ...[
+          _buildVisualToolBanner(
+            icon: Icons.medical_information_outlined,
+            title: 'Báo cáo cho bác sĩ',
+            subtitle:
+                'Tóm tắt một trang để in hoặc gửi; bạn chọn có chia sẻ hay không',
+            colors: const [Color(0xFF3F6A7C), Color(0xFF2D4856)],
+            onTap: () => _pushToolScreen(
+              'Báo cáo cho bác sĩ',
+              ListView(
+                padding: const EdgeInsets.all(16),
                 children: [
-                  const CircleAvatar(
-                    backgroundColor: Color(0xFFE3ECF0),
-                    child: Icon(Icons.person_outline, color: Color(0xFF3F6A7C)),
+                  FilledButton.icon(
+                    onPressed: _exportPrintableA4ClinicianPdf,
+                    icon: const Icon(Icons.picture_as_pdf_outlined),
+                    label: const Text('Xuất hoặc in báo cáo (PDF)'),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          p.displayName,
-                          style: const TextStyle(
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        Text(
-                          p.disorderFocus.labelVi,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFF6B7982),
-                          ),
-                        ),
-                      ],
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    height: 620,
+                    child: E2eeClinicianQaScreen(
+                      moodLogs: widget.moodLogs,
+                      sessions: widget.sessions,
+                      assessments: widget.assessments,
+                      onExportClinicianPdf: _exportPrintableA4ClinicianPdf,
                     ),
                   ),
                 ],
               ),
-              const Divider(height: 24),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading:
-                    const Icon(Icons.fingerprint, color: Color(0xFF3F6A7C)),
-                title: const Text(
-                  'Khóa sinh trắc học (Face ID / Vân tay)',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                ),
-                subtitle: Text(
-                  _biometricStatusVi ?? 'Mã hóa AES-256 riêng tư trên máy',
-                  style: const TextStyle(fontSize: 12),
-                ),
-                trailing: TextButton(
-                  onPressed: () async {
-                    final ok = await widget.onAuthenticateBiometrics();
-                    if (!mounted) return;
-                    setState(() {
-                      _biometricStatusVi = ok
-                          ? '✓ Xác thực thành công'
-                          : 'Chưa xác thực được. Nếu máy không có Face ID, vân tay hay mã khóa màn hình thì Haven không khóa được.';
-                    });
-                  },
-                  child: const Text('Kiểm tra'),
-                ),
-              ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(
-                  Icons.system_update_outlined,
-                  color: Color(0xFF3F6A7C),
-                ),
-                title: const Text(
-                  'Cập nhật ứng dụng (OTA)',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                ),
-                subtitle: const Text(
-                  'Phiên bản v$kCurrentHavenAppVersion (Build #$kCurrentHavenBuildNumber)',
-                  style: TextStyle(fontSize: 12),
-                ),
-                trailing: TextButton(
-                  onPressed: () =>
-                      unawaited(_handleCheckOtaUpdate(manual: true)),
-                  child: const Text('Kiểm tra'),
-                ),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: widget.onSignOut,
-                  child: const Text('Đổi Không gian / Đăng xuất'),
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+
+          // Compact Profile, Biometrics & OTA Update Card
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(22),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const CircleAvatar(
+                      backgroundColor: Color(0xFFE3ECF0),
+                      child:
+                          Icon(Icons.person_outline, color: Color(0xFF3F6A7C)),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            p.displayName,
+                            style: const TextStyle(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            p.disorderFocus.labelVi,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFF6B7982),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const Divider(height: 24),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading:
+                      const Icon(Icons.fingerprint, color: Color(0xFF3F6A7C)),
+                  title: const Text(
+                    'Khóa sinh trắc học (Face ID / Vân tay)',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(
+                    _biometricStatusVi ?? 'Mã hóa AES-256 riêng tư trên máy',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  trailing: TextButton(
+                    onPressed: () async {
+                      final ok = await widget.onAuthenticateBiometrics();
+                      if (!mounted) return;
+                      setState(() {
+                        _biometricStatusVi = ok
+                            ? '✓ Xác thực thành công'
+                            : 'Chưa xác thực được. Nếu máy không có Face ID, vân tay hay mã khóa màn hình thì Haven không khóa được.';
+                      });
+                    },
+                    child: const Text('Kiểm tra'),
+                  ),
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(
+                    Icons.system_update_outlined,
+                    color: Color(0xFF3F6A7C),
+                  ),
+                  title: const Text(
+                    'Cập nhật ứng dụng',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text(
+                    'Phiên bản v$kCurrentHavenAppVersion (Build #$kCurrentHavenBuildNumber)',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  trailing: TextButton(
+                    onPressed: () =>
+                        unawaited(_handleCheckOtaUpdate(manual: true)),
+                    child: const Text('Kiểm tra'),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: widget.onSignOut,
+                    child: const Text('Đổi Không gian / Đăng xuất'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }

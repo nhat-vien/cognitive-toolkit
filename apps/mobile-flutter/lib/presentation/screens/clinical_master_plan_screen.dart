@@ -704,11 +704,15 @@ class ClinicalMasterPlanScreen extends StatefulWidget {
   final int currentEnergyLevel;
   final VoidCallback onOpenEmergencySos;
 
+  /// Shows only this section, without the section picker.
+  final int? fixedSection;
+
   const ClinicalMasterPlanScreen({
     super.key,
     required this.currentMoodPolarity,
     required this.currentEnergyLevel,
     required this.onOpenEmergencySos,
+    this.fixedSection,
   });
 
   @override
@@ -716,7 +720,7 @@ class ClinicalMasterPlanScreen extends StatefulWidget {
 }
 
 class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
-  int _activeSectionIndex = 0; // 0: Lộ trình 3 Tầng, 1: 68 Phác đồ, 2: An toàn & 115, 3: Thuốc & FFT, 4: WHO-5 & Báo cáo
+  late int _activeSectionIndex = widget.fixedSection ?? 0; // 0: Lộ trình 3 Tầng, 1: 68 Phác đồ, 2: An toàn & 115, 3: Thuốc & FFT, 4: WHO-5 & Báo cáo
   String _selectedModel = 'CBT';
   final String _selectedCondition = 'ALL'; // 'ALL' | 'RLLA' | 'TC' | 'RLLC'
   String _highlightedProtocolHint = '';
@@ -899,6 +903,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
               ],
             ),
           ),
+        if (widget.fixedSection == null)
         Container(
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -926,6 +931,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
           ),
         ),
         // Wrapped 5-Section Selector Grid — 100% visible without horizontal scrolling!
+        if (widget.fixedSection == null)
         Container(
           width: double.infinity,
           color: Colors.white,
@@ -962,7 +968,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
             }).toList(),
           ),
         ),
-        const Divider(height: 1),
+        if (widget.fixedSection == null) const Divider(height: 1),
         Expanded(
           child: _buildActiveSectionBody(activeSignalsCount),
         ),

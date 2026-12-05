@@ -20,6 +20,9 @@ enum BipolarHubView { moodChart, planTools }
 class BipolarHubScreen extends StatefulWidget {
   final BipolarHubView view;
   final bool showBipolarAlerts;
+
+  /// True when placed inside another scrolling list.
+  final bool embedded;
   final List<DailyMoodAndRhythmLog> moodLogs;
   final List<ImpulseVaultItem> impulseVaultItems;
   final UlyssesContract ulyssesContract;
@@ -32,6 +35,7 @@ class BipolarHubScreen extends StatefulWidget {
     super.key,
     this.view = BipolarHubView.planTools,
     this.showBipolarAlerts = true,
+    this.embedded = false,
     required this.moodLogs,
     required this.impulseVaultItems,
     required this.ulyssesContract,
@@ -122,7 +126,9 @@ class _BipolarHubScreenState extends State<BipolarHubScreen> {
     );
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: widget.embedded ? EdgeInsets.zero : const EdgeInsets.all(16),
+      shrinkWrap: widget.embedded,
+      physics: widget.embedded ? const NeverScrollableScrollPhysics() : null,
       children: [
         if (widget.showBipolarAlerts) ...[
           _buildProdromeAndMixedStateAlertCard(eval),
