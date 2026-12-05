@@ -109,7 +109,7 @@ class SleepMeditationScreen extends StatelessWidget {
           context: context,
           title: 'Thở cân bằng 4-6',
           subtitle: 'Hạ nhịp tim, giảm lo âu nhanh · 2 phút',
-          gradient: const [Color(0xFF6B8E7A), Color(0xFF2F4A3B)],
+          gradient: const [Color(0xFF6B8E7A), Color(0xFF2D4856)],
           icon: Icons.air_rounded,
           onTap: onOpenBreathing ?? () => _openPlayer(context, 0),
         ),
@@ -212,7 +212,7 @@ class SleepMeditationScreen extends StatelessWidget {
               const SizedBox(width: 8),
               const Icon(
                 Icons.play_circle_outline_rounded,
-                color: Color(0xFF6E9883),
+                color: Color(0xFF5C8496),
                 size: 26,
               ),
             ],

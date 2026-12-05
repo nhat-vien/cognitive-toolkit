@@ -158,9 +158,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
                 ? result.message
                 : '✓ Bạn đang ở phiên bản Haven mới nhất (v$kCurrentHavenAppVersion).',
           ),
-          backgroundColor: result.isError
-              ? Colors.grey.shade800
-              : const Color(0xFF2F4A3B),
+          backgroundColor:
+              result.isError ? Colors.grey.shade800 : const Color(0xFF2D4856),
         ),
       );
     }
@@ -194,7 +193,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
         content: Text(
           '✓ Đã ghi nhận cảm xúc "${selection.emotionLabel}" (${selection.intensity}/10).',
         ),
-        backgroundColor: const Color(0xFF4F7A65),
+        backgroundColor: const Color(0xFF3F6A7C),
       ),
     );
   }
@@ -297,105 +296,69 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isHome = _navIndex == 0;
     final isManiaDark =
         widget.activeThemeMode == ClinicalThemeMode.lowStimulusManiaDarkRest;
 
-    final bgGradient = isManiaDark
-        ? const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF1A1714), Color(0xFF12100E)],
-          )
-        : widget.activeThemeMode == ClinicalThemeMode.dimEvening
-            ? const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFFE9E2D6), Color(0xFFEDE8E0)],
-              )
-        : isHome
-            ? const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xFFD5E6F0),
-                  Color(0xFFE7F0F5),
-                  Color(0xFFF3F6F8),
-                ],
-              )
-            : const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFFF3F6F8), Color(0xFFF6F8FA)],
-              );
+    final isDim = widget.activeThemeMode == ClinicalThemeMode.dimEvening;
+    // Same lake photo and scrim as the web app.
+    final bgAsset = isManiaDark
+        ? 'assets/bg/lake-mist-night.webp'
+        : isDim
+            ? 'assets/bg/lake-mist-warm.webp'
+            : 'assets/bg/lake-mist.webp';
+    final scrim = isManiaDark
+        ? const [Color(0x4D121F2B), Color(0x8C18242B)]
+        : isDim
+            ? const [Color(0xD1EDE8E0), Color(0xB3EDE8E0)]
+            : const [Color(0x59F6F9FA), Color(0x26F6F9FA)];
 
     return Scaffold(
       body: Container(
-        decoration: BoxDecoration(gradient: bgGradient),
-        child: SafeArea(
-          bottom: false,
-          child: Stack(
-            children: [
-              // Main Tab Content
-              Positioned.fill(
-                child: Column(
-                  children: [
-                    _buildBrandHeader(isManiaDark),
-                    Expanded(child: _buildTabContent()),
-                  ],
-                ),
-              ),
-
-              // Persistent Soft Pastel "Bình tâm ngay" SOS Pill (Always accessible on all 4 tabs)
-              Positioned(
-                right: 20,
-                bottom: 94 + MediaQuery.paddingOf(context).bottom,
-                child: Semantics(
-                  button: true,
-                  label: 'Bình tâm ngay — Mở cổng hỗ trợ khẩn cấp SOS',
-                  child: Material(
-                    color: const Color(0xFFF4BACB),
-                    borderRadius: BorderRadius.circular(999),
-                    elevation: 3,
-                    shadowColor: const Color(0xFFD68AA2).withValues(alpha: 0.35),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(999),
-                      onTap: () => _openSosPortal(intensity: 9),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 48),
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 12,
-                          ),
-                          child: Center(
-                            child: Text(
-                              'Bình tâm ngay',
-                              style: TextStyle(
-                                color: Color(0xFF5D2637),
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+        decoration: BoxDecoration(
+          color: isManiaDark
+              ? const Color(0xFF18242B)
+              : isDim
+                  ? const Color(0xFFEDE8E0)
+                  : const Color(0xFFF3F6F8),
+          image: DecorationImage(
+            image: AssetImage(bgAsset),
+            fit: BoxFit.cover,
+          ),
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: scrim,
+            ),
+          ),
+          child: SafeArea(
+            bottom: false,
+            child: Stack(
+              children: [
+                // Main Tab Content
+                Positioned.fill(
+                  child: Column(
+                    children: [
+                      _buildBrandHeader(isManiaDark),
+                      Expanded(child: _buildTabContent()),
+                    ],
                   ),
                 ),
-              ),
 
-              // Floating Pill Bottom Navigation Bar (4 Clean Tabs)
-              Positioned(
-                left: 16,
-                right: 16,
-                bottom: 16,
-                child: SafeArea(
-                  top: false,
-                  child: _buildFloatingPillNavBar(),
+                // Floating Pill Bottom Navigation Bar (4 Clean Tabs)
+                Positioned(
+                  left: 12,
+                  right: 12,
+                  bottom: 10,
+                  child: SafeArea(
+                    top: false,
+                    child: _buildFloatingPillNavBar(),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -404,7 +367,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
   // Logo on the left; the avatar opens appearance, settings and sign-out.
   Widget _buildBrandHeader(bool isDark) {
-    final onSurface = isDark ? const Color(0xFFEEF4F5) : const Color(0xFF263F4B);
+    final onSurface =
+        isDark ? const Color(0xFFEEF4F5) : const Color(0xFF263F4B);
     const themeChoices = <(ClinicalThemeMode?, IconData, String)>[
       (ClinicalThemeMode.standard, Icons.wb_sunny_outlined, 'Sáng'),
       (ClinicalThemeMode.dimEvening, Icons.wb_twilight_outlined, 'Dịu'),
@@ -426,8 +390,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
             isDark
                 ? 'assets/brand/haven-mark-light.png'
                 : 'assets/brand/haven-mark.png',
-            width: 36,
-            height: 36,
+            width: 30,
+            height: 30,
             excludeFromSemantics: true,
           ),
           const SizedBox(width: 8),
@@ -435,12 +399,51 @@ class _MainShellScreenState extends State<MainShellScreen> {
             'HAVEN',
             style: TextStyle(
               fontFamily: 'Lora',
-              fontSize: 19,
-              letterSpacing: 2.8,
+              fontSize: 16,
+              letterSpacing: 2.4,
               color: onSurface,
             ),
           ),
           const Spacer(),
+          Semantics(
+            button: true,
+            label: 'Bình tĩnh ngay — Mở cổng hỗ trợ khẩn cấp SOS',
+            excludeSemantics: true,
+            child: Material(
+              color: isDark ? const Color(0xFFC0706B) : const Color(0xFFA34C48),
+              borderRadius: BorderRadius.circular(999),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(999),
+                onTap: () => _openSosPortal(intensity: 9),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 14),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.favorite_border_rounded,
+                          size: 16,
+                          color: Colors.white,
+                        ),
+                        SizedBox(width: 6),
+                        Text(
+                          'Bình tĩnh ngay',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 4),
           PopupMenuButton<String>(
             tooltip: 'Mở menu tài khoản',
             position: PopupMenuPosition.under,
@@ -504,7 +507,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
             child: Padding(
               padding: const EdgeInsets.all(4),
               child: CircleAvatar(
-                radius: 20,
+                radius: 18,
                 backgroundColor:
                     isDark ? const Color(0xFF526A74) : const Color(0xFF396476),
                 child: Text(
@@ -525,81 +528,66 @@ class _MainShellScreenState extends State<MainShellScreen> {
   Widget _buildFloatingPillNavBar() {
     // V2 4-Tab Navigation Contract (INFORMATION_ARCHITECTURE.md): Hôm nay | Thực hành | Kế hoạch | Tiến trình
     const items = [
-      (Icons.wb_sunny_rounded, 'Hôm nay'),
-      (Icons.self_improvement_rounded, 'Thực hành'),
-      (Icons.explore_rounded, 'Kế hoạch'),
-      (Icons.insights_rounded, 'Tiến trình'),
+      (Icons.wb_sunny_outlined, 'Hôm nay'),
+      (Icons.eco_outlined, 'Thực hành'),
+      (Icons.explore_outlined, 'Kế hoạch'),
+      (Icons.bar_chart_rounded, 'Tiến trình'),
     ];
+    final isDark =
+        widget.activeThemeMode == ClinicalThemeMode.lowStimulusManiaDarkRest;
+    final idleBg = isDark ? const Color(0xFF22333C) : Colors.white;
+    final idleFg = isDark ? const Color(0xFFEEF4F5) : const Color(0xFF263F4B);
+    final activeBg = isDark ? const Color(0xFFA5C4CD) : const Color(0xFF396476);
+    final activeFg = isDark ? const Color(0xFF18242B) : Colors.white;
+    final border = isDark ? const Color(0xFF526A74) : const Color(0xFFD5DEE3);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(999),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF1F3847).withValues(alpha: 0.10),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          for (int i = 0; i < items.length; i++)
-            Expanded(
-              child: Semantics(
-                selected: _navIndex == i,
-                button: true,
+    return Row(
+      children: [
+        for (int i = 0; i < items.length; i++) ...[
+          if (i > 0) const SizedBox(width: 6),
+          Expanded(
+            child: Semantics(
+              selected: _navIndex == i,
+              button: true,
+              child: Material(
+                color: _navIndex == i ? activeBg : idleBg,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: BorderSide(color: _navIndex == i ? activeBg : border),
+                ),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(14),
                   onTap: () => setState(() => _navIndex = i),
-                child: AnimatedContainer(
-                  duration: MediaQuery.disableAnimationsOf(context)
-                      ? Duration.zero
-                      : const Duration(milliseconds: 200),
-                  constraints: const BoxConstraints(minHeight: 48),
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  decoration: BoxDecoration(
-                    color: _navIndex == i
-                        ? const Color(0xFFEDF4F0)
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        items[i].$1,
-                        size: 22,
-                        color: _navIndex == i
-                            ? const Color(0xFF355E4B)
-                            : const Color(0xFF54646D),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        items[i].$2,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: _navIndex == i
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                          color: _navIndex == i
-                              ? const Color(0xFF355E4B)
-                              : const Color(0xFF54646D),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 52),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          items[i].$1,
+                          size: 18,
+                          color: _navIndex == i ? activeFg : idleFg,
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 2),
+                        Text(
+                          items[i].$2,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: _navIndex == i ? activeFg : idleFg,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-              ),
             ),
+          ),
         ],
-      ),
+      ],
     );
   }
 
@@ -671,12 +659,11 @@ class _MainShellScreenState extends State<MainShellScreen> {
           constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFF426B57) : Colors.white,
+            color: selected ? const Color(0xFF396476) : Colors.white,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: selected
-                  ? const Color(0xFF426B57)
-                  : const Color(0xFFDCE5DF),
+              color:
+                  selected ? const Color(0xFF396476) : const Color(0xFFDCE5DF),
             ),
           ),
           child: Row(
@@ -685,7 +672,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
               Icon(
                 icon,
                 size: 18,
-                color: selected ? Colors.white : const Color(0xFF355E4B),
+                color: selected ? Colors.white : const Color(0xFF396476),
               ),
               const SizedBox(width: 6),
               Flexible(
@@ -696,7 +683,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: selected ? Colors.white : const Color(0xFF263B33),
+                    color: selected ? Colors.white : const Color(0xFF22333C),
                   ),
                 ),
               ),
@@ -759,7 +746,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
         const Text(
           'Kế hoạch',
           style: TextStyle(
-            fontSize: 26,
+            fontSize: 20,
             fontWeight: FontWeight.w800,
             color: Color(0xFF1D292F),
             letterSpacing: -0.4,
@@ -768,7 +755,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
         const SizedBox(height: 6),
         const Text(
           'Mục tiêu nhỏ, lịch nhịp sinh học và kế hoạch an toàn. Chưa hoàn thành cũng không sao — bạn luôn có thể dời sang lúc khác.',
-          style: TextStyle(fontSize: 13.5, color: Color(0xFF54646D), height: 1.4),
+          style:
+              TextStyle(fontSize: 13.5, color: Color(0xFF54646D), height: 1.4),
         ),
         const SizedBox(height: 16),
 
@@ -795,7 +783,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF263B33),
+                            color: Color(0xFF22333C),
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -830,7 +818,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
                     controlAffinity: ListTileControlAffinity.leading,
-                    activeColor: const Color(0xFF426B57),
+                    activeColor: const Color(0xFF396476),
                     value: _planItems[i].done,
                     onChanged: (val) {
                       setState(() {
@@ -850,7 +838,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
                         decoration: _planItems[i].done
                             ? TextDecoration.lineThrough
                             : null,
-                        color: const Color(0xFF263B33),
+                        color: const Color(0xFF22333C),
                       ),
                     ),
                     subtitle: Text(
@@ -881,7 +869,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
           title: 'Kế hoạch An toàn 6 Mục & 68 Phác đồ Lâm sàng',
           subtitle:
               'Dấu hiệu cảnh báo sớm, danh bạ tin cậy ngoại tuyến và 7 liệu pháp chuẩn',
-          colors: const [Color(0xFF1F5C4B), Color(0xFF12382D)],
+          colors: const [Color(0xFF3F6A7C), Color(0xFF2D4856)],
           onTap: () => _pushToolScreen(
             'Kế hoạch An toàn & 68 Phác đồ Lâm sàng',
             ClinicalMasterPlanScreen(
@@ -898,7 +886,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
           title: 'Nhịp sinh hoạt & Chờ 48 giờ rồi quyết',
           subtitle:
               'Giữ đều 5 mốc thức – ngủ IPSRT, Chờ 48 giờ rồi quyết & Lời hẹn với chính mình',
-          colors: const [Color(0xFF36535E), Color(0xFF1A2C34)],
+          colors: const [Color(0xFF3F6A7C), Color(0xFF2D4856)],
           onTap: () => _pushToolScreen(
             'Nhịp sinh hoạt & Chờ 48 giờ rồi quyết',
             BipolarHubScreen(
@@ -1005,7 +993,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
               const Text(
                 'Bạn thấy trong người\nthế nào?',
                 style: TextStyle(
-                  fontSize: 25,
+                  fontSize: 20,
                   fontWeight: FontWeight.w700,
                   height: 1.25,
                   color: Color(0xFF1D282E),
@@ -1029,7 +1017,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
                 height: 52,
                 child: FilledButton(
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF6E9883),
+                    backgroundColor: const Color(0xFF5C8496),
                     foregroundColor: Colors.white,
                     shape: const StadiumBorder(),
                     elevation: 0,
@@ -1111,7 +1099,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
                     gradient: const LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0xFFE7C8D4), Color(0xFF6A4573)],
+                      colors: [Color(0xFFA9C3CD), Color(0xFF3F6A7C)],
                     ),
                   ),
                   child: const Icon(
@@ -1263,7 +1251,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
         const Text(
           'Công cụ Tâm trí',
           style: TextStyle(
-            fontSize: 26,
+            fontSize: 20,
             fontWeight: FontWeight.w800,
             color: Color(0xFF1D292F),
             letterSpacing: -0.4,
@@ -1286,7 +1274,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
             side: const BorderSide(color: Color(0xFFE3ECE8)),
           ),
           child: const ExpansionTile(
-            leading: Icon(Icons.menu_book_outlined, color: Color(0xFF4F7A65)),
+            leading: Icon(Icons.menu_book_outlined, color: Color(0xFF3F6A7C)),
             title: Text(
               'Tìm hiểu nhanh 7 phương pháp: CBT, TEAM-CBT, DBT, IPSRT, MBCT, Giáo dục Tâm lý & FFT',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
@@ -1320,12 +1308,12 @@ class _MainShellScreenState extends State<MainShellScreen> {
           ),
         ),
 
-
         _buildVisualToolBanner(
           icon: Icons.route_outlined,
           title: '7 Lộ trình Gỡ rối Từng bước (CBT & DBT)',
-          subtitle: 'Đi sâu từng bước hướng dẫn cụ thể để gỡ rối suy nghĩ & cảm xúc',
-          colors: const [Color(0xFF3E6359), Color(0xFF213A34)],
+          subtitle:
+              'Đi sâu từng bước hướng dẫn cụ thể để gỡ rối suy nghĩ & cảm xúc',
+          colors: const [Color(0xFF3F6A7C), Color(0xFF2D4856)],
           onTap: () => _pushToolScreen(
             '7 Lộ trình Gỡ rối Từng bước',
             SessionPlayerScreen(
@@ -1340,7 +1328,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
           icon: Icons.forum_outlined,
           title: 'Trợ lý AI & Nhịp tim HRV',
           subtitle: 'Lắng nghe thấu cảm, bộ nhớ 2 tầng & Health Connect',
-          colors: const [Color(0xFF475B78), Color(0xFF243144)],
+          colors: const [Color(0xFF3F6A7C), Color(0xFF2D4856)],
           onTap: () => _pushToolScreen(
             'Trợ lý AI & Dữ liệu Sinh học',
             AiCompanionBiometricsScreen(
@@ -1363,13 +1351,12 @@ class _MainShellScreenState extends State<MainShellScreen> {
         ),
         const SizedBox(height: 12),
 
-
-
         _buildVisualToolBanner(
           icon: Icons.auto_awesome_outlined,
           title: 'Thư viện 36 Kỹ thuật Nhanh',
-          subtitle: 'Tra cứu nhanh mẹo 3–5 phút khi trì hoãn, mất ngủ, tự trách',
-          colors: const [Color(0xFF7B6352), Color(0xFF423228)],
+          subtitle:
+              'Tra cứu nhanh mẹo 3–5 phút khi trì hoãn, mất ngủ, tự trách',
+          colors: const [Color(0xFF3F6A7C), Color(0xFF2D4856)],
           onTap: () => _pushToolScreen(
             'Thư viện 36 Kỹ thuật Nhanh',
             Tools36AndTeamCbtScreen(
@@ -1378,7 +1365,6 @@ class _MainShellScreenState extends State<MainShellScreen> {
             ),
           ),
         ),
-
       ],
     );
   }
@@ -1517,7 +1503,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
         const Text(
           'Lịch sử',
           style: TextStyle(
-            fontSize: 26,
+            fontSize: 20,
             fontWeight: FontWeight.w800,
             color: Color(0xFF1D292F),
             letterSpacing: -0.4,
@@ -1552,7 +1538,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
               const SizedBox(height: 4),
               Text(
                 '${widget.moodLogs.length.clamp(0, 7)} / 7 ngày đã ghi nhận',
-                style: const TextStyle(fontSize: 12.5, color: Color(0xFF74838B)),
+                style:
+                    const TextStyle(fontSize: 12.5, color: Color(0xFF74838B)),
               ),
               const SizedBox(height: 16),
               Row(
@@ -1562,8 +1549,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
                     Builder(
                       builder: (_) {
                         final day = monday.add(Duration(days: i));
-                        final isToday = day.day == now.day &&
-                            day.month == now.month;
+                        final isToday =
+                            day.day == now.day && day.month == now.month;
                         return Column(
                           children: [
                             Text(
@@ -1580,12 +1567,12 @@ class _MainShellScreenState extends State<MainShellScreen> {
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 color: isToday
-                                    ? const Color(0xFFE7F2EC)
+                                    ? const Color(0xFFE3ECF0)
                                     : const Color(0xFFF2F4F6),
                                 borderRadius: BorderRadius.circular(12),
                                 border: isToday
                                     ? Border.all(
-                                        color: const Color(0xFF4F7A65),
+                                        color: const Color(0xFF3F6A7C),
                                         width: 1.5,
                                       )
                                     : null,
@@ -1616,8 +1603,9 @@ class _MainShellScreenState extends State<MainShellScreen> {
         _buildVisualToolBanner(
           icon: Icons.show_chart,
           title: 'Biểu đồ Tâm trạng & Giấc ngủ',
-          subtitle: 'Xem lại tâm trạng, năng lượng và số giờ ngủ 7 ngày gần nhất',
-          colors: const [Color(0xFF36535E), Color(0xFF1A2C34)],
+          subtitle:
+              'Xem lại tâm trạng, năng lượng và số giờ ngủ 7 ngày gần nhất',
+          colors: const [Color(0xFF3F6A7C), Color(0xFF2D4856)],
           onTap: () => _pushToolScreen(
             'Biểu đồ Tâm trạng & Giấc ngủ',
             BipolarHubScreen(
@@ -1638,8 +1626,9 @@ class _MainShellScreenState extends State<MainShellScreen> {
         _buildVisualToolBanner(
           icon: Icons.assignment_outlined,
           title: 'Tự kiểm tra Sức khỏe Tâm trí',
-          subtitle: '6 thang đo chuẩn y khoa (BMS, PHQ-9, GAD-7, ISI, ASRM, MDQ)',
-          colors: const [Color(0xFF6B5B84), Color(0xFF392E4D)],
+          subtitle:
+              '6 thang đo chuẩn y khoa (BMS, PHQ-9, GAD-7, ISI, ASRM, MDQ)',
+          colors: const [Color(0xFF3F6A7C), Color(0xFF2D4856)],
           onTap: () => _pushToolScreen(
             'Tự kiểm tra Sức khỏe Tâm trí',
             _buildCleanScalesListScreen(),
@@ -1649,7 +1638,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
           icon: Icons.medical_information_outlined,
           title: 'Báo cáo Bác sĩ PDF & Mã hóa E2EE',
           subtitle: 'Xuất tóm tắt chuẩn A4 & liên kết Zero-Knowledge',
-          colors: const [Color(0xFF3A5C57), Color(0xFF1C302D)],
+          colors: const [Color(0xFF3F6A7C), Color(0xFF2D4856)],
           onTap: () => _pushToolScreen(
             'Báo cáo Bác sĩ & Bảo mật E2EE',
             ListView(
@@ -1718,7 +1707,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
               child: _buildStatCard(
                 label: 'Cảm xúc gần nhất',
                 value: _lastEmotionLabel ?? 'Bình ổn',
-                caption: 'Ngủ ${widget.sleepDurationHours.toStringAsFixed(1)} giờ',
+                caption:
+                    'Ngủ ${widget.sleepDurationHours.toStringAsFixed(1)} giờ',
               ),
             ),
             const SizedBox(width: 12),
@@ -1747,8 +1737,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
               Row(
                 children: [
                   const CircleAvatar(
-                    backgroundColor: Color(0xFFE7F2EC),
-                    child: Icon(Icons.person_outline, color: Color(0xFF4F7A65)),
+                    backgroundColor: Color(0xFFE3ECF0),
+                    child: Icon(Icons.person_outline, color: Color(0xFF3F6A7C)),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -1777,7 +1767,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
               const Divider(height: 24),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.fingerprint, color: Color(0xFF4F7A65)),
+                leading:
+                    const Icon(Icons.fingerprint, color: Color(0xFF3F6A7C)),
                 title: const Text(
                   'Khóa sinh trắc học (Face ID / Vân tay)',
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
@@ -1803,7 +1794,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(
                   Icons.system_update_outlined,
-                  color: Color(0xFF4F7A65),
+                  color: Color(0xFF3F6A7C),
                 ),
                 title: const Text(
                   'Cập nhật ứng dụng (OTA)',

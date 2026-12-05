@@ -174,7 +174,7 @@ class _MoodCheckInModalState extends State<MoodCheckInModal> {
                   child: const Text(
                     'Lưu',
                     style: TextStyle(
-                      color: Color(0xFF4F7A65),
+                      color: Color(0xFF3F6A7C),
                       fontSize: 15.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -316,7 +316,7 @@ class _MoodCheckInModalState extends State<MoodCheckInModal> {
                 ),
                 SliderTheme(
                   data: SliderTheme.of(context).copyWith(
-                    activeTrackColor: const Color(0xFF6E9883),
+                    activeTrackColor: const Color(0xFF5C8496),
                     inactiveTrackColor: const Color(0xFFDCE4E8),
                     thumbColor: Colors.white,
                     trackHeight: 5,
@@ -352,10 +352,10 @@ class _MoodCheckInModalState extends State<MoodCheckInModal> {
                         selected: _selectedFactors.contains(factor),
                         backgroundColor: Colors.white,
                         selectedColor: const Color(0xFFE1EFE8),
-                        checkmarkColor: const Color(0xFF4F7A65),
+                        checkmarkColor: const Color(0xFF3F6A7C),
                         side: BorderSide(
                           color: _selectedFactors.contains(factor)
-                              ? const Color(0xFF6E9883)
+                              ? const Color(0xFF5C8496)
                               : Colors.transparent,
                         ),
                         shape: RoundedRectangleBorder(
@@ -393,7 +393,7 @@ class _MoodCheckInModalState extends State<MoodCheckInModal> {
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF4F7A65),
+                        color: Color(0xFF3F6A7C),
                       ),
                     ),
                   ],

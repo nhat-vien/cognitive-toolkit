@@ -296,7 +296,7 @@ class _Tools36AndTeamCbtScreenState extends State<Tools36AndTeamCbtScreen> {
                 decoration: BoxDecoration(
                   color: _lastToolResult!.safetyStopTriggered
                       ? const Color(0xFFFFDAD6)
-                      : const Color(0xFFE8F3EE),
+                      : const Color(0xFFE3ECF0),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Column(
@@ -741,7 +741,7 @@ class _Tools36AndTeamCbtScreenState extends State<Tools36AndTeamCbtScreen> {
               decoration: BoxDecoration(
                 color: cbti.bipolarManiaContraindicationBlocked
                     ? const Color(0xFFFFDAD6)
-                    : const Color(0xFFE8F3EE),
+                    : const Color(0xFFE3ECF0),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Column(
