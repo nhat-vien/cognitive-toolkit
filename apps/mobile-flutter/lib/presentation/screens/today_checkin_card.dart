@@ -263,7 +263,7 @@ class _TodayCheckInCardState extends State<TodayCheckInCard> {
                 return () => _d.distress = before;
               },
               title: 'Căng thẳng',
-              value: _d.distress == null ? null : '$_d.distress/10',
+              value: _d.distress == null ? null : '${_d.distress}/10',
               slider: Slider(
                 value: (_d.distress ?? 0).toDouble(),
                 min: 0,
