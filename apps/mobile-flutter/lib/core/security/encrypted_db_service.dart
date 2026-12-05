@@ -158,11 +158,62 @@ class EncryptedDbService {
       if (code == null) {
         await _secureStorage.delete(key: _themePreferenceStorageSlot);
       } else {
-        await _secureStorage.write(key: _themePreferenceStorageSlot, value: code);
+        await _secureStorage.write(
+            key: _themePreferenceStorageSlot, value: code);
       }
     } catch (_) {
       // Safe no-op in headless unit tests
     }
+  }
+
+  static const String _masterPlanStorageSlot = 'haven_master_plan_v1';
+  Map<String, dynamic>? _masterPlan;
+
+  /// The saved Safety Plan and medication diary, as last read or written.
+  Map<String, dynamic>? get masterPlanSnapshot => _masterPlan;
+
+  Future<void> loadMasterPlan() async {
+    try {
+      final raw = await _secureStorage.read(key: _masterPlanStorageSlot);
+      if (raw == null || raw.trim().isEmpty) return;
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) _masterPlan = Map<String, dynamic>.from(decoded);
+    } catch (_) {
+      // Unreadable or no secure storage backend: start with an empty plan.
+    }
+  }
+
+  /// Returns false when the device refused the write, so the UI can say so.
+  Future<bool> saveMasterPlan(Map<String, dynamic> plan) {
+    final result = _masterPlanQueue.then((_) async {
+      try {
+        await _secureStorage.write(
+          key: _masterPlanStorageSlot,
+          value: jsonEncode(plan),
+        );
+        _masterPlan = plan;
+        return true;
+      } catch (_) {
+        return false;
+      }
+    });
+    _masterPlanQueue = result.then<void>((_) {});
+    return result;
+  }
+
+  // Saves and the sign-out delete run in the order they were asked for, so
+  // a save still in flight cannot land after the delete.
+  Future<void> _masterPlanQueue = Future<void>.value();
+
+  /// The plan holds trusted contacts, so it must not reach the next profile.
+  Future<void> clearMasterPlan() {
+    _masterPlan = null;
+    return _masterPlanQueue = _masterPlanQueue.then((_) async {
+      _masterPlan = null;
+      try {
+        await _secureStorage.delete(key: _masterPlanStorageSlot);
+      } catch (_) {}
+    });
   }
 
   /// Clears stored HavenAccountProfile on sign out.
@@ -271,8 +322,10 @@ class EncryptedDbService {
         'impulseVaultItems':
             _impulseVaultItems.take(40).map((e) => e.toJson()).toList(),
         'sessions': _sessions.take(100).map((e) => e.toJson()).toList(),
-        'worryBoxItems': _worryBoxItems.take(80).map((e) => e.toJson()).toList(),
-        'exposureSteps': _exposureSteps.take(80).map((e) => e.toJson()).toList(),
+        'worryBoxItems':
+            _worryBoxItems.take(80).map((e) => e.toJson()).toList(),
+        'exposureSteps':
+            _exposureSteps.take(80).map((e) => e.toJson()).toList(),
       };
       await _secureStorage.write(
         key: _clinicalVaultStorageSlot,
