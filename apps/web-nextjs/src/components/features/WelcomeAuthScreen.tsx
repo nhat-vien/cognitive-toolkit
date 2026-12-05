@@ -23,6 +23,7 @@ type AuthResult = { ok: boolean; text: string };
 export interface WelcomeAuthScreenProps {
   lang: Lang;
   palette: WelcomePalette;
+  darkBrand?: boolean;
   initialStep?: WelcomeAuthStep;
   /** Set when a guest is creating an account to keep the data already on this device. */
   guestUpgrade?: boolean;
@@ -50,7 +51,7 @@ const GoogleIcon = () => (
 );
 
 export function WelcomeAuthScreen(props: WelcomeAuthScreenProps) {
-  const { lang, palette, guestUpgrade = false } = props;
+  const { lang, palette, guestUpgrade = false, darkBrand = false } = props;
   const vi = lang === 'vi';
   const [step, setStep] = useState<WelcomeAuthStep>(props.initialStep ?? (guestUpgrade ? 'register' : 'welcome'));
   const [email, setEmail] = useState('');
@@ -361,6 +362,13 @@ export function WelcomeAuthScreen(props: WelcomeAuthScreenProps) {
         }}
       >
         <div style={{ maxWidth: '560px' }}>
+          <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', marginBottom: '28px' }}>
+            <img src={darkBrand ? '/brand/haven-mark-light.png' : '/brand/haven-mark.png'} alt="" width={112} height={112} style={{ objectFit: 'contain' }} />
+            <span className="haven-serif" style={{ fontSize: '1.9rem', letterSpacing: '0.16em', marginTop: '4px' }}>HAVEN</span>
+            <span style={{ fontSize: '0.95rem', color: palette.textSecondary, letterSpacing: '0.04em' }}>
+              {vi ? 'Nơi bình tâm' : 'A place of calm'}
+            </span>
+          </div>
           <div
             style={{
               textTransform: 'uppercase',

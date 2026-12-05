@@ -1945,24 +1945,14 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-          <span
-            className="haven-header-leaf"
-            aria-hidden="true"
-            style={{
-              width: '32px',
-              height: '32px',
-              flexShrink: 0,
-              border: `1px solid ${theme.palette.textSecondary}`,
-              borderRadius: '50%',
-              display: 'grid',
-              placeItems: 'center',
-              color: theme.palette.primary,
-            }}
-          >
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
-              <path d="M5 19C5 10 9 5 19 4c0 9-4 14-12 14M6 19c2-4 5-7 9-10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
-          </span>
+          <img
+            className="haven-header-logo"
+            src={theme.mode === 'low-stimulus-mania' ? '/brand/haven-mark-light.png' : '/brand/haven-mark.png'}
+            alt=""
+            width={38}
+            height={38}
+            style={{ flexShrink: 0, objectFit: 'contain' }}
+          />
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               {sosOpen ? (
@@ -1977,17 +1967,18 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     background: 'none',
                     cursor: 'pointer',
                     font: 'inherit',
-                    fontWeight: 700,
-                    fontSize: '1.25rem',
+                    fontFamily: "Georgia, 'Times New Roman', serif",
+                    fontWeight: 400,
+                    fontSize: '1.2rem',
                     color: theme.palette.textPrimary,
-                    letterSpacing: '-0.01em',
+                    letterSpacing: '0.14em',
                   }}
                 >
-                  Haven
+                  HAVEN
                 </button>
               ) : (
-                <strong style={{ fontSize: '1.25rem', color: theme.palette.textPrimary, letterSpacing: '-0.01em' }}>
-                  Haven
+                <strong className="haven-serif" style={{ fontWeight: 400, fontSize: '1.2rem', color: theme.palette.textPrimary, letterSpacing: '0.14em' }}>
+                  HAVEN
                 </strong>
               )}
               <span
@@ -2001,7 +1992,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   fontWeight: 600,
                 }}
               >
-                {lang === 'vi' ? 'Không Gian Bình Yên & Cân Bằng Tâm Trí' : 'Gentle Mind & Emotional Sanctuary'}
+                {lang === 'vi' ? 'Nơi bình tâm' : 'A place of calm'}
               </span>
             </div>
             <p className="haven-header-wide" style={{ margin: '2px 0 0 0', fontSize: '0.84rem', color: theme.palette.textSecondary }}>
@@ -2150,6 +2141,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           key={resetFlowActive ? 'reset' : guestUpgradeOpen ? 'upgrade' : 'welcome'}
           lang={lang}
           palette={theme.palette}
+          darkBrand={theme.mode === 'low-stimulus-mania'}
           initialStep={resetFlowActive ? 'reset' : undefined}
           guestUpgrade={guestUpgradeOpen && !!accountSession}
           onStartAsGuest={() => {
