@@ -227,4 +227,23 @@ void main() {
     expect(find.textContaining('Hãy tích ô đồng ý'), findsOneWidget);
     expect(writes, 0);
   });
+
+  test('removing the contact while a save is still running wins', () async {
+    Map<String, dynamic>? onDevice;
+    final draft = MasterPlanDraft(persist: (m) async {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      onDevice = m;
+      return true;
+    });
+    addTearDown(draft.dispose);
+    draft.sp4Name.text = 'Chị Lan';
+    draft.sp4Phone.text = '0900000000';
+    draft.consentContacts = true;
+    final saving = draft.persistSafetyPlan();
+    final removing = draft.persistContactRemoval();
+    expect(await saving, isTrue);
+    expect(await removing, isTrue);
+    expect((onDevice!['safety'] as Map)['trustedPhone'], '');
+    expect(draft.hasStoredData, isTrue);
+  });
 }

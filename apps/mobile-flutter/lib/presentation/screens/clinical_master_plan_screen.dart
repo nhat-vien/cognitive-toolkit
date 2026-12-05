@@ -754,26 +754,40 @@ class MasterPlanDraft {
 
   bool get canPersist => persist != null;
 
-  /// Keeps the last stored snapshot when the device refuses the write, so a
-  /// later save of the other half cannot carry the refused edits along.
+  /// True when the device holds a Safety Plan or medication diary.
+  bool get hasStoredData => _safety.isNotEmpty || _medication.isNotEmpty;
+
+  Future<void> _queue = Future<void>.value();
+
+  /// Writes run one after another, each building on what the previous one
+  /// stored. A refused write leaves the stored snapshot as it was, so a later
+  /// save of the other half cannot carry the refused edits along.
   Future<bool> _write({
-    Map<String, dynamic>? safety,
-    Map<String, dynamic>? medication,
-  }) async {
-    final nextSafety = safety ?? _safety;
-    final nextMedication = medication ?? _medication;
-    final stored = await persist
-            ?.call({'safety': nextSafety, 'medication': nextMedication}) ??
-        false;
-    if (stored) {
-      _safety = nextSafety;
-      _medication = nextMedication;
-    }
-    return stored;
+    Map<String, dynamic>? Function()? safety,
+    Map<String, dynamic>? Function()? medication,
+  }) {
+    final result = _queue.then((_) async {
+      final nextSafety = safety?.call() ?? _safety;
+      final nextMedication = medication?.call() ?? _medication;
+      if (identical(nextSafety, _safety) &&
+          identical(nextMedication, _medication)) {
+        return true;
+      }
+      final stored = await persist
+              ?.call({'safety': nextSafety, 'medication': nextMedication}) ??
+          false;
+      if (stored) {
+        _safety = nextSafety;
+        _medication = nextMedication;
+      }
+      return stored;
+    });
+    _queue = result.then<void>((_) {}, onError: (_) {});
+    return result;
   }
 
   Future<bool> persistSafetyPlan() {
-    return _write(safety: {
+    final safety = <String, dynamic>{
       'warningSigns': sp1.text,
       'copingStrategies': sp2.text,
       'distraction': sp3.text,
@@ -782,23 +796,26 @@ class MasterPlanDraft {
       'professionalContacts': sp5.text,
       'environmentSteps': sp6.text,
       'consentContacts': consentContacts,
-    });
+    };
+    return _write(safety: () => safety);
   }
 
   /// Removes the trusted person from the device, leaving the rest as saved.
   Future<bool> persistContactRemoval() {
-    if (_safety.isEmpty) return Future.value(true);
     return _write(
-      safety: {..._safety, 'trustedName': '', 'trustedPhone': ''},
+      safety: () => _safety.isEmpty
+          ? null
+          : {..._safety, 'trustedName': '', 'trustedPhone': ''},
     );
   }
 
   Future<bool> persistMedication() {
-    return _write(medication: {
+    final medication = <String, dynamic>{
       'name': medName.text,
       'schedule': medSchedule.text,
       'log': medLogEntries.take(200).toList(),
-    });
+    };
+    return _write(medication: () => medication);
   }
 
   void dispose() {
