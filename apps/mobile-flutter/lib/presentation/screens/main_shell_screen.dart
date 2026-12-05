@@ -382,6 +382,10 @@ class _MainShellScreenState extends State<MainShellScreen> {
     final name = widget.accountProfile.displayName.trim();
     final initial = name.isEmpty ? 'H' : name.substring(0, 1).toUpperCase();
 
+    // With large text on a narrow phone the wordmark gives way to the SOS button.
+    final showWordmark = MediaQuery.sizeOf(context).width >=
+        MediaQuery.textScalerOf(context).scale(13) / 13 * 190 + 170;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 12, 0),
       child: Row(
@@ -395,48 +399,65 @@ class _MainShellScreenState extends State<MainShellScreen> {
             excludeFromSemantics: true,
           ),
           const SizedBox(width: 8),
-          Text(
-            'HAVEN',
-            style: TextStyle(
-              fontFamily: 'Lora',
-              fontSize: 16,
-              letterSpacing: 2.4,
-              color: onSurface,
+          if (showWordmark)
+            Text(
+              'HAVEN',
+              style: TextStyle(
+                fontFamily: 'Lora',
+                fontSize: 16,
+                letterSpacing: 2.4,
+                color: onSurface,
+              ),
             ),
-          ),
-          const Spacer(),
-          Semantics(
-            button: true,
-            label: 'Bình tĩnh ngay — Mở cổng hỗ trợ khẩn cấp SOS',
-            excludeSemantics: true,
-            child: Material(
-              color: isDark ? const Color(0xFFC0706B) : const Color(0xFFA34C48),
-              borderRadius: BorderRadius.circular(999),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(999),
+          const SizedBox(width: 8),
+          // Takes whatever width is left, so large text shrinks the label
+          // instead of pushing the avatar off screen.
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Semantics(
+                button: true,
+                label: 'Bình tĩnh ngay — Mở cổng hỗ trợ khẩn cấp SOS',
+                excludeSemantics: true,
                 onTap: () => _openSosPortal(intensity: 9),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 44),
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 14),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.favorite_border_rounded,
-                          size: 16,
-                          color: Colors.white,
+                child: Material(
+                  color: isDark
+                      ? const Color(0xFFC0706B)
+                      : const Color(0xFFA34C48),
+                  borderRadius: BorderRadius.circular(999),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(999),
+                    onTap: () => _openSosPortal(intensity: 9),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 14),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.favorite_border_rounded,
+                              size: 16,
+                              color: Colors.white,
+                            ),
+                            SizedBox(width: 6),
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  'Bình tĩnh ngay',
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        SizedBox(width: 6),
-                        Text(
-                          'Bình tĩnh ngay',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -569,14 +590,16 @@ class _MainShellScreenState extends State<MainShellScreen> {
                           color: _navIndex == i ? activeFg : idleFg,
                         ),
                         const SizedBox(height: 2),
-                        Text(
-                          items[i].$2,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: _navIndex == i ? activeFg : idleFg,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            items[i].$2,
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: _navIndex == i ? activeFg : idleFg,
+                            ),
                           ),
                         ),
                       ],
