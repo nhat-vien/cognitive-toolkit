@@ -29,10 +29,11 @@ import 'assessment_runner_screen.dart';
 import 'bipolar_hub_screen.dart';
 import 'clinical_master_plan_screen.dart';
 import 'e2ee_clinician_qa_screen.dart';
-import 'mood_checkin_modal.dart';
+import 'practice_tab.dart';
 import 'session_player_screen.dart';
 import 'sleep_meditation_screen.dart';
 import 'sos_portal_screen.dart';
+import 'today_checkin_card.dart';
 import 'tools_36_and_team_cbt_screen.dart';
 
 class MainShellScreen extends StatefulWidget {
@@ -58,6 +59,7 @@ class MainShellScreen extends StatefulWidget {
     required int moodPolarity,
     required int energyLevel,
     required double sleepHours,
+    int? distressIntensity,
     FeltNeedForSleep? feltNeedForSleep,
   }) onQuickCheckInSubmit;
   final ValueChanged<CognitiveToolkitSession> onSessionSaved;
@@ -104,9 +106,8 @@ class MainShellScreen extends StatefulWidget {
 
 class _MainShellScreenState extends State<MainShellScreen> {
   int _navIndex = 0; // 0: Hôm nay, 1: Thực hành, 2: Kế hoạch, 3: Tiến trình
-  int _practiceSubTab = 0; // 0: Thiền & Thở, 1: Công cụ Tâm trí
+  TodayCheckInDraft _checkInDraft = TodayCheckInDraft();
   bool _isCheckingOta = false;
-  String? _lastEmotionLabel;
   String? _biometricStatusVi;
   final OtaUpdateService _otaService = const OtaUpdateService();
   final List<({String title, String note, bool done})> _planItems = [
@@ -173,28 +174,20 @@ class _MainShellScreenState extends State<MainShellScreen> {
     );
   }
 
-  Future<void> _openMoodCheckInModal() async {
-    final selection = await MoodCheckInModal.show(
-      context,
-      initialSleepHours: widget.sleepDurationHours,
-    );
-    if (selection == null || !mounted) return;
+  TodayCheckInDraft _todayDraft() {
+    if (!_checkInDraft.isFor(DateTime.now())) {
+      _checkInDraft = TodayCheckInDraft();
+    }
+    return _checkInDraft;
+  }
 
-    setState(() => _lastEmotionLabel = selection.emotionLabel);
+  void _saveTodayCheckIn(TodayCheckInAnswers answers) {
     widget.onQuickCheckInSubmit(
-      moodPolarity: selection.moodPolarity,
-      energyLevel: selection.energyLevel,
-      sleepHours: selection.sleepHours,
-      feltNeedForSleep: selection.feltNeedForSleep,
-    );
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '✓ Đã ghi nhận cảm xúc "${selection.emotionLabel}" (${selection.intensity}/10).',
-        ),
-        backgroundColor: const Color(0xFF3F6A7C),
-      ),
+      moodPolarity: answers.moodPolarity,
+      energyLevel: answers.energyLevel,
+      sleepHours: answers.sleepHours,
+      distressIntensity: answers.distressIntensity,
+      feltNeedForSleep: answers.feltNeedForSleep,
     );
   }
 
@@ -628,92 +621,85 @@ class _MainShellScreenState extends State<MainShellScreen> {
   }
 
   // ===========================================================================
-  // TAB 1: THỰC HÀNH (Thiền & Thở + Công cụ Tâm trí as labeled sub-sections)
+  // TAB 1: THỰC HÀNH (Lộ trình / Thư viện, same split as the web app)
   // ===========================================================================
   Widget _buildPracticeTab() {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
-          child: Row(
-            children: [
-              Expanded(
-                child: _buildPracticeSubTabButton(
-                  index: 0,
-                  icon: Icons.self_improvement_rounded,
-                  label: 'Thiền & Thở',
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _buildPracticeSubTabButton(
-                  index: 1,
-                  icon: Icons.handyman_outlined,
-                  label: 'Công cụ Tâm trí',
-                ),
-              ),
-            ],
+    void openTrack(int index) => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                MeditationNowPlayingScreen(initialTrackIndex: index),
           ),
+        );
+    final items = <PracticeItem>[
+      PracticeItem(
+        category: PracticeCategory.breathing,
+        icon: Icons.air_rounded,
+        title: 'Thở cân bằng 4-6',
+        subtitle: 'Hạ nhịp tim, dịu lo âu · 2 phút',
+        onOpen: () => _openSosPortal(intensity: 6),
+      ),
+      PracticeItem(
+        category: PracticeCategory.breathing,
+        icon: Icons.nightlight_outlined,
+        title: 'Thở dễ ngủ 4-7-8',
+        subtitle: 'Làm dịu cơ thể trước khi ngủ · 3 phút',
+        onOpen: () => _openSosPortal(intensity: 6),
+      ),
+      for (var i = 0; i < kStudioMeditationTracks.length; i++)
+        PracticeItem(
+          category: PracticeCategory.meditation,
+          icon: Icons.spa_outlined,
+          title: kStudioMeditationTracks[i].titleVi,
+          subtitle:
+              '${kStudioMeditationTracks[i].voiceNameVi} · ${formatMeditationClock(kStudioMeditationTracks[i].durationSeconds)}',
+          onOpen: () => openTrack(i),
         ),
-        Expanded(
-          child: _practiceSubTab == 0
-              ? SleepMeditationScreen(
-                  onOpenBreathing: () => _openSosPortal(intensity: 6),
-                )
-              : _buildCleanToolsHubTab(),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPracticeSubTabButton({
-    required int index,
-    required IconData icon,
-    required String label,
-  }) {
-    final selected = _practiceSubTab == index;
-    return Semantics(
-      selected: selected,
-      button: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: () => setState(() => _practiceSubTab = index),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            color: selected ? const Color(0xFF396476) : Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color:
-                  selected ? const Color(0xFF396476) : const Color(0xFFDCE5DF),
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 18,
-                color: selected ? Colors.white : const Color(0xFF396476),
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: selected ? Colors.white : const Color(0xFF22333C),
-                  ),
-                ),
-              ),
-            ],
+      PracticeItem(
+        category: PracticeCategory.thinking,
+        icon: Icons.route_outlined,
+        title: 'Gỡ rối suy nghĩ từng bước',
+        subtitle: '7 bài có hướng dẫn, đi từng bước một',
+        onOpen: () => _pushToolScreen(
+          'Gỡ rối suy nghĩ từng bước',
+          SessionPlayerScreen(
+            currentMoodPolarity: widget.moodPolarity,
+            currentEnergyLevel: widget.energyLevel,
+            onSessionSaved: widget.onSessionSaved,
           ),
         ),
       ),
+      PracticeItem(
+        category: PracticeCategory.thinking,
+        icon: Icons.menu_book_outlined,
+        title: '36 kỹ thuật nhanh',
+        subtitle: 'Mẹo 3–5 phút khi trì hoãn, mất ngủ, tự trách',
+        onOpen: () => _pushToolScreen(
+          '36 kỹ thuật nhanh',
+          Tools36AndTeamCbtScreen(
+            currentMoodPolarity: widget.moodPolarity,
+            currentFeltNeedForSleep: widget.feltNeedForSleep,
+          ),
+        ),
+      ),
+      PracticeItem(
+        category: PracticeCategory.talking,
+        icon: Icons.forum_outlined,
+        title: 'Trò chuyện với trợ lý',
+        subtitle: 'Viết ra điều đang nghĩ và được lắng nghe',
+        onOpen: () => _pushToolScreen(
+          'Trò chuyện với trợ lý',
+          AiCompanionBiometricsScreen(
+            currentMoodPolarity: widget.moodPolarity,
+            currentEnergyLevel: widget.energyLevel,
+            currentSleepHours: widget.sleepDurationHours,
+            currentFeltNeedForSleep: widget.feltNeedForSleep,
+          ),
+        ),
+      ),
+    ];
+    return PracticeTab(
+      items: items,
+      focus: widget.accountProfile.disorderFocus,
     );
   }
 
@@ -970,95 +956,11 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
         const SizedBox(height: 10),
 
-        // Floating Soft Cloud Emblem
-        Center(
-          child: Container(
-            width: 102,
-            height: 70,
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFFDF8),
-              borderRadius: BorderRadius.circular(48),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFFFFEBC1).withValues(alpha: 0.65),
-                  blurRadius: 34,
-                  spreadRadius: 8,
-                ),
-              ],
-            ),
-            child: const Icon(
-              Icons.cloud_rounded,
-              size: 52,
-              color: Color(0xFF8BB8A3),
-            ),
-          ),
-        ),
-
-        const SizedBox(height: 26),
-
-        // Primary Hero Check-In Card
-        Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.96),
-            borderRadius: BorderRadius.circular(28),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF3E6173).withValues(alpha: 0.08),
-                blurRadius: 24,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Bạn thấy trong người\nthế nào?',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  height: 1.25,
-                  color: Color(0xFF1D282E),
-                  letterSpacing: -0.4,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                _lastEmotionLabel != null
-                    ? 'Hôm nay bạn đang thấy "$_lastEmotionLabel". Một khoảnh khắc dừng lại, cũng là chăm sóc bản thân.'
-                    : 'Một khoảnh khắc dừng lại, cũng là chăm sóc bản thân.',
-                style: const TextStyle(
-                  fontSize: 14,
-                  height: 1.45,
-                  color: Color(0xFF667680),
-                ),
-              ),
-              const SizedBox(height: 22),
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF5C8496),
-                    foregroundColor: Colors.white,
-                    shape: const StadiumBorder(),
-                    elevation: 0,
-                  ),
-                  onPressed: _openMoodCheckInModal,
-                  child: Text(
-                    _lastEmotionLabel != null
-                        ? 'Cập nhật cảm xúc hôm nay'
-                        : 'Ghi cảm xúc hôm nay',
-                    style: const TextStyle(
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+        TodayCheckInCard(
+          // A new day starts a blank check-in instead of reusing yesterday's.
+          key: ValueKey(_todayDraft().day),
+          onSave: _saveTodayCheckIn,
+          draft: _todayDraft(),
         ),
 
         const SizedBox(height: 14),
@@ -1267,131 +1169,6 @@ class _MainShellScreenState extends State<MainShellScreen> {
   // ===========================================================================
   // TAB 2: CLEAN TOOLS HUB (Inspired by uncluttered visual card launcher)
   // ===========================================================================
-  Widget _buildCleanToolsHubTab() {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 168),
-      children: [
-        const Text(
-          'Công cụ Tâm trí',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF1D292F),
-            letterSpacing: -0.4,
-          ),
-        ),
-        const SizedBox(height: 6),
-        const Text(
-          'Mỗi công cụ mở trong một không gian riêng tư, gọn gàng và không làm bạn choáng ngợp.',
-          style: TextStyle(fontSize: 13.5, color: Color(0xFF64737B)),
-        ),
-        const SizedBox(height: 16),
-
-        // Concise, friendly intro to CBT, DBT, TEAM-CBT, IPSRT
-        Card(
-          color: Colors.white,
-          elevation: 0,
-          margin: const EdgeInsets.only(bottom: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0xFFE3ECE8)),
-          ),
-          child: const ExpansionTile(
-            leading: Icon(Icons.menu_book_outlined, color: Color(0xFF3F6A7C)),
-            title: Text(
-              'Tìm hiểu nhanh 7 phương pháp: CBT, TEAM-CBT, DBT, IPSRT, MBCT, Giáo dục Tâm lý & FFT',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-            ),
-            subtitle: Text(
-              'Chạm để xem giới thiệu ngắn gọn và tác dụng của từng phương pháp',
-              style: TextStyle(fontSize: 12, color: Color(0xFF6B7982)),
-            ),
-            childrenPadding: EdgeInsets.fromLTRB(16, 0, 16, 14),
-            children: [
-              Text(
-                '• CBT (Nhận thức – Hành vi • 11 phác đồ): Nhận diện suy nghĩ tiêu cực hay tự trách để nhìn sự việc khách quan hơn.\n'
-                '  → Tác dụng: Giảm lo âu kéo dài, bớt trầm buồn & kiệt sức, cắt vòng lặp suy nghĩ tiêu cực và lấy lại động lực sống.\n\n'
-                '• TEAM-CBT (Gỡ rào cản dịu dàng • 7 phác đồ): Lắng nghe thấu cảm trước khi thay đổi, tháo gỡ tâm lý ngại bắt đầu.\n'
-                '  → Tác dụng: Giảm áp lực phải hoàn hảo, vượt qua trì hoãn, bớt tự phán xét.\n\n'
-                '• DBT (Điều hòa Cảm xúc • 19 kỹ năng qua 4 nhóm): Chánh niệm, Chịu đựng Căng thẳng, Điều hòa Cảm xúc & Hiệu quả Giao tiếp.\n'
-                '  → Tác dụng: Hạ nhiệt nhanh cơn hoảng loạn hoặc nóng giận, tránh hành động bốc đồng và giữ mối quan hệ lành mạnh.\n\n'
-                '• IPSRT (Nhịp sinh học • 7 thành phần): Giữ đều 5 mốc thức – ngủ và sinh hoạt theo nền cá nhân.\n'
-                '  → Tác dụng: Ổn định khí sắc lưỡng cực và phân biệt mất ngủ với giảm nhu cầu ngủ.\n\n'
-                '• MBCT (Chánh niệm Nhận thức • Chuỗi 8 bài): Bước ra khỏi chế độ tự động, nhìn suy nghĩ chỉ là sự kiện tâm trí (có lựa chọn mở mắt tiếp đất).\n'
-                '  → Tác dụng: Ngăn cuốn vào dòng suy nghĩ tiêu cực và phòng ngừa tái phát trầm cảm.\n\n'
-                '• Giáo dục Tâm lý (10 chuyên đề) & FFT (Đồng hành Gia đình • 6 mô-đun):\n'
-                '  → Tác dụng: Cung cấp kiến thức y khoa có nguồn trích dẫn (NICE/WHO) và hỗ trợ gia đình giao tiếp lành mạnh với quyền riêng tư do bạn kiểm soát.',
-                style: TextStyle(
-                  fontSize: 13,
-                  height: 1.5,
-                  color: Color(0xFF2B383F),
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        _buildVisualToolBanner(
-          icon: Icons.route_outlined,
-          title: '7 Lộ trình Gỡ rối Từng bước (CBT & DBT)',
-          subtitle:
-              'Đi sâu từng bước hướng dẫn cụ thể để gỡ rối suy nghĩ & cảm xúc',
-          colors: const [Color(0xFF3F6A7C), Color(0xFF2D4856)],
-          onTap: () => _pushToolScreen(
-            '7 Lộ trình Gỡ rối Từng bước',
-            SessionPlayerScreen(
-              currentMoodPolarity: widget.moodPolarity,
-              currentEnergyLevel: widget.energyLevel,
-              onSessionSaved: widget.onSessionSaved,
-            ),
-          ),
-        ),
-
-        _buildVisualToolBanner(
-          icon: Icons.forum_outlined,
-          title: 'Trợ lý AI & Nhịp tim HRV',
-          subtitle: 'Lắng nghe thấu cảm, bộ nhớ 2 tầng & Health Connect',
-          colors: const [Color(0xFF3F6A7C), Color(0xFF2D4856)],
-          onTap: () => _pushToolScreen(
-            'Trợ lý AI & Dữ liệu Sinh học',
-            AiCompanionBiometricsScreen(
-              currentMoodPolarity: widget.moodPolarity,
-              currentEnergyLevel: widget.energyLevel,
-              currentSleepHours: widget.sleepDurationHours,
-              currentFeltNeedForSleep: widget.feltNeedForSleep,
-            ),
-          ),
-        ),
-
-        const SizedBox(height: 8),
-        const Text(
-          'Theo dõi & Đánh giá',
-          style: TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF1F2C33),
-          ),
-        ),
-        const SizedBox(height: 12),
-
-        _buildVisualToolBanner(
-          icon: Icons.auto_awesome_outlined,
-          title: 'Thư viện 36 Kỹ thuật Nhanh',
-          subtitle:
-              'Tra cứu nhanh mẹo 3–5 phút khi trì hoãn, mất ngủ, tự trách',
-          colors: const [Color(0xFF3F6A7C), Color(0xFF2D4856)],
-          onTap: () => _pushToolScreen(
-            'Thư viện 36 Kỹ thuật Nhanh',
-            Tools36AndTeamCbtScreen(
-              currentMoodPolarity: widget.moodPolarity,
-              currentFeltNeedForSleep: widget.feltNeedForSleep,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildVisualToolBanner({
     required IconData icon,
     required String title,
@@ -1728,10 +1505,13 @@ class _MainShellScreenState extends State<MainShellScreen> {
           children: [
             Expanded(
               child: _buildStatCard(
-                label: 'Cảm xúc gần nhất',
-                value: _lastEmotionLabel ?? 'Bình ổn',
-                caption:
-                    'Ngủ ${widget.sleepDurationHours.toStringAsFixed(1)} giờ',
+                label: 'Check-in gần nhất',
+                value: widget.moodLogs.isEmpty
+                    ? 'Chưa có'
+                    : 'Tâm trạng ${widget.moodLogs.first.moodPolarity > 0 ? '+' : ''}${widget.moodLogs.first.moodPolarity}',
+                caption: widget.moodLogs.isEmpty
+                    ? 'Ghi ở tab Hôm nay'
+                    : 'Ngủ ${widget.moodLogs.first.sleepDurationHours.toStringAsFixed(1)} giờ',
               ),
             ),
             const SizedBox(width: 12),

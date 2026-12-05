@@ -161,6 +161,7 @@ class AppClinicalStateNotifier extends StateNotifier<AppClinicalState> {
     required int moodPolarity,
     required int energyLevel,
     required double sleepHours,
+    int? distressIntensity,
     FeltNeedForSleep? feltNeedForSleep,
   }) {
     // Only what the person actually entered is stored. Irritability, anxiety and
@@ -172,6 +173,7 @@ class AppClinicalStateNotifier extends StateNotifier<AppClinicalState> {
       moodPolarity: moodPolarity,
       energyLevel: energyLevel,
       sleepDurationHours: sleepHours,
+      distressIntensity: distressIntensity,
       feltNeedForSleep: feltNeedForSleep,
       ipsrtAnchors: const IpsrtAnchors(),
     );

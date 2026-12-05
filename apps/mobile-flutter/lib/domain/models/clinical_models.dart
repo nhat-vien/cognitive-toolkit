@@ -549,6 +549,7 @@ class DailyMoodAndRhythmLog {
   // Null means the person was not asked or did not answer. Never fill these in on their behalf.
   final int? irritabilityIntensity; // 0..10
   final int? anxietyIntensity; // 0..10
+  final int? distressIntensity; // 0..10, the "Căng thẳng" answer
   final double sleepDurationHours;
   final int sleepQuality; // 1..5
   final FeltNeedForSleep? feltNeedForSleep; // null = not answered
@@ -566,6 +567,7 @@ class DailyMoodAndRhythmLog {
     required this.energyLevel,
     this.irritabilityIntensity,
     this.anxietyIntensity,
+    this.distressIntensity,
     required this.sleepDurationHours,
     required this.sleepQuality,
     this.feltNeedForSleep,
@@ -584,6 +586,7 @@ class DailyMoodAndRhythmLog {
     required int energyLevel,
     int? irritabilityIntensity,
     int? anxietyIntensity,
+    int? distressIntensity,
     required double sleepDurationHours,
     int sleepQuality = 3,
     FeltNeedForSleep? feltNeedForSleep,
@@ -605,6 +608,7 @@ class DailyMoodAndRhythmLog {
       energyLevel: clampedEnergy,
       irritabilityIntensity: clampedIrritability,
       anxietyIntensity: clampedAnxiety,
+      distressIntensity: distressIntensity?.clamp(0, 10),
       sleepDurationHours: sleepDurationHours.clamp(0.0, 24.0),
       sleepQuality: sleepQuality.clamp(1, 5),
       feltNeedForSleep: feltNeedForSleep,
@@ -624,6 +628,7 @@ class DailyMoodAndRhythmLog {
         'energyLevel': energyLevel,
         'irritabilityIntensity': irritabilityIntensity,
         'anxietyIntensity': anxietyIntensity,
+        'distressIntensity': distressIntensity,
         'sleepDurationHours': sleepDurationHours,
         'sleepQuality': sleepQuality,
         'feltNeedForSleep': feltNeedForSleep?.code,
@@ -648,6 +653,8 @@ class DailyMoodAndRhythmLog {
           (json['irritabilityIntensity'] as num?)?.toInt().clamp(0, 10),
       anxietyIntensity:
           (json['anxietyIntensity'] as num?)?.toInt().clamp(0, 10),
+      distressIntensity:
+          (json['distressIntensity'] as num?)?.toInt().clamp(0, 10),
       sleepDurationHours:
           (json['sleepDurationHours'] as num? ?? 7.0).toDouble(),
       sleepQuality: (json['sleepQuality'] as num? ?? 3).toInt().clamp(1, 5),
