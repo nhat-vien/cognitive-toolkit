@@ -20,6 +20,9 @@ enum BipolarHubView { moodChart, planTools }
 class BipolarHubScreen extends StatefulWidget {
   final BipolarHubView view;
   final bool showBipolarAlerts;
+
+  /// True when placed inside another scrolling list.
+  final bool embedded;
   final List<DailyMoodAndRhythmLog> moodLogs;
   final List<ImpulseVaultItem> impulseVaultItems;
   final UlyssesContract ulyssesContract;
@@ -32,6 +35,7 @@ class BipolarHubScreen extends StatefulWidget {
     super.key,
     this.view = BipolarHubView.planTools,
     this.showBipolarAlerts = true,
+    this.embedded = false,
     required this.moodLogs,
     required this.impulseVaultItems,
     required this.ulyssesContract,
@@ -122,7 +126,9 @@ class _BipolarHubScreenState extends State<BipolarHubScreen> {
     );
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: widget.embedded ? EdgeInsets.zero : const EdgeInsets.all(16),
+      shrinkWrap: widget.embedded,
+      physics: widget.embedded ? const NeverScrollableScrollPhysics() : null,
       children: [
         if (widget.showBipolarAlerts) ...[
           _buildProdromeAndMixedStateAlertCard(eval),
@@ -170,7 +176,7 @@ class _BipolarHubScreenState extends State<BipolarHubScreen> {
                         ? 'CẢNH BÁO ĐỎ: PHA HỖN HỢP (MIXED STATE) — ƯU TIÊN DBT TIPP'
                         : eval.maniaProdromeDetected
                             ? 'LÁ CHẮN HƯNG CẢM NHẸ (HYPOMANIA GUARD ĐANG BẬT)'
-                            : 'Trạng thái Lưỡng cực & Nhịp Sinh học IPSRT',
+                            : 'Nhịp sinh hoạt gần đây của bạn',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
@@ -451,7 +457,7 @@ class _BipolarHubScreenState extends State<BipolarHubScreen> {
               runSpacing: 6,
               children: [
                 const Text(
-                  '5 Điểm Neo Nhịp Sinh Học (IPSRT)',
+                  '5 mốc giờ trong ngày',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 Container(
@@ -541,7 +547,7 @@ class _BipolarHubScreenState extends State<BipolarHubScreen> {
             ),
             const SizedBox(height: 6),
             const Text(
-              'Kết hợp DBT Crisis Pros & Cons (4 ô) + Kỹ thuật Devil\'s Advocate của David Burns + Tham khảo 2 Người Tin cậy.',
+              'Viết ra được và mất của việc làm ngay so với chờ thêm, tự phản biện, rồi hỏi ý hai người bạn tin.',
               style: TextStyle(fontSize: 13),
             ),
             const SizedBox(height: 12),

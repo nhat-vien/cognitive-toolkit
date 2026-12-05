@@ -11,6 +11,7 @@
 
 import 'package:flutter/material.dart';
 import '../../domain/engine/master_plan_governance.dart';
+import '../theme/adaptive_clinical_theme.dart';
 
 class MobileProtocolSummary {
   final String id;
@@ -699,16 +700,61 @@ const List<MobileProtocolSummary> kMasterPlanMobileProtocols = <MobileProtocolSu
   ),
 ];
 
+/// What the user typed into the Safety Plan and medication diary. The shell
+/// owns one, so every place that shows these forms shows the same content.
+class MasterPlanDraft {
+  final TextEditingController sp1 = TextEditingController();
+  final TextEditingController sp2 = TextEditingController();
+  final TextEditingController sp3 = TextEditingController();
+  final TextEditingController sp4Name = TextEditingController();
+  final TextEditingController sp4Phone = TextEditingController();
+  final TextEditingController sp5 = TextEditingController();
+  final TextEditingController sp6 = TextEditingController();
+  bool consentContacts = false;
+  String saveStatus = '';
+
+  final TextEditingController medName = TextEditingController();
+  final TextEditingController medSchedule = TextEditingController();
+  final TextEditingController medSideEffect = TextEditingController();
+  String medIntakeStatus = '';
+  final List<String> medLogEntries = <String>[];
+
+  void dispose() {
+    for (final c in [
+      sp1,
+      sp2,
+      sp3,
+      sp4Name,
+      sp4Phone,
+      sp5,
+      sp6,
+      medName,
+      medSchedule,
+      medSideEffect,
+    ]) {
+      c.dispose();
+    }
+  }
+}
+
 class ClinicalMasterPlanScreen extends StatefulWidget {
   final int currentMoodPolarity;
   final int currentEnergyLevel;
   final VoidCallback onOpenEmergencySos;
+
+  /// Shows only this section, without the section picker.
+  final int? fixedSection;
+
+  /// Shared form content; without one the screen keeps its own.
+  final MasterPlanDraft? draft;
 
   const ClinicalMasterPlanScreen({
     super.key,
     required this.currentMoodPolarity,
     required this.currentEnergyLevel,
     required this.onOpenEmergencySos,
+    this.fixedSection,
+    this.draft,
   });
 
   @override
@@ -716,7 +762,7 @@ class ClinicalMasterPlanScreen extends StatefulWidget {
 }
 
 class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
-  int _activeSectionIndex = 0; // 0: Lộ trình 3 Tầng, 1: 68 Phác đồ, 2: An toàn & 115, 3: Thuốc & FFT, 4: WHO-5 & Báo cáo
+  late int _activeSectionIndex = widget.fixedSection ?? 0; // 0: Lộ trình 3 Tầng, 1: 68 Phác đồ, 2: An toàn & 115, 3: Thuốc & FFT, 4: WHO-5 & Báo cáo
   String _selectedModel = 'CBT';
   final String _selectedCondition = 'ALL'; // 'ALL' | 'RLLA' | 'TC' | 'RLLC'
   String _highlightedProtocolHint = '';
@@ -738,22 +784,26 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
   final List<String> _worryBoxItems = <String>[];
 
   // Safety Plan 6 Sections (§3.4 — T04 SAFE-01: Empty unfabricated defaults!)
-  final TextEditingController _sp1Ctrl = TextEditingController();
-  final TextEditingController _sp2Ctrl = TextEditingController();
-  final TextEditingController _sp3Ctrl = TextEditingController();
-  final TextEditingController _sp4NameCtrl = TextEditingController();
-  final TextEditingController _sp4PhoneCtrl = TextEditingController();
-  final TextEditingController _sp5Ctrl = TextEditingController();
-  final TextEditingController _sp6Ctrl = TextEditingController();
-  bool _spConsentContacts = false;
-  String _spSaveStatus = '';
+  late final MasterPlanDraft _d = widget.draft ?? MasterPlanDraft();
+  TextEditingController get _sp1Ctrl => _d.sp1;
+  TextEditingController get _sp2Ctrl => _d.sp2;
+  TextEditingController get _sp3Ctrl => _d.sp3;
+  TextEditingController get _sp4NameCtrl => _d.sp4Name;
+  TextEditingController get _sp4PhoneCtrl => _d.sp4Phone;
+  TextEditingController get _sp5Ctrl => _d.sp5;
+  TextEditingController get _sp6Ctrl => _d.sp6;
+  bool get _spConsentContacts => _d.consentContacts;
+  set _spConsentContacts(bool v) => _d.consentContacts = v;
+  String get _spSaveStatus => _d.saveStatus;
+  set _spSaveStatus(String v) => _d.saveStatus = v;
 
   // Medication (§7) & Multi-Signal Bipolar (§3.5) (T04 SAFE-01: Empty regimen & unanswered status!)
-  final TextEditingController _medNameCtrl = TextEditingController();
-  final TextEditingController _medScheduleCtrl = TextEditingController();
-  final TextEditingController _medSideEffectCtrl = TextEditingController();
-  String _medIntakeStatus = '';
-  final List<String> _medLogEntries = <String>[];
+  TextEditingController get _medNameCtrl => _d.medName;
+  TextEditingController get _medScheduleCtrl => _d.medSchedule;
+  TextEditingController get _medSideEffectCtrl => _d.medSideEffect;
+  String get _medIntakeStatus => _d.medIntakeStatus;
+  set _medIntakeStatus(String v) => _d.medIntakeStatus = v;
+  List<String> get _medLogEntries => _d.medLogEntries;
 
   bool _sigReducedSleepNeed = false;
   bool _sigElevatedIrritable = false;
@@ -779,16 +829,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
 
   @override
   void dispose() {
-    _sp1Ctrl.dispose();
-    _sp2Ctrl.dispose();
-    _sp3Ctrl.dispose();
-    _sp4NameCtrl.dispose();
-    _sp4PhoneCtrl.dispose();
-    _sp5Ctrl.dispose();
-    _sp6Ctrl.dispose();
-    _medNameCtrl.dispose();
-    _medScheduleCtrl.dispose();
-    _medSideEffectCtrl.dispose();
+    if (widget.draft == null) _d.dispose();
     super.dispose();
   }
 
@@ -899,6 +940,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
               ],
             ),
           ),
+        if (widget.fixedSection == null)
         Container(
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -926,6 +968,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
           ),
         ),
         // Wrapped 5-Section Selector Grid — 100% visible without horizontal scrolling!
+        if (widget.fixedSection == null)
         Container(
           width: double.infinity,
           color: Colors.white,
@@ -962,9 +1005,26 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
             }).toList(),
           ),
         ),
-        const Divider(height: 1),
+        if (widget.fixedSection == null) const Divider(height: 1),
         Expanded(
-          child: _buildActiveSectionBody(activeSignalsCount),
+          child: widget.fixedSection == null
+              ? _buildActiveSectionBody(activeSignalsCount)
+              // These forms use fixed dark text, so they sit on a light card
+              // with the light theme, whatever theme the app is in.
+              : Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                  child: Theme(
+                    data: AdaptiveClinicalTheme.buildThemeData(
+                      ClinicalThemeMode.standard,
+                    ),
+                    child: Material(
+                      color: const Color(0xFFF6F9FA),
+                      borderRadius: BorderRadius.circular(20),
+                      clipBehavior: Clip.antiAlias,
+                      child: _buildActiveSectionBody(activeSignalsCount),
+                    ),
+                  ),
+                ),
         ),
       ],
     );
@@ -1639,7 +1699,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '📞 Danh bạ Khẩn cấp Ngoại tuyến Đã Kiểm duyệt',
+                'Số khẩn cấp (xem được khi không có mạng)',
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF881337)),
               ),
               SizedBox(height: 6),
@@ -1661,7 +1721,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
         ),
         const SizedBox(height: 16),
         const Text(
-          '🛡️ Kế hoạch An toàn Cá nhân 6 Mục',
+          'Kế hoạch an toàn của bạn',
           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF1F2C33)),
         ),
         const SizedBox(height: 10),
@@ -1700,7 +1760,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
                 );
                 setState(() {
                   _spSaveStatus = model.isValid
-                      ? '✓ Đã lưu Kế hoạch An toàn 6 mục ngoại tuyến trên thiết bị.'
+                      ? '✓ Đã ghi Kế hoạch An toàn. Bản này được giữ đến khi bạn đóng app.'
                       : '⚠️ Vui lòng tích đồng ý lưu thông tin liên hệ nhạy cảm (§3.4).';
                 });
               },
@@ -1736,7 +1796,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         const Text(
-          '💊 1. Hỗ trợ Nhắc lịch & Ghi chép Thuốc Tách biệt',
+          'Nhắc lịch và ghi chép thuốc',
           style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 4),
@@ -1749,7 +1809,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
         _buildTextField('Khung giờ nhắc', _medScheduleCtrl),
         Wrap(
           spacing: 8,
-          children: ['Đã uống (Taken)', 'Quên liều (Missed)', 'Không chắc (Uncertain)'].map((st) {
+          children: ['Đã uống', 'Quên liều', 'Không chắc'].map((st) {
             return ChoiceChip(
               label: Text(st, style: const TextStyle(fontSize: 12)),
               selected: _medIntakeStatus == st,
@@ -1779,7 +1839,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
         const Divider(height: 28),
 
         const Text(
-          '🌙 2. Theo dõi Đa Tín hiệu Lưỡng cực (Không dùng 1 ngưỡng giờ ngủ đơn lẻ)',
+          'Dấu hiệu cần để ý trong tuần này',
           style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800),
         ),
         CheckboxListTile(
