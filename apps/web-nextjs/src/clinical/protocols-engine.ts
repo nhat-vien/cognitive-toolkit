@@ -324,6 +324,7 @@ export interface BehavioralActivationEvaluation {
   requireMicroShrinkPromptEn?: string;
   outcome: SessionOutcome;
   ifThenPlan: string;
+  ifThenPlanEn: string;
 }
 
 export function evaluateBehavioralActivation(params: {
@@ -365,6 +366,7 @@ export function evaluateBehavioralActivation(params: {
       confidencePassed: true,
       outcome: 'justified-exit',
       ifThenPlan: `Nghỉ ngơi trọn vẹn và không áy náy từ ${start} đến ${end}. Bạn xứng đáng được nghỉ ngơi để nạp lại năng lượng.`,
+      ifThenPlanEn: `Rest fully and without guilt from ${start} to ${end}. You deserve rest to recharge.`,
     };
   }
 
@@ -379,6 +381,7 @@ export function evaluateBehavioralActivation(params: {
       requireMicroShrinkPromptEn: `Confidence is ${params.confidenceScore}/10 (< 7/10). Clinical Rule: Let's shrink "${params.chosenActivity}" into a 2–5 minute micro-step until your confidence reaches at least 7/10.`,
       outcome: 'stopped-early',
       ifThenPlan: '',
+      ifThenPlanEn: '',
     };
   }
 
@@ -391,6 +394,7 @@ export function evaluateBehavioralActivation(params: {
     confidencePassed: true,
     outcome: 'completed',
     ifThenPlan,
+    ifThenPlanEn: `If "${params.obstacle}" shows up when it is time to start, THEN I will only do the 2-minute version: "${params.twoMinuteFallback}" and am allowed to stop.`,
   };
 }
 

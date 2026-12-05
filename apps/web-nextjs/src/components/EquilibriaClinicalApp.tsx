@@ -16,7 +16,7 @@ const SleepMeditationPlayer = dynamic(
     ssr: false,
     loading: () => (
       <div style={{ padding: '20px', textAlign: 'center', color: '#455E66' }}>
-        Đang mở không gian Thiền & Giấc ngủ...
+        Đang mở… / Loading…
       </div>
     ),
   },
@@ -28,7 +28,7 @@ const ClinicalMasterPlanHub = dynamic(
     ssr: false,
     loading: () => (
       <div style={{ padding: '24px', textAlign: 'center', color: '#455E66' }}>
-        Đang tải Kế hoạch, Phác đồ & An toàn cá nhân...
+        Đang tải… / Loading…
       </div>
     ),
   },
@@ -212,6 +212,7 @@ const THEME_PREFERENCE_STORAGE_KEY = 'haven.themePreference.v1';
 export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; initialOpenSos?: boolean }) {
   // Global Bilingual & Clinical State
   const [lang, setLang] = useState<Language>('vi');
+  const tr = (vi: string, en: string): string => (lang === 'vi' ? vi : en);
   const [isOnline, setIsOnline] = useState<boolean>(true);
   const [v2PrimaryTabState, setV2PrimaryTab] = useState<V2PrimaryTabId>(props?.initialV2Tab ?? 'today');
   const tabScrollYRef = useRef<Partial<Record<V2PrimaryTabId, number>>>({});
@@ -909,8 +910,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   const thoughtRecordEval = useMemo(
     () =>
       evaluateThoughtRecordComplete({
-        situation: trSituation || 'Chưa ghi nhận tình huống',
-        automaticThought: trHotThought || 'Chưa ghi nhận suy nghĩ tự động',
+        situation: trSituation || tr('Chưa ghi nhận tình huống', 'No situation recorded yet'),
+        automaticThought: trHotThought || tr('Chưa ghi nhận suy nghĩ tự động', 'No automatic thought recorded yet'),
         affectFamily: trAffect,
         preIntensity: distressIntensity,
         evidenceFor: trEvidenceFor,
@@ -928,7 +929,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       trEvidenceAgainst,
       trIsObjectivelyTrue,
       trBalancedThought,
-      trPostIntensity,
+      trPostIntensity, lang,
     ]
   );
 
@@ -949,12 +950,12 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
         needsBiologicalRest: baNeedsRest,
         restStartTime: '20:30',
         restEndTime: '22:00',
-        chosenActivity: baActivity || 'Hoạt động nhẹ nhàng',
+        chosenActivity: baActivity || tr('Hoạt động nhẹ nhàng', 'A gentle activity'),
         confidenceScore: baConfidence,
         predictedPleasure: baPredictedPleasure,
         predictedMastery: baPredictedMastery,
-        obstacle: baObstacle || 'Cảm giác mệt mỏi ban đầu',
-        twoMinuteFallback: baTwoMinFallback || 'Bắt đầu nhẹ nhàng 2 phút',
+        obstacle: baObstacle || tr('Cảm giác mệt mỏi ban đầu', 'Feeling tired at the start'),
+        twoMinuteFallback: baTwoMinFallback || tr('Bắt đầu nhẹ nhàng 2 phút', 'Start gently for 2 minutes'),
       }),
     [
       baNeedsRest,
@@ -963,7 +964,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       baPredictedPleasure,
       baPredictedMastery,
       baObstacle,
-      baTwoMinFallback,
+      baTwoMinFallback, lang,
     ]
   );
 
@@ -975,19 +976,19 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
         symptomTarget: 'anxiety',
         wouldPressMagicButton: false,
         positiveBenefitsOfSymptom: [
-          'Giúp tôi chuẩn bị kỹ lưỡng và không chủ quan',
-          'Thể hiện tôi là người có trách nhiệm và quan tâm sâu sắc đến gia đình',
+          tr('Giúp tôi chuẩn bị kỹ lưỡng và không chủ quan', 'It helps me prepare carefully and not get complacent'),
+          tr('Thể hiện tôi là người có trách nhiệm và quan tâm sâu sắc đến gia đình', 'It shows I am responsible and care deeply about my family'),
         ],
-        coreValuesRevealed: ['Trách nhiệm cao', 'Tận tâm'],
+        coreValuesRevealed: [tr('Trách nhiệm cao', 'Strong sense of responsibility'), tr('Tận tâm', 'Dedication')],
         initialIntensityPercent: 85,
         magicDialTargetPercent: pasMagicDialTarget,
-        externalizedCriticAttack: 'Mày không được phép mắc bất kỳ sai sót nào!',
+        externalizedCriticAttack: tr('Mày không được phép mắc bất kỳ sai sót nào!', 'You are not allowed to make a single mistake!'),
         selfDefenseAndAcceptanceReply:
-          'Đúng là tôi muốn làm tốt (Chấp nhận một phần), nhưng tôi là con người chứ không phải cỗ máy và sai sót nhỏ là điều bình thường (Tự bảo vệ bản thân).',
+          tr('Đúng là tôi muốn làm tốt (Chấp nhận một phần), nhưng tôi là con người chứ không phải cỗ máy và sai sót nhỏ là điều bình thường (Tự bảo vệ bản thân).', 'It is true that I want to do well (accepting part of it), but I am a person, not a machine, and small mistakes are normal (standing up for myself).'),
         doubleStandardCompassionateFriendReply:
-          'Mình sẽ nói với người bạn thân rằng: Bạn đã cố gắng rất nhiều rồi, một lỗi nhỏ không làm mất đi giá trị của bạn.',
+          tr('Mình sẽ nói với người bạn thân rằng: Bạn đã cố gắng rất nhiều rồi, một lỗi nhỏ không làm mất đi giá trị của bạn.', 'I would tell a close friend: you have tried so hard already, and one small mistake does not take away your worth.'),
       }),
-    [pasMagicDialTarget]
+    [pasMagicDialTarget, lang]
   );
 
   // Protocol 4: DBT Opposite Action
@@ -997,12 +998,12 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
     () =>
       evaluateOppositeAction({
         emotion: 'Sadness',
-        actionUrge: 'Nằm lì trên giường, tắt điện thoại và hủy cuộc hẹn',
+        actionUrge: tr('Nằm lì trên giường, tắt điện thoại và hủy cuộc hẹn', 'Stay in bed, turn off my phone and cancel my plans'),
         isRealWorldDangerPresent: oaRealDanger,
         doesUrgeFitObjectiveFacts: oaFitsFacts,
-        oppositeActionPlan: 'Ngồi dậy mở rèm, rửa mặt và nhắn 1 tin ngắn cho người bạn thân',
+        oppositeActionPlan: tr('Ngồi dậy mở rèm, rửa mặt và nhắn 1 tin ngắn cho người bạn thân', 'Sit up, open the curtains, wash my face and send one short message to a close friend'),
       }),
-    [oaRealDanger, oaFitsFacts]
+    [oaRealDanger, oaFitsFacts, lang]
   );
 
   // Protocol 5: DBT Wise Mind
@@ -1011,45 +1012,45 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   const wiseMindEval = useMemo(
     () =>
       evaluateWiseMindProtocol({
-        dilemmaQuestion: 'Tôi có nên nhận thêm dự án phụ trong tháng này không?',
-        emotionMindVoice: 'Sợ bỏ lỡ cơ hội và sợ người khác đánh giá mình kém cỏi.',
+        dilemmaQuestion: tr('Tôi có nên nhận thêm dự án phụ trong tháng này không?', 'Should I take on an extra side project this month?'),
+        emotionMindVoice: tr('Sợ bỏ lỡ cơ hội và sợ người khác đánh giá mình kém cỏi.', 'Afraid of missing an opportunity and of others thinking I am not good enough.'),
         reasonableMindVoice:
           wmReasonableText ||
-          'Nếu nhận thêm việc lúc này sẽ thiếu thời gian ngủ; nếu từ chối thì giữ được nhịp sinh học ổn định.',
+          tr('Nếu nhận thêm việc lúc này sẽ thiếu thời gian ngủ; nếu từ chối thì giữ được nhịp sinh học ổn định.', 'If I take on more work now I will not have enough time to sleep; if I say no, I keep my daily rhythm steady.'),
         breathingPauseCompleted: true,
         resolutionType: wmResolution,
-        wiseMindSynthesisText: 'Ưu tiên giấc ngủ trước, trả lời vào sáng mai.',
-        nextStepOrRevisitTime: '09:00 sáng mai sau khi ngủ đủ giấc',
+        wiseMindSynthesisText: tr('Ưu tiên giấc ngủ trước, trả lời vào sáng mai.', 'Put sleep first and reply tomorrow morning.'),
+        nextStepOrRevisitTime: tr('09:00 sáng mai sau khi ngủ đủ giấc', '9:00 tomorrow morning, after a full night\'s sleep'),
       }),
-    [wmReasonableText, wmResolution]
+    [wmReasonableText, wmResolution, lang]
   );
 
   // Protocol 6: DBT Chain Analysis
   const [caTargetBehavior, setCaTargetBehavior] = useState<string>('');
   const chainLinks: ChainAnalysisLink[] = [
-    { category: 'external', description: 'Nhận email phê bình lúc 21:00 tối' },
-    { category: 'thought', description: 'Mình phải mua thứ gì đó thật xịn để bù đắp cảm giác tệ này' },
-    { category: 'feeling', description: 'Bồn chồn, căng thẳng và hưng phấn pha lẫn' },
-    { category: 'body sensation', description: 'Tim đập nhanh, mắt tỉnh táo không muốn ngủ' },
+    { category: 'external', description: tr('Nhận email phê bình lúc 21:00 tối', 'Received a critical email at 9:00 pm') },
+    { category: 'thought', description: tr('Mình phải mua thứ gì đó thật xịn để bù đắp cảm giác tệ này', 'I have to buy something really nice to make up for this awful feeling') },
+    { category: 'feeling', description: tr('Bồn chồn, căng thẳng và hưng phấn pha lẫn', 'Restless, tense and keyed up all at once') },
+    { category: 'body sensation', description: tr('Tim đập nhanh, mắt tỉnh táo không muốn ngủ', 'Heart racing, wide awake and not wanting to sleep') },
     {
       category: 'action',
-      description: 'Mở trang thương mại điện tử và bấm thanh toán lúc 02:30 sáng',
-      replacementSkill: 'Kỹ năng Dừng lại STOP + Chờ 48 giờ rồi quyết',
+      description: tr('Mở trang thương mại điện tử và bấm thanh toán lúc 02:30 sáng', 'Opened a shopping site and pressed pay at 2:30 am'),
+      replacementSkill: tr('Kỹ năng Dừng lại STOP + Chờ 48 giờ rồi quyết', 'The STOP skill + Wait 48 hours before deciding'),
     },
   ];
   const chainAnalysisEval = useMemo(
     () =>
       evaluateChainAnalysisProtocol({
-        targetBehavior: caTargetBehavior || 'Thức khuya lướt mạng và mua sắm không cần thiết',
-        promptingEvent: 'Đọc email công việc lúc 21:30 tối trên giường ngủ',
-        pleaseVulnerabilities: ['Ngủ dưới 5 tiếng đêm trước', 'Uống 2 ly cà phê chiều muộn'],
+        targetBehavior: caTargetBehavior || tr('Thức khuya lướt mạng và mua sắm không cần thiết', 'Staying up late scrolling and buying things I do not need'),
+        promptingEvent: tr('Đọc email công việc lúc 21:30 tối trên giường ngủ', 'Reading work email in bed at 9:30 pm'),
+        pleaseVulnerabilities: [tr('Ngủ dưới 5 tiếng đêm trước', 'Slept under 5 hours the night before'), tr('Uống 2 ly cà phê chiều muộn', 'Two cups of coffee in the late afternoon')],
         links: chainLinks,
-        shortTermReliefPros: 'Cảm giác phấn khích tức thời và quên đi áp lực công việc trong 15 phút',
-        longTermCosts: 'Thiếu ngủ hôm sau, hối tiếc tài chính và nguy cơ trượt sang pha hưng cảm nhẹ',
-        preventionPlan: 'Tạm dừng caffeine sau 14:00 và không mở email sau 20:30 tối',
-        healthyRepairStep: 'Hủy đơn hàng nếu kịp và đặt hạn mức thẻ ban đêm',
+        shortTermReliefPros: tr('Cảm giác phấn khích tức thời và quên đi áp lực công việc trong 15 phút', 'An instant buzz and forgetting work pressure for 15 minutes'),
+        longTermCosts: tr('Thiếu ngủ hôm sau, hối tiếc tài chính và nguy cơ trượt sang pha hưng cảm nhẹ', 'Short on sleep the next day, regret about money, and a risk of sliding into hypomania'),
+        preventionPlan: tr('Tạm dừng caffeine sau 14:00 và không mở email sau 20:30 tối', 'No caffeine after 2:00 pm and no email after 8:30 pm'),
+        healthyRepairStep: tr('Hủy đơn hàng nếu kịp và đặt hạn mức thẻ ban đêm', 'Cancel the order if still possible and set a night-time card limit'),
       }),
-    [caTargetBehavior]
+    [caTargetBehavior, lang]
   );
 
   // Protocol 7: DBT DEAR MAN + TEAM-CBT EAR with AI Roleplay Rehearsal
@@ -1060,32 +1061,32 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       buildDearManScriptAndRoleplay(
         {
           partnerIsAbusiveOrViolent: dmAbusivePartner,
-          theAskOrSayNo: 'Từ chối nhận thêm việc ngoài giờ sau 20:00 tối',
+          theAskOrSayNo: tr('Từ chối nhận thêm việc ngoài giờ sau 20:00 tối', 'Say no to extra after-hours work after 8:00 pm'),
           priority: 'self-respect-fast',
-          describeCameraFacts: 'Tuần này tôi đã làm thêm 3 buổi tối đến 22:00.',
-          expressIFeel: 'Tôi cảm thấy kiệt sức và giấc ngủ bị ảnh hưởng rõ rệt.',
-          assertClearAsk: 'Tôi cần kết thúc công việc lúc 18:30 tối nay và sẽ xử lý đầu việc mới vào 9:00 sáng mai.',
-          reinforceBenefit: 'Khi ngủ đủ giấc, sáng mai tôi sẽ hoàn thành bản thiết kế chính xác và nhanh hơn rất nhiều.',
-          mindfulBrokenRecordPhrase: 'Mình hiểu việc này gấp, và mình sẽ bắt tay làm ngay lúc 9:00 sáng mai.',
-          negotiateTurnTheTables: 'Vậy theo bạn trong 2 đầu việc sáng mai, chúng ta nên ưu tiên việc nào trước?',
+          describeCameraFacts: tr('Tuần này tôi đã làm thêm 3 buổi tối đến 22:00.', 'This week I worked until 10:00 pm on 3 evenings.'),
+          expressIFeel: tr('Tôi cảm thấy kiệt sức và giấc ngủ bị ảnh hưởng rõ rệt.', 'I feel exhausted and my sleep is clearly affected.'),
+          assertClearAsk: tr('Tôi cần kết thúc công việc lúc 18:30 tối nay và sẽ xử lý đầu việc mới vào 9:00 sáng mai.', 'I need to finish work at 6:30 pm today and will handle the new task at 9:00 tomorrow morning.'),
+          reinforceBenefit: tr('Khi ngủ đủ giấc, sáng mai tôi sẽ hoàn thành bản thiết kế chính xác và nhanh hơn rất nhiều.', 'After a full night\'s sleep I will finish the design much faster and more accurately tomorrow morning.'),
+          mindfulBrokenRecordPhrase: tr('Mình hiểu việc này gấp, và mình sẽ bắt tay làm ngay lúc 9:00 sáng mai.', 'I understand this is urgent, and I will start on it at 9:00 tomorrow morning.'),
+          negotiateTurnTheTables: tr('Vậy theo bạn trong 2 đầu việc sáng mai, chúng ta nên ưu tiên việc nào trước?', 'So of the 2 tasks tomorrow morning, which do you think we should do first?'),
         },
         dmResistance
       ),
-    [dmAbusivePartner, dmResistance]
+    [dmAbusivePartner, dmResistance, lang]
   );
 
   // 4. Anxiety Gold-Standard Hub State
   const [worryInput, setWorryInput] = useState<string>('');
   const [savedWorryItems, setSavedWorryItems] = useState<Array<{ id: string; text: string; category: string }>>([]);
-  const worryItem = useMemo(() => createWorryBoxEntry({ rawWorryText: worryInput || 'Lo lắng cần cất vào hộp' }), [worryInput]);
+  const worryItem = useMemo(() => createWorryBoxEntry({ rawWorryText: worryInput || tr('Lo lắng cần cất vào hộp', 'A worry to put in the box') }), [worryInput, lang]);
   const worryProcessed = useMemo(
     () =>
       sortAndProcessWorryItem(
         worryItem,
         worryItem.category ?? 'hypothetical',
-        'Ghi nhận vào khung giờ lo lắng 17:30–17:45 rồi quay lại việc hiện tại.'
+        tr('Ghi nhận vào khung giờ lo lắng 17:30–17:45 rồi quay lại việc hiện tại.', 'Noted for the 5:30–5:45 pm worry time, then back to what I am doing now.')
       ),
-    [worryItem]
+    [worryItem, lang]
   );
 
   // SAFE-01: Clean empty Exposure Ladder & Prediction Calibration by default (zero fabricated trials/dates)
@@ -1158,9 +1159,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   const medAdherenceReview = useMemo(
     () =>
       evaluateMedicationAdherenceThought(
-        'Mình thấy khỏe hoàn toàn rồi và uống thuốc làm mình mất đi sự hưng phấn sáng tạo.'
+        tr('Mình thấy khỏe hoàn toàn rồi và uống thuốc làm mình mất đi sự hưng phấn sáng tạo.', 'I feel completely well now, and taking my medication makes me lose my creative spark.')
       ),
-    []
+    [lang]
   );
 
   // 6. Clinical Self-Assessments, Storage, Export & A4 Report
@@ -1351,6 +1352,19 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   const [daChain2, setDaChain2] = useState<string>(
     'Nếu tôi không hoàn hảo và không đạt thành tích xuất sắc, tôi sẽ là kẻ vô dụng.'
   );
+  // The worked example follows the interface language until the user edits it.
+  useEffect(() => {
+    const examples: Array<[string, string, (v: string) => void, string]> = [
+      ['Nếu bản thiết kế của mình có 1 lỗi nhỏ, sếp và đồng nghiệp sẽ thất vọng về mình.', 'If my design has one small mistake, my boss and colleagues will be disappointed in me.', setDaInitialThought, daInitialThought],
+      ['Nếu họ thất vọng, điều đó có nghĩa là tôi không hoàn hảo và năng lực kém.', 'If they are disappointed, it means I am not perfect and not capable.', setDaChain1, daChain1],
+      ['Nếu tôi không hoàn hảo và không đạt thành tích xuất sắc, tôi sẽ là kẻ vô dụng.', 'If I am not perfect and do not achieve outstanding results, I am worthless.', setDaChain2, daChain2],
+    ];
+    for (const [viText, enText, setter, current] of examples) {
+      if (lang === 'vi' && current === enText) setter(viText);
+      if (lang !== 'vi' && current === viText) setter(enText);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
   const [daProsWeight, setDaProsWeight] = useState<number>(20);
   const [daConsWeight, setDaConsWeight] = useState<number>(80);
 
@@ -1386,7 +1400,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       evaluatePleasurePredictingSheet([
         {
           id: 'mp-1',
-          activity: 'Đọc sách & pha cà phê sáng tại ban công',
+          activity: tr('Đọc sách & pha cà phê sáng tại ban công', 'Reading and making morning coffee on the balcony'),
           companion: mpAloneCompanion,
           predictedPleasurePercent: mpPredPleasure,
           actualPleasurePercent: mpActPleasure,
@@ -1395,7 +1409,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
         },
         {
           id: 'mp-2',
-          activity: 'Ăn trưa ngắn cùng đồng nghiệp',
+          activity: tr('Ăn trưa ngắn cùng đồng nghiệp', 'A short lunch with colleagues'),
           companion: 'with_others',
           predictedPleasurePercent: 60,
           actualPleasurePercent: 65,
@@ -1403,7 +1417,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           actualMasteryPercent: 55,
         },
       ]),
-    [mpAloneCompanion, mpPredPleasure, mpActPleasure, mpPredMastery, mpActMastery]
+    [mpAloneCompanion, mpPredPleasure, mpActPleasure, mpPredMastery, mpActMastery, lang]
   );
 
   const antiProcrastinationEval = useMemo(
@@ -1411,15 +1425,15 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       evaluateAntiProcrastinationSheet([
         {
           id: 'ap-1',
-          overwhelmingTask: 'Hoàn thành báo cáo tổng kết quý 20 trang',
-          microStep5To15Min: 'Mở file và viết 3 gạch đầu dòng dàn ý trong 5 phút',
+          overwhelmingTask: tr('Hoàn thành báo cáo tổng kết quý 20 trang', 'Finish the 20-page quarterly report'),
+          microStep5To15Min: tr('Mở file và viết 3 gạch đầu dòng dàn ý trong 5 phút', 'Open the file and write 3 outline bullet points in 5 minutes'),
           predictedDifficultyPercent: apPredDiff,
           actualDifficultyPercent: apActDiff,
           predictedSatisfactionPercent: apPredSat,
           actualSatisfactionPercent: apActSat,
         },
       ]),
-    [apPredDiff, apActDiff, apPredSat, apActSat]
+    [apPredDiff, apActDiff, apPredSat, apActSat, lang]
   );
 
   const downwardArrowEval = useMemo(
@@ -1427,15 +1441,15 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       evaluateDownwardArrowSDB({
         initialAutomaticThought: daInitialThought,
         arrowChains: [daChain1, daChain2],
-        advantagesOfKeepingBelief: ['Thúc đẩy mình kiểm tra kỹ tài liệu'],
+        advantagesOfKeepingBelief: [tr('Thúc đẩy mình kiểm tra kỹ tài liệu', 'It pushes me to check documents carefully')],
         disadvantagesOfKeepingBelief: [
-          'Luôn sống trong lo âu kiệt sức',
-          'Trì hoãn vì sợ không hoàn hảo',
+          tr('Luôn sống trong lo âu kiệt sức', 'Always living in exhausting anxiety'),
+          tr('Trì hoãn vì sợ không hoàn hảo', 'Putting things off for fear of not being perfect'),
         ],
         advantagesWeightPercent: daProsWeight,
         disadvantagesWeightPercent: daConsWeight,
       }),
-    [daInitialThought, daChain1, daChain2, daProsWeight, daConsWeight]
+    [daInitialThought, daChain1, daChain2, daProsWeight, daConsWeight, lang]
   );
 
   const abcPleaseEval = useMemo(
@@ -1683,7 +1697,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       recordType: 'cbt_dbt_session',
       payload: {
         technique: 'thought-record',
-        note: 'Bản ghi offline trên Web Next.js lúc 09:00',
+        note: tr('Bản ghi offline trên Web Next.js lúc 09:00', 'Offline record on the Next.js web app at 09:00'),
         outcome: 'completed',
       },
       mnemonicPhrase: generatedKey.mnemonicPhrase,
@@ -1699,7 +1713,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       recordType: 'cbt_dbt_session',
       payload: {
         technique: 'thought-record',
-        note: 'Bản ghi Thought Record tạo offline trên Flutter Mobile -> tự động đồng bộ & giải mã trên Web Next.js (< 5s)',
+        note: tr('Bản ghi Thought Record tạo offline trên Flutter Mobile -> tự động đồng bộ & giải mã trên Web Next.js (< 5s)', 'Thought Record created offline on Flutter mobile -> synced and decrypted automatically on the Next.js web app (< 5s)'),
         outcome: 'completed',
       },
       mnemonicPhrase: generatedKey.mnemonicPhrase,
@@ -1732,7 +1746,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
         outcome: string;
       }>(merged.activeRecords[0], generatedKey.mnemonicPhrase);
       setCrdtDecryptedSampleText(
-        `[Giải mã thành công từ ${decrypted.deviceOrigin} trong ${merged.stats.syncDurationMs}ms]: ${decrypted.decryptedPayload?.note ?? ''}`
+        `[${tr('Giải mã thành công từ', 'Decrypted successfully from')} ${decrypted.deviceOrigin} ${tr('trong', 'in')} ${merged.stats.syncDurationMs}ms]: ${decrypted.decryptedPayload?.note ?? ''}`
       );
     }
   };
@@ -1991,10 +2005,12 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           <button
             type="button"
             aria-label={lang === 'vi' ? 'Chuyển ngôn ngữ sang tiếng Anh' : 'Switch language to Vietnamese'}
+            title={lang === 'vi' ? 'Tiếng Việt — bấm để chuyển sang English' : 'English — press to switch to Tiếng Việt'}
             onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')}
             style={{
               minHeight: '48px',
-              padding: '8px 14px',
+              minWidth: '48px',
+              padding: '8px 12px',
               borderRadius: '10px',
               border: `1px solid ${theme.palette.border}`,
               backgroundColor: theme.palette.surface,
@@ -2003,8 +2019,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               fontWeight: 600,
             }}
           >
-            <span className="haven-header-wide">{lang === 'vi' ? '🇻🇳 Tiếng Việt' : '🇬🇧 English'}</span>
-            <span className="haven-header-narrow">{lang === 'vi' ? 'VI' : 'EN'}</span>
+            {lang === 'vi' ? 'VI' : 'EN'}
           </button>
 
           {/* Persistent 1-Tap SOS Portal Button at Top Corner of Every Screen */}
@@ -2977,7 +2992,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           : `Practice Session • ${activeUnifiedSession.status}`}
                       </span>
                       <h3 style={{ margin: '4px 0', fontSize: '1.05rem', color: V2_LIGHT_DESIGN_TOKENS.text }}>
-                        {stripCatalogNumberPrefix(activeUnifiedSession.itemTitleSnapshot)}
+                        {stripCatalogNumberPrefix(lang === 'vi' ? activeUnifiedSession.itemTitleSnapshot : activeUnifiedItem.titleEn)}
                       </h3>
                     </div>
                     <button
@@ -3010,10 +3025,10 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   {activeUnifiedSession.status === 'previewing' && (
                     <div style={{ marginTop: '10px' }}>
                       <p style={{ margin: '0 0 8px', fontSize: '0.88rem' }}>
-                        <strong>{lang === 'vi' ? 'Mục tiêu:' : 'Goals:'}</strong> {activeUnifiedItem.goals.join(' • ')}
+                        <strong>{lang === 'vi' ? 'Mục tiêu:' : 'Goals:'}</strong> {(lang === 'vi' ? activeUnifiedItem.goals : activeUnifiedItem.goalsEn ?? activeUnifiedItem.goals).join(' • ')}
                       </p>
                       <p style={{ margin: '0 0 12px', fontSize: '0.84rem', color: theme.palette.textSecondary }}>
-                        <strong>{lang === 'vi' ? 'Lưu ý an toàn:' : 'Precautions:'}</strong> {activeUnifiedItem.precautions.join(' • ')}
+                        <strong>{lang === 'vi' ? 'Lưu ý an toàn:' : 'Precautions:'}</strong> {(lang === 'vi' ? activeUnifiedItem.precautions : activeUnifiedItem.precautionsEn ?? activeUnifiedItem.precautions).join(' • ')}
                       </p>
                       <button
                         type="button"
@@ -3320,7 +3335,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                             >
                               <div>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '0.75rem', fontWeight: 700, color: theme.mode === 'low-stimulus-mania' ? theme.palette.primary : V2_LIGHT_DESIGN_TOKENS.primary }}>
-                                  <span>{lang === 'vi' ? `${kindLabelVi} • ${item.durationMinutes} phút` : `${item.kind} • ${item.durationMinutes} min`}</span>
+                                  <span>{lang === 'vi' ? `${kindLabelVi} • ${item.durationMinutes} phút` : `${item.kind === 'audio' ? 'Audio meditation' : item.kind === 'education' ? 'Learn' : 'Exercise'} • ${item.durationMinutes} min`}</span>
                                 </div>
                                 <div style={{ fontWeight: 700, fontSize: '0.94rem', marginTop: '6px', color: theme.palette.textPrimary }}>
                                   {stripCatalogNumberPrefix(lang === 'vi' ? item.title : item.titleEn)}
@@ -3331,7 +3346,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                                 onClick={() => {
                                   setActiveUnifiedItem(item);
                                   setActiveUnifiedSession(createPracticeSessionPreview(item));
-                                  setUnifiedSessionMessage(eligibility.messageVi);
+                                  setUnifiedSessionMessage(lang === 'vi' ? eligibility.messageVi : eligibility.messageEn);
                                 }}
                                 style={{
                                   minHeight: '48px',
@@ -4700,7 +4715,14 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   <hr style={{ border: 'none', borderTop: `1px solid ${theme.palette.border}`, margin: '14px 0' }} />
                   <p style={{ fontSize: '0.88rem' }}>
                     <strong>{lang === 'vi' ? 'Dấu hiệu tiền triệu cá nhân cần lưu ý:' : 'Personal Prodromal Signs:'}</strong>{' '}
-                    {DEFAULT_ULYSSES_CONTRACT.personalManiaProdromes.join('; ')}
+                    {(lang === 'vi'
+                      ? DEFAULT_ULYSSES_CONTRACT.personalManiaProdromes
+                      : [
+                          'Sleeping under 4.5 hours yet feeling full of energy',
+                          'Planning a big purchase or starting a new project after 11 pm',
+                          'Talking fast, jumping between ideas, irritated when others cannot keep up',
+                        ]
+                    ).join('; ')}
                   </p>
                   <p style={{ fontSize: '0.88rem', margin: 0 }}>
                     <strong>{lang === 'vi' ? 'Góc nhìn cân bằng về tuân thủ điều trị:' : 'Balanced Thought on Adherence:'}</strong>{' '}
@@ -5129,6 +5151,18 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                                     : scaleType === 'ASRM'
                                       ? '5 câu hỏi đo lường mức độ năng lượng hưng phấn cao và giảm nhu cầu ngủ.'
                                       : '13 câu hỏi khảo sát lịch sử dao động khí sắc hai cực trong cuộc sống.';
+                          const friendlyIntroEn =
+                            scaleType === 'BMS'
+                              ? 'A quick check of sadness, worry, irritability and positive feelings today.'
+                              : scaleType === 'PHQ-9'
+                                ? '9 standard questions about tiredness, loss of interest and low mood over the past 2 weeks.'
+                                : scaleType === 'GAD-7'
+                                  ? '7 questions about restlessness, excessive worry and difficulty relaxing.'
+                                  : scaleType === 'ISI'
+                                    ? 'A check of trouble falling asleep, waking in the night and feeling tired after sleep.'
+                                    : scaleType === 'ASRM'
+                                      ? '5 questions about elevated energy and a reduced need for sleep.'
+                                      : '13 questions about your history of mood swings between highs and lows.';
 
                           return (
                             <div
@@ -5212,7 +5246,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                                   </div>
                                 ) : (
                                   <p style={{ margin: 0, color: theme.palette.textSecondary, fontSize: '0.88rem', lineHeight: 1.5 }}>
-                                    {lang === 'vi' ? friendlyIntroVi : 'Click below to complete this 2-minute self-check.'}
+                                    {lang === 'vi' ? friendlyIntroVi : friendlyIntroEn}
                                   </p>
                                 )}
                               </div>
@@ -5493,11 +5527,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                               cursor: isUnlocked ? 'pointer' : 'not-allowed',
                             }}
                           >
-                            {isDone
-                              ? `✓ Bước ${st.stepNumber}`
-                              : isUnlocked
-                                ? `▶ Bước ${st.stepNumber}`
-                                : `🔒 Bước ${st.stepNumber}`}
+                            {isDone ? '✓' : isUnlocked ? '▶' : '🔒'} {lang === 'vi' ? 'Bước' : 'Step'} {st.stepNumber}
                           </button>
                         );
                       })}
@@ -5902,8 +5932,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                             <button
                               type="button"
                               onClick={() => {
-                                setTrSituation('Gửi tin nhắn công việc lúc 14:00 nhưng đến 17:00 chưa thấy phản hồi.');
-                                setTrHotThought('Chắc chắn họ nghĩ tôi làm việc kém cỏi và đang khó chịu với tôi.');
+                                setTrSituation(tr('Gửi tin nhắn công việc lúc 14:00 nhưng đến 17:00 chưa thấy phản hồi.', 'Sent a work message at 2:00 pm and still no reply by 5:00 pm.'));
+                                setTrHotThought(tr('Chắc chắn họ nghĩ tôi làm việc kém cỏi và đang khó chịu với tôi.', 'They must think I am bad at my job and are annoyed with me.'));
                               }}
                               style={{
                                 padding: '5px 12px',
@@ -6022,9 +6052,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                             <button
                               type="button"
                               onClick={() => {
-                                setBaActivity('Đi bộ nhẹ quanh sân đón nắng sáng 10 phút');
-                                setBaObstacle('Cảm thấy nặng nề không muốn bước ra khỏi giường');
-                                setBaTwoMinFallback('Mở rèm cửa sổ và đứng hít thở 2 phút');
+                                setBaActivity(tr('Đi bộ nhẹ quanh sân đón nắng sáng 10 phút', 'A gentle 10-minute walk around the yard in the morning sun'));
+                                setBaObstacle(tr('Cảm thấy nặng nề không muốn bước ra khỏi giường', 'Feeling heavy and not wanting to get out of bed'));
+                                setBaTwoMinFallback(tr('Mở rèm cửa sổ và đứng hít thở 2 phút', 'Open the curtains and stand breathing for 2 minutes'));
                               }}
                               style={{
                                 padding: '5px 12px',
@@ -6082,8 +6112,12 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                           </div>
                           <p style={{ margin: 0, lineHeight: 1.5 }}>
                             {!behavioralActivationEval.confidencePassed
-                              ? behavioralActivationEval.requireMicroShrinkPromptVi
-                              : behavioralActivationEval.ifThenPlan}
+                              ? lang === 'vi'
+                                ? behavioralActivationEval.requireMicroShrinkPromptVi
+                                : behavioralActivationEval.requireMicroShrinkPromptEn
+                              : lang === 'vi'
+                                ? behavioralActivationEval.ifThenPlan
+                                : behavioralActivationEval.ifThenPlanEn}
                           </p>
                         </div>
                       </article>
@@ -6196,7 +6230,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                             <button
                               type="button"
                               onClick={() =>
-                                setWmReasonableText('Nếu nhận thêm việc lúc này sẽ thiếu thời gian ngủ; nếu từ chối thì giữ được nhịp sinh học ổn định.')
+                                setWmReasonableText(tr('Nếu nhận thêm việc lúc này sẽ thiếu thời gian ngủ; nếu từ chối thì giữ được nhịp sinh học ổn định.', 'If I take on more work now I will not have enough time to sleep; if I say no, I keep my daily rhythm steady.'))
                               }
                               style={{
                                 padding: '4px 10px',
@@ -6260,7 +6294,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                             <button
                               type="button"
                               onClick={() =>
-                                setCaTargetBehavior('Thức đến 2 giờ sáng lướt mạng và đặt mua đồ công nghệ không cần thiết')
+                                setCaTargetBehavior(tr('Thức đến 2 giờ sáng lướt mạng và đặt mua đồ công nghệ không cần thiết', 'Staying up until 2 am scrolling and ordering tech I do not need'))
                               }
                               style={{
                                 padding: '4px 10px',
@@ -6910,7 +6944,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                       </div>
                       <div>
                         <strong>{lang === 'vi' ? 'Tỉ lệ Lợi ích / Thiệt hại (Thang điểm 100):' : 'Cost-Benefit Weight (100 pts):'}</strong>{' '}
-                        {downwardArrowEval.costBenefitRatio}
+                        {lang === 'vi' ? downwardArrowEval.costBenefitRatio : `${daProsWeight}% benefit / ${daConsWeight}% cost`}
                       </div>
                     </div>
                     <p style={{ fontSize: '0.85rem', marginTop: '8px' }}>
@@ -7431,7 +7465,16 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         <p style={{ margin: '2px 0 0 0', fontSize: '0.84rem', color: theme.palette.textSecondary }}>
                           {lang === 'vi'
                             ? 'Chưa có tóm tắt trò chuyện (hệ thống sẽ tự động tổng hợp sau mỗi 15 lượt tin nhắn để bảo vệ sự riêng tư của bạn).'
-                            : phase3Memory.rollingSummary}
+                            : phase3Memory.summaryRefreshCount === 0
+                              ? 'No conversation summary yet (one is created automatically after every 15 messages to protect your privacy).'
+                              : phase3Memory.rollingSummary
+                                  .replace('Người dùng (', 'User (')
+                                  .replace('Ẩn danh', 'Anonymous')
+                                  .replace(', lĩnh vực: ', ', field: ')
+                                  .replace('Chưa rõ', 'Unknown')
+                                  .replace(/đã trao đổi (\d+) lượt\./, 'exchanged $1 messages.')
+                                  .replace('Biến dạng nhận thức lặp lại:', 'Recurring thinking patterns:')
+                                  .replace('Chủ đề gần đây:', 'Recent topics:')}
                         </p>
                       </div>
                       <button
@@ -7902,7 +7945,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   )}
 
                   <p style={{ margin: 0, fontSize: '0.86rem', color: theme.palette.textSecondary }}>
-                    {crdtDecryptedSampleText}
+                    {lang !== 'vi' && crdtDecryptedSampleText.startsWith('Bấm nút bên trên')
+                      ? 'Press the button above to create a 24-word phrase for recovering your personal data when you change to a new phone or computer.'
+                      : crdtDecryptedSampleText}
                   </p>
                 </section>
               )}

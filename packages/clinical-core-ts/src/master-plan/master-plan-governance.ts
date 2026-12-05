@@ -1614,6 +1614,9 @@ export interface EmergencyContactDirectoryEntry {
   hours: string;
   isEmergencyDispatch: boolean;
   notesVi: string;
+  /** English hours / notes; fall back to `hours` / `notesVi` when absent. */
+  hoursEn?: string;
+  notesEn?: string;
 }
 
 export interface RegionalEmergencyDirectory {
@@ -1643,6 +1646,7 @@ export const OFFLINE_EMERGENCY_DIRECTORY: Record<string, RegionalEmergencyDirect
         hours: '24/7',
         isEmergencyDispatch: true,
         notesVi: 'Gọi ngay khi có nguy cơ đe dọa tính mạng hoặc cần cấp cứu y tế tại chỗ.',
+        notesEn: 'Call right away if a life is at risk or on-site emergency medical care is needed.',
       },
       {
         id: 'vn-111',
@@ -1652,6 +1656,8 @@ export const OFFLINE_EMERGENCY_DIRECTORY: Record<string, RegionalEmergencyDirect
         hours: '24/7 (Miễn phí)',
         isEmergencyDispatch: false,
         notesVi: 'Hỗ trợ khẩn cấp khi bị bạo hành, đe dọa hoặc không an toàn.',
+        hoursEn: '24/7 (Free)',
+        notesEn: 'Urgent support when facing abuse, threats or an unsafe situation.',
       },
       {
         id: 'vn-bach-mai',
@@ -1661,6 +1667,8 @@ export const OFFLINE_EMERGENCY_DIRECTORY: Record<string, RegionalEmergencyDirect
         hours: 'Liên hệ chuyên khoa tâm thần',
         isEmergencyDispatch: false,
         notesVi: 'Tư vấn và tiếp nhận thăm khám chuyên khoa tâm thần.',
+        hoursEn: 'Psychiatric department contact',
+        notesEn: 'Psychiatric consultation and appointment intake.',
       },
       {
         id: 'vn-hcmc-psych',
@@ -1670,6 +1678,7 @@ export const OFFLINE_EMERGENCY_DIRECTORY: Record<string, RegionalEmergencyDirect
         hours: '24/7',
         isEmergencyDispatch: false,
         notesVi: 'Trực cấp cứu và thăm khám chuyên khoa tâm thần khu vực phía Nam.',
+        notesEn: 'Emergency duty and psychiatric care for the southern region.',
       },
       {
         id: 'vn-danang-psych',
@@ -1679,6 +1688,8 @@ export const OFFLINE_EMERGENCY_DIRECTORY: Record<string, RegionalEmergencyDirect
         hours: 'Liên hệ bệnh viện',
         isEmergencyDispatch: false,
         notesVi: 'Thăm khám chuyên khoa tâm thần khu vực Đà Nẵng.',
+        hoursEn: 'Contact the hospital',
+        notesEn: 'Psychiatric care for the Da Nang area.',
       },
       {
         id: 'vn-hue-psych',
@@ -1688,6 +1699,8 @@ export const OFFLINE_EMERGENCY_DIRECTORY: Record<string, RegionalEmergencyDirect
         hours: 'Liên hệ bệnh viện',
         isEmergencyDispatch: false,
         notesVi: 'Thăm khám chuyên khoa tâm thần khu vực Huế.',
+        hoursEn: 'Contact the hospital',
+        notesEn: 'Psychiatric care for the Hue area.',
       },
     ],
   },
@@ -1707,6 +1720,7 @@ export const OFFLINE_EMERGENCY_DIRECTORY: Record<string, RegionalEmergencyDirect
         hours: '24/7',
         isEmergencyDispatch: true,
         notesVi: 'Gọi khi có nguy hiểm tức thì đến tính mạng.',
+        notesEn: 'Call when there is immediate danger to life.',
       },
       {
         id: 'us-988',
@@ -1716,6 +1730,7 @@ export const OFFLINE_EMERGENCY_DIRECTORY: Record<string, RegionalEmergencyDirect
         hours: '24/7',
         isEmergencyDispatch: false,
         notesVi: 'Gọi hoặc nhắn tin miễn phí 24/7.',
+        notesEn: 'Call or text, free, 24/7.',
       },
     ],
   },
@@ -2464,6 +2479,7 @@ export interface RedactedClinicalReportPreview {
     totalScore: number;
     provenance: 'questionnaire';
     limitationVi: string;
+    limitationEn: string;
     rawItemsIncluded: boolean;
   }>;
   disclaimerVi: string;
@@ -2522,6 +2538,7 @@ export function buildUserControlledReportWithRedaction(input: {
           totalScore: a.totalScore,
           provenance: 'questionnaire',
           limitationVi: gov.keyLimitationVi,
+          limitationEn: gov.keyLimitationEn,
           rawItemsIncluded: !redactItems,
         };
       }),
@@ -2578,10 +2595,12 @@ export interface PhasedCareStageSpec {
   titleVi: string;
   titleEn: string;
   subtitleVi: string;
+  subtitleEn: string;
   unlocked: boolean;
   isRecommendedCurrentStage: boolean;
   protocolIds: string[];
   activitiesVi: string[];
+  activitiesEn: string[];
 }
 
 export interface ThreeTierEvaluationResult {
@@ -2593,10 +2612,14 @@ export interface ThreeTierEvaluationResult {
     pinSafetyPlanToHomeTop: boolean;
     phq9SeverityBandVi: 'Bình thường (0-4)' | 'Nhẹ (5-9)' | 'Trung bình (10-14)' | 'Nặng (>=15)';
     gad7SeverityBandVi: 'Bình thường (0-4)' | 'Nhẹ (5-9)' | 'Trung bình (10-14)' | 'Nặng (>=15)';
+    phq9SeverityBandEn: string;
+    gad7SeverityBandEn: string;
     bipolarScreenFlagged: boolean;
     suggestedTrackId: SuggestedCareTrackId;
     suggestedTrackTitleVi: string;
     suggestedTrackRationaleVi: string;
+    suggestedTrackTitleEn: string;
+    suggestedTrackRationaleEn: string;
     isClinicalDiagnosis: false;
   };
   // Tier 2: 4-Stage Phased Care Pathway
@@ -2637,6 +2660,9 @@ export function evaluateThreeTierOnboardingAndPathway(
           ? 'Nhẹ (5-9)'
           : 'Bình thường (0-4)';
 
+  const bandEn = (score: number): string =>
+    score >= 15 ? 'Severe (>=15)' : score >= 10 ? 'Moderate (10-14)' : score >= 5 ? 'Mild (5-9)' : 'Minimal (0-4)';
+
   // 2. Safety & Pinning Rules (Screen 1 & PHQ-9 Q9)
   const acuteSosGateBlockedNormalFlow = input.acuteRedFlag48h && !input.userConfirmedSafeAfterSos;
   const canEnterMainApp = !input.acuteRedFlag48h || Boolean(input.userConfirmedSafeAfterSos);
@@ -2649,22 +2675,34 @@ export function evaluateThreeTierOnboardingAndPathway(
   let suggestedTrackTitleVi = 'Track 3: Lộ trình Gỡ rối Suy nghĩ & Kích hoạt Hành vi (CBT / TEAM-CBT)';
   let suggestedTrackRationaleVi =
     'Phù hợp với phong cách suy nghĩ luẩn quẩn, tự trách hoặc lo xa kịch bản xấu (Lựa chọn A) — giúp tháo gỡ suy nghĩ tiêu cực và lấy lại động lực từng bước nhỏ.';
+  let suggestedTrackTitleEn = 'Track 3: Untangling Thoughts & Behavioural Activation (CBT / TEAM-CBT)';
+  let suggestedTrackRationaleEn =
+    'Fits a style of circling thoughts, self-blame or worrying about bad scenarios (Option A): helps loosen negative thoughts and rebuild motivation in small steps.';
 
   if (input.userRole === 'caregiver') {
     suggestedTrackId = 'track_4_fft_family';
     suggestedTrackTitleVi = 'Track 4: Lộ trình Đồng hành Gia đình & Người thân (FFT)';
     suggestedTrackRationaleVi =
       'Bạn chọn vai trò Hỗ trợ người thân ở Màn hình 1 — hệ thống định tuyến thẳng sang lộ trình Giao tiếp Gia đình, Thống nhất Dấu hiệu Sớm và Chăm sóc Người đồng hành (FFT).';
+    suggestedTrackTitleEn = 'Track 4: Family & Carer Companion Pathway (FFT)';
+    suggestedTrackRationaleEn =
+      'You chose the role of supporting someone close to you on Screen 1, so the app goes straight to family communication, agreeing on early signs, and looking after the carer (FFT).';
   } else if (bipolarScreenFlagged) {
     suggestedTrackId = 'track_1_bipolar_ipsrt';
     suggestedTrackTitleVi = 'Track 1: Lộ trình Cân bằng Nhịp Sinh học & Bảo vệ Hai Cực (IPSRT + DBT/CBT)';
     suggestedTrackRationaleVi =
       'Dựa trên thông tin sàng lọc khí sắc lưỡng cực / giai đoạn ngủ ít dư năng lượng — ưu tiên giữ đều 5 mốc nhịp sinh học IPSRT, lá chắn chống bốc đồng 48h và kích hoạt hành vi an toàn.';
+    suggestedTrackTitleEn = 'Track 1: Daily Rhythm Balance & Protection at Both Poles (IPSRT + DBT/CBT)';
+    suggestedTrackRationaleEn =
+      'Based on the bipolar mood check / periods of little sleep with extra energy: priority goes to keeping the 5 IPSRT daily anchors steady, the 48-hour shield against impulsive decisions, and safe behavioural activation.';
   } else if (input.emotionalStyleChoice === 'B_emotional_surge') {
     suggestedTrackId = 'track_2_dbt_core';
     suggestedTrackTitleVi = 'Track 2: Lộ trình Điều tiết Cảm xúc Mạnh & Chịu đựng Căng thẳng (DBT Core)';
     suggestedTrackRationaleVi =
       'Phù hợp với trạng thái cảm xúc bùng nổ dữ dội, hoảng loạn cơ thể, tức giận hoặc trống rỗng sâu sắc (Lựa chọn B) — ưu tiên kỹ năng hạ nhiệt sinh lý và điều hòa cảm xúc DBT.';
+    suggestedTrackTitleEn = 'Track 2: Regulating Strong Emotions & Distress Tolerance (DBT Core)';
+    suggestedTrackRationaleEn =
+      'Fits intense emotional outbursts, physical panic, anger or deep emptiness (Option B): priority goes to body-calming and DBT emotion regulation skills.';
   }
 
   // 4. Stage 2 Resistance Unlock & Recommended Starting Stage (Tier 2: 4 Stages)
@@ -2686,13 +2724,18 @@ export function evaluateThreeTierOnboardingAndPathway(
     recommendedStartingStage = 'stage_4_maintenance_relapse';
   }
 
-  const coreActivitiesByTrack: Record<SuggestedCareTrackId, { protocols: string[]; labels: string[] }> = {
+  const coreActivitiesByTrack: Record<SuggestedCareTrackId, { protocols: string[]; labels: string[]; labelsEn: string[] }> = {
     track_1_bipolar_ipsrt: {
       protocols: ['IPSRT_DAILY_RHYTHM_LOG', 'DBT_PROS_CONS', 'CBT_BEHAVIORAL_ACTIVATION', 'IPSRT_EARLY_WARNING_PLAN'],
       labels: [
         'Theo dõi 5 mốc nhịp sinh học IPSRT & tách biệt cảm giác cần ngủ',
         'Chờ 48 giờ rồi quyết & Bảng Lợi/Hại Khủng hoảng (DBT)',
         'Kích hoạt Hành vi Vi mô (có giới hạn chống chuyển pha hưng cảm)',
+      ],
+      labelsEn: [
+        'Track the 5 IPSRT daily anchors & tell apart the feeling of needing sleep',
+        'Wait 48 hours before deciding & Crisis Pros/Cons (DBT)',
+        'Micro Behavioural Activation (with limits to avoid a switch into mania)',
       ],
     },
     track_2_dbt_core: {
@@ -2702,6 +2745,11 @@ export function evaluateThreeTierOnboardingAndPathway(
         'Kiểm tra Sự thật (Check the Facts) & Hành động Đối lập (Opposite Action)',
         'Kỹ năng Giao tiếp Lành mạnh DEAR MAN / GIVE / FAST',
       ],
+      labelsEn: [
+        'Wise Mind & Naming the 5 Emotion Families',
+        'Check the Facts & Opposite Action',
+        'Healthy Communication Skills: DEAR MAN / GIVE / FAST',
+      ],
     },
     track_3_cbt_team: {
       protocols: ['CBT_THOUGHT_RECORD', 'CBT_BEHAVIORAL_ACTIVATION', 'CBT_WORRY_MONITORING', 'CBT_EXPOSURE_PLANNING'],
@@ -2710,6 +2758,11 @@ export function evaluateThreeTierOnboardingAndPathway(
         'Kích hoạt Hành vi 6 Bước (kèm Cổng nghỉ ngơi không áy náy Rest Check)',
         'Hộp Trì hoãn Lo âu (Worry Box) & Thang Tiếp xúc Bậc thang',
       ],
+      labelsEn: [
+        '7-Step Thought Record (with an accuracy check gate)',
+        '6-Step Behavioural Activation (with a guilt-free rest check gate)',
+        'Worry Box (worry postponement) & Graded Exposure Ladder',
+      ],
     },
     track_4_fft_family: {
       protocols: ['FFT_PSYCHOEDUCATION', 'FFT_COMMUNICATION_LISTENING', 'FFT_PROBLEM_SOLVING', 'FFT_CAREGIVER_SELF_CARE'],
@@ -2717,6 +2770,11 @@ export function evaluateThreeTierOnboardingAndPathway(
         'Cùng hiểu đúng về triệu chứng & điều trị không đổ lỗi (FFT Psychoeducation)',
         'Thực hành Lắng nghe Chủ động & Đề nghị Tích cực trong Gia đình',
         'Giải quyết Vấn đề Chung & Chăm sóc Sức khỏe Người thân Đồng hành',
+      ],
+      labelsEn: [
+        'Understanding symptoms & treatment together without blame (FFT Psychoeducation)',
+        'Practising Active Listening & Positive Requests in the Family',
+        'Shared Problem Solving & Looking After the Carer',
       ],
     },
   };
@@ -2730,6 +2788,7 @@ export function evaluateThreeTierOnboardingAndPathway(
       titleVi: 'Chặng 1: Ổn định Cấp tính',
       titleEn: 'Stage 1: Acute Stabilization',
       subtitleVi: 'Hạ nhiệt cơ thể, ổn định giấc ngủ và thiết lập Kế hoạch An toàn trước khi phân tích sâu.',
+      subtitleEn: 'Calm the body, steady your sleep and set up a Safety Plan before any deep analysis.',
       unlocked: true,
       isRecommendedCurrentStage: recommendedStartingStage === 'stage_1_acute_stabilization',
       protocolIds: ['DBT_TIPP_SAFE_OPTIONS', 'DBT_STOP', 'DBT_SELF_SOOTHE', 'IPSRT_RHYTHM_BASELINE'],
@@ -2737,6 +2796,11 @@ export function evaluateThreeTierOnboardingAndPathway(
         'Hạ nhiệt sinh lý an toàn DBT TIPP (Thở dẫn nhịp 4-6, Giãn cơ PMR)',
         'Kỹ năng STOP dừng xung động & Tự xoa dịu qua 5 giác quan',
         'Hoàn thiện Kế hoạch An toàn Cá nhân 6 mục & cố định giờ thức – ngủ',
+      ],
+      activitiesEn: [
+        'Safe body-calming with DBT TIPP (paced 4-6 breathing, progressive muscle relaxation)',
+        'The STOP skill for impulses & self-soothing through the 5 senses',
+        'Complete the 6-section Personal Safety Plan & fix wake and sleep times',
       ],
     },
     {
@@ -2747,6 +2811,9 @@ export function evaluateThreeTierOnboardingAndPathway(
       subtitleVi: stage2ResistanceModuleUnlocked
         ? 'Đã mở khóa tự động: Dành cho trạng thái mệt mỏi, trì hoãn hoặc "biết nhưng chưa làm được".'
         : 'Tùy chọn mở bất cứ khi nào bạn thấy ngại bắt đầu, trì hoãn hoặc tự gây áp lực hoàn hảo.',
+      subtitleEn: stage2ResistanceModuleUnlocked
+        ? 'Unlocked automatically: for times of tiredness, procrastination or "I know, but I cannot do it yet".'
+        : 'Optional: open it whenever starting feels hard, you are putting things off, or you are pressuring yourself to be perfect.',
       unlocked: stage2ResistanceModuleUnlocked,
       isRecommendedCurrentStage: recommendedStartingStage === 'stage_2_unblock_resistance',
       protocolIds: ['TEAM_EMPATHY_EXPLORATION', 'TEAM_PARADOXICAL_AGENDA', 'TEAM_POSITIVE_REFRAMING', 'TEAM_COST_BENEFIT_ANALYSIS'],
@@ -2755,6 +2822,11 @@ export function evaluateThreeTierOnboardingAndPathway(
         'Mục tiêu Nghịch lý (Paradoxical Agenda) & Nhận diện ý nghĩa bảo vệ đằng sau triệu chứng',
         'Bảng Khởi động 5 Phút vượt trì hoãn & Dự đoán Niềm vui (Pleasure-Predicting)',
       ],
+      activitiesEn: [
+        'Empathic listening (EAR): being heard without being pushed to change right away',
+        'Paradoxical Agenda & seeing the protective meaning behind a symptom',
+        '5-Minute Start sheet for procrastination & Pleasure Predicting',
+      ],
     },
     {
       stageId: 'stage_3_core_intervention',
@@ -2762,10 +2834,12 @@ export function evaluateThreeTierOnboardingAndPathway(
       titleVi: 'Chặng 3: Can thiệp Lõi (Theo Lộ trình Đã Phân luồng)',
       titleEn: 'Stage 3: Core Intervention',
       subtitleVi: `Thực hành chuyên sâu theo ${suggestedTrackTitleVi}.`,
+      subtitleEn: `In-depth practice following ${suggestedTrackTitleEn}.`,
       unlocked: true,
       isRecommendedCurrentStage: recommendedStartingStage === 'stage_3_core_intervention',
       protocolIds: trackCore.protocols,
       activitiesVi: trackCore.labels,
+      activitiesEn: trackCore.labelsEn,
     },
     {
       stageId: 'stage_4_maintenance_relapse',
@@ -2773,6 +2847,7 @@ export function evaluateThreeTierOnboardingAndPathway(
       titleVi: 'Chặng 4: Duy trì & Phòng ngừa Tái phát (MBCT & Ulysses)',
       titleEn: 'Stage 4: Maintenance & Relapse Prevention',
       subtitleVi: 'Thực hành Chánh niệm Nhận thức MBCT 8 bước và bản đồ dấu hiệu cảnh báo sớm.',
+      subtitleEn: 'Practise the 8-step MBCT mindfulness series and your map of early warning signs.',
       unlocked: true,
       isRecommendedCurrentStage: recommendedStartingStage === 'stage_4_maintenance_relapse',
       protocolIds: ['MBCT_AUTOMATIC_PILOT', 'MBCT_THOUGHTS_ARE_NOT_FACTS', 'CBT_RELAPSE_PREVENTION', 'IPSRT_EARLY_WARNING_PLAN'],
@@ -2780,6 +2855,11 @@ export function evaluateThreeTierOnboardingAndPathway(
         'Chuỗi 8 bài Chánh niệm MBCT (Suy nghĩ không phải là sự thật tuyệt đối — có chế độ Mở mắt tiếp đất)',
         'Bản đồ Dấu hiệu Cảnh báo Sớm Cá nhân & Lời hẹn với chính mình',
         '10 Chuyên đề Giáo dục Tâm lý & Xuất Báo cáo (có bước ẩn thông tin nhạy cảm) cho bác sĩ',
+      ],
+      activitiesEn: [
+        'The 8-session MBCT mindfulness series (thoughts are not absolute facts; eyes-open grounding mode available)',
+        'Personal Early Warning Signs map & A promise to myself',
+        '10 psychoeducation topics & a report export for your doctor (with a step to hide sensitive information)',
       ],
     },
   ];
@@ -2792,10 +2872,14 @@ export function evaluateThreeTierOnboardingAndPathway(
       pinSafetyPlanToHomeTop,
       phq9SeverityBandVi: phq9BandVi,
       gad7SeverityBandVi: gad7BandVi,
+      phq9SeverityBandEn: bandEn(input.phq9TotalScore),
+      gad7SeverityBandEn: bandEn(input.gad7TotalScore),
       bipolarScreenFlagged,
       suggestedTrackId,
       suggestedTrackTitleVi,
       suggestedTrackRationaleVi,
+      suggestedTrackTitleEn,
+      suggestedTrackRationaleEn,
       isClinicalDiagnosis: false,
     },
     tier2PhasedCarePathway: {
