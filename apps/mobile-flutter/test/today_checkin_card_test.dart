@@ -72,6 +72,36 @@ void main() {
     expect(find.text('Chưa chọn'), findsNWidgets(4));
   });
 
+  testWidgets('a downward drag at the top of the page records nothing',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            physics: const ClampingScrollPhysics(),
+            child: Column(
+              children: [
+                TodayCheckInCard(onSave: (_) {}),
+                const SizedBox(height: 1200),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final g = await tester.startGesture(
+      tester.getCenter(find.byKey(const Key('checkin-mood'))),
+    );
+    await tester.pump(const Duration(milliseconds: 250));
+    for (var i = 0; i < 10; i++) {
+      await g.moveBy(const Offset(0, 14));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(find.text('Chưa chọn'), findsNWidgets(4));
+  });
+
   testWidgets('a sideways drag that drifts down still counts as an answer',
       (tester) async {
     await tester.pumpWidget(
