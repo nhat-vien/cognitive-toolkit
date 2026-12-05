@@ -43,6 +43,10 @@ class MainShellScreen extends StatefulWidget {
   final FeltNeedForSleep feltNeedForSleep;
   final int latestAsrmScore;
   final ClinicalThemeMode activeThemeMode;
+
+  /// Appearance chosen by hand; null means automatic.
+  final ClinicalThemeMode? themePreference;
+  final ValueChanged<ClinicalThemeMode?> onThemePreferenceChanged;
   final List<DailyMoodAndRhythmLog> moodLogs;
   final List<CognitiveToolkitSession> sessions;
   final List<ImpulseVaultItem> impulseVaultItems;
@@ -74,6 +78,8 @@ class MainShellScreen extends StatefulWidget {
     required this.feltNeedForSleep,
     required this.latestAsrmScore,
     required this.activeThemeMode,
+    this.themePreference,
+    required this.onThemePreferenceChanged,
     required this.moodLogs,
     required this.sessions,
     required this.impulseVaultItems,
@@ -301,6 +307,12 @@ class _MainShellScreenState extends State<MainShellScreen> {
             end: Alignment.bottomCenter,
             colors: [Color(0xFF1A1714), Color(0xFF12100E)],
           )
+        : widget.activeThemeMode == ClinicalThemeMode.dimEvening
+            ? const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFFE9E2D6), Color(0xFFEDE8E0)],
+              )
         : isHome
             ? const LinearGradient(
                 begin: Alignment.topCenter,
@@ -325,7 +337,14 @@ class _MainShellScreenState extends State<MainShellScreen> {
           child: Stack(
             children: [
               // Main Tab Content
-              Positioned.fill(child: _buildTabContent()),
+              Positioned.fill(
+                child: Column(
+                  children: [
+                    _buildBrandHeader(isManiaDark),
+                    Expanded(child: _buildTabContent()),
+                  ],
+                ),
+              ),
 
               // Persistent Soft Pastel "Bình tâm ngay" SOS Pill (Always accessible on all 4 tabs)
               Positioned(
@@ -379,6 +398,126 @@ class _MainShellScreenState extends State<MainShellScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  // Logo on the left; the avatar opens appearance, settings and sign-out.
+  Widget _buildBrandHeader(bool isDark) {
+    final onSurface = isDark ? const Color(0xFFEEF4F5) : const Color(0xFF263F4B);
+    const themeChoices = <(ClinicalThemeMode?, IconData, String)>[
+      (ClinicalThemeMode.standard, Icons.wb_sunny_outlined, 'Sáng'),
+      (ClinicalThemeMode.dimEvening, Icons.wb_twilight_outlined, 'Dịu'),
+      (
+        ClinicalThemeMode.lowStimulusManiaDarkRest,
+        Icons.nightlight_outlined,
+        'Tối',
+      ),
+      (null, Icons.brightness_auto_outlined, 'Tự động'),
+    ];
+    final name = widget.accountProfile.displayName.trim();
+    final initial = name.isEmpty ? 'H' : name.substring(0, 1).toUpperCase();
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 12, 0),
+      child: Row(
+        children: [
+          Image.asset(
+            isDark
+                ? 'assets/brand/haven-mark-light.png'
+                : 'assets/brand/haven-mark.png',
+            width: 36,
+            height: 36,
+            excludeFromSemantics: true,
+          ),
+          const SizedBox(width: 8),
+          Text(
+            'HAVEN',
+            style: TextStyle(
+              fontFamily: 'Lora',
+              fontSize: 19,
+              letterSpacing: 2.8,
+              color: onSurface,
+            ),
+          ),
+          const Spacer(),
+          PopupMenuButton<String>(
+            tooltip: 'Mở menu tài khoản',
+            position: PopupMenuPosition.under,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            onSelected: (value) {
+              if (value == 'settings') {
+                setState(() => _navIndex = 3);
+              } else if (value == 'signout') {
+                widget.onSignOut();
+              } else if (value.startsWith('theme:')) {
+                final code = value.substring(6);
+                widget.onThemePreferenceChanged(
+                  themeChoices
+                      .map((c) => c.$1)
+                      .where((m) => m?.code == code)
+                      .firstOrNull,
+                );
+              }
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem<String>(
+                enabled: false,
+                height: 32,
+                child: Text(
+                  'Giao diện',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                ),
+              ),
+              for (final choice in themeChoices)
+                CheckedPopupMenuItem<String>(
+                  value: 'theme:${choice.$1?.code ?? 'auto'}',
+                  checked: widget.themePreference == choice.$1,
+                  child: Row(
+                    children: [
+                      Icon(choice.$2, size: 20),
+                      const SizedBox(width: 10),
+                      Text(choice.$3),
+                    ],
+                  ),
+                ),
+              const PopupMenuDivider(),
+              const PopupMenuItem<String>(
+                value: 'settings',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.settings_outlined),
+                  title: Text('Cài đặt'),
+                ),
+              ),
+              const PopupMenuItem<String>(
+                value: 'signout',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.logout_rounded),
+                  title: Text('Đổi Không gian / Đăng xuất'),
+                ),
+              ),
+            ],
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: CircleAvatar(
+                radius: 20,
+                backgroundColor:
+                    isDark ? const Color(0xFF526A74) : const Color(0xFF396476),
+                child: Text(
+                  initial,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

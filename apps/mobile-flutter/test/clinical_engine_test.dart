@@ -282,6 +282,37 @@ void main() {
       );
     });
 
+    test('Evening dim theme is appearance-only and never replaces a check-in driven mode', () {
+      final evening = DateTime(2026, 12, 5, 19, 30);
+      expect(
+        AdaptiveClinicalTheme.resolveThemeMode(moodPolarity: 0, now: evening),
+        equals(ClinicalThemeMode.dimEvening),
+      );
+      expect(
+        AdaptiveClinicalTheme.resolveThemeMode(
+          moodPolarity: 0,
+          now: DateTime(2026, 12, 5, 22, 0),
+        ),
+        equals(ClinicalThemeMode.standard),
+      );
+      expect(
+        AdaptiveClinicalTheme.resolveThemeMode(moodPolarity: 3, now: evening),
+        equals(ClinicalThemeMode.lowStimulusManiaDarkRest),
+      );
+      expect(
+        AdaptiveClinicalTheme.resolveThemeMode(moodPolarity: -3, now: evening),
+        equals(ClinicalThemeMode.lowEnergyDepression),
+      );
+      expect(
+        AdaptiveClinicalTheme.resolveThemeMode(
+          moodPolarity: 0,
+          now: DateTime(2026, 12, 5, 9, 0),
+          manualOverride: ClinicalThemeMode.dimEvening,
+        ),
+        equals(ClinicalThemeMode.dimEvening),
+      );
+    });
+
     test('Baseline-Relative HRV computes 25th-75th percentile per device and enforces <12h freshness', () {
       final now = DateTime.utc(2026, 7, 20, 9, 0);
       final samples = <HrvSamplePoint>[
