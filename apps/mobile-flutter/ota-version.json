@@ -1,12 +1,12 @@
 {
-  "version": "1.1.6",
-  "buildNumber": 16,
-  "releaseName": "Haven v1.1.6 — Chuẩn Hóa Ký APK Cố Định (Cập Nhật Không Cần Xóa App Cũ), Minh Họa Thở Mũi/Miệng & Sửa Nút Lộ Trình 3 Tầng",
-  "releaseNotesVi": "• Cố định chữ ký số APK (Deterministic Keystore): Sau khi cài bản v1.1.6 này, mọi bản cập nhật về sau sẽ cài đè trực tiếp mượt mà, không còn lỗi xung đột gói bắt xóa app cũ.\n• Cổng SOS: Bổ sung hình minh họa trực quan 'Hít nhẹ bằng MŨI (👃⬅️🌬️)' và 'Thở chậm bằng MIỆNG (👄💨➡️)' đổi màu theo nhịp thở.\n• Lộ trình 3 Tầng & 68 Phác đồ: Hiển thị toàn bộ 5 mục dạng lưới không bị khuất ngang, sửa nút 'Không có / Có' ở Màn 1/4, làm rõ Câu 2 ở Màn 2/4, giải thích ý nghĩa Tầng 2 và kích hoạt toàn bộ nút bấm ở Tầng 2 & Tầng 3.",
-  "publishedAt": "2026-11-23T14:10:00Z",
+  "version": "1.1.7",
+  "buildNumber": 17,
+  "releaseName": "Haven v1.1.7 — Logo mới, giao diện Dịu buổi tối, phông chữ tiếng Việt và khóa app chắc hơn",
+  "releaseNotesVi": "• Logo và biểu tượng app mới (hai tay ôm mầm non); thanh đầu trang có avatar mở menu chọn giao diện Sáng / Dịu / Tối / Tự động.\n• Giao diện Dịu nền be ấm cho buổi tối; chế độ Tự động dùng Dịu từ 18 đến 22 giờ. Giao diện Sáng và Tối đổi sang tông xanh xám mặt hồ.\n• App mang theo phông Be Vietnam Pro và Lora để chữ tiếng Việt hiển thị đều nét.\n• Check-in không tự điền dữ liệu; app khóa lại khi quay về từ nền; không hiện điểm ổn định khi chưa ghi giờ sinh hoạt.",
+  "publishedAt": "2026-12-05T10:00:00Z",
   "minAppVersion": "1.0.0",
   "apkUniversalUrl": "https://github.com/nhat-vien/cognitive-toolkit/releases/download/mobile-latest/haven-android-universal.apk",
   "apkArm64Url": "https://github.com/nhat-vien/cognitive-toolkit/releases/download/mobile-latest/haven-android-arm64-v8a.apk",
   "htmlUrl": "https://github.com/nhat-vien/cognitive-toolkit/releases/tag/mobile-latest",
-  "apkUniversalSizeBytes": 55556004
+  "apkUniversalSizeBytes": 69000000
 }
