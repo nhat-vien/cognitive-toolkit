@@ -1,0 +1,100 @@
+import 'package:equilibria_mobile_flutter/domain/models/clinical_models.dart';
+import 'package:equilibria_mobile_flutter/presentation/screens/practice_tab.dart';
+import 'package:equilibria_mobile_flutter/presentation/screens/today_checkin_card.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Widget _host(Widget child) => MaterialApp(
+      home: Scaffold(body: SingleChildScrollView(child: child)),
+    );
+
+void main() {
+  testWidgets('untouched sliders are not saved as answers', (tester) async {
+    TodayCheckInAnswers? saved;
+    await tester.pumpWidget(_host(TodayCheckInCard(onSave: (a) => saved = a)));
+
+    await tester.tap(find.byKey(const Key('checkin-save')));
+    await tester.pump();
+
+    expect(saved, isNull);
+    expect(find.byKey(const Key('checkin-missing')), findsOneWidget);
+    expect(find.text('Chưa chọn'), findsNWidgets(4));
+  });
+
+  testWidgets('saves only after all four sliders were moved', (tester) async {
+    TodayCheckInAnswers? saved;
+    await tester.pumpWidget(_host(TodayCheckInCard(onSave: (a) => saved = a)));
+
+    for (final k in ['mood', 'energy', 'sleep']) {
+      await tester.tap(find.byKey(Key('checkin-$k')));
+      await tester.pump();
+    }
+    await tester.tap(find.byKey(const Key('checkin-save')));
+    await tester.pump();
+    expect(saved, isNull, reason: 'stress not answered yet');
+
+    await tester.ensureVisible(find.byKey(const Key('checkin-stress')));
+    await tester.tap(find.byKey(const Key('checkin-stress')));
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const Key('checkin-save')));
+    await tester.tap(find.byKey(const Key('checkin-save')));
+    await tester.pump();
+
+    expect(saved, isNotNull);
+    expect(saved!.moodPolarity, 0);
+    expect(saved!.sleepHours, 7);
+    expect(saved!.distressIntensity, 5);
+    expect(saved!.feltNeedForSleep, isNull);
+  });
+
+  test('distress survives a JSON round trip; old logs stay null', () {
+    final log = DailyMoodAndRhythmLog.createValidated(
+      id: 'a',
+      userId: 'u',
+      loggedAt: DateTime(2026, 12, 5),
+      moodPolarity: 1,
+      energyLevel: 0,
+      sleepDurationHours: 7,
+      distressIntensity: 6,
+      ipsrtAnchors: const IpsrtAnchors(),
+    );
+    final json = log.toJson();
+    expect(DailyMoodAndRhythmLog.fromJson(json).distressIntensity, 6);
+    json.remove('distressIntensity');
+    expect(DailyMoodAndRhythmLog.fromJson(json).distressIntensity, isNull);
+  });
+
+  testWidgets('library search ignores Vietnamese accents and filters',
+      (tester) async {
+    PracticeItem item(PracticeCategory c, String t) => PracticeItem(
+          category: c,
+          icon: Icons.spa_outlined,
+          title: t,
+          subtitle: '',
+          onOpen: () {},
+        );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: PracticeTab(
+            focus: DisorderFocus.anxiety,
+            items: [
+              item(PracticeCategory.breathing, 'Thở cân bằng'),
+              item(PracticeCategory.meditation, 'Thiền quét cơ thể'),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('practice-subtab-1')));
+    await tester.pump();
+    await tester.enterText(find.byKey(const Key('practice-search')), 'thien');
+    await tester.pump();
+    expect(find.text('Thiền quét cơ thể'), findsOneWidget);
+    expect(find.text('Thở cân bằng'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('practice-filter-breathing')));
+    await tester.pump();
+    expect(find.byKey(const Key('practice-empty')), findsOneWidget);
+  });
+}
