@@ -198,23 +198,43 @@ jobs:
       - build-ios
     # A push to main refreshes the rolling mobile-latest release that the in-app updater downloads from.
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/mobile-v'))
+    concurrency:
+      group: mobile-release-${{ github.ref }}
+      cancel-in-progress: false
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # An older main build that finishes late must not replace a newer APK on mobile-latest.
+      - name: Skip when main has moved on
+        id: fresh
+        run: |
+          if [[ "${{ github.ref }}" == "refs/heads/main" ]]; then
+            head=$(git ls-remote origin refs/heads/main | cut -f1)
+            if [[ "$head" != "${{ github.sha }}" ]]; then
+              echo "main is at $head; not publishing ${{ github.sha }}"
+              echo "publish=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+
       - name: Download Android builds
+        if: steps.fresh.outputs.publish == 'true'
         uses: actions/download-artifact@v4
         with:
           name: haven-android-builds
           path: release-assets
 
       - name: Download iOS IPA build
+        if: steps.fresh.outputs.publish == 'true'
         uses: actions/download-artifact@v4
         with:
           name: haven-ios-unsigned-ipa
           path: release-assets
 
       - name: Determine release tag
+        if: steps.fresh.outputs.publish == 'true'
         id: meta
         run: |
           if [[ "${{ github.ref }}" == refs/tags/mobile-v* ]]; then
@@ -224,6 +244,7 @@ jobs:
           fi
 
       - name: Publish GitHub Release
+        if: steps.fresh.outputs.publish == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: "${{ steps.meta.outputs.tag }}"
