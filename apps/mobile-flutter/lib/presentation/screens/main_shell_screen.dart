@@ -147,6 +147,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
       );
       if (confirmed != true || !mounted) return;
     }
+    _masterPlanDraft.close();
     widget.onSignOut();
   }
 

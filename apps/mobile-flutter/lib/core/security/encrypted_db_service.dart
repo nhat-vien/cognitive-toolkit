@@ -184,25 +184,36 @@ class EncryptedDbService {
   }
 
   /// Returns false when the device refused the write, so the UI can say so.
-  Future<bool> saveMasterPlan(Map<String, dynamic> plan) async {
-    try {
-      await _secureStorage.write(
-        key: _masterPlanStorageSlot,
-        value: jsonEncode(plan),
-      );
-      _masterPlan = plan;
-      return true;
-    } catch (_) {
-      return false;
-    }
+  Future<bool> saveMasterPlan(Map<String, dynamic> plan) {
+    final result = _masterPlanQueue.then((_) async {
+      try {
+        await _secureStorage.write(
+          key: _masterPlanStorageSlot,
+          value: jsonEncode(plan),
+        );
+        _masterPlan = plan;
+        return true;
+      } catch (_) {
+        return false;
+      }
+    });
+    _masterPlanQueue = result.then<void>((_) {});
+    return result;
   }
 
+  // Saves and the sign-out delete run in the order they were asked for, so
+  // a save still in flight cannot land after the delete.
+  Future<void> _masterPlanQueue = Future<void>.value();
+
   /// The plan holds trusted contacts, so it must not reach the next profile.
-  Future<void> clearMasterPlan() async {
+  Future<void> clearMasterPlan() {
     _masterPlan = null;
-    try {
-      await _secureStorage.delete(key: _masterPlanStorageSlot);
-    } catch (_) {}
+    return _masterPlanQueue = _masterPlanQueue.then((_) async {
+      _masterPlan = null;
+      try {
+        await _secureStorage.delete(key: _masterPlanStorageSlot);
+      } catch (_) {}
+    });
   }
 
   /// Clears stored HavenAccountProfile on sign out.

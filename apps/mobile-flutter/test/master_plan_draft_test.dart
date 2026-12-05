@@ -246,4 +246,23 @@ void main() {
     expect((onDevice!['safety'] as Map)['trustedPhone'], '');
     expect(draft.hasStoredData, isTrue);
   });
+
+  test('a save queued before sign-out does not write after it', () async {
+    var writes = 0;
+    final draft = MasterPlanDraft(persist: (_) async {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      writes++;
+      return true;
+    });
+    addTearDown(draft.dispose);
+    draft.sp1.text = 'Mất ngủ hai đêm';
+    final first = draft.persistSafetyPlan();
+    expect(draft.hasStoredData, isTrue);
+    final queued = draft.persistMedication();
+    await Future<void>.delayed(Duration.zero);
+    draft.close();
+    expect(await first, isTrue);
+    expect(await queued, isFalse);
+    expect(writes, 1);
+  });
 }

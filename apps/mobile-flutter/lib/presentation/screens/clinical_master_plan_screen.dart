@@ -754,8 +754,17 @@ class MasterPlanDraft {
 
   bool get canPersist => persist != null;
 
-  /// True when the device holds a Safety Plan or medication diary.
-  bool get hasStoredData => _safety.isNotEmpty || _medication.isNotEmpty;
+  /// True when the device holds, or is about to hold, a Safety Plan or
+  /// medication diary.
+  bool get hasStoredData =>
+      _safety.isNotEmpty || _medication.isNotEmpty || _pendingWrites > 0;
+
+  int _pendingWrites = 0;
+  bool _closed = false;
+
+  /// Stops any further write, so a save still queued at sign-out cannot put
+  /// the plan back after it was deleted.
+  void close() => _closed = true;
 
   Future<void> _queue = Future<void>.value();
 
@@ -766,7 +775,9 @@ class MasterPlanDraft {
     Map<String, dynamic>? Function()? safety,
     Map<String, dynamic>? Function()? medication,
   }) {
+    _pendingWrites++;
     final result = _queue.then((_) async {
+      if (_closed) return false;
       final nextSafety = safety?.call() ?? _safety;
       final nextMedication = medication?.call() ?? _medication;
       if (identical(nextSafety, _safety) &&
@@ -781,7 +792,7 @@ class MasterPlanDraft {
         _medication = nextMedication;
       }
       return stored;
-    });
+    }).whenComplete(() => _pendingWrites--);
     _queue = result.then<void>((_) {}, onError: (_) {});
     return result;
   }
@@ -819,6 +830,7 @@ class MasterPlanDraft {
   }
 
   void dispose() {
+    _closed = true;
     for (final c in [
       sp1,
       sp2,
