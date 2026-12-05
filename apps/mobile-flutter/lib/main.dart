@@ -36,8 +36,12 @@ class AppClinicalState {
   final List<AssessmentRecord> assessments;
   final UlyssesContract ulyssesContract;
 
+  /// Appearance chosen by hand (Sáng / Dịu / Tối); null follows check-in and time of day.
+  final ClinicalThemeMode? themePreference;
+
   const AppClinicalState({
     this.accountProfile,
+    this.themePreference,
     required this.currentMoodPolarity,
     required this.currentEnergyLevel,
     required this.lastSleepDurationHours,
@@ -58,6 +62,8 @@ class AppClinicalState {
         latestAsrmScore: latestAsrmScore,
         lowStimulusThreshold:
             ulyssesContract.autoActivateLowStimulusUiAtPole,
+        manualOverride: themePreference,
+        now: DateTime.now(),
       );
 
   AppClinicalState copyWith({
@@ -75,8 +81,13 @@ class AppClinicalState {
     List<ExposureStep>? exposureSteps,
     List<AssessmentRecord>? assessments,
     UlyssesContract? ulyssesContract,
+    ClinicalThemeMode? themePreference,
+    bool clearThemePreference = false,
   }) {
     return AppClinicalState(
+      themePreference: clearThemePreference
+          ? null
+          : (themePreference ?? this.themePreference),
       accountProfile:
           clearAccountProfile ? null : (accountProfile ?? this.accountProfile),
       currentMoodPolarity: currentMoodPolarity ?? this.currentMoodPolarity,
@@ -102,9 +113,11 @@ class AppClinicalStateNotifier extends StateNotifier<AppClinicalState> {
   AppClinicalStateNotifier(
     this._db, {
     HavenAccountProfile? initialProfile,
+    ClinicalThemeMode? initialThemePreference,
   }) : super(
           AppClinicalState(
             accountProfile: initialProfile,
+            themePreference: initialThemePreference,
             currentMoodPolarity: 0,
             currentEnergyLevel: 0,
             lastSleepDurationHours: 7.5,
@@ -207,6 +220,13 @@ class AppClinicalStateNotifier extends StateNotifier<AppClinicalState> {
     );
   }
 
+  void setThemePreference(ClinicalThemeMode? mode) {
+    unawaited(_db.saveThemePreference(mode?.code));
+    state = mode == null
+        ? state.copyWith(clearThemePreference: true)
+        : state.copyWith(themePreference: mode);
+  }
+
   void updateUlyssesContract(UlyssesContract contract) {
     state = state.copyWith(ulyssesContract: contract);
   }
@@ -220,11 +240,19 @@ final initialHavenProfileProvider = Provider<HavenAccountProfile?>((ref) {
   return null;
 });
 
+final initialThemePreferenceProvider = Provider<ClinicalThemeMode?>((ref) {
+  return null;
+});
+
 final appClinicalStateProvider =
     StateNotifierProvider<AppClinicalStateNotifier, AppClinicalState>((ref) {
   final db = ref.watch(encryptedDbServiceProvider);
   final initialProfile = ref.watch(initialHavenProfileProvider);
-  return AppClinicalStateNotifier(db, initialProfile: initialProfile);
+  return AppClinicalStateNotifier(
+    db,
+    initialProfile: initialProfile,
+    initialThemePreference: ref.watch(initialThemePreferenceProvider),
+  );
 });
 
 Future<void> main() async {
@@ -233,12 +261,17 @@ Future<void> main() async {
   await dbService.initializeSqlCipherPragma();
   await dbService.hydrateVaultFromSecureStorage();
   final savedProfile = await dbService.loadAccountProfile();
+  final savedThemeCode = await dbService.loadThemePreference();
+  final savedTheme = AdaptiveClinicalTheme.selectableModes
+      .where((m) => m.code == savedThemeCode)
+      .firstOrNull;
 
   runApp(
     ProviderScope(
       overrides: [
         encryptedDbServiceProvider.overrideWithValue(dbService),
         initialHavenProfileProvider.overrideWithValue(savedProfile),
+        initialThemePreferenceProvider.overrideWithValue(savedTheme),
       ],
       child: const EquilibriaMobileApp(),
     ),
@@ -281,6 +314,8 @@ class EquilibriaMobileApp extends ConsumerWidget {
               feltNeedForSleep: clinicalState.feltNeedForSleep,
               latestAsrmScore: clinicalState.latestAsrmScore,
               activeThemeMode: themeMode,
+              themePreference: clinicalState.themePreference,
+              onThemePreferenceChanged: notifier.setThemePreference,
               moodLogs: clinicalState.moodLogs,
               sessions: clinicalState.sessions,
               impulseVaultItems: clinicalState.impulseVaultItems,

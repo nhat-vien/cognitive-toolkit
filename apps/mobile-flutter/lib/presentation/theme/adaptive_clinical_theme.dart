@@ -17,6 +17,11 @@ enum ClinicalThemeMode {
     'Haven — Không gian Bình yên',
     'Lắng nghe & chăm sóc tâm trí mỗi ngày',
   ),
+  dimEvening(
+    'dim_evening',
+    'Không gian dịu cho buổi tối',
+    'Tông màu ấm, ít sáng để mắt được nghỉ trước giờ ngủ',
+  ),
   lowEnergyDepression(
     'low_energy_depression',
     'Không gian Dịu dàng',
@@ -25,7 +30,7 @@ enum ClinicalThemeMode {
   lowStimulusManiaDarkRest(
     'low_stimulus_mania',
     'Không gian Trầm ấm Hạ nhiệt',
-    'Ánh sáng hổ phách dịu mắt • Tắt hiệu ứng động • Bảo vệ giấc ngủ',
+    'Nền tối dịu mắt • Tắt hiệu ứng động • Bảo vệ giấc ngủ',
   );
 
   final String code;
@@ -37,12 +42,20 @@ enum ClinicalThemeMode {
 class AdaptiveClinicalTheme {
   const AdaptiveClinicalTheme._();
 
+  /// Modes a person may pick by hand; the low-energy mode only follows a check-in.
+  static const List<ClinicalThemeMode> selectableModes = [
+    ClinicalThemeMode.standard,
+    ClinicalThemeMode.dimEvening,
+    ClinicalThemeMode.lowStimulusManiaDarkRest,
+  ];
+
   /// Resolves the appropriate clinical UI theme from current mood polarity and ASRM score.
   static ClinicalThemeMode resolveThemeMode({
     required int moodPolarity,
     int latestAsrmScore = 0,
     int lowStimulusThreshold = 2,
     ClinicalThemeMode? manualOverride,
+    DateTime? now,
   }) {
     if (manualOverride != null) return manualOverride;
     if (moodPolarity >= lowStimulusThreshold || latestAsrmScore >= 6) {
@@ -51,6 +64,11 @@ class AdaptiveClinicalTheme {
     if (moodPolarity <= -3) {
       return ClinicalThemeMode.lowEnergyDepression;
     }
+    // Appearance only: evenings use the dim palette unless a check-in asked for another mode.
+    final hour = now?.hour;
+    if (hour != null && hour >= 18 && hour < 22) {
+      return ClinicalThemeMode.dimEvening;
+    }
     return ClinicalThemeMode.standard;
   }
 
@@ -58,6 +76,8 @@ class AdaptiveClinicalTheme {
     switch (mode) {
       case ClinicalThemeMode.standard:
         return _buildStandardTheme();
+      case ClinicalThemeMode.dimEvening:
+        return _buildDimEveningTheme();
       case ClinicalThemeMode.lowEnergyDepression:
         return _buildLowEnergyDepressionTheme();
       case ClinicalThemeMode.lowStimulusManiaDarkRest:
@@ -67,19 +87,19 @@ class AdaptiveClinicalTheme {
 
   static ThemeData _buildStandardTheme() {
     // V2 Official Design Tokens (UI_UX_V2_DESIGN_SPEC.md)
-    const v2PrimarySage = Color(0xFF426B57);
-    const v2PrimaryContainer = Color(0xFFDFEBE1);
+    const v2Primary = Color(0xFF396476);
+    const v2PrimaryContainer = Color(0xFFE3EEF2);
     const v2Emergency = Color(0xFFA34C48);
-    const v2Background = Color(0xFFF7F6F2);
-    const v2Text = Color(0xFF263B33);
+    const v2Background = Color(0xFFF6F9FA);
+    const v2Text = Color(0xFF263F4B);
 
     final scheme = ColorScheme.fromSeed(
-      seedColor: v2PrimarySage,
+      seedColor: v2Primary,
       brightness: Brightness.light,
-      primary: v2PrimarySage,
+      primary: v2Primary,
       onPrimary: Colors.white,
       primaryContainer: v2PrimaryContainer,
-      secondary: v2PrimarySage,
+      secondary: v2Primary,
       tertiary: v2Emergency,
       surface: v2Background,
       onSurface: v2Text,
@@ -87,6 +107,7 @@ class AdaptiveClinicalTheme {
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'BeVietnamPro',
       colorScheme: scheme,
       scaffoldBackgroundColor: v2Background,
       cardTheme: CardThemeData(
@@ -94,7 +115,7 @@ class AdaptiveClinicalTheme {
         color: Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFFDCE5DF)),
+          side: const BorderSide(color: Color(0xFFDCE7EB)),
         ),
       ),
       appBarTheme: const AppBarTheme(
@@ -114,10 +135,52 @@ class AdaptiveClinicalTheme {
                 ? FontWeight.w700
                 : FontWeight.w500,
             color: states.contains(WidgetState.selected)
-                ? v2PrimarySage
-                : const Color(0xFF4A6157),
+                ? v2Primary
+                : const Color(0xFF455E66),
           ),
         ),
+      ),
+    );
+  }
+
+  static ThemeData _buildDimEveningTheme() {
+    const dimPrimary = Color(0xFF3F5F6B);
+    const dimBackground = Color(0xFFEDE8E0);
+    const dimSurface = Color(0xFFF7F3EC);
+    const dimText = Color(0xFF2A2320);
+    const dimBorder = Color(0xFFDDD5C8);
+
+    final scheme = ColorScheme.fromSeed(
+      seedColor: dimPrimary,
+      brightness: Brightness.light,
+      primary: dimPrimary,
+      onPrimary: Colors.white,
+      primaryContainer: const Color(0xFFE3DDD2),
+      secondary: dimPrimary,
+      tertiary: const Color(0xFFA34C48),
+      surface: dimSurface,
+      onSurface: dimText,
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      fontFamily: 'BeVietnamPro',
+      colorScheme: scheme,
+      scaffoldBackgroundColor: dimBackground,
+      cardTheme: CardThemeData(
+        elevation: 0,
+        color: dimSurface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: dimBorder),
+        ),
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: dimBackground,
+        foregroundColor: dimText,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
       ),
     );
   }
@@ -142,6 +205,7 @@ class AdaptiveClinicalTheme {
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'BeVietnamPro',
       colorScheme: scheme,
       scaffoldBackgroundColor: warmOatmealBg,
       cardTheme: CardThemeData(
@@ -162,27 +226,28 @@ class AdaptiveClinicalTheme {
   }
 
   static ThemeData _buildLowStimulusManiaTheme() {
-    const obsidianBg = Color(0xFF14110F);
-    const warmDarkCard = Color(0xFF1E1916);
-    const warmAmber = Color(0xFFD97706);
-    const softAmber = Color(0xFFF59E0B);
-    const warmSand = Color(0xFFFAF3E0);
+    const nightLakeBg = Color(0xFF18242B);
+    const nightLakeCard = Color(0xFF22333C);
+    const mistBlue = Color(0xFFA5C4CD);
+    const paleMist = Color(0xFFB8D1D9);
+    const mistWhite = Color(0xFFEEF4F5);
 
     final scheme = ColorScheme.fromSeed(
-      seedColor: warmAmber,
+      seedColor: mistBlue,
       brightness: Brightness.dark,
-      primary: warmAmber,
-      onPrimary: const Color(0xFF14110F),
-      secondary: softAmber,
+      primary: mistBlue,
+      onPrimary: const Color(0xFF142C35),
+      secondary: paleMist,
       tertiary: const Color(0xFFC56548),
-      surface: warmDarkCard,
-      onSurface: warmSand,
+      surface: nightLakeCard,
+      onSurface: mistWhite,
     );
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'BeVietnamPro',
       colorScheme: scheme,
-      scaffoldBackgroundColor: obsidianBg,
+      scaffoldBackgroundColor: nightLakeBg,
       splashFactory: NoSplash.splashFactory,
       highlightColor: Colors.transparent,
       hoverColor: Colors.transparent,
@@ -197,15 +262,15 @@ class AdaptiveClinicalTheme {
       ),
       cardTheme: CardThemeData(
         elevation: 0,
-        color: warmDarkCard,
+        color: nightLakeCard,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: Color(0xFF38302A)),
+          side: const BorderSide(color: Color(0xFF526A74)),
         ),
       ),
       appBarTheme: const AppBarTheme(
-        backgroundColor: obsidianBg,
-        foregroundColor: warmSand,
+        backgroundColor: nightLakeBg,
+        foregroundColor: mistWhite,
         elevation: 0,
         scrolledUnderElevation: 0,
       ),

@@ -146,21 +146,34 @@ class _WelcomeGateScreenState extends State<WelcomeGateScreen> {
             Center(
               child: Column(
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: Image.asset(
-                      'assets/icon/haven_icon.png',
-                      width: 72,
-                      height: 72,
+                  Image.asset(
+                    Theme.of(context).brightness == Brightness.dark
+                        ? 'assets/brand/haven-mark-light.png'
+                        : 'assets/brand/haven-mark.png',
+                    width: 104,
+                    height: 104,
+                    excludeFromSemantics: true,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'HAVEN',
+                    style: TextStyle(
+                      fontFamily: 'Lora',
+                      fontSize: 28,
+                      letterSpacing: 4.5,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Haven — Nơi Bình Yên',
+                  const SizedBox(height: 2),
+                  Text(
+                    'Nơi bình tâm',
                     style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF2F2F2B),
+                      fontSize: 14,
+                      letterSpacing: 0.6,
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withValues(alpha: 0.72),
                     ),
                   ),
                   const SizedBox(height: 6),

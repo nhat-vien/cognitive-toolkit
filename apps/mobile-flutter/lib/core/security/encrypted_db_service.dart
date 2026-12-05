@@ -142,6 +142,29 @@ class EncryptedDbService {
     }
   }
 
+  static const String _themePreferenceStorageSlot = 'haven.themePreference.v1';
+
+  /// The appearance the person chose by hand; null means automatic.
+  Future<String?> loadThemePreference() async {
+    try {
+      return await _secureStorage.read(key: _themePreferenceStorageSlot);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveThemePreference(String? code) async {
+    try {
+      if (code == null) {
+        await _secureStorage.delete(key: _themePreferenceStorageSlot);
+      } else {
+        await _secureStorage.write(key: _themePreferenceStorageSlot, value: code);
+      }
+    } catch (_) {
+      // Safe no-op in headless unit tests
+    }
+  }
+
   /// Clears stored HavenAccountProfile on sign out.
   Future<void> clearAccountProfile() async {
     try {
