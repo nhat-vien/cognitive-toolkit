@@ -210,9 +210,9 @@ jobs:
         id: fresh
         run: |
           if [[ "${{ github.ref }}" == "refs/heads/main" ]]; then
-            head=$(git ls-remote origin refs/heads/main | cut -f1)
-            if [[ "$head" != "${{ github.sha }}" ]]; then
-              echo "main is at $head; not publishing ${{ github.sha }}"
+            git fetch --depth=1 origin main
+            if ! git diff --quiet "${{ github.sha }}" FETCH_HEAD -- apps/mobile-flutter .github/workflows/mobile-flutter-ci.yml; then
+              echo "main has newer mobile changes; not publishing ${{ github.sha }}"
               echo "publish=false" >> "$GITHUB_OUTPUT"
               exit 0
             fi
