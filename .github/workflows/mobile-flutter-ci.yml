@@ -196,7 +196,8 @@ jobs:
     needs:
       - build-android
       - build-ios
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/mobile-v')
+    # A push to main refreshes the rolling mobile-latest release that the in-app updater downloads from.
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/mobile-v'))
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -227,6 +228,7 @@ jobs:
         with:
           tag_name: "${{ steps.meta.outputs.tag }}"
           name: "Haven — Nơi Bình Yên (${{ steps.meta.outputs.tag }})"
+          make_latest: ${{ steps.meta.outputs.tag == 'mobile-latest' }}
           body: |
             Bản phát hành ứng dụng di động **Haven (Equilibria)** (`com.haven.equilibria`) — Đồng hành sức khỏe tâm trí CBT, TEAM-CBT, DBT & IPSRT ngoại tuyến, mã hóa AES-256 tại chỗ.
 
