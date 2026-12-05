@@ -542,6 +542,21 @@ input[type="checkbox"].haven-switch:checked::after {
   transform: translateX(20px);
 }
 
+/* Forced colours drop backgrounds and shadows: fall back to the native tick box. */
+@media (forced-colors: active) {
+  input[type="checkbox"].haven-switch {
+    -webkit-appearance: auto;
+    appearance: auto;
+    width: 18px;
+    height: 18px;
+    border-radius: 0;
+  }
+
+  input[type="checkbox"].haven-switch::after {
+    display: none;
+  }
+}
+
 /* Shared control tokens per appearance */
 .v2-app-root {
   --haven-control: #396476;
@@ -696,6 +711,9 @@ input[type="checkbox"].haven-switch:checked::after {
   right: 0;
   z-index: 70;
   width: min(300px, calc(100vw - 24px));
+  max-height: calc(100vh - 88px);
+  max-height: calc(100dvh - 88px);
+  overflow-y: auto;
   padding: 12px;
   border-radius: 20px;
   box-shadow: 0 12px 32px rgba(20, 40, 50, 0.18);

@@ -332,7 +332,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       const min = Number(input.min || 0);
       const max = Number(input.max || 100);
       const pct = max > min ? ((Number(input.value) - min) / (max - min)) * 100 : 0;
-      input.style.setProperty('--haven-fill', `${pct}%`);
+      const fill = `${pct}%`;
+      if (input.style.getPropertyValue('--haven-fill') !== fill) input.style.setProperty('--haven-fill', fill);
     };
     const paintAll = () => document.querySelectorAll<HTMLInputElement>('input[type="range"]').forEach(paint);
     const onInput = (event: Event) => {
@@ -340,15 +341,12 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       if (target instanceof HTMLInputElement && target.type === 'range') paint(target);
     };
     paintAll();
-    const observer = new MutationObserver(paintAll);
-    observer.observe(document.body, { childList: true, subtree: true });
-    const onClick = () => window.requestAnimationFrame(paintAll);
+    // Values also change without an input event (audio playback, resets), so repaint on a short timer too.
+    const timer = window.setInterval(paintAll, 250);
     document.addEventListener('input', onInput);
-    document.addEventListener('click', onClick);
     return () => {
-      observer.disconnect();
+      window.clearInterval(timer);
       document.removeEventListener('input', onInput);
-      document.removeEventListener('click', onClick);
     };
   }, []);
 
@@ -360,7 +358,9 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
       if (!profileMenuRef.current?.contains(event.target as Node)) setProfileMenuOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setProfileMenuOpen(false);
+      if (event.key !== 'Escape') return;
+      setProfileMenuOpen(false);
+      profileMenuRef.current?.querySelector<HTMLButtonElement>('.haven-avatar-btn')?.focus();
     };
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
@@ -2039,7 +2039,6 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               type="button"
               className="haven-avatar-btn"
               onClick={() => setProfileMenuOpen((open) => !open)}
-              aria-haspopup="menu"
               aria-expanded={profileMenuOpen}
               aria-label={lang === 'vi' ? 'Mở menu tài khoản và cài đặt' : 'Open account and settings menu'}
               title={lang === 'vi' ? 'Tài khoản & Cài đặt' : 'Account & Settings'}
@@ -2055,7 +2054,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
             </button>
             {profileMenuOpen && (
               <div
-                role="menu"
+                role="group"
+                aria-label={lang === 'vi' ? 'Tài khoản & Cài đặt' : 'Account & Settings'}
                 className="haven-profile-menu"
                 style={{
                   backgroundColor: theme.palette.surface,
@@ -2086,7 +2086,6 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                   <>
                     <button
                       type="button"
-                      role="menuitem"
                       className="haven-menu-item"
                       onClick={() => {
                         setProfileMenuOpen(false);
@@ -2098,7 +2097,6 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     </button>
                     <button
                       type="button"
-                      role="menuitem"
                       className="haven-menu-item"
                       onClick={() => {
                         setProfileMenuOpen(false);
