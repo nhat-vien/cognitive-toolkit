@@ -24,6 +24,15 @@ class TodayCheckInAnswers {
 
 /// Answers given so far; a null field has not been answered.
 class TodayCheckInDraft {
+  /// The calendar day these answers were given for.
+  final DateTime day;
+
+  TodayCheckInDraft({DateTime? now}) : day = _dayOf(now ?? DateTime.now());
+
+  static DateTime _dayOf(DateTime t) => DateTime(t.year, t.month, t.day);
+
+  bool isFor(DateTime now) => day == _dayOf(now);
+
   int? mood;
   int? energy;
   double? sleepHours;
@@ -263,7 +272,7 @@ class _TodayCheckInCardState extends State<TodayCheckInCard> {
                 return () => _d.distress = before;
               },
               title: 'Căng thẳng',
-              value: _d.distress == null ? null : '$_d.distress/10',
+              value: _d.distress == null ? null : '${_d.distress}/10',
               slider: Slider(
                 value: (_d.distress ?? 0).toDouble(),
                 min: 0,
@@ -372,7 +381,7 @@ class _TodayCheckInCardState extends State<TodayCheckInCard> {
 }
 
 /// A page scroll that begins on a slider must not count as an answer: when the
-/// touch turns out to be mostly vertical, the value from before it is put back.
+/// page moved during the touch, the value from before it is put back.
 class _ScrollGuard extends StatefulWidget {
   final VoidCallback Function() snapshot;
   final VoidCallback onRestored;
@@ -390,14 +399,14 @@ class _ScrollGuard extends StatefulWidget {
 
 class _ScrollGuardState extends State<_ScrollGuard> {
   VoidCallback? _restore;
-  Offset _travel = Offset.zero;
+  double? _scrollAtDown;
 
   void _finish() {
     final restore = _restore;
     _restore = null;
-    final vertical =
-        _travel.dy.abs() > 18 && _travel.dy.abs() > _travel.dx.abs();
-    if (restore == null || !vertical) return;
+    final scrolled =
+        Scrollable.maybeOf(context)?.position.pixels != _scrollAtDown;
+    if (restore == null || !scrolled) return;
     // After the slider's own callbacks for this touch have run.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -412,9 +421,8 @@ class _ScrollGuardState extends State<_ScrollGuard> {
     return Listener(
       onPointerDown: (_) {
         _restore = widget.snapshot();
-        _travel = Offset.zero;
+        _scrollAtDown = Scrollable.maybeOf(context)?.position.pixels;
       },
-      onPointerMove: (e) => _travel += e.delta,
       onPointerUp: (_) => _finish(),
       onPointerCancel: (_) => _finish(),
       child: widget.child,

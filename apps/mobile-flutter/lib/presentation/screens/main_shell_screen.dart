@@ -110,7 +110,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
   int _planSubTab =
       0; // 0: An toàn, 1: Nhịp & 48 giờ, 2: Thuốc, 3: Việc hôm nay
   int _progressSubTab = 0; // 0: Biểu đồ, 1: Tự kiểm tra, 2: Báo cáo & tài khoản
-  final TodayCheckInDraft _checkInDraft = TodayCheckInDraft();
+  TodayCheckInDraft _checkInDraft = TodayCheckInDraft();
   bool _isCheckingOta = false;
   String? _biometricStatusVi;
   final OtaUpdateService _otaService = const OtaUpdateService();
@@ -176,6 +176,13 @@ class _MainShellScreenState extends State<MainShellScreen> {
         builder: (_) => SosPortalScreen(initialIntensity: intensity),
       ),
     );
+  }
+
+  TodayCheckInDraft _todayDraft() {
+    if (!_checkInDraft.isFor(DateTime.now())) {
+      _checkInDraft = TodayCheckInDraft();
+    }
+    return _checkInDraft;
   }
 
   void _saveTodayCheckIn(TodayCheckInAnswers answers) {
@@ -952,8 +959,10 @@ class _MainShellScreenState extends State<MainShellScreen> {
         const SizedBox(height: 10),
 
         TodayCheckInCard(
+          // A new day starts a blank check-in instead of reusing yesterday's.
+          key: ValueKey(_todayDraft().day),
           onSave: _saveTodayCheckIn,
-          draft: _checkInDraft,
+          draft: _todayDraft(),
         ),
 
         const SizedBox(height: 14),
@@ -1564,7 +1573,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
-                    _biometricStatusVi ?? 'Mã hóa AES-256 riêng tư trên máy',
+                    _biometricStatusVi ?? 'Mở app bằng vân tay hoặc khuôn mặt',
                     style: const TextStyle(fontSize: 12),
                   ),
                   trailing: TextButton(

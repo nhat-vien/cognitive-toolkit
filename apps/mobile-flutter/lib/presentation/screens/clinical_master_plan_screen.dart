@@ -1645,7 +1645,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '📞 Danh bạ Khẩn cấp Ngoại tuyến Đã Kiểm duyệt',
+                'Số khẩn cấp (xem được khi không có mạng)',
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF881337)),
               ),
               SizedBox(height: 6),
@@ -1667,7 +1667,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
         ),
         const SizedBox(height: 16),
         const Text(
-          '🛡️ Kế hoạch An toàn Cá nhân 6 Mục',
+          'Kế hoạch an toàn của bạn',
           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF1F2C33)),
         ),
         const SizedBox(height: 10),
@@ -1742,7 +1742,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         const Text(
-          '💊 1. Hỗ trợ Nhắc lịch & Ghi chép Thuốc Tách biệt',
+          'Nhắc lịch và ghi chép thuốc',
           style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 4),
@@ -1755,7 +1755,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
         _buildTextField('Khung giờ nhắc', _medScheduleCtrl),
         Wrap(
           spacing: 8,
-          children: ['Đã uống (Taken)', 'Quên liều (Missed)', 'Không chắc (Uncertain)'].map((st) {
+          children: ['Đã uống', 'Quên liều', 'Không chắc'].map((st) {
             return ChoiceChip(
               label: Text(st, style: const TextStyle(fontSize: 12)),
               selected: _medIntakeStatus == st,
@@ -1785,7 +1785,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
         const Divider(height: 28),
 
         const Text(
-          '🌙 2. Theo dõi Đa Tín hiệu Lưỡng cực (Không dùng 1 ngưỡng giờ ngủ đơn lẻ)',
+          'Dấu hiệu cần để ý trong tuần này',
           style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800),
         ),
         CheckboxListTile(
