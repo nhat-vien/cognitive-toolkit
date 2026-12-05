@@ -72,6 +72,11 @@ class MainShellScreen extends StatefulWidget {
   final Future<bool> Function() onAuthenticateBiometrics;
   final VoidCallback onSignOut;
 
+  /// Safety Plan and medication diary as stored on the device, and how to
+  /// store them. Without [onSaveMasterPlan] they last until the app closes.
+  final Map<String, dynamic>? savedMasterPlan;
+  final Future<bool> Function(Map<String, dynamic>)? onSaveMasterPlan;
+
   const MainShellScreen({
     super.key,
     required this.accountProfile,
@@ -99,6 +104,8 @@ class MainShellScreen extends StatefulWidget {
     required this.onUpdateUlyssesContract,
     required this.onAuthenticateBiometrics,
     required this.onSignOut,
+    this.savedMasterPlan,
+    this.onSaveMasterPlan,
   });
 
   @override
@@ -111,7 +118,10 @@ class _MainShellScreenState extends State<MainShellScreen> {
       0; // 0: An toàn, 1: Nhịp & 48 giờ, 2: Thuốc, 3: Việc hôm nay
   int _progressSubTab = 0; // 0: Biểu đồ, 1: Tự kiểm tra, 2: Báo cáo & tài khoản
   TodayCheckInDraft _checkInDraft = TodayCheckInDraft();
-  final MasterPlanDraft _masterPlanDraft = MasterPlanDraft();
+  late final MasterPlanDraft _masterPlanDraft = MasterPlanDraft(
+    saved: widget.savedMasterPlan,
+    persist: widget.onSaveMasterPlan,
+  );
 
   @override
   void dispose() {

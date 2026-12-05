@@ -719,6 +719,75 @@ class MasterPlanDraft {
   String medIntakeStatus = '';
   final List<String> medLogEntries = <String>[];
 
+  /// Writes to the device; null means there is nowhere to write.
+  final Future<bool> Function(Map<String, dynamic>)? persist;
+
+  // What is on the device. Only an explicit save or diary entry changes it,
+  // so text that was typed but not saved is never written along with it.
+  Map<String, dynamic> _safety = const {};
+  Map<String, dynamic> _medication = const {};
+
+  MasterPlanDraft({Map<String, dynamic>? saved, this.persist}) {
+    final safety = saved?['safety'];
+    if (safety is Map) {
+      _safety = Map<String, dynamic>.from(safety);
+      sp1.text = _str(safety['warningSigns']);
+      sp2.text = _str(safety['copingStrategies']);
+      sp3.text = _str(safety['distraction']);
+      sp4Name.text = _str(safety['trustedName']);
+      sp4Phone.text = _str(safety['trustedPhone']);
+      sp5.text = _str(safety['professionalContacts']);
+      sp6.text = _str(safety['environmentSteps']);
+      consentContacts = safety['consentContacts'] == true;
+    }
+    final med = saved?['medication'];
+    if (med is Map) {
+      _medication = Map<String, dynamic>.from(med);
+      medName.text = _str(med['name']);
+      medSchedule.text = _str(med['schedule']);
+      final log = med['log'];
+      if (log is List) medLogEntries.addAll(log.whereType<String>());
+    }
+  }
+
+  static String _str(Object? v) => v is String ? v : '';
+
+  bool get canPersist => persist != null;
+
+  Future<bool> _write() async =>
+      await persist?.call({'safety': _safety, 'medication': _medication}) ??
+      false;
+
+  Future<bool> persistSafetyPlan() {
+    _safety = {
+      'warningSigns': sp1.text,
+      'copingStrategies': sp2.text,
+      'distraction': sp3.text,
+      'trustedName': sp4Name.text,
+      'trustedPhone': sp4Phone.text,
+      'professionalContacts': sp5.text,
+      'environmentSteps': sp6.text,
+      'consentContacts': consentContacts,
+    };
+    return _write();
+  }
+
+  /// Removes the trusted person from the device, leaving the rest as saved.
+  Future<bool> persistContactRemoval() {
+    if (_safety.isEmpty) return Future.value(true);
+    _safety = {..._safety, 'trustedName': '', 'trustedPhone': ''};
+    return _write();
+  }
+
+  Future<bool> persistMedication() {
+    _medication = {
+      'name': medName.text,
+      'schedule': medSchedule.text,
+      'log': medLogEntries.take(200).toList(),
+    };
+    return _write();
+  }
+
   void dispose() {
     for (final c in [
       sp1,
@@ -1744,7 +1813,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
         Row(
           children: [
             ElevatedButton(
-              onPressed: () {
+              onPressed: () async {
                 final model = PersonalSafetyPlanModel(
                   id: 'sp-mobile-1',
                   userId: 'user-local',
@@ -1754,14 +1823,32 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
                   section4TrustedPeopleToAskForHelp: _sp4PhoneCtrl.text.trim().isNotEmpty
                       ? <String>['${_sp4NameCtrl.text}: ${_sp4PhoneCtrl.text}']
                       : const <String>[],
-                  section5ProfessionalAndEmergencyContacts: <String>[_sp5Ctrl.text],
+                  section5ProfessionalAndEmergencyContacts: _sp5Ctrl.text.trim().isNotEmpty
+                      ? <String>[_sp5Ctrl.text]
+                      : const <String>[],
                   section6EnvironmentSafetySteps: <String>[_sp6Ctrl.text],
                   explicitConsentForStoringContacts: _spConsentContacts,
                 );
+                if (!model.isValid) {
+                  setState(() {
+                    _spSaveStatus =
+                        'Chưa lưu. Hãy tích ô đồng ý lưu thông tin liên hệ ở trên.';
+                  });
+                  return;
+                }
+                if (!_d.canPersist) {
+                  setState(() {
+                    _spSaveStatus =
+                        '✓ Đã ghi Kế hoạch An toàn. Bản này được giữ đến khi bạn đóng app.';
+                  });
+                  return;
+                }
+                final stored = await _d.persistSafetyPlan();
+                if (!mounted) return;
                 setState(() {
-                  _spSaveStatus = model.isValid
-                      ? '✓ Đã ghi Kế hoạch An toàn. Bản này được giữ đến khi bạn đóng app.'
-                      : '⚠️ Vui lòng tích đồng ý lưu thông tin liên hệ nhạy cảm (§3.4).';
+                  _spSaveStatus = stored
+                      ? '✓ Đã lưu Kế hoạch An toàn trên máy này.'
+                      : 'Chưa lưu được xuống máy. Bạn thử bấm lưu lại.';
                 });
               },
               style: ElevatedButton.styleFrom(
@@ -1772,11 +1859,18 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
             ),
             const SizedBox(width: 10),
             OutlinedButton(
-              onPressed: () {
+              onPressed: () async {
                 setState(() {
                   _sp4NameCtrl.clear();
                   _sp4PhoneCtrl.clear();
-                  _spSaveStatus = '🗑️ Đã xóa thông tin liên hệ nhạy cảm khỏi Kế hoạch An toàn.';
+                });
+                final removed =
+                    !_d.canPersist || await _d.persistContactRemoval();
+                if (!mounted) return;
+                setState(() {
+                  _spSaveStatus = removed
+                      ? 'Đã xóa người tin cậy khỏi Kế hoạch An toàn.'
+                      : 'Chưa xóa được khỏi máy. Bạn thử bấm xóa lại.';
                 });
               },
               child: const Text('Xóa Liên hệ'),
@@ -1820,7 +1914,7 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
         const SizedBox(height: 8),
         _buildTextField('Ghi chú tác dụng phụ nghi ngờ để hỏi bác sĩ/dược sĩ', _medSideEffectCtrl),
         ElevatedButton(
-          onPressed: () {
+          onPressed: () async {
             setState(() {
               _medLogEntries.insert(
                 0,
@@ -1828,6 +1922,15 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
               );
               _medSideEffectCtrl.clear();
             });
+            if (!_d.canPersist) return;
+            final messenger = ScaffoldMessenger.of(context);
+            if (!await _d.persistMedication()) {
+              messenger.showSnackBar(
+                const SnackBar(
+                  content: Text('Chưa lưu được nhật ký thuốc xuống máy.'),
+                ),
+              );
+            }
           },
           style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF263F4B), foregroundColor: Colors.white),
           child: const Text('Ghi nhận Nhật ký Thuốc'),

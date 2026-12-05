@@ -51,4 +51,127 @@ void main() {
     final style = DefaultTextStyle.of(tester.element(field)).style;
     expect(style.color!.computeLuminance(), lessThan(0.3));
   });
+
+  test('a saved plan comes back after a restart', () async {
+    Map<String, dynamic>? onDevice;
+    Future<bool> persist(Map<String, dynamic> m) async {
+      onDevice = m;
+      return true;
+    }
+
+    final first = MasterPlanDraft(persist: persist);
+    first.sp1.text = 'Mất ngủ hai đêm';
+    first.sp4Name.text = 'Chị Lan';
+    first.sp4Phone.text = '0900000000';
+    first.consentContacts = true;
+    expect(await first.persistSafetyPlan(), isTrue);
+    first.medName.text = 'Thuốc A';
+    first.medLogEntries.add('Thuốc A: Đã uống');
+    expect(await first.persistMedication(), isTrue);
+
+    final reopened = MasterPlanDraft(saved: onDevice, persist: persist);
+    expect(reopened.sp1.text, 'Mất ngủ hai đêm');
+    expect(reopened.sp4Phone.text, '0900000000');
+    expect(reopened.consentContacts, isTrue);
+    expect(reopened.medName.text, 'Thuốc A');
+    expect(reopened.medLogEntries, ['Thuốc A: Đã uống']);
+  });
+
+  test('typing without saving is not written with the medication diary',
+      () async {
+    Map<String, dynamic>? onDevice;
+    final draft = MasterPlanDraft(
+      persist: (m) async {
+        onDevice = m;
+        return true;
+      },
+    );
+    draft.sp4Phone.text = '0900000000';
+    await draft.persistMedication();
+    expect(onDevice!['safety'], isEmpty);
+  });
+
+  test('removing the trusted person removes them from the device', () async {
+    Map<String, dynamic>? onDevice;
+    final draft = MasterPlanDraft(
+      persist: (m) async {
+        onDevice = m;
+        return true;
+      },
+    );
+    draft.sp2.text = 'Đi bộ';
+    draft.sp4Name.text = 'Chị Lan';
+    draft.sp4Phone.text = '0900000000';
+    await draft.persistSafetyPlan();
+    await draft.persistContactRemoval();
+    final safety = onDevice!['safety'] as Map;
+    expect(safety['trustedName'], '');
+    expect(safety['trustedPhone'], '');
+    expect(safety['copingStrategies'], 'Đi bộ');
+  });
+
+  testWidgets('a refused write is reported, not shown as saved',
+      (tester) async {
+    final draft = MasterPlanDraft(persist: (_) async => false);
+    addTearDown(draft.dispose);
+    tester.view.physicalSize = const Size(1080, 6000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ClinicalMasterPlanScreen(
+            draft: draft,
+            fixedSection: 2,
+            currentMoodPolarity: 0,
+            currentEnergyLevel: 0,
+            onOpenEmergencySos: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(CheckboxListTile).first);
+    await tester.pump();
+    await tester.tap(find.text('Lưu Kế hoạch An toàn'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Chưa lưu được'), findsOneWidget);
+    expect(find.textContaining('Đã lưu'), findsNothing);
+  });
+
+  testWidgets('a plan without contacts saves without the consent box',
+      (tester) async {
+    Map<String, dynamic>? onDevice;
+    final draft = MasterPlanDraft(persist: (m) async {
+      onDevice = m;
+      return true;
+    });
+    addTearDown(draft.dispose);
+    draft.sp1.text = 'Mất ngủ hai đêm';
+    tester.view.physicalSize = const Size(1080, 6000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ClinicalMasterPlanScreen(
+            draft: draft,
+            fixedSection: 2,
+            currentMoodPolarity: 0,
+            currentEnergyLevel: 0,
+            onOpenEmergencySos: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Lưu Kế hoạch An toàn'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Đã lưu'), findsOneWidget);
+    expect((onDevice!['safety'] as Map)['warningSigns'], 'Mất ngủ hai đêm');
+
+    draft.sp5.text = 'BS Minh 0900000001';
+    await tester.tap(find.text('Lưu Kế hoạch An toàn'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Hãy tích ô đồng ý'), findsOneWidget);
+    expect((onDevice!['safety'] as Map)['professionalContacts'], '');
+  });
 }

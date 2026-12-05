@@ -222,6 +222,11 @@ class AppClinicalStateNotifier extends StateNotifier<AppClinicalState> {
     );
   }
 
+  Map<String, dynamic>? get savedMasterPlan => _db.masterPlanSnapshot;
+
+  Future<bool> saveMasterPlan(Map<String, dynamic> plan) =>
+      _db.saveMasterPlan(plan);
+
   void setThemePreference(ClinicalThemeMode? mode) {
     unawaited(_db.saveThemePreference(mode?.code));
     state = mode == null
@@ -262,6 +267,7 @@ Future<void> main() async {
   final dbService = EncryptedDbService();
   await dbService.initializeSqlCipherPragma();
   await dbService.hydrateVaultFromSecureStorage();
+  await dbService.loadMasterPlan();
   final savedProfile = await dbService.loadAccountProfile();
   final savedThemeCode = await dbService.loadThemePreference();
   final savedTheme = AdaptiveClinicalTheme.selectableModes
@@ -340,6 +346,8 @@ class EquilibriaMobileApp extends ConsumerWidget {
               onUpdateUlyssesContract: notifier.updateUlyssesContract,
               onAuthenticateBiometrics: notifier.authenticateBiometrics,
               onSignOut: notifier.signOut,
+              savedMasterPlan: notifier.savedMasterPlan,
+              onSaveMasterPlan: notifier.saveMasterPlan,
             ),
             ),
     );
