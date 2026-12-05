@@ -308,7 +308,7 @@ code {
 }
 
 .haven-header {
-  padding: 12px 24px;
+  padding: 8px 24px;
 }
 
 .haven-header-narrow {
@@ -642,21 +642,21 @@ input[type="checkbox"].haven-switch:checked::after {
 .haven-segmented {
   display: inline-flex;
   gap: 2px;
-  padding: 4px;
-  border-radius: 14px;
+  padding: 3px;
+  border-radius: 12px;
   background: var(--haven-tray);
 }
 
 .haven-segmented > button {
-  min-height: 40px;
-  min-width: 40px;
-  padding: 6px 10px;
+  min-height: 32px;
+  min-width: 34px;
+  padding: 4px 8px;
   border: none;
-  border-radius: 10px;
+  border-radius: 9px;
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
@@ -675,8 +675,9 @@ input[type="checkbox"].haven-switch:checked::after {
 }
 
 .haven-sos-pill {
-  min-height: 48px;
-  padding: 8px 18px;
+  min-height: 40px;
+  padding: 6px 16px;
+  font-size: 0.9rem;
   border: none;
   border-radius: 999px;
   color: #FFFFFF;
@@ -691,14 +692,14 @@ input[type="checkbox"].haven-switch:checked::after {
 }
 
 .haven-avatar-btn {
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
   border: 2px solid rgba(255, 255, 255, 0.7);
   border-radius: 50%;
   font: inherit;
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 0.9rem;
   cursor: pointer;
   display: grid;
   place-items: center;
@@ -755,6 +756,7 @@ input[type="checkbox"].haven-switch:checked::after {
 }
 
 .haven-segmented.haven-segmented-labelled > button {
+  min-height: 44px;
   flex: 1 1 0;
   flex-direction: column;
   gap: 2px;
@@ -963,4 +965,17 @@ input[type="checkbox"].haven-switch:checked::after {
   --hub-bd-a7f3d0: #39604F;
   --hub-bd-fecaca: #603939;
   --hub-bd-fda4af: #60393E;
+}
+
+/* Phone: keep the two header controls at a comfortable touch size. */
+@media (max-width: 640px) {
+  .haven-sos-pill,
+  .haven-avatar-btn {
+    min-height: 44px;
+  }
+
+  .haven-avatar-btn {
+    width: 44px;
+    height: 44px;
+  }
 }
