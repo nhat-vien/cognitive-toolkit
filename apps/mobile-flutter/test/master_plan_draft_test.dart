@@ -174,4 +174,57 @@ void main() {
     expect(find.textContaining('Hãy tích ô đồng ý'), findsOneWidget);
     expect((onDevice!['safety'] as Map)['professionalContacts'], '');
   });
+
+  test('a refused plan save is not carried along by a later diary save',
+      () async {
+    Map<String, dynamic>? onDevice;
+    var deviceWorks = true;
+    final draft = MasterPlanDraft(persist: (m) async {
+      if (deviceWorks) onDevice = m;
+      return deviceWorks;
+    });
+    addTearDown(draft.dispose);
+    draft.sp1.text = 'Bản đã lưu';
+    expect(await draft.persistSafetyPlan(), isTrue);
+
+    deviceWorks = false;
+    draft.sp1.text = 'Bản bị từ chối';
+    expect(await draft.persistSafetyPlan(), isFalse);
+
+    deviceWorks = true;
+    draft.medName.text = 'Thuốc A';
+    expect(await draft.persistMedication(), isTrue);
+    expect((onDevice!['safety'] as Map)['warningSigns'], 'Bản đã lưu');
+  });
+
+  testWidgets('a trusted name alone still needs the consent box',
+      (tester) async {
+    var writes = 0;
+    final draft = MasterPlanDraft(persist: (_) async {
+      writes++;
+      return true;
+    });
+    addTearDown(draft.dispose);
+    draft.sp4Name.text = 'Chị Lan';
+    tester.view.physicalSize = const Size(1080, 6000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ClinicalMasterPlanScreen(
+            draft: draft,
+            fixedSection: 2,
+            currentMoodPolarity: 0,
+            currentEnergyLevel: 0,
+            onOpenEmergencySos: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Lưu Kế hoạch An toàn'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Hãy tích ô đồng ý'), findsOneWidget);
+    expect(writes, 0);
+  });
 }

@@ -754,12 +754,26 @@ class MasterPlanDraft {
 
   bool get canPersist => persist != null;
 
-  Future<bool> _write() async =>
-      await persist?.call({'safety': _safety, 'medication': _medication}) ??
-      false;
+  /// Keeps the last stored snapshot when the device refuses the write, so a
+  /// later save of the other half cannot carry the refused edits along.
+  Future<bool> _write({
+    Map<String, dynamic>? safety,
+    Map<String, dynamic>? medication,
+  }) async {
+    final nextSafety = safety ?? _safety;
+    final nextMedication = medication ?? _medication;
+    final stored = await persist
+            ?.call({'safety': nextSafety, 'medication': nextMedication}) ??
+        false;
+    if (stored) {
+      _safety = nextSafety;
+      _medication = nextMedication;
+    }
+    return stored;
+  }
 
   Future<bool> persistSafetyPlan() {
-    _safety = {
+    return _write(safety: {
       'warningSigns': sp1.text,
       'copingStrategies': sp2.text,
       'distraction': sp3.text,
@@ -768,24 +782,23 @@ class MasterPlanDraft {
       'professionalContacts': sp5.text,
       'environmentSteps': sp6.text,
       'consentContacts': consentContacts,
-    };
-    return _write();
+    });
   }
 
   /// Removes the trusted person from the device, leaving the rest as saved.
   Future<bool> persistContactRemoval() {
     if (_safety.isEmpty) return Future.value(true);
-    _safety = {..._safety, 'trustedName': '', 'trustedPhone': ''};
-    return _write();
+    return _write(
+      safety: {..._safety, 'trustedName': '', 'trustedPhone': ''},
+    );
   }
 
   Future<bool> persistMedication() {
-    _medication = {
+    return _write(medication: {
       'name': medName.text,
       'schedule': medSchedule.text,
       'log': medLogEntries.take(200).toList(),
-    };
-    return _write();
+    });
   }
 
   void dispose() {
@@ -1820,7 +1833,8 @@ class _ClinicalMasterPlanScreenState extends State<ClinicalMasterPlanScreen> {
                   section1WarningSigns: <String>[_sp1Ctrl.text],
                   section2InternalCopingStrategies: <String>[_sp2Ctrl.text],
                   section3DistractionPeopleAndPlaces: <String>[_sp3Ctrl.text],
-                  section4TrustedPeopleToAskForHelp: _sp4PhoneCtrl.text.trim().isNotEmpty
+                  section4TrustedPeopleToAskForHelp: _sp4PhoneCtrl.text.trim().isNotEmpty ||
+                          _sp4NameCtrl.text.trim().isNotEmpty
                       ? <String>['${_sp4NameCtrl.text}: ${_sp4PhoneCtrl.text}']
                       : const <String>[],
                   section5ProfessionalAndEmergencyContacts: _sp5Ctrl.text.trim().isNotEmpty

@@ -154,6 +154,7 @@ class AppClinicalStateNotifier extends StateNotifier<AppClinicalState> {
 
   void signOut() {
     unawaited(_db.clearAccountProfile());
+    unawaited(_db.clearMasterPlan());
     state = state.copyWith(clearAccountProfile: true);
   }
 

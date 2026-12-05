@@ -197,6 +197,14 @@ class EncryptedDbService {
     }
   }
 
+  /// The plan holds trusted contacts, so it must not reach the next profile.
+  Future<void> clearMasterPlan() async {
+    _masterPlan = null;
+    try {
+      await _secureStorage.delete(key: _masterPlanStorageSlot);
+    } catch (_) {}
+  }
+
   /// Clears stored HavenAccountProfile on sign out.
   Future<void> clearAccountProfile() async {
     try {
