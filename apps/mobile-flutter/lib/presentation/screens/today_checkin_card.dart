@@ -381,7 +381,7 @@ class _TodayCheckInCardState extends State<TodayCheckInCard> {
 }
 
 /// A page scroll that begins on a slider must not count as an answer: when the
-/// page moved during the touch, the value from before it is put back.
+/// page took the drag (even one clamped at the edge), the value from before it is put back.
 class _ScrollGuard extends StatefulWidget {
   final VoidCallback Function() snapshot;
   final VoidCallback onRestored;
@@ -399,14 +399,29 @@ class _ScrollGuard extends StatefulWidget {
 
 class _ScrollGuardState extends State<_ScrollGuard> {
   VoidCallback? _restore;
-  double? _scrollAtDown;
+  ValueNotifier<bool>? _scrolling;
+  bool _pageTookDrag = false;
+
+  void _onScrolling() {
+    if (_scrolling?.value ?? false) _pageTookDrag = true;
+  }
+
+  void _unlisten() {
+    _scrolling?.removeListener(_onScrolling);
+    _scrolling = null;
+  }
+
+  @override
+  void dispose() {
+    _unlisten();
+    super.dispose();
+  }
 
   void _finish() {
     final restore = _restore;
     _restore = null;
-    final scrolled =
-        Scrollable.maybeOf(context)?.position.pixels != _scrollAtDown;
-    if (restore == null || !scrolled) return;
+    _unlisten();
+    if (restore == null || !_pageTookDrag) return;
     // After the slider's own callbacks for this touch have run.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -421,7 +436,10 @@ class _ScrollGuardState extends State<_ScrollGuard> {
     return Listener(
       onPointerDown: (_) {
         _restore = widget.snapshot();
-        _scrollAtDown = Scrollable.maybeOf(context)?.position.pixels;
+        _unlisten();
+        _pageTookDrag = false;
+        _scrolling = Scrollable.maybeOf(context)?.position.isScrollingNotifier
+          ?..addListener(_onScrolling);
       },
       onPointerUp: (_) => _finish(),
       onPointerCancel: (_) => _finish(),
