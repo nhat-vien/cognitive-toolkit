@@ -106,6 +106,7 @@ class MainShellScreen extends StatefulWidget {
 
 class _MainShellScreenState extends State<MainShellScreen> {
   int _navIndex = 0; // 0: Hôm nay, 1: Thực hành, 2: Kế hoạch, 3: Tiến trình
+  final TodayCheckInDraft _checkInDraft = TodayCheckInDraft();
   bool _isCheckingOta = false;
   String? _biometricStatusVi;
   final OtaUpdateService _otaService = const OtaUpdateService();
@@ -948,7 +949,10 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
         const SizedBox(height: 10),
 
-        TodayCheckInCard(onSave: _saveTodayCheckIn),
+        TodayCheckInCard(
+          onSave: _saveTodayCheckIn,
+          draft: _checkInDraft,
+        ),
 
         const SizedBox(height: 14),
 
