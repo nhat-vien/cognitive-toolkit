@@ -476,6 +476,36 @@ export function resolveAdaptiveTheme(params: {
     };
   }
 
+  if (mode === 'dim-evening') {
+    // Appearance only: warm, lower-contrast evening palette. Behaviour flags match the standard mode.
+    return {
+      mode: 'dim-evening',
+      titleVi: 'Không gian dịu cho buổi tối',
+      titleEn: 'A dim, gentle space for the evening',
+      reasonVi: 'Tông màu ấm, ít sáng để mắt được nghỉ trước giờ ngủ.',
+      reasonEn: 'Warm, low-brightness tones to rest your eyes before sleep.',
+      palette: {
+        background: '#EDE8E0',
+        surface: '#F7F3EC',
+        primary: '#3F5F6B',
+        accent: '#3F5F6B',
+        textPrimary: '#2A2320',
+        textSecondary: '#5A504A',
+        border: '#DDD5C8',
+        sosBanner: '#A34C48',
+      },
+      animationsEnabled: true,
+      showStreaks: false,
+      simplifiedOneSmallStep: false,
+      voiceBurstPrimary: false,
+      showAffectLabelingCards: true,
+      show48hImpulseVaultBanner: false,
+      showDarkTherapyTimer: false,
+      blockHighActivationBA: false,
+      persistentSosVisible: true,
+    };
+  }
+
   return {
     mode: 'standard',
     titleVi: 'Không gian lắng nghe & chăm sóc tâm trí mỗi ngày',

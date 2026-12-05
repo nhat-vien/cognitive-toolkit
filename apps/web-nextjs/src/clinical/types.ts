@@ -12,7 +12,7 @@ export type PushbackLevel = 'off' | 'gentle' | 'moderate' | 'firm';
 
 export type PushbackZone = 'Supportive' | 'Core' | 'Closing' | 'None';
 
-export type UIThemeMode = 'standard' | 'low-energy-depression' | 'low-stimulus-mania';
+export type UIThemeMode = 'standard' | 'dim-evening' | 'low-energy-depression' | 'low-stimulus-mania';
 
 export type MoodPole = -5 | -4 | -3 | -2 | -1 | 0 | 1 | 2 | 3 | 4 | 5;
 
