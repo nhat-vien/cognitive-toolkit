@@ -133,8 +133,23 @@ const YoutubeMeditationVideo kYoutubeMindfulnessMeditation =
   durationSeconds: 1200,
 );
 
+const YoutubeMeditationVideo kYoutubeMidnightWakeMeditation =
+    YoutubeMeditationVideo(
+  id: 'haven-youtube-thien-tinh-giac-giua-dem-60p',
+  videoId: '9oyA3rUw524',
+  watchUrl: 'https://youtu.be/9oyA3rUw524',
+  embedUrl:
+      'https://www.youtube-nocookie.com/embed/9oyA3rUw524?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  titleVi: 'Thiền Ngủ Ngon Khi Tỉnh Giấc Giữa Đêm — Haven 60 Phút',
+  descriptionVi:
+      'Dành riêng cho lúc tỉnh giấc lúc 2–3 giờ sáng: thả lỏng cơ thể, buông lo âu và ngủ lại thật êm (60 phút).',
+  durationSeconds: 3600,
+);
+
 const List<YoutubeMeditationVideo> kYoutubeMeditationVideos = [
   kYoutubeSleepMeditation,
+  kYoutubeMidnightWakeMeditation,
   kYoutubeMorningMeditation,
   kYoutubeMindfulnessMeditation,
 ];

@@ -422,8 +422,27 @@ export const YOUTUBE_MINDFULNESS_MEDITATION: YoutubeMeditationVideo = {
   durationSeconds: 1200,
 };
 
+export const YOUTUBE_MIDNIGHT_WAKE_MEDITATION: YoutubeMeditationVideo = {
+  id: 'haven-youtube-thien-tinh-giac-giua-dem-60p',
+  videoId: '9oyA3rUw524',
+  watchUrl: 'https://youtu.be/9oyA3rUw524',
+  embedUrl: 'https://www.youtube-nocookie.com/embed/9oyA3rUw524?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  channelUrl: 'https://www.youtube.com/@AnNhi%C3%AAn-t2r',
+  badgeVi: '🌌 Tỉnh giấc giữa đêm · 60 phút',
+  badgeEn: '🌌 Back to Sleep · 60 min',
+  titleVi: 'Thiền Ngủ Ngon Khi Tỉnh Giấc Giữa Đêm — Haven 60 Phút',
+  titleEn: 'Back-to-Sleep Guided Meditation (Middle of the Night) — Haven 60 Min',
+  descriptionVi:
+    'Dành riêng cho lúc tỉnh giấc lúc 2–3 giờ sáng: buông áp lực phải ngủ lại, thả lỏng toàn thân và trở về giấc ngủ êm cùng tiếng suối đêm & 432Hz (60 phút).',
+  descriptionEn:
+    'Designed for waking up at 2–3 AM: release the pressure to fall asleep, soften your body, and drift back to rest with gentle night brook & 432Hz (60 minutes).',
+  durationSeconds: 3600,
+};
+
 export const YOUTUBE_MEDITATION_VIDEOS: readonly YoutubeMeditationVideo[] = [
   YOUTUBE_SLEEP_MEDITATION,
+  YOUTUBE_MIDNIGHT_WAKE_MEDITATION,
   YOUTUBE_MORNING_MEDITATION,
   YOUTUBE_MINDFULNESS_MEDITATION,
 ];

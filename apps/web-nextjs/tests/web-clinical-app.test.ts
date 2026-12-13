@@ -1213,6 +1213,7 @@ import {
   SCRIPT_1_BROOK_432HZ,
   STUDIO_MEDITATION_TRACKS,
   YOUTUBE_MEDITATION_VIDEOS,
+  YOUTUBE_MIDNIGHT_WAKE_MEDITATION,
   YOUTUBE_MINDFULNESS_MEDITATION,
   YOUTUBE_MORNING_MEDITATION,
   YOUTUBE_SLEEP_MEDITATION,
@@ -1222,8 +1223,8 @@ import {
   formatMeditationClock,
 } from '../src/clinical/index.ts';
 
-test('12. Sleep Support — Thiền Buông Thư, Buổi Sáng & Chánh Niệm YouTube + 3 Studio Voice Tracks', () => {
-  assert.equal(YOUTUBE_MEDITATION_VIDEOS.length, 3);
+test('12. Sleep Support — 4 Official YouTube Meditations + 3 Studio Voice Tracks', () => {
+  assert.equal(YOUTUBE_MEDITATION_VIDEOS.length, 4);
   assert.equal(YOUTUBE_SLEEP_MEDITATION.videoId, 'sapc6pomW-Q');
   assert.equal(YOUTUBE_SLEEP_MEDITATION.watchUrl, 'https://youtu.be/sapc6pomW-Q');
   assert.equal(
@@ -1231,6 +1232,13 @@ test('12. Sleep Support — Thiền Buông Thư, Buổi Sáng & Chánh Niệm Yo
     'https://www.youtube-nocookie.com/embed/sapc6pomW-Q?rel=0&modestbranding=1',
   );
   assert.equal(YOUTUBE_SLEEP_MEDITATION.durationSeconds, 3600);
+  assert.equal(YOUTUBE_MIDNIGHT_WAKE_MEDITATION.videoId, '9oyA3rUw524');
+  assert.equal(YOUTUBE_MIDNIGHT_WAKE_MEDITATION.watchUrl, 'https://youtu.be/9oyA3rUw524');
+  assert.equal(
+    YOUTUBE_MIDNIGHT_WAKE_MEDITATION.embedUrl,
+    'https://www.youtube-nocookie.com/embed/9oyA3rUw524?rel=0&modestbranding=1',
+  );
+  assert.equal(YOUTUBE_MIDNIGHT_WAKE_MEDITATION.durationSeconds, 3600);
   assert.equal(YOUTUBE_MORNING_MEDITATION.videoId, 'qWTiX1byCP4');
   assert.equal(YOUTUBE_MORNING_MEDITATION.watchUrl, 'https://youtu.be/qWTiX1byCP4');
   assert.equal(

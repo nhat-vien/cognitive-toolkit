@@ -35,14 +35,20 @@ void main() {
       expect(kScript1Brook432Hz.totalPauseSeconds, equals(297));
     });
 
-    test('provides official YouTube sleep, morning, and mindfulness meditation links', () {
-      expect(kYoutubeMeditationVideos.length, equals(3));
+    test('provides all 4 official YouTube meditation links', () {
+      expect(kYoutubeMeditationVideos.length, equals(4));
       expect(kYoutubeSleepMeditation.videoId, equals('sapc6pomW-Q'));
       expect(
         kYoutubeSleepMeditation.watchUrl,
         equals('https://youtu.be/sapc6pomW-Q'),
       );
       expect(kYoutubeSleepMeditation.durationSeconds, equals(3600));
+      expect(kYoutubeMidnightWakeMeditation.videoId, equals('9oyA3rUw524'));
+      expect(
+        kYoutubeMidnightWakeMeditation.watchUrl,
+        equals('https://youtu.be/9oyA3rUw524'),
+      );
+      expect(kYoutubeMidnightWakeMeditation.durationSeconds, equals(3600));
       expect(kYoutubeMorningMeditation.videoId, equals('qWTiX1byCP4'));
       expect(
         kYoutubeMorningMeditation.watchUrl,
