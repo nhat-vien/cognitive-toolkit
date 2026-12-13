@@ -1,0 +1,21 @@
+{
+  "languageCode": "vi-VN",
+  "voiceName": "vi-VN-Chirp3-HD-Aoede",
+  "speakingRate": 0.9,
+  "audioEncoding": "MP3",
+  "sampleRateHertz": 24000,
+  "maxChunkBytes": 4200,
+  "outputDir": "voice/chirp3",
+  "recommendedVoices": {
+    "vi-VN": [
+      { "name": "vi-VN-Chirp3-HD-Aoede", "gender": "FEMALE", "note": "Giọng nữ dịu nhẹ, tự nhiên — phù hợp thiền & kể chuyện" },
+      { "name": "vi-VN-Chirp3-HD-Kore", "gender": "FEMALE", "note": "Giọng nữ rõ ràng, ấm áp — phù hợp hướng dẫn & buổi sáng" },
+      { "name": "vi-VN-Chirp3-HD-Leda", "gender": "FEMALE", "note": "Giọng nữ êm ái — phù hợp thiền buông thư" },
+      { "name": "vi-VN-Chirp3-HD-Zephyr", "gender": "FEMALE", "note": "Giọng nữ sáng, nhẹ nhàng" },
+      { "name": "vi-VN-Chirp3-HD-Charon", "gender": "MALE", "note": "Giọng nam trầm ấm — phù hợp dẫn thiền giấc ngủ" },
+      { "name": "vi-VN-Chirp3-HD-Orus", "gender": "MALE", "note": "Giọng nam điềm tĩnh, vững chãi" },
+      { "name": "vi-VN-Chirp3-HD-Fenrir", "gender": "MALE", "note": "Giọng nam rõ nét, truyền cảm" },
+      { "name": "vi-VN-Chirp3-HD-Puck", "gender": "MALE", "note": "Giọng nam tươi tắn, năng lượng buổi sáng" }
+    ]
+  }
+}

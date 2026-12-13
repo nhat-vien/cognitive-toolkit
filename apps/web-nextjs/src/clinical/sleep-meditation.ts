@@ -352,6 +352,82 @@ export const SCRIPT_1_BROOK_432HZ: SleepMeditationScript = {
   ],
 };
 
+export interface YoutubeMeditationVideo {
+  readonly id: string;
+  readonly videoId: string;
+  readonly watchUrl: string;
+  readonly embedUrl: string;
+  readonly channelName: string;
+  readonly channelUrl: string;
+  readonly badgeVi: string;
+  readonly badgeEn: string;
+  readonly titleVi: string;
+  readonly titleEn: string;
+  readonly descriptionVi: string;
+  readonly descriptionEn: string;
+  readonly durationSeconds: number;
+}
+
+export const YOUTUBE_SLEEP_MEDITATION: YoutubeMeditationVideo = {
+  id: 'haven-youtube-thien-buong-thu-60p',
+  videoId: 'sapc6pomW-Q',
+  watchUrl: 'https://youtu.be/sapc6pomW-Q',
+  embedUrl: 'https://www.youtube-nocookie.com/embed/sapc6pomW-Q?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  channelUrl: 'https://www.youtube.com/@AnNhi%C3%AAn-t2r',
+  badgeVi: '🌙 Buổi tối · 60 phút',
+  badgeEn: '🌙 Evening · 60 min',
+  titleVi: 'Thiền Buông Thư Trước Khi Ngủ — Haven 60 Phút',
+  titleEn: 'Guided Sleep Body-Scan Relaxation — Haven 60 Min',
+  descriptionVi:
+    'Thư giãn sâu, buông bỏ căng thẳng và chìm vào giấc ngủ ngon cùng video chính thức từ kênh An Nhiên (60 phút).',
+  descriptionEn:
+    'Deep body-scan relaxation to release tension and drift into restful sleep (60 minutes, official An Nhiên channel).',
+  durationSeconds: 3600,
+};
+
+export const YOUTUBE_MORNING_MEDITATION: YoutubeMeditationVideo = {
+  id: 'haven-youtube-thien-buoi-sang-7p',
+  videoId: 'qWTiX1byCP4',
+  watchUrl: 'https://youtu.be/qWTiX1byCP4',
+  embedUrl: 'https://www.youtube-nocookie.com/embed/qWTiX1byCP4?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  channelUrl: 'https://www.youtube.com/@AnNhi%C3%AAn-t2r',
+  badgeVi: '☀️ Buổi sáng · 7 phút',
+  badgeEn: '☀️ Morning · 7 min',
+  titleVi: 'Thiền Buổi Sáng 7 Phút — Đón Ngày Mới Bằng Lòng Biết Ơn',
+  titleEn: '7-Min Morning Gratitude Meditation — Welcome a New Day',
+  descriptionVi:
+    'Khởi đầu ngày mới nhẹ nhàng, tỉnh thức và tràn đầy lòng biết ơn cùng video chính thức từ kênh An Nhiên (7 phút).',
+  descriptionEn:
+    'Start your morning grounded, mindful, and filled with gratitude (7 minutes, official An Nhiên channel).',
+  durationSeconds: 420,
+};
+
+export const YOUTUBE_MINDFULNESS_MEDITATION: YoutubeMeditationVideo = {
+  id: 'haven-youtube-thien-chanh-niem-20p',
+  videoId: 'Os-j0KOdWH8',
+  watchUrl: 'https://youtu.be/Os-j0KOdWH8',
+  embedUrl: 'https://www.youtube-nocookie.com/embed/Os-j0KOdWH8?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  channelUrl: 'https://www.youtube.com/@AnNhi%C3%AAn-t2r',
+  badgeVi: '🌿 Chánh niệm · 20 phút',
+  badgeEn: '🌿 Mindfulness · 20 min',
+  titleVi: 'Thiền Chánh Niệm 20 Phút — Xoa Dịu Lo Âu, Trở Về Với Hiện Tại',
+  titleEn: '20-Min Mindfulness Meditation — Ease Anxiety & Return to Present',
+  descriptionVi:
+    'Lắng nghe cơ thể, quan sát hơi thở và nhận diện suy nghĩ, cảm xúc trong hiện tại cùng video chính thức từ kênh An Nhiên (20 phút).',
+  descriptionEn:
+    'Listen to your body, observe your breath, and gently notice thoughts and emotions in the present moment (20 minutes, official An Nhiên channel).',
+  durationSeconds: 1200,
+};
+
+export const YOUTUBE_MEDITATION_VIDEOS: readonly YoutubeMeditationVideo[] = [
+  YOUTUBE_SLEEP_MEDITATION,
+  YOUTUBE_MORNING_MEDITATION,
+  YOUTUBE_MINDFULNESS_MEDITATION,
+];
+
 export interface StudioMeditationTrack {
   readonly id: string;
   readonly trackNumber: number;

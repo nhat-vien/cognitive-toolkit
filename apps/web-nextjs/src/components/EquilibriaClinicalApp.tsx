@@ -219,7 +219,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   const tabScrollYRef = useRef<Partial<Record<V2PrimaryTabId, number>>>({});
   const tabSubStateRef = useRef<{
     todaySubMode: 'overview' | 'reflection' | 'ai';
-    practiceViewMode: 'pathway' | 'library';
+    practiceViewMode: 'pathway' | 'library' | 'meditation';
     practiceTab: ActiveHubTab;
     progressTab: ActiveHubTab;
   }>({
@@ -253,7 +253,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
   const [pathwayStepNote, setPathwayStepNote] = useState<string>('');
   const [pathwayStatusNote, setPathwayStatusNote] = useState<string>('');
   const [todaySubMode, setTodaySubMode] = useState<'overview' | 'reflection' | 'ai'>('overview');
-  const [practiceViewMode, setPracticeViewMode] = useState<'pathway' | 'library'>('pathway');
+  const [practiceViewMode, setPracticeViewMode] = useState<'pathway' | 'library' | 'meditation'>('pathway');
   const [activeTab, setActiveTab] = useState<ActiveHubTab>('session-player');
   // The account page opens from the header avatar and belongs to none of the four tabs.
   const accountPageOpen = activeTab === 'account-privacy-vault' || activeTab === 'phase4-e2ee-clinician-qa';
@@ -2805,8 +2805,8 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                         if (chip.id === 'calm') {
                           setActiveTab('anxiety-hub');
                         } else if (chip.id === 'sleep') {
-                          setActiveTab('bipolar-ipsrt-hub');
-                          setTab3SubView('sleep-meditation');
+                          setPracticeViewMode('meditation');
+                          setActiveTab('tools-36-team-cbt');
                         } else {
                           setActiveTab('tools-36-team-cbt');
                         }
@@ -2928,6 +2928,24 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               </button>
               <button
                 type="button"
+                aria-pressed={practiceViewMode === 'meditation'}
+                onClick={() => setPracticeViewMode('meditation')}
+                style={{
+                  minHeight: '48px',
+                  padding: '8px 14px',
+                  borderRadius: '11px',
+                  border: practiceViewMode === 'meditation' ? `2px solid ${theme.palette.primary}` : `1px solid ${theme.palette.border}`,
+                  backgroundColor: practiceViewMode === 'meditation' ? activeContainerBg : theme.palette.surface,
+                  color: theme.palette.textPrimary,
+                  fontWeight: practiceViewMode === 'meditation' ? 700 : 600,
+                  fontSize: '0.84rem',
+                  cursor: 'pointer',
+                }}
+              >
+                {lang === 'vi' ? '🧘 Thiền (Chánh niệm · Buông thư · Buổi sáng)' : '🧘 Guided Meditations (YouTube & Offline)'}
+              </button>
+              <button
+                type="button"
                 aria-pressed={practiceViewMode === 'library'}
                 onClick={() => setPracticeViewMode('library')}
                 style={{
@@ -2944,6 +2962,20 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               >
                 <IconLabel text={lang === 'vi' ? '🧰 Thư viện' : '🧰 Library'} />
               </button>
+            </div>
+          )}
+
+          {/* GUIDED MEDITATION HUB (YouTube 60p Sleep, 7p Morning, 20p Mindfulness + Offline Studio Audio) */}
+          {v2PrimaryTab === 'practice' && practiceViewMode === 'meditation' && (
+            <div
+              className="no-print"
+              style={{
+                maxWidth: `${V2_LIGHT_DESIGN_TOKENS.mainMaxWidthPx}px`,
+                margin: '0 auto 20px',
+                padding: '0 16px',
+              }}
+            >
+              <SleepMeditationPlayer lang={lang} />
             </div>
           )}
 
@@ -3756,7 +3788,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           )}
 
           {/* TAB 2: ANXIETY GOLD-STANDARD HUB (Clean 1-Card-Per-View with Calm Waves Illustration) */}
-          {activeTab === 'anxiety-hub' && !(v2PrimaryTab === 'practice' && practiceViewMode === 'library') && (
+          {activeTab === 'anxiety-hub' && !(v2PrimaryTab === 'practice' && practiceViewMode !== 'pathway') && (
             <div className="v2-tab-panel" style={{ maxWidth: '940px', margin: '0 auto', padding: '0 16px' }}>
               <SanctuaryHeroBanner
                 scene="calm-waves"
@@ -4360,7 +4392,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                     ['mood-chart', '📊', lang === 'vi' ? 'Biểu đồ Tâm trạng & Giấc ngủ' : 'Mood & Sleep Chart'],
                     ['ipsrt-rhythm', '🕰️', lang === 'vi' ? 'Nhịp sinh hoạt hàng ngày' : 'Daily Rhythm Anchors'],
                     ['decision-vault', '🔒', lang === 'vi' ? 'Chờ 48 giờ rồi quyết & Lời hẹn với chính mình' : '48h Decision Vault & Ulysses Contract'],
-                    ['sleep-meditation', '🌊', lang === 'vi' ? 'Thiền Buông Thư Giấc Ngủ' : 'Sleep Body-Scan Meditation'],
+                    ['sleep-meditation', '🌊', lang === 'vi' ? 'Thiền Chánh Niệm, Buông Thư & Buổi Sáng' : 'Mindfulness, Sleep & Morning Meditation'],
                   ] as const
                 ).filter(([subId]) => bipolarHubSubViews.includes(subId)).map(([subId, icon, label]) => (
                   <button
@@ -5418,7 +5450,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
           )}
 
           {/* TAB 5: 36 INTERACTIVE CBT/TEAM-CBT/DBT TOOLS & DEPRESSION GOLD-STANDARD SUITE */}
-          {activeTab === 'tools-36-team-cbt' && !(v2PrimaryTab === 'practice' && practiceViewMode === 'library') && (
+          {activeTab === 'tools-36-team-cbt' && !(v2PrimaryTab === 'practice' && practiceViewMode !== 'pathway') && (
             <div className="v2-tab-panel" style={{ maxWidth: '940px', margin: '0 auto', padding: '0 16px' }}>
 
 

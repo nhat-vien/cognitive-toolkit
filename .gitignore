@@ -38,6 +38,8 @@ apps/mobile-flutter/build/
 .env.development.local
 .env.test.local
 .env.production.local
+.env.tts
+*.service-account.json
 
 # Logs & OS
 npm-debug.log*

@@ -10,6 +10,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../domain/models/sleep_meditation_script.dart';
 
@@ -33,6 +34,20 @@ class SleepMeditationScreen extends StatelessWidget {
         builder: (_) => MeditationNowPlayingScreen(initialTrackIndex: trackIndex),
       ),
     );
+  }
+
+  Future<void> _openYoutubeMeditation(
+    BuildContext context,
+    YoutubeMeditationVideo video,
+  ) async {
+    final uri = Uri.parse(video.watchUrl);
+    final launched = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!launched) {
+      await launchUrl(uri, mode: LaunchMode.platformDefault);
+    }
   }
 
   @override
@@ -60,9 +75,53 @@ class SleepMeditationScreen extends StatelessWidget {
         ),
         const SizedBox(height: 22),
 
-        // Section 1: Thiền Buông Thư (3 Studio Recordings)
+        // Featured Section: Official YouTube Meditations (Sleep 60m + Morning 7m)
         const Text(
-          'Thiền Buông Thư Phòng Thu',
+          'Thiền Chính Thức (YouTube)',
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF1F2C33),
+          ),
+        ),
+        const SizedBox(height: 12),
+        _buildAudioRow(
+          context: context,
+          title: kYoutubeSleepMeditation.titleVi,
+          subtitle:
+              'Kênh ${kYoutubeSleepMeditation.channelName} · ${formatMeditationClock(kYoutubeSleepMeditation.durationSeconds)} · Mở YouTube',
+          gradient: const [Color(0xFF1B4D4B), Color(0xFF102530)],
+          icon: Icons.nights_stay_outlined,
+          badge: 'Buổi tối · 60p',
+          onTap: () => _openYoutubeMeditation(context, kYoutubeSleepMeditation),
+        ),
+        _buildAudioRow(
+          context: context,
+          title: kYoutubeMorningMeditation.titleVi,
+          subtitle:
+              'Kênh ${kYoutubeMorningMeditation.channelName} · ${formatMeditationClock(kYoutubeMorningMeditation.durationSeconds)} · Mở YouTube',
+          gradient: const [Color(0xFFD4884A), Color(0xFF8C4E27)],
+          icon: Icons.wb_sunny_outlined,
+          badge: 'Buổi sáng · 7p',
+          onTap: () =>
+              _openYoutubeMeditation(context, kYoutubeMorningMeditation),
+        ),
+        _buildAudioRow(
+          context: context,
+          title: kYoutubeMindfulnessMeditation.titleVi,
+          subtitle:
+              'Kênh ${kYoutubeMindfulnessMeditation.channelName} · ${formatMeditationClock(kYoutubeMindfulnessMeditation.durationSeconds)} · Mở YouTube',
+          gradient: const [Color(0xFF3E7B67), Color(0xFF1F453B)],
+          icon: Icons.self_improvement_outlined,
+          badge: 'Chánh niệm · 20p',
+          onTap: () =>
+              _openYoutubeMeditation(context, kYoutubeMindfulnessMeditation),
+        ),
+        const SizedBox(height: 22),
+
+        // Section 1: Thiền Buông Thư (3 Studio Recordings — Offline)
+        const Text(
+          'Thiền Buông Thư Offline (Phòng Thu)',
           style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w800,

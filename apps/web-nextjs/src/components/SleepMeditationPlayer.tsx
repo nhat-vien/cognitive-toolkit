@@ -4,11 +4,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   SCRIPT_1_BROOK_432HZ,
   STUDIO_MEDITATION_TRACKS,
+  YOUTUBE_MEDITATION_VIDEOS,
+  YOUTUBE_SLEEP_MEDITATION,
   SleepMeditationAudioEngine,
   flattenMeditationCues,
   formatMeditationClock,
   type SleepMeditationScript,
   type StudioMeditationTrack,
+  type YoutubeMeditationVideo,
 } from '../clinical/sleep-meditation.ts';
 
 interface SleepMeditationPlayerProps {
@@ -16,7 +19,7 @@ interface SleepMeditationPlayerProps {
   lang?: 'vi' | 'en';
 }
 
-type PlayerMode = 'studio-3' | 'step-cues';
+type PlayerMode = 'youtube' | 'studio-3' | 'step-cues';
 type PlayerPhase = 'idle' | 'speaking' | 'pausing' | 'outro-ambient' | 'completed';
 
 export function SleepMeditationPlayer({
@@ -43,7 +46,10 @@ export function SleepMeditationPlayer({
   const sessionTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const activeRunIdRef = useRef<number>(0);
 
-  const [mode, setMode] = useState<PlayerMode>('studio-3');
+  const [mode, setMode] = useState<PlayerMode>('youtube');
+  const [selectedYoutubeId, setSelectedYoutubeId] = useState<string>(YOUTUBE_SLEEP_MEDITATION.id);
+  const selectedYoutubeVideo: YoutubeMeditationVideo =
+    YOUTUBE_MEDITATION_VIDEOS.find((v) => v.id === selectedYoutubeId) ?? YOUTUBE_SLEEP_MEDITATION;
   const [selectedTrackId, setSelectedTrackId] = useState<string>(
     STUDIO_MEDITATION_TRACKS[0]?.id ?? 'voice-1-suoi-mat',
   );
@@ -386,6 +392,11 @@ export function SleepMeditationPlayer({
     }
   };
 
+  const switchToYoutubeMode = () => {
+    stopSession();
+    setMode('youtube');
+  };
+
   const totalTargetSeconds = sleepTimerMinutes * 60;
   const remainingSessionSeconds = Math.max(0, totalTargetSeconds - elapsedSeconds);
 
@@ -425,45 +436,277 @@ export function SleepMeditationPlayer({
               marginBottom: '6px',
             }}
           >
-            🌙 {lang === 'vi' ? 'Bộ 3 Bài Thiền Buông Thư Phòng Thu' : '3 Studio Guided Sleep Meditations'}
+            {mode === 'youtube'
+              ? lang === 'vi'
+                ? `${selectedYoutubeVideo.badgeVi} · Kênh ${selectedYoutubeVideo.channelName}`
+                : `${selectedYoutubeVideo.badgeEn} · ${selectedYoutubeVideo.channelName}`
+              : lang === 'vi'
+                ? '🌙 Bộ 3 Bài Thiền Buông Thư Offline'
+                : '🌙 3 Offline Guided Sleep Meditations'}
           </span>
           <h3 style={{ margin: '0 0 4px 0', fontSize: '1.3rem', color: '#f7faf9' }}>
-            {tr('🌊 Thiền Buông Thư Hỗ Trợ Giấc Ngủ Sâu', '🌊 Guided Relaxation Meditation for Deep Sleep')}
+            {mode === 'youtube'
+              ? lang === 'vi'
+                ? selectedYoutubeVideo.titleVi
+                : selectedYoutubeVideo.titleEn
+              : tr('🌊 Thiền Buông Thư Hỗ Trợ Giấc Ngủ Sâu', '🌊 Guided Relaxation Meditation for Deep Sleep')}
           </h3>
           <p style={{ margin: 0, fontSize: '0.88rem', color: '#b4c9c5' }}>
-            {tr('Chọn 1 trong 3 giọng đọc trầm ấm chuẩn phòng thu kết hợp tiếng suối chảy êm dịu.', 'Choose 1 of 3 warm studio-recorded voices over a gentle flowing stream. The recordings are in Vietnamese.')}
+            {mode === 'youtube'
+              ? lang === 'vi'
+                ? selectedYoutubeVideo.descriptionVi
+                : selectedYoutubeVideo.descriptionEn
+              : tr('Chọn 1 trong 3 giọng đọc trầm ấm chuẩn phòng thu kết hợp tiếng suối chảy êm dịu.', 'Choose 1 of 3 warm studio-recorded voices over a gentle flowing stream. The recordings are in Vietnamese.')}
           </p>
         </div>
 
-        {/* Sleep Timer Selector */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '0.8rem', color: '#9eb6b3' }}>{tr('Hẹn giờ ngủ:', 'Sleep timer:')}</span>
-          {[15, 30, 45].map((mins) => (
-            <button
-              key={mins}
-              type="button"
-              onClick={() => setSleepTimerMinutes(mins)}
-              style={{
-                padding: '5px 11px',
-                borderRadius: '10px',
-                border:
-                  sleepTimerMinutes === mins
-                    ? '1.5px solid #7ec8b8'
-                    : '1px solid rgba(255,255,255,0.16)',
-                backgroundColor:
-                  sleepTimerMinutes === mins ? 'rgba(126, 200, 184, 0.22)' : 'rgba(255,255,255,0.05)',
-                color: sleepTimerMinutes === mins ? '#e6faf5' : '#b7cac7',
-                fontSize: '0.8rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              {mins}{' '}{tr('phút', 'min')}
-            </button>
-          ))}
-        </div>
+        {/* Sleep Timer Selector (for Offline Audio / 27-Cue modes) */}
+        {mode !== 'youtube' && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: '0.8rem', color: '#9eb6b3' }}>{tr('Hẹn giờ ngủ:', 'Sleep timer:')}</span>
+            {[15, 30, 45].map((mins) => (
+              <button
+                key={mins}
+                type="button"
+                onClick={() => setSleepTimerMinutes(mins)}
+                style={{
+                  padding: '5px 11px',
+                  borderRadius: '10px',
+                  border:
+                    sleepTimerMinutes === mins
+                      ? '1.5px solid #7ec8b8'
+                      : '1px solid rgba(255,255,255,0.16)',
+                  backgroundColor:
+                    sleepTimerMinutes === mins ? 'rgba(126, 200, 184, 0.22)' : 'rgba(255,255,255,0.05)',
+                  color: sleepTimerMinutes === mins ? '#e6faf5' : '#b7cac7',
+                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                {mins}{' '}{tr('phút', 'min')}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
+      {/* Mode Switcher Bar */}
+      <div
+        role="tablist"
+        aria-label={lang === 'vi' ? 'Chế độ phát Thiền Buông Thư' : 'Sleep Meditation Playback Modes'}
+        style={{
+          display: 'flex',
+          gap: '8px',
+          flexWrap: 'wrap',
+          marginBottom: '16px',
+        }}
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'youtube'}
+          onClick={switchToYoutubeMode}
+          style={{
+            padding: '8px 14px',
+            borderRadius: '999px',
+            border:
+              mode === 'youtube' ? '1.5px solid #7ec8b8' : '1px solid rgba(255,255,255,0.16)',
+            backgroundColor:
+              mode === 'youtube' ? 'rgba(126, 200, 184, 0.22)' : 'rgba(255,255,255,0.05)',
+            color: mode === 'youtube' ? '#e8fbf7' : '#b9ceca',
+            fontSize: '0.83rem',
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          ▶ {lang === 'vi' ? 'Video Thiền YouTube (Chính thức)' : 'Official YouTube Meditations'}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'studio-3'}
+          onClick={() => {
+            if (mode !== 'studio-3') {
+              stopSession();
+              setMode('studio-3');
+            }
+          }}
+          style={{
+            padding: '8px 14px',
+            borderRadius: '999px',
+            border:
+              mode === 'studio-3' ? '1.5px solid #7ec8b8' : '1px solid rgba(255,255,255,0.16)',
+            backgroundColor:
+              mode === 'studio-3' ? 'rgba(126, 200, 184, 0.22)' : 'rgba(255,255,255,0.05)',
+            color: mode === 'studio-3' ? '#e8fbf7' : '#b9ceca',
+            fontSize: '0.83rem',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          🎙️ {lang === 'vi' ? '3 Bài Audio Offline' : '3 Offline Audio Tracks'}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'step-cues'}
+          onClick={() => startStepCues(0)}
+          style={{
+            padding: '8px 14px',
+            borderRadius: '999px',
+            border:
+              mode === 'step-cues' ? '1.5px solid #7ec8b8' : '1px solid rgba(255,255,255,0.16)',
+            backgroundColor:
+              mode === 'step-cues' ? 'rgba(126, 200, 184, 0.22)' : 'rgba(255,255,255,0.05)',
+            color: mode === 'step-cues' ? '#e8fbf7' : '#b9ceca',
+            fontSize: '0.83rem',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          🎧 {lang === 'vi' ? '27 Câu Đếm Ngược [Nghỉ Xs]' : '27-Cue Guided Pauses'}
+        </button>
+      </div>
+
+      {/* Primary Mode: Official YouTube Meditation Videos (Sleep 60m + Morning 7m) */}
+      {mode === 'youtube' && (
+        <div style={{ marginBottom: '18px' }}>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+              gap: '10px',
+              marginBottom: '14px',
+            }}
+          >
+            {YOUTUBE_MEDITATION_VIDEOS.map((video) => {
+              const isSelected = selectedYoutubeVideo.id === video.id;
+              return (
+                <button
+                  key={video.id}
+                  type="button"
+                  onClick={() => setSelectedYoutubeId(video.id)}
+                  style={{
+                    textAlign: 'left',
+                    padding: '12px 14px',
+                    borderRadius: '14px',
+                    border: isSelected
+                      ? '1.8px solid #7ec8b8'
+                      : '1px solid rgba(255,255,255,0.14)',
+                    backgroundColor: isSelected
+                      ? 'rgba(126, 200, 184, 0.16)'
+                      : 'rgba(255,255,255,0.04)',
+                    color: '#eef6f5',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '5px',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                    <span
+                      style={{
+                        fontSize: '0.74rem',
+                        fontWeight: 700,
+                        padding: '2px 8px',
+                        borderRadius: '999px',
+                        backgroundColor: 'rgba(126, 200, 184, 0.2)',
+                        color: '#a3e8d9',
+                      }}
+                    >
+                      {lang === 'vi' ? video.badgeVi : video.badgeEn}
+                    </span>
+                    <span style={{ fontSize: '0.75rem', color: '#9eb6b3', fontWeight: 600 }}>
+                      {isSelected ? '▶ Đang chọn' : formatMeditationClock(video.durationSeconds)}
+                    </span>
+                  </div>
+                  <div style={{ fontWeight: 700, fontSize: '0.92rem', color: '#f7fbfa', lineHeight: 1.35 }}>
+                    {lang === 'vi' ? video.titleVi : video.titleEn}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            style={{
+              borderRadius: '16px',
+              overflow: 'hidden',
+              backgroundColor: 'rgba(8, 14, 21, 0.7)',
+              border: '1px solid rgba(126, 200, 184, 0.24)',
+            }}
+          >
+            <div
+              style={{
+                position: 'relative',
+                width: '100%',
+                paddingBottom: '56.25%',
+                backgroundColor: '#0b121a',
+              }}
+            >
+              <iframe
+                key={selectedYoutubeVideo.videoId}
+                src={selectedYoutubeVideo.embedUrl}
+                title={selectedYoutubeVideo.titleVi}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                loading="lazy"
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  width: '100%',
+                  height: '100%',
+                  border: 0,
+                }}
+              />
+            </div>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: '10px',
+                padding: '12px 16px',
+                borderTop: '1px solid rgba(255,255,255,0.08)',
+              }}
+            >
+              <div style={{ fontSize: '0.82rem', color: '#b7cac7' }}>
+                🌿 {lang === 'vi' ? 'Nguồn chính thức:' : 'Official source:'}{' '}
+                <strong style={{ color: '#e8fbf7' }}>{selectedYoutubeVideo.channelName}</strong> ·{' '}
+                {formatMeditationClock(selectedYoutubeVideo.durationSeconds)}
+              </div>
+              <a
+                href={selectedYoutubeVideo.watchUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '7px 14px',
+                  borderRadius: '999px',
+                  backgroundColor: 'rgba(126, 200, 184, 0.18)',
+                  border: '1px solid rgba(126, 200, 184, 0.45)',
+                  color: '#e8fbf7',
+                  fontSize: '0.82rem',
+                  fontWeight: 700,
+                  textDecoration: 'none',
+                }}
+              >
+                ↗ {lang === 'vi' ? 'Mở trên YouTube' : 'Open on YouTube'}
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Offline Modes: 3 Studio Voice Track Cards + Audio Player Stage */}
+      {mode !== 'youtube' && (
+        <>
       {/* 3 Studio Voice Track Cards */}
       <div
         style={{
@@ -817,36 +1060,19 @@ export function SleepMeditationPlayer({
         </div>
       </div>
       )}
+        </>
+      )}
 
-      {/* Footer Utilities: Switch to 27-Cue Mode & Full Script */}
+      {/* Footer Utilities: Full Script */}
       <div
         style={{
           display: 'flex',
-          justifyContent: 'space-between',
+          justifyContent: 'flex-end',
           alignItems: 'center',
           flexWrap: 'wrap',
           gap: '8px',
         }}
       >
-        <button
-          type="button"
-          onClick={() => (mode === 'studio-3' ? startStepCues(0) : startStudioTrack(selectedTrack))}
-          style={{
-            background: 'rgba(255,255,255,0.06)',
-            border: '1px solid rgba(255,255,255,0.16)',
-            borderRadius: '10px',
-            padding: '6px 12px',
-            color: '#c9dfdb',
-            cursor: 'pointer',
-            fontSize: '0.8rem',
-            fontWeight: 600,
-          }}
-        >
-          {mode === 'studio-3'
-            ? tr('🎧 Chuyển sang bản 27 câu có đếm ngược [Nghỉ Xs] (VieNeu-TTS)', '🎧 Switch to the 27-line version with countdown pauses (VieNeu-TTS)')
-            : tr('🎙️ Quay lại 3 bài Thiền Phòng Thu', '🎙️ Back to the 3 Studio Meditations')}
-        </button>
-
         <button
           type="button"
           onClick={() => setShowFullScript((prev) => !prev)}

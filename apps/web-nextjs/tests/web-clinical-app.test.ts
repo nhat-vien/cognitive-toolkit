@@ -1212,13 +1212,39 @@ test('11. V2 Auth & Security Refactor (T02 & T03): Real Auth, Guest/Demo Isolati
 import {
   SCRIPT_1_BROOK_432HZ,
   STUDIO_MEDITATION_TRACKS,
+  YOUTUBE_MEDITATION_VIDEOS,
+  YOUTUBE_MINDFULNESS_MEDITATION,
+  YOUTUBE_MORNING_MEDITATION,
+  YOUTUBE_SLEEP_MEDITATION,
   SleepMeditationAudioEngine,
   computeScriptPauseTotalSeconds,
   flattenMeditationCues,
   formatMeditationClock,
 } from '../src/clinical/index.ts';
 
-test('12. Sleep Support — Thiền Buông Thư Bên Dòng Suối Mát & 3 Studio Voice Tracks', () => {
+test('12. Sleep Support — Thiền Buông Thư, Buổi Sáng & Chánh Niệm YouTube + 3 Studio Voice Tracks', () => {
+  assert.equal(YOUTUBE_MEDITATION_VIDEOS.length, 3);
+  assert.equal(YOUTUBE_SLEEP_MEDITATION.videoId, 'sapc6pomW-Q');
+  assert.equal(YOUTUBE_SLEEP_MEDITATION.watchUrl, 'https://youtu.be/sapc6pomW-Q');
+  assert.equal(
+    YOUTUBE_SLEEP_MEDITATION.embedUrl,
+    'https://www.youtube-nocookie.com/embed/sapc6pomW-Q?rel=0&modestbranding=1',
+  );
+  assert.equal(YOUTUBE_SLEEP_MEDITATION.durationSeconds, 3600);
+  assert.equal(YOUTUBE_MORNING_MEDITATION.videoId, 'qWTiX1byCP4');
+  assert.equal(YOUTUBE_MORNING_MEDITATION.watchUrl, 'https://youtu.be/qWTiX1byCP4');
+  assert.equal(
+    YOUTUBE_MORNING_MEDITATION.embedUrl,
+    'https://www.youtube-nocookie.com/embed/qWTiX1byCP4?rel=0&modestbranding=1',
+  );
+  assert.equal(YOUTUBE_MORNING_MEDITATION.durationSeconds, 420);
+  assert.equal(YOUTUBE_MINDFULNESS_MEDITATION.videoId, 'Os-j0KOdWH8');
+  assert.equal(YOUTUBE_MINDFULNESS_MEDITATION.watchUrl, 'https://youtu.be/Os-j0KOdWH8');
+  assert.equal(
+    YOUTUBE_MINDFULNESS_MEDITATION.embedUrl,
+    'https://www.youtube-nocookie.com/embed/Os-j0KOdWH8?rel=0&modestbranding=1',
+  );
+  assert.equal(YOUTUBE_MINDFULNESS_MEDITATION.durationSeconds, 1200);
   assert.equal(STUDIO_MEDITATION_TRACKS.length, 3);
   assert.equal(STUDIO_MEDITATION_TRACKS[0]?.audioUrl, '/audio/meditation/voice_1_suoi_mat_nam_tram.mp3');
   assert.equal(STUDIO_MEDITATION_TRACKS[1]?.audioUrl, '/audio/meditation/voice_2_haven_got_rua_phien_lo_nu_am.mp3');

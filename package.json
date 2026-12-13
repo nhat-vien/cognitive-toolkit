@@ -13,7 +13,10 @@
     "typecheck:core": "npm run typecheck --workspace=@equilibria/clinical-core-ts",
     "verify:local": "npm run typecheck:core && npm run test:core && npm run typecheck --workspace=@cognitive-toolkit/web-nextjs && npm test --workspace=@cognitive-toolkit/web-nextjs",
     "test:e2e:v21": "node scripts/run_v21_e2e_suite.mjs",
-    "verify:supabase-rls": "node scripts/verify_supabase_rls.mjs"
+    "verify:supabase-rls": "node scripts/verify_supabase_rls.mjs",
+    "tts:voices": "node scripts/tts-chirp3.mjs --list-voices",
+    "tts:generate": "node scripts/tts-chirp3.mjs",
+    "test:tts": "node --test scripts/tts-chirp3.test.mjs"
   },
   "engines": {
     "node": ">=20.0.0"

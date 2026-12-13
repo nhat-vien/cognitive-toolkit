@@ -73,6 +73,72 @@ String formatMeditationClock(int totalSeconds) {
   return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
 }
 
+class YoutubeMeditationVideo {
+  final String id;
+  final String videoId;
+  final String watchUrl;
+  final String embedUrl;
+  final String channelName;
+  final String titleVi;
+  final String descriptionVi;
+  final int durationSeconds;
+
+  const YoutubeMeditationVideo({
+    required this.id,
+    required this.videoId,
+    required this.watchUrl,
+    required this.embedUrl,
+    required this.channelName,
+    required this.titleVi,
+    required this.descriptionVi,
+    required this.durationSeconds,
+  });
+}
+
+const YoutubeMeditationVideo kYoutubeSleepMeditation = YoutubeMeditationVideo(
+  id: 'haven-youtube-thien-buong-thu-60p',
+  videoId: 'sapc6pomW-Q',
+  watchUrl: 'https://youtu.be/sapc6pomW-Q',
+  embedUrl: 'https://www.youtube-nocookie.com/embed/sapc6pomW-Q?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  titleVi: 'Thiền Buông Thư Trước Khi Ngủ — Haven 60 Phút',
+  descriptionVi:
+      'Thư giãn sâu, buông bỏ căng thẳng và chìm vào giấc ngủ ngon cùng kênh chính thức An Nhiên (60 phút).',
+  durationSeconds: 3600,
+);
+
+const YoutubeMeditationVideo kYoutubeMorningMeditation = YoutubeMeditationVideo(
+  id: 'haven-youtube-thien-buoi-sang-7p',
+  videoId: 'qWTiX1byCP4',
+  watchUrl: 'https://youtu.be/qWTiX1byCP4',
+  embedUrl: 'https://www.youtube-nocookie.com/embed/qWTiX1byCP4?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  titleVi: 'Thiền Buổi Sáng 7 Phút — Đón Ngày Mới Bằng Lòng Biết Ơn',
+  descriptionVi:
+      'Khởi đầu ngày mới nhẹ nhàng, tỉnh thức và tràn đầy lòng biết ơn cùng kênh chính thức An Nhiên (7 phút).',
+  durationSeconds: 420,
+);
+
+const YoutubeMeditationVideo kYoutubeMindfulnessMeditation =
+    YoutubeMeditationVideo(
+  id: 'haven-youtube-thien-chanh-niem-20p',
+  videoId: 'Os-j0KOdWH8',
+  watchUrl: 'https://youtu.be/Os-j0KOdWH8',
+  embedUrl:
+      'https://www.youtube-nocookie.com/embed/Os-j0KOdWH8?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  titleVi: 'Thiền Chánh Niệm 20 Phút — Xoa Dịu Lo Âu, Trở Về Với Hiện Tại',
+  descriptionVi:
+      'Lắng nghe cơ thể, quan sát hơi thở và trở về với hiện tại cùng kênh chính thức An Nhiên (20 phút).',
+  durationSeconds: 1200,
+);
+
+const List<YoutubeMeditationVideo> kYoutubeMeditationVideos = [
+  kYoutubeSleepMeditation,
+  kYoutubeMorningMeditation,
+  kYoutubeMindfulnessMeditation,
+];
+
 class StudioMeditationTrack {
   final String id;
   final int trackNumber;
