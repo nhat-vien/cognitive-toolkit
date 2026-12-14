@@ -161,12 +161,27 @@ const YoutubeMeditationVideo kYoutubeVipassanaBeginnerMeditation =
   durationSeconds: 1200,
 );
 
+const YoutubeMeditationVideo kYoutubeVipassanaGuideMeditation =
+    YoutubeMeditationVideo(
+  id: 'haven-youtube-huong-dan-thien-vipassana-23p',
+  videoId: 'RtBbePWrOvY',
+  watchUrl: 'https://youtu.be/RtBbePWrOvY',
+  embedUrl:
+      'https://www.youtube-nocookie.com/embed/RtBbePWrOvY?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  titleVi: 'Hướng Dẫn Thiền Vipassana — Haven 23 Phút',
+  descriptionVi:
+      'Bài thực hành Vipassana hàng ngày: Anapana tại cửa mũi, quét cảm giác 2 chiều, tâm bình thản và khoảng lặng sâu (23 phút).',
+  durationSeconds: 1380,
+);
+
 const List<YoutubeMeditationVideo> kYoutubeMeditationVideos = [
   kYoutubeSleepMeditation,
   kYoutubeMidnightWakeMeditation,
   kYoutubeMorningMeditation,
   kYoutubeMindfulnessMeditation,
   kYoutubeVipassanaBeginnerMeditation,
+  kYoutubeVipassanaGuideMeditation,
 ];
 
 class StudioMeditationTrack {

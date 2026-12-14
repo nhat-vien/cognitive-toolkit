@@ -458,12 +458,31 @@ export const YOUTUBE_VIPASSANA_BEGINNER_MEDITATION: YoutubeMeditationVideo = {
   durationSeconds: 1200,
 };
 
+export const YOUTUBE_VIPASSANA_GUIDE_MEDITATION: YoutubeMeditationVideo = {
+  id: 'haven-youtube-huong-dan-thien-vipassana-23p',
+  videoId: 'RtBbePWrOvY',
+  watchUrl: 'https://youtu.be/RtBbePWrOvY',
+  embedUrl: 'https://www.youtube-nocookie.com/embed/RtBbePWrOvY?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  channelUrl: 'https://www.youtube.com/@AnNhi%C3%AAn-t2r',
+  badgeVi: '🧘 Vipassana thực hành · 23 phút',
+  badgeEn: '🧘 Vipassana Practice · 23 min',
+  titleVi: 'Hướng Dẫn Thiền Vipassana — Haven 23 Phút',
+  titleEn: 'Guided Vipassana Meditation (Daily Practice) — Haven 23 Min',
+  descriptionVi:
+    'Bài hướng dẫn thực hành Vipassana hàng ngày với Anapana tại cửa mũi, quét cảm giác toàn thân hai chiều, thực hành tâm bình thản và khoảng lặng sâu (23 phút).',
+  descriptionEn:
+    'Daily guided Vipassana practice: nostril Anapana, two-way full-body sensation sweep, equanimity with discomfort, and extended silent awareness (23 minutes).',
+  durationSeconds: 1380,
+};
+
 export const YOUTUBE_MEDITATION_VIDEOS: readonly YoutubeMeditationVideo[] = [
   YOUTUBE_SLEEP_MEDITATION,
   YOUTUBE_MIDNIGHT_WAKE_MEDITATION,
   YOUTUBE_MORNING_MEDITATION,
   YOUTUBE_MINDFULNESS_MEDITATION,
   YOUTUBE_VIPASSANA_BEGINNER_MEDITATION,
+  YOUTUBE_VIPASSANA_GUIDE_MEDITATION,
 ];
 
 export interface StudioMeditationTrack {
