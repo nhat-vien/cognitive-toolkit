@@ -494,6 +494,24 @@ export const YOUTUBE_BREATHING_ANXIETY_MEDITATION: YoutubeMeditationVideo = {
   durationSeconds: 635,
 };
 
+export const YOUTUBE_BREATHING_DEPRESSION_MEDITATION: YoutubeMeditationVideo = {
+  id: 'haven-youtube-tho-nang-nang-luong-tram-cam-10p',
+  videoId: '5GEFZZrouQ8',
+  watchUrl: 'https://youtu.be/5GEFZZrouQ8',
+  embedUrl: 'https://www.youtube-nocookie.com/embed/5GEFZZrouQ8?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  channelUrl: 'https://www.youtube.com/@AnNhi%C3%AAn-t2r',
+  badgeVi: '🌤️ Thở nâng năng lượng · 10 phút',
+  badgeEn: '🌤️ Gentle Uplift Breathing · 10 min',
+  titleVi: 'Thở Nâng Năng Lượng Dịu Nhẹ (Trầm Cảm & Mệt Mỏi) — Haven 10 Phút',
+  titleEn: 'Gentle Uplifting Breathing for Low Energy & Depression — Haven 10 Min',
+  descriptionVi:
+    'Tập được cả khi đang nằm hoặc mệt mỏi: Thở mở ngực 4-2-4, Thở cộng hưởng 5-5 cân bằng thần kinh và Thở nâng êm 5-3 (10 phút). Lưu ý: không dùng khi đang hưng cảm.',
+  descriptionEn:
+    'Gentle even while lying down: 4-2-4 chest-opening, 5-5 coherent breathing, and gentle 5-3 uplift (10 minutes). Note: skip during mania/hypomania.',
+  durationSeconds: 600,
+};
+
 export const YOUTUBE_MEDITATION_VIDEOS: readonly YoutubeMeditationVideo[] = [
   YOUTUBE_SLEEP_MEDITATION,
   YOUTUBE_MIDNIGHT_WAKE_MEDITATION,
@@ -502,6 +520,7 @@ export const YOUTUBE_MEDITATION_VIDEOS: readonly YoutubeMeditationVideo[] = [
   YOUTUBE_VIPASSANA_BEGINNER_MEDITATION,
   YOUTUBE_VIPASSANA_GUIDE_MEDITATION,
   YOUTUBE_BREATHING_ANXIETY_MEDITATION,
+  YOUTUBE_BREATHING_DEPRESSION_MEDITATION,
 ];
 
 export interface StudioMeditationTrack {

@@ -189,6 +189,20 @@ const YoutubeMeditationVideo kYoutubeBreathingAnxietyMeditation =
   durationSeconds: 635,
 );
 
+const YoutubeMeditationVideo kYoutubeBreathingDepressionMeditation =
+    YoutubeMeditationVideo(
+  id: 'haven-youtube-tho-nang-nang-luong-tram-cam-10p',
+  videoId: '5GEFZZrouQ8',
+  watchUrl: 'https://youtu.be/5GEFZZrouQ8',
+  embedUrl:
+      'https://www.youtube-nocookie.com/embed/5GEFZZrouQ8?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  titleVi: 'Thở Nâng Năng Lượng Dịu Nhẹ (Trầm Cảm & Mệt Mỏi) — Haven 10 Phút',
+  descriptionVi:
+      'Thở mở ngực 4-2-4, Thở cộng hưởng 5-5 và Thở nâng êm 5-3 giúp nhẹ nhàng đánh thức năng lượng (10 phút). Không dùng khi đang hưng cảm.',
+  durationSeconds: 600,
+);
+
 const List<YoutubeMeditationVideo> kYoutubeMeditationVideos = [
   kYoutubeSleepMeditation,
   kYoutubeMidnightWakeMeditation,
@@ -197,6 +211,7 @@ const List<YoutubeMeditationVideo> kYoutubeMeditationVideos = [
   kYoutubeVipassanaBeginnerMeditation,
   kYoutubeVipassanaGuideMeditation,
   kYoutubeBreathingAnxietyMeditation,
+  kYoutubeBreathingDepressionMeditation,
 ];
 
 class StudioMeditationTrack {
