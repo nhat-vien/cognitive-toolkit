@@ -147,11 +147,26 @@ const YoutubeMeditationVideo kYoutubeMidnightWakeMeditation =
   durationSeconds: 3600,
 );
 
+const YoutubeMeditationVideo kYoutubeVipassanaBeginnerMeditation =
+    YoutubeMeditationVideo(
+  id: 'haven-youtube-thien-vipassana-nguoi-moi-20p',
+  videoId: '3IEX8PhLmnI',
+  watchUrl: 'https://youtu.be/3IEX8PhLmnI',
+  embedUrl:
+      'https://www.youtube-nocookie.com/embed/3IEX8PhLmnI?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  titleVi: 'Thiền Vipassana Cho Người Mới Bắt Đầu — Haven 20 Phút',
+  descriptionVi:
+      'Hiểu đúng về Thiền Vipassana, thực hành quán hơi thở tự nhiên (Anapana) và quan sát cảm giác thân với tâm bình thản (20 phút).',
+  durationSeconds: 1200,
+);
+
 const List<YoutubeMeditationVideo> kYoutubeMeditationVideos = [
   kYoutubeSleepMeditation,
   kYoutubeMidnightWakeMeditation,
   kYoutubeMorningMeditation,
   kYoutubeMindfulnessMeditation,
+  kYoutubeVipassanaBeginnerMeditation,
 ];
 
 class StudioMeditationTrack {

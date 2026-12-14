@@ -128,6 +128,17 @@ class SleepMeditationScreen extends StatelessWidget {
           onTap: () =>
               _openYoutubeMeditation(context, kYoutubeMindfulnessMeditation),
         ),
+        _buildAudioRow(
+          context: context,
+          title: kYoutubeVipassanaBeginnerMeditation.titleVi,
+          subtitle:
+              'Kênh ${kYoutubeVipassanaBeginnerMeditation.channelName} · ${formatMeditationClock(kYoutubeVipassanaBeginnerMeditation.durationSeconds)} · Mở YouTube',
+          gradient: const [Color(0xFF8B6A3E), Color(0xFF3A2E20)],
+          icon: Icons.spa_outlined,
+          badge: 'Vipassana · 20p',
+          onTap: () => _openYoutubeMeditation(
+              context, kYoutubeVipassanaBeginnerMeditation),
+        ),
         const SizedBox(height: 22),
 
         // Section 1: Thiền Buông Thư (3 Studio Recordings — Offline)

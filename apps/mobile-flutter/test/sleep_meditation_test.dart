@@ -35,8 +35,8 @@ void main() {
       expect(kScript1Brook432Hz.totalPauseSeconds, equals(297));
     });
 
-    test('provides all 4 official YouTube meditation links', () {
-      expect(kYoutubeMeditationVideos.length, equals(4));
+    test('provides all 5 official YouTube meditation links', () {
+      expect(kYoutubeMeditationVideos.length, equals(5));
       expect(kYoutubeSleepMeditation.videoId, equals('sapc6pomW-Q'));
       expect(
         kYoutubeSleepMeditation.watchUrl,
@@ -61,6 +61,15 @@ void main() {
         equals('https://youtu.be/Os-j0KOdWH8'),
       );
       expect(kYoutubeMindfulnessMeditation.durationSeconds, equals(1200));
+      expect(
+        kYoutubeVipassanaBeginnerMeditation.videoId,
+        equals('3IEX8PhLmnI'),
+      );
+      expect(
+        kYoutubeVipassanaBeginnerMeditation.watchUrl,
+        equals('https://youtu.be/3IEX8PhLmnI'),
+      );
+      expect(kYoutubeVipassanaBeginnerMeditation.durationSeconds, equals(1200));
     });
 
     test('provides all 3 studio voice tracks from ./voice', () {

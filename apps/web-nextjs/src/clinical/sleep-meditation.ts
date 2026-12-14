@@ -440,11 +440,30 @@ export const YOUTUBE_MIDNIGHT_WAKE_MEDITATION: YoutubeMeditationVideo = {
   durationSeconds: 3600,
 };
 
+export const YOUTUBE_VIPASSANA_BEGINNER_MEDITATION: YoutubeMeditationVideo = {
+  id: 'haven-youtube-thien-vipassana-nguoi-moi-20p',
+  videoId: '3IEX8PhLmnI',
+  watchUrl: 'https://youtu.be/3IEX8PhLmnI',
+  embedUrl: 'https://www.youtube-nocookie.com/embed/3IEX8PhLmnI?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  channelUrl: 'https://www.youtube.com/@AnNhi%C3%AAn-t2r',
+  badgeVi: '🪷 Vipassana · 20 phút',
+  badgeEn: '🪷 Vipassana · 20 min',
+  titleVi: 'Thiền Vipassana Cho Người Mới Bắt Đầu — Haven 20 Phút',
+  titleEn: 'Guided Vipassana Meditation for Beginners — Haven 20 Min',
+  descriptionVi:
+    'Giới thiệu dễ hiểu về Thiền Vipassana (Minh Sát), thực hành quán hơi thở tự nhiên (Anapana) và quan sát cảm giác trên thân với tâm bình thản (20 phút).',
+  descriptionEn:
+    'Beginner-friendly introduction to Vipassana (Insight) meditation: natural breath awareness (Anapana) and observing bodily sensations with equanimity (20 minutes).',
+  durationSeconds: 1200,
+};
+
 export const YOUTUBE_MEDITATION_VIDEOS: readonly YoutubeMeditationVideo[] = [
   YOUTUBE_SLEEP_MEDITATION,
   YOUTUBE_MIDNIGHT_WAKE_MEDITATION,
   YOUTUBE_MORNING_MEDITATION,
   YOUTUBE_MINDFULNESS_MEDITATION,
+  YOUTUBE_VIPASSANA_BEGINNER_MEDITATION,
 ];
 
 export interface StudioMeditationTrack {

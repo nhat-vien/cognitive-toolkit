@@ -1217,14 +1217,15 @@ import {
   YOUTUBE_MINDFULNESS_MEDITATION,
   YOUTUBE_MORNING_MEDITATION,
   YOUTUBE_SLEEP_MEDITATION,
+  YOUTUBE_VIPASSANA_BEGINNER_MEDITATION,
   SleepMeditationAudioEngine,
   computeScriptPauseTotalSeconds,
   flattenMeditationCues,
   formatMeditationClock,
 } from '../src/clinical/index.ts';
 
-test('12. Sleep Support — 4 Official YouTube Meditations + 3 Studio Voice Tracks', () => {
-  assert.equal(YOUTUBE_MEDITATION_VIDEOS.length, 4);
+test('12. Sleep Support — 5 Official YouTube Meditations + 3 Studio Voice Tracks', () => {
+  assert.equal(YOUTUBE_MEDITATION_VIDEOS.length, 5);
   assert.equal(YOUTUBE_SLEEP_MEDITATION.videoId, 'sapc6pomW-Q');
   assert.equal(YOUTUBE_SLEEP_MEDITATION.watchUrl, 'https://youtu.be/sapc6pomW-Q');
   assert.equal(
@@ -1253,6 +1254,13 @@ test('12. Sleep Support — 4 Official YouTube Meditations + 3 Studio Voice Trac
     'https://www.youtube-nocookie.com/embed/Os-j0KOdWH8?rel=0&modestbranding=1',
   );
   assert.equal(YOUTUBE_MINDFULNESS_MEDITATION.durationSeconds, 1200);
+  assert.equal(YOUTUBE_VIPASSANA_BEGINNER_MEDITATION.videoId, '3IEX8PhLmnI');
+  assert.equal(YOUTUBE_VIPASSANA_BEGINNER_MEDITATION.watchUrl, 'https://youtu.be/3IEX8PhLmnI');
+  assert.equal(
+    YOUTUBE_VIPASSANA_BEGINNER_MEDITATION.embedUrl,
+    'https://www.youtube-nocookie.com/embed/3IEX8PhLmnI?rel=0&modestbranding=1',
+  );
+  assert.equal(YOUTUBE_VIPASSANA_BEGINNER_MEDITATION.durationSeconds, 1200);
   assert.equal(STUDIO_MEDITATION_TRACKS.length, 3);
   assert.equal(STUDIO_MEDITATION_TRACKS[0]?.audioUrl, '/audio/meditation/voice_1_suoi_mat_nam_tram.mp3');
   assert.equal(STUDIO_MEDITATION_TRACKS[1]?.audioUrl, '/audio/meditation/voice_2_haven_got_rua_phien_lo_nu_am.mp3');
