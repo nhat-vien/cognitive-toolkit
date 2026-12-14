@@ -1212,6 +1212,7 @@ test('11. V2 Auth & Security Refactor (T02 & T03): Real Auth, Guest/Demo Isolati
 import {
   SCRIPT_1_BROOK_432HZ,
   STUDIO_MEDITATION_TRACKS,
+  YOUTUBE_BREATHING_ANXIETY_MEDITATION,
   YOUTUBE_MEDITATION_VIDEOS,
   YOUTUBE_MIDNIGHT_WAKE_MEDITATION,
   YOUTUBE_MINDFULNESS_MEDITATION,
@@ -1225,8 +1226,8 @@ import {
   formatMeditationClock,
 } from '../src/clinical/index.ts';
 
-test('12. Sleep Support — 6 Official YouTube Meditations + 3 Studio Voice Tracks', () => {
-  assert.equal(YOUTUBE_MEDITATION_VIDEOS.length, 6);
+test('12. Sleep Support — 7 Official YouTube Meditations + 3 Studio Voice Tracks', () => {
+  assert.equal(YOUTUBE_MEDITATION_VIDEOS.length, 7);
   assert.equal(YOUTUBE_SLEEP_MEDITATION.videoId, 'sapc6pomW-Q');
   assert.equal(YOUTUBE_SLEEP_MEDITATION.watchUrl, 'https://youtu.be/sapc6pomW-Q');
   assert.equal(
@@ -1269,6 +1270,13 @@ test('12. Sleep Support — 6 Official YouTube Meditations + 3 Studio Voice Trac
     'https://www.youtube-nocookie.com/embed/RtBbePWrOvY?rel=0&modestbranding=1',
   );
   assert.equal(YOUTUBE_VIPASSANA_GUIDE_MEDITATION.durationSeconds, 1380);
+  assert.equal(YOUTUBE_BREATHING_ANXIETY_MEDITATION.videoId, 'pNBOj0hWBT8');
+  assert.equal(YOUTUBE_BREATHING_ANXIETY_MEDITATION.watchUrl, 'https://youtu.be/pNBOj0hWBT8');
+  assert.equal(
+    YOUTUBE_BREATHING_ANXIETY_MEDITATION.embedUrl,
+    'https://www.youtube-nocookie.com/embed/pNBOj0hWBT8?rel=0&modestbranding=1',
+  );
+  assert.equal(YOUTUBE_BREATHING_ANXIETY_MEDITATION.durationSeconds, 635);
   assert.equal(STUDIO_MEDITATION_TRACKS.length, 3);
   assert.equal(STUDIO_MEDITATION_TRACKS[0]?.audioUrl, '/audio/meditation/voice_1_suoi_mat_nam_tram.mp3');
   assert.equal(STUDIO_MEDITATION_TRACKS[1]?.audioUrl, '/audio/meditation/voice_2_haven_got_rua_phien_lo_nu_am.mp3');

@@ -175,6 +175,20 @@ const YoutubeMeditationVideo kYoutubeVipassanaGuideMeditation =
   durationSeconds: 1380,
 );
 
+const YoutubeMeditationVideo kYoutubeBreathingAnxietyMeditation =
+    YoutubeMeditationVideo(
+  id: 'haven-youtube-tho-giam-lo-au-10p',
+  videoId: 'pNBOj0hWBT8',
+  watchUrl: 'https://youtu.be/pNBOj0hWBT8',
+  embedUrl:
+      'https://www.youtube-nocookie.com/embed/pNBOj0hWBT8?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  titleVi: 'Thở Cắt Cơn Lo Âu & Hoảng Loạn — Haven 10 Phút',
+  descriptionVi:
+      '3 kỹ thuật thở hạ nhịp tim & cắt cơn lo âu nhanh: Thở dài sinh lý, Thở hộp 4-4-4-4 và Thở chậm 4-6 (10 phút).',
+  durationSeconds: 635,
+);
+
 const List<YoutubeMeditationVideo> kYoutubeMeditationVideos = [
   kYoutubeSleepMeditation,
   kYoutubeMidnightWakeMeditation,
@@ -182,6 +196,7 @@ const List<YoutubeMeditationVideo> kYoutubeMeditationVideos = [
   kYoutubeMindfulnessMeditation,
   kYoutubeVipassanaBeginnerMeditation,
   kYoutubeVipassanaGuideMeditation,
+  kYoutubeBreathingAnxietyMeditation,
 ];
 
 class StudioMeditationTrack {

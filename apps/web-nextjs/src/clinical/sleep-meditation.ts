@@ -476,6 +476,24 @@ export const YOUTUBE_VIPASSANA_GUIDE_MEDITATION: YoutubeMeditationVideo = {
   durationSeconds: 1380,
 };
 
+export const YOUTUBE_BREATHING_ANXIETY_MEDITATION: YoutubeMeditationVideo = {
+  id: 'haven-youtube-tho-giam-lo-au-10p',
+  videoId: 'pNBOj0hWBT8',
+  watchUrl: 'https://youtu.be/pNBOj0hWBT8',
+  embedUrl: 'https://www.youtube-nocookie.com/embed/pNBOj0hWBT8?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  channelUrl: 'https://www.youtube.com/@AnNhi%C3%AAn-t2r',
+  badgeVi: '🌬️ Thở giảm lo âu · 10 phút',
+  badgeEn: '🌬️ Anxiety Breathing · 10 min',
+  titleVi: 'Thở Cắt Cơn Lo Âu & Hoảng Loạn — Haven 10 Phút',
+  titleEn: 'Anxiety & Panic Relief Guided Breathing — Haven 10 Min',
+  descriptionVi:
+    'Hướng dẫn 3 kỹ thuật thở hạ nhịp tim & cắt cơn lo âu nhanh: Thở dài sinh lý (2 nhịp hít – 1 nhịp thở dài), Thở hộp 4-4-4-4 và Thở chậm 4-6 (10 phút).',
+  descriptionEn:
+    'Guided 3-step breathing to calm panic & anxiety fast: Physiological Sigh, 4-4-4-4 Box Breathing, and 4-6 Paced Breathing (10 minutes).',
+  durationSeconds: 635,
+};
+
 export const YOUTUBE_MEDITATION_VIDEOS: readonly YoutubeMeditationVideo[] = [
   YOUTUBE_SLEEP_MEDITATION,
   YOUTUBE_MIDNIGHT_WAKE_MEDITATION,
@@ -483,6 +501,7 @@ export const YOUTUBE_MEDITATION_VIDEOS: readonly YoutubeMeditationVideo[] = [
   YOUTUBE_MINDFULNESS_MEDITATION,
   YOUTUBE_VIPASSANA_BEGINNER_MEDITATION,
   YOUTUBE_VIPASSANA_GUIDE_MEDITATION,
+  YOUTUBE_BREATHING_ANXIETY_MEDITATION,
 ];
 
 export interface StudioMeditationTrack {
