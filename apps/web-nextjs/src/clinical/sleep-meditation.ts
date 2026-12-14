@@ -366,6 +366,7 @@ export interface YoutubeMeditationVideo {
   readonly descriptionVi: string;
   readonly descriptionEn: string;
   readonly durationSeconds: number;
+  readonly blockedInMania?: boolean;
 }
 
 export const YOUTUBE_SLEEP_MEDITATION: YoutubeMeditationVideo = {
@@ -510,6 +511,25 @@ export const YOUTUBE_BREATHING_DEPRESSION_MEDITATION: YoutubeMeditationVideo = {
   descriptionEn:
     'Gentle even while lying down: 4-2-4 chest-opening, 5-5 coherent breathing, and gentle 5-3 uplift (10 minutes). Note: skip during mania/hypomania.',
   durationSeconds: 600,
+  blockedInMania: true,
+};
+
+export const YOUTUBE_BREATHING_MANIA_MEDITATION: YoutubeMeditationVideo = {
+  id: 'haven-youtube-tho-ha-nhiet-hung-cam-10p',
+  videoId: 'YGWayQA3qu4',
+  watchUrl: 'https://youtu.be/YGWayQA3qu4',
+  embedUrl: 'https://www.youtube-nocookie.com/embed/YGWayQA3qu4?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  channelUrl: 'https://www.youtube.com/@AnNhi%C3%AAn-t2r',
+  badgeVi: '🌌 Thở hạ nhiệt hưng cảm · 10 phút',
+  badgeEn: '🌌 Mania Cool-Down · 10 min',
+  titleVi: 'Thở Hạ Nhiệt Hưng Cảm & Dừng Suy Nghĩ Chạy Đua — Haven 10 Phút',
+  titleEn: 'Cool-Down Breathing for Mania & Racing Thoughts — Haven 10 Min',
+  descriptionVi:
+    'Tông tối dịu mắt, không nín thở lâu: Thở làm quen 4-6, Thở kéo dài 4-8 (không nín) và Thở ngân êm 4-7 giúp hạ kích động & chậm lại dòng suy nghĩ (10 phút).',
+  descriptionEn:
+    'Low-stimulus dark rest guide with no breath-holding: 4-6 settle, 4-8 extended exhale, and 4-7 humming exhale to slow racing thoughts & arousal (10 minutes).',
+  durationSeconds: 600,
 };
 
 export const YOUTUBE_MEDITATION_VIDEOS: readonly YoutubeMeditationVideo[] = [
@@ -521,7 +541,15 @@ export const YOUTUBE_MEDITATION_VIDEOS: readonly YoutubeMeditationVideo[] = [
   YOUTUBE_VIPASSANA_GUIDE_MEDITATION,
   YOUTUBE_BREATHING_ANXIETY_MEDITATION,
   YOUTUBE_BREATHING_DEPRESSION_MEDITATION,
+  YOUTUBE_BREATHING_MANIA_MEDITATION,
 ];
+
+export function getVisibleYoutubeMeditationVideos(
+  isLowStimulusMania: boolean,
+): readonly YoutubeMeditationVideo[] {
+  if (!isLowStimulusMania) return YOUTUBE_MEDITATION_VIDEOS;
+  return YOUTUBE_MEDITATION_VIDEOS.filter((v) => !v.blockedInMania);
+}
 
 export interface StudioMeditationTrack {
   readonly id: string;

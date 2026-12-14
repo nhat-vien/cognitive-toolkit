@@ -172,6 +172,17 @@ class SleepMeditationScreen extends StatelessWidget {
           onTap: () => _openYoutubeMeditation(
               context, kYoutubeBreathingDepressionMeditation),
         ),
+        _buildAudioRow(
+          context: context,
+          title: kYoutubeBreathingManiaMeditation.titleVi,
+          subtitle:
+              'Kênh ${kYoutubeBreathingManiaMeditation.channelName} · ${formatMeditationClock(kYoutubeBreathingManiaMeditation.durationSeconds)} · Mở YouTube',
+          gradient: const [Color(0xFF28355C), Color(0xFF10172B)],
+          icon: Icons.dark_mode_outlined,
+          badge: 'Hạ nhiệt · 10p',
+          onTap: () => _openYoutubeMeditation(
+              context, kYoutubeBreathingManiaMeditation),
+        ),
         const SizedBox(height: 22),
 
         // Section 1: Thiền Buông Thư (3 Studio Recordings — Offline)

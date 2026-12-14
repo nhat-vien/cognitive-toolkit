@@ -4,11 +4,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   SCRIPT_1_BROOK_432HZ,
   STUDIO_MEDITATION_TRACKS,
-  YOUTUBE_MEDITATION_VIDEOS,
   YOUTUBE_SLEEP_MEDITATION,
   SleepMeditationAudioEngine,
   flattenMeditationCues,
   formatMeditationClock,
+  getVisibleYoutubeMeditationVideos,
   type SleepMeditationScript,
   type StudioMeditationTrack,
   type YoutubeMeditationVideo,
@@ -17,6 +17,7 @@ import {
 interface SleepMeditationPlayerProps {
   script?: SleepMeditationScript;
   lang?: 'vi' | 'en';
+  isLowStimulusMania?: boolean;
 }
 
 type PlayerMode = 'youtube' | 'studio-3' | 'step-cues';
@@ -25,6 +26,7 @@ type PlayerPhase = 'idle' | 'speaking' | 'pausing' | 'outro-ambient' | 'complete
 export function SleepMeditationPlayer({
   script = SCRIPT_1_BROOK_432HZ,
   lang = 'vi',
+  isLowStimulusMania = false,
 }: SleepMeditationPlayerProps) {
   const tr = (vi: string, en: string): string => (lang === 'vi' ? vi : en);
   // The recordings are Vietnamese; the on-screen script and headings follow the interface language.
@@ -46,10 +48,16 @@ export function SleepMeditationPlayer({
   const sessionTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const activeRunIdRef = useRef<number>(0);
 
+  const visibleYoutubeVideos = useMemo(
+    () => getVisibleYoutubeMeditationVideos(isLowStimulusMania),
+    [isLowStimulusMania],
+  );
   const [mode, setMode] = useState<PlayerMode>('youtube');
   const [selectedYoutubeId, setSelectedYoutubeId] = useState<string>(YOUTUBE_SLEEP_MEDITATION.id);
   const selectedYoutubeVideo: YoutubeMeditationVideo =
-    YOUTUBE_MEDITATION_VIDEOS.find((v) => v.id === selectedYoutubeId) ?? YOUTUBE_SLEEP_MEDITATION;
+    visibleYoutubeVideos.find((v) => v.id === selectedYoutubeId) ??
+    visibleYoutubeVideos[0] ??
+    YOUTUBE_SLEEP_MEDITATION;
   const [selectedTrackId, setSelectedTrackId] = useState<string>(
     STUDIO_MEDITATION_TRACKS[0]?.id ?? 'voice-1-suoi-mat',
   );
@@ -580,7 +588,7 @@ export function SleepMeditationPlayer({
               marginBottom: '14px',
             }}
           >
-            {YOUTUBE_MEDITATION_VIDEOS.map((video) => {
+            {visibleYoutubeVideos.map((video) => {
               const isSelected = selectedYoutubeVideo.id === video.id;
               return (
                 <button

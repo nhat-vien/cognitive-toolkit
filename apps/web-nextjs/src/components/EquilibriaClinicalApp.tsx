@@ -2975,7 +2975,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
                 padding: '0 16px',
               }}
             >
-              <SleepMeditationPlayer lang={lang} />
+              <SleepMeditationPlayer lang={lang} isLowStimulusMania={theme.mode === 'low-stimulus-mania' || theme.show48hImpulseVaultBanner} />
             </div>
           )}
 
@@ -4824,7 +4824,7 @@ export function EquilibriaClinicalApp(props?: { initialV2Tab?: V2PrimaryTabId; i
               )}
 
               {activeBipolarHubSubView === 'sleep-meditation' && (
-                <SleepMeditationPlayer lang={lang} />
+                <SleepMeditationPlayer lang={lang} isLowStimulusMania={theme.mode === 'low-stimulus-mania' || theme.show48hImpulseVaultBanner} />
               )}
             </div>
           )}

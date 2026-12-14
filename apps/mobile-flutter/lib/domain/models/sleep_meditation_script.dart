@@ -203,6 +203,20 @@ const YoutubeMeditationVideo kYoutubeBreathingDepressionMeditation =
   durationSeconds: 600,
 );
 
+const YoutubeMeditationVideo kYoutubeBreathingManiaMeditation =
+    YoutubeMeditationVideo(
+  id: 'haven-youtube-tho-ha-nhiet-hung-cam-10p',
+  videoId: 'YGWayQA3qu4',
+  watchUrl: 'https://youtu.be/YGWayQA3qu4',
+  embedUrl:
+      'https://www.youtube-nocookie.com/embed/YGWayQA3qu4?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  titleVi: 'Thở Hạ Nhiệt Hưng Cảm & Dừng Suy Nghĩ Chạy Đua — Haven 10 Phút',
+  descriptionVi:
+      'Tông tối dịu mắt, không nín thở lâu: Thở 4-6, Thở kéo dài 4-8 và Thở ngân êm 4-7 giúp hạ kích động & chậm lại dòng suy nghĩ (10 phút).',
+  durationSeconds: 600,
+);
+
 const List<YoutubeMeditationVideo> kYoutubeMeditationVideos = [
   kYoutubeSleepMeditation,
   kYoutubeMidnightWakeMeditation,
@@ -212,6 +226,7 @@ const List<YoutubeMeditationVideo> kYoutubeMeditationVideos = [
   kYoutubeVipassanaGuideMeditation,
   kYoutubeBreathingAnxietyMeditation,
   kYoutubeBreathingDepressionMeditation,
+  kYoutubeBreathingManiaMeditation,
 ];
 
 class StudioMeditationTrack {
