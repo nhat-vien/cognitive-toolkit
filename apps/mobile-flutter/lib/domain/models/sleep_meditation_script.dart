@@ -231,6 +231,58 @@ const YoutubeMeditationVideo kYoutubeOverthinkingMeditation =
   durationSeconds: 1200,
 );
 
+const YoutubeMeditationVideo kYoutubeShortBreath478 = YoutubeMeditationVideo(
+  id: 'haven-short-tho-4-7-8',
+  videoId: 'GXcCZGO4YQ4',
+  watchUrl: 'https://youtube.com/shorts/GXcCZGO4YQ4',
+  embedUrl:
+      'https://www.youtube-nocookie.com/embed/GXcCZGO4YQ4?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  titleVi: 'Thở Nhanh 4-7-8 (50 Giây) — Giảm Lo Âu & Dễ Ngủ',
+  descriptionVi:
+      'Vòng thở đếm giây trực quan 4s Hít · 7s Giữ · 8s Thở kèm chuông chuyển pha êm dịu.',
+  durationSeconds: 50,
+);
+
+const YoutubeMeditationVideo kYoutubeShortBreathBox = YoutubeMeditationVideo(
+  id: 'haven-short-tho-hop-4-4-4-4',
+  videoId: 'FJNKxe8HKWE',
+  watchUrl: 'https://youtube.com/shorts/FJNKxe8HKWE',
+  embedUrl:
+      'https://www.youtube-nocookie.com/embed/FJNKxe8HKWE?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  titleVi: 'Thở Hộp 4-4-4-4 (44 Giây) — Bình Tĩnh & Ổn Định Nhịp Tim',
+  descriptionVi:
+      'Vòng thở hộp 4s Hít · 4s Giữ · 4s Thở · 4s Nghỉ giúp lấy lại bình tĩnh và tập trung nhanh.',
+  durationSeconds: 44,
+);
+
+const YoutubeMeditationVideo kYoutubeShortBreath46 = YoutubeMeditationVideo(
+  id: 'haven-short-tho-cham-4-6',
+  videoId: 'pgkdZ3bMceE',
+  watchUrl: 'https://youtube.com/shorts/pgkdZ3bMceE',
+  embedUrl:
+      'https://www.youtube-nocookie.com/embed/pgkdZ3bMceE?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  titleVi: 'Thở Chậm 4-6 (52 Giây) — Hạ Lo Âu Tức Thì, Không Nín Thở',
+  descriptionVi:
+      '4 vòng thở chậm 4s Hít · 6s Thở ra không nín thở, an toàn và làm dịu nhịp tim ngay lập tức.',
+  durationSeconds: 52,
+);
+
+const YoutubeMeditationVideo kYoutubeShortBreathSigh = YoutubeMeditationVideo(
+  id: 'haven-short-tho-dai-sinh-ly',
+  videoId: 'efOCDJrXh1g',
+  watchUrl: 'https://youtube.com/shorts/efOCDJrXh1g',
+  embedUrl:
+      'https://www.youtube-nocookie.com/embed/efOCDJrXh1g?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  titleVi: 'Thở Dài Sinh Lý 2-1-6 (49 Giây) — Cắt Cơn Hồi Hộp Nhanh Nhất',
+  descriptionVi:
+      'Kỹ thuật thở 2 nhịp hít mũi + 1 nhịp thở phào dài (Stanford) giúp cắt cơn lo âu & tức ngực cực nhanh.',
+  durationSeconds: 49,
+);
+
 const List<YoutubeMeditationVideo> kYoutubeMeditationVideos = [
   kYoutubeSleepMeditation,
   kYoutubeMidnightWakeMeditation,
@@ -242,6 +294,10 @@ const List<YoutubeMeditationVideo> kYoutubeMeditationVideos = [
   kYoutubeBreathingAnxietyMeditation,
   kYoutubeBreathingDepressionMeditation,
   kYoutubeBreathingManiaMeditation,
+  kYoutubeShortBreath478,
+  kYoutubeShortBreathBox,
+  kYoutubeShortBreath46,
+  kYoutubeShortBreathSigh,
 ];
 
 class StudioMeditationTrack {

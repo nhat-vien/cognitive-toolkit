@@ -184,12 +184,52 @@ class SleepMeditationScreen extends StatelessWidget {
           context: context,
           title: kYoutubeBreathingManiaMeditation.titleVi,
           subtitle:
-              'Kênh ${kYoutubeBreathingManiaMeditation.channelName} · ${formatMeditationClock(kYoutubeBreathingManiaMeditation.durationSeconds)} · Mở YouTube',
+              'Kênh ${kYoutubeBreathingManiaMeditation.channelName} · ${formatMeditationClock(kYoutubeBreathingManiaMeditation.durationSeconds)} · Xem trong app',
           gradient: const [Color(0xFF28355C), Color(0xFF10172B)],
           icon: Icons.dark_mode_outlined,
           badge: 'Hạ nhiệt · 10p',
           onTap: () => _openYoutubeMeditation(
               context, kYoutubeBreathingManiaMeditation),
+        ),
+        _buildAudioRow(
+          context: context,
+          title: kYoutubeShortBreath478.titleVi,
+          subtitle:
+              'Kênh ${kYoutubeShortBreath478.channelName} · ${formatMeditationClock(kYoutubeShortBreath478.durationSeconds)} · Xem trong app',
+          gradient: const [Color(0xFF233252), Color(0xFF0E1626)],
+          icon: Icons.bolt_rounded,
+          badge: 'Nhanh · 50s',
+          onTap: () => _openYoutubeMeditation(context, kYoutubeShortBreath478),
+        ),
+        _buildAudioRow(
+          context: context,
+          title: kYoutubeShortBreathBox.titleVi,
+          subtitle:
+              'Kênh ${kYoutubeShortBreathBox.channelName} · ${formatMeditationClock(kYoutubeShortBreathBox.durationSeconds)} · Xem trong app',
+          gradient: const [Color(0xFF225866), Color(0xFF102833)],
+          icon: Icons.crop_square_rounded,
+          badge: 'Nhanh · 44s',
+          onTap: () => _openYoutubeMeditation(context, kYoutubeShortBreathBox),
+        ),
+        _buildAudioRow(
+          context: context,
+          title: kYoutubeShortBreath46.titleVi,
+          subtitle:
+              'Kênh ${kYoutubeShortBreath46.channelName} · ${formatMeditationClock(kYoutubeShortBreath46.durationSeconds)} · Xem trong app',
+          gradient: const [Color(0xFF2C6356), Color(0xFF14312B)],
+          icon: Icons.air_rounded,
+          badge: 'Nhanh · 52s',
+          onTap: () => _openYoutubeMeditation(context, kYoutubeShortBreath46),
+        ),
+        _buildAudioRow(
+          context: context,
+          title: kYoutubeShortBreathSigh.titleVi,
+          subtitle:
+              'Kênh ${kYoutubeShortBreathSigh.channelName} · ${formatMeditationClock(kYoutubeShortBreathSigh.durationSeconds)} · Xem trong app',
+          gradient: const [Color(0xFF7D6231), Color(0xFF332612)],
+          icon: Icons.waves_rounded,
+          badge: 'Nhanh · 49s',
+          onTap: () => _openYoutubeMeditation(context, kYoutubeShortBreathSigh),
         ),
         const SizedBox(height: 24),
 

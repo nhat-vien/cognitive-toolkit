@@ -1220,6 +1220,10 @@ import {
   YOUTUBE_MINDFULNESS_MEDITATION,
   YOUTUBE_MORNING_MEDITATION,
   YOUTUBE_OVERTHINKING_MEDITATION,
+  YOUTUBE_SHORT_BREATH_46,
+  YOUTUBE_SHORT_BREATH_478,
+  YOUTUBE_SHORT_BREATH_BOX,
+  YOUTUBE_SHORT_BREATH_SIGH,
   YOUTUBE_SLEEP_MEDITATION,
   YOUTUBE_VIPASSANA_BEGINNER_MEDITATION,
   YOUTUBE_VIPASSANA_GUIDE_MEDITATION,
@@ -1230,8 +1234,8 @@ import {
   getVisibleYoutubeMeditationVideos,
 } from '../src/clinical/index.ts';
 
-test('12. Sleep Support — 10 Official YouTube Meditations + Mania Safety Filter + 3 Studio Voice Tracks', () => {
-  assert.equal(YOUTUBE_MEDITATION_VIDEOS.length, 10);
+test('12. Sleep Support — 14 Official YouTube Meditations & Breathing Shorts + Mania Safety Filter', () => {
+  assert.equal(YOUTUBE_MEDITATION_VIDEOS.length, 14);
   assert.equal(YOUTUBE_SLEEP_MEDITATION.videoId, 'sapc6pomW-Q');
   assert.equal(YOUTUBE_SLEEP_MEDITATION.watchUrl, 'https://youtu.be/sapc6pomW-Q');
   assert.equal(
@@ -1303,9 +1307,13 @@ test('12. Sleep Support — 10 Official YouTube Meditations + Mania Safety Filte
     'https://www.youtube-nocookie.com/embed/YGWayQA3qu4?rel=0&modestbranding=1',
   );
   assert.equal(YOUTUBE_BREATHING_MANIA_MEDITATION.durationSeconds, 600);
-  // Mania safety filter hides gentle-uplift depression breathing while keeping mania cool-down
+  assert.equal(YOUTUBE_SHORT_BREATH_478.videoId, 'GXcCZGO4YQ4');
+  assert.equal(YOUTUBE_SHORT_BREATH_BOX.videoId, 'FJNKxe8HKWE');
+  assert.equal(YOUTUBE_SHORT_BREATH_46.videoId, 'pgkdZ3bMceE');
+  assert.equal(YOUTUBE_SHORT_BREATH_SIGH.videoId, 'efOCDJrXh1g');
+  // Mania safety filter hides gentle-uplift depression breathing while keeping mania cool-down & shorts
   const maniaVisible = getVisibleYoutubeMeditationVideos(true);
-  assert.equal(maniaVisible.length, 9);
+  assert.equal(maniaVisible.length, 13);
   assert.equal(
     maniaVisible.some((v) => v.id === YOUTUBE_BREATHING_DEPRESSION_MEDITATION.id),
     false,
