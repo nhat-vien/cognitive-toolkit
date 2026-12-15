@@ -697,6 +697,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
       'haven-short-tho-hop-4-4-4-4',
       'haven-short-tho-cham-4-6',
       'haven-short-tho-dai-sinh-ly',
+      'haven-short-tho-ha-nhiet-4-8',
+      'haven-short-tho-cong-huong-5-5',
     };
     final visibleYoutubeVideos = kYoutubeMeditationVideos.where((video) {
       if (isManiaGuard &&

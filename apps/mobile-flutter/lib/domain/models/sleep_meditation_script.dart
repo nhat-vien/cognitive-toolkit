@@ -297,6 +297,32 @@ const YoutubeMeditationVideo kYoutubeShortBreathSigh = YoutubeMeditationVideo(
   durationSeconds: 49,
 );
 
+const YoutubeMeditationVideo kYoutubeShortBreath48 = YoutubeMeditationVideo(
+  id: 'haven-short-tho-ha-nhiet-4-8',
+  videoId: 'lDMPtl7dm4o',
+  watchUrl: 'https://youtube.com/shorts/lDMPtl7dm4o',
+  embedUrl:
+      'https://www.youtube-nocookie.com/embed/lDMPtl7dm4o?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  titleVi: 'Thở Hạ Nhiệt 4-8 (48 Giây) — Dừng Suy Nghĩ Chạy Đua, Không Nín Thở',
+  descriptionVi:
+      '3 vòng thở kéo dài 4s Hít · 8s Thở ra chậm không nín thở giúp hạ kích động & giảm bực bội nhanh.',
+  durationSeconds: 48,
+);
+
+const YoutubeMeditationVideo kYoutubeShortBreath55 = YoutubeMeditationVideo(
+  id: 'haven-short-tho-cong-huong-5-5',
+  videoId: 'TZm08nlyZBQ',
+  watchUrl: 'https://youtube.com/shorts/TZm08nlyZBQ',
+  embedUrl:
+      'https://www.youtube-nocookie.com/embed/TZm08nlyZBQ?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  titleVi: 'Thở Cộng Hưởng 5-5 (52 Giây) — Cân Bằng Nhịp Tim & Tỉnh Táo Dịu Nhẹ',
+  descriptionVi:
+      '4 vòng thở cộng hưởng đều 5s Hít · 5s Thở tối ưu HRV và nhẹ nhàng lấy lại năng lượng.',
+  durationSeconds: 52,
+);
+
 const List<YoutubeMeditationVideo> kYoutubeMeditationVideos = [
   kYoutubeSleepMeditation,
   kYoutubeMidnightWakeMeditation,
@@ -313,6 +339,8 @@ const List<YoutubeMeditationVideo> kYoutubeMeditationVideos = [
   kYoutubeShortBreathBox,
   kYoutubeShortBreath46,
   kYoutubeShortBreathSigh,
+  kYoutubeShortBreath48,
+  kYoutubeShortBreath55,
 ];
 
 class StudioMeditationTrack {

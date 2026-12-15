@@ -640,6 +640,42 @@ export const YOUTUBE_SHORT_BREATH_SIGH: YoutubeMeditationVideo = {
   durationSeconds: 49,
 };
 
+export const YOUTUBE_SHORT_BREATH_48: YoutubeMeditationVideo = {
+  id: 'haven-short-tho-ha-nhiet-4-8',
+  videoId: 'lDMPtl7dm4o',
+  watchUrl: 'https://youtube.com/shorts/lDMPtl7dm4o',
+  embedUrl: 'https://www.youtube-nocookie.com/embed/lDMPtl7dm4o?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  channelUrl: 'https://www.youtube.com/@AnNhi%C3%AAn-t2r',
+  badgeVi: '⚡ Thở hạ nhiệt 4-8 · 48s',
+  badgeEn: '⚡ Cool-Down 4-8 · 48s',
+  titleVi: 'Thở Hạ Nhiệt 4-8 (48 Giây) — Dừng Suy Nghĩ Chạy Đua, Không Nín Thở',
+  titleEn: 'Quick 4-8 Cool-Down Breathing (48s) — Slow Racing Thoughts',
+  descriptionVi:
+    '3 vòng thở kéo dài 4s Hít · 8s Thở ra chậm không nín thở giúp hạ kích động & giảm bực bội nhanh (YouTube Short 48 giây).',
+  descriptionEn:
+    '3 cycles of 4s inhale / 8s slow exhale with no breath-holding to ease agitation & racing thoughts (48s Short).',
+  durationSeconds: 48,
+};
+
+export const YOUTUBE_SHORT_BREATH_55: YoutubeMeditationVideo = {
+  id: 'haven-short-tho-cong-huong-5-5',
+  videoId: 'TZm08nlyZBQ',
+  watchUrl: 'https://youtube.com/shorts/TZm08nlyZBQ',
+  embedUrl: 'https://www.youtube-nocookie.com/embed/TZm08nlyZBQ?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  channelUrl: 'https://www.youtube.com/@AnNhi%C3%AAn-t2r',
+  badgeVi: '⚡ Thở cộng hưởng 5-5 · 52s',
+  badgeEn: '⚡ Coherent 5-5 · 52s',
+  titleVi: 'Thở Cộng Hưởng 5-5 (52 Giây) — Cân Bằng Nhịp Tim & Tỉnh Táo Dịu Nhẹ',
+  titleEn: 'Quick 5-5 Coherent Breathing (52s) — Heart-Rate Balance',
+  descriptionVi:
+    '4 vòng thở cộng hưởng đều 5s Hít · 5s Thở tối ưu HRV và nhẹ nhàng lấy lại năng lượng (YouTube Short 52 giây).',
+  descriptionEn:
+    '4 smooth cycles of 5s inhale / 5s exhale to support HRV balance and gentle alertness (52s Short).',
+  durationSeconds: 52,
+};
+
 export const YOUTUBE_MEDITATION_VIDEOS: readonly YoutubeMeditationVideo[] = [
   YOUTUBE_SLEEP_MEDITATION,
   YOUTUBE_MIDNIGHT_WAKE_MEDITATION,
@@ -656,6 +692,8 @@ export const YOUTUBE_MEDITATION_VIDEOS: readonly YoutubeMeditationVideo[] = [
   YOUTUBE_SHORT_BREATH_BOX,
   YOUTUBE_SHORT_BREATH_46,
   YOUTUBE_SHORT_BREATH_SIGH,
+  YOUTUBE_SHORT_BREATH_48,
+  YOUTUBE_SHORT_BREATH_55,
 ];
 
 export function getVisibleYoutubeMeditationVideos(

@@ -242,6 +242,26 @@ class SleepMeditationScreen extends StatelessWidget {
           badge: 'Nhanh · 49s',
           onTap: () => _openYoutubeMeditation(context, kYoutubeShortBreathSigh),
         ),
+        _buildAudioRow(
+          context: context,
+          title: kYoutubeShortBreath48.titleVi,
+          subtitle:
+              'Kênh ${kYoutubeShortBreath48.channelName} · ${formatMeditationClock(kYoutubeShortBreath48.durationSeconds)} · Xem trong app',
+          gradient: const [Color(0xFF28355C), Color(0xFF10172B)],
+          icon: Icons.dark_mode_outlined,
+          badge: 'Nhanh · 48s',
+          onTap: () => _openYoutubeMeditation(context, kYoutubeShortBreath48),
+        ),
+        _buildAudioRow(
+          context: context,
+          title: kYoutubeShortBreath55.titleVi,
+          subtitle:
+              'Kênh ${kYoutubeShortBreath55.channelName} · ${formatMeditationClock(kYoutubeShortBreath55.durationSeconds)} · Xem trong app',
+          gradient: const [Color(0xFF7D4954), Color(0xFF361D25)],
+          icon: Icons.favorite_border_rounded,
+          badge: 'Nhanh · 52s',
+          onTap: () => _openYoutubeMeditation(context, kYoutubeShortBreath55),
+        ),
         const SizedBox(height: 24),
 
         // Section 2: Bài thở thư giãn

@@ -18,6 +18,8 @@ const Set<String> _kBreathingYoutubeIds = {
   'haven-short-tho-hop-4-4-4-4',
   'haven-short-tho-cham-4-6',
   'haven-short-tho-dai-sinh-ly',
+  'haven-short-tho-ha-nhiet-4-8',
+  'haven-short-tho-cong-huong-5-5',
 };
 
 enum _PlaylistFilter { all, meditation, breathing }
