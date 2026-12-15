@@ -10,9 +10,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../domain/models/sleep_meditation_script.dart';
+import 'youtube_meditation_player_screen.dart';
 
 const List<List<Color>> _kTrackArtGradients = [
   [Color(0xFF2F5E62), Color(0xFF172C33)],
@@ -36,18 +36,15 @@ class SleepMeditationScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _openYoutubeMeditation(
+  void _openYoutubeMeditation(
     BuildContext context,
     YoutubeMeditationVideo video,
-  ) async {
-    final uri = Uri.parse(video.watchUrl);
-    final launched = await launchUrl(
-      uri,
-      mode: LaunchMode.externalApplication,
+  ) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => YoutubeMeditationPlayerScreen(initialVideo: video),
+      ),
     );
-    if (!launched) {
-      await launchUrl(uri, mode: LaunchMode.platformDefault);
-    }
   }
 
   @override

@@ -3,7 +3,7 @@ description: >-
   Haven (Equilibria) — Local-First Multi-Platform CBT, TEAM-CBT, DBT &
   Bipolar IPSRT Clinical Companion for Anxiety, Depression, and Bipolar Disorder.
 publish_to: 'none'
-version: 1.1.11+21
+version: 1.1.12+22
 
 environment:
   sdk: '>=3.5.0 <4.0.0'
@@ -22,11 +22,13 @@ dependencies:
   flutter_secure_storage: ^9.2.2
   local_auth: ^2.3.0
 
-  # Biometrics, Offline Audio & Emergency Dialer
+  # Biometrics, Offline Audio, Embedded YouTube Player & Emergency Dialer
   health: ^11.1.0
   just_audio: ^0.9.42
   flutter_tts: 4.0.2
   url_launcher: ^6.3.1
+  webview_flutter: ^4.10.0
+  webview_flutter_android: ^4.3.0
 
   # Clinical Charts & Printable A4 Clinician PDF Reports
   fl_chart: ^0.69.2

@@ -16,7 +16,6 @@ import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../domain/engine/clinical_assessments.dart';
 import '../../domain/models/clinical_models.dart';
@@ -35,6 +34,7 @@ import 'session_player_screen.dart';
 import 'sos_portal_screen.dart';
 import 'today_checkin_card.dart';
 import 'tools_36_and_team_cbt_screen.dart';
+import 'youtube_meditation_player_screen.dart';
 import '../widgets/haven_segmented.dart';
 
 class MainShellScreen extends StatefulWidget {
@@ -673,15 +673,15 @@ class _MainShellScreenState extends State<MainShellScreen> {
     }
   }
 
-  Future<void> _openYoutubeMeditation(YoutubeMeditationVideo video) async {
-    final uri = Uri.parse(video.watchUrl);
-    final launched = await launchUrl(
-      uri,
-      mode: LaunchMode.externalApplication,
+  void _openYoutubeMeditation(YoutubeMeditationVideo video) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => YoutubeMeditationPlayerScreen(
+          initialVideo: video,
+          isManiaGuard: widget.moodPolarity >= 2,
+        ),
+      ),
     );
-    if (!launched) {
-      await launchUrl(uri, mode: LaunchMode.platformDefault);
-    }
   }
 
   // ===========================================================================
@@ -727,8 +727,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
               : Icons.spa_outlined,
           title: video.titleVi,
           subtitle:
-              'Kênh ${video.channelName} · ${formatMeditationClock(video.durationSeconds)} · YouTube',
-          onOpen: () => unawaited(_openYoutubeMeditation(video)),
+              'Kênh ${video.channelName} · ${formatMeditationClock(video.durationSeconds)} · Xem trong ứng dụng',
+          onOpen: () => _openYoutubeMeditation(video),
         ),
       PracticeItem(
         category: PracticeCategory.thinking,
@@ -1067,7 +1067,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
         // Featured Meditation Recommendation Card ("HAVEN GỢI Ý CHO BẠN")
         InkWell(
           borderRadius: BorderRadius.circular(24),
-          onTap: () => unawaited(_openYoutubeMeditation(featuredVideo)),
+          onTap: () => _openYoutubeMeditation(featuredVideo),
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
