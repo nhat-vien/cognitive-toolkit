@@ -75,9 +75,9 @@ class SleepMeditationScreen extends StatelessWidget {
         ),
         const SizedBox(height: 22),
 
-        // Featured Section: Official YouTube Meditations (Sleep 60m + Morning 7m)
+        // Featured Section: Official YouTube Meditations & Breathing Guides (9 videos)
         const Text(
-          'Thiền Chính Thức (YouTube)',
+          'Thiền & Thở Chính Thức (YouTube)',
           style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w800,
@@ -183,33 +183,6 @@ class SleepMeditationScreen extends StatelessWidget {
           onTap: () => _openYoutubeMeditation(
               context, kYoutubeBreathingManiaMeditation),
         ),
-        const SizedBox(height: 22),
-
-        // Section 1: Thiền Buông Thư (3 Studio Recordings — Offline)
-        const Text(
-          'Thiền Buông Thư Offline (Phòng Thu)',
-          style: TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF1F2C33),
-          ),
-        ),
-        const SizedBox(height: 12),
-        for (int i = 0; i < kStudioMeditationTracks.length; i++)
-          _buildAudioRow(
-            context: context,
-            title: kStudioMeditationTracks[i].titleVi.replaceFirst(
-                  RegExp(r'^Bài \d+:\s*'),
-                  '',
-                ),
-            subtitle:
-                '${kStudioMeditationTracks[i].voiceNameVi} · ${formatMeditationClock(kStudioMeditationTracks[i].durationSeconds)}',
-            gradient: _kTrackArtGradients[i % _kTrackArtGradients.length],
-            icon: i == 1 ? Icons.spa_outlined : Icons.water_drop_outlined,
-            badge: i == 1 ? 'Nữ dịu ấm' : null,
-            onTap: () => _openPlayer(context, i),
-          ),
-
         const SizedBox(height: 24),
 
         // Section 2: Bài thở thư giãn

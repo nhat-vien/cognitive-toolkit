@@ -528,32 +528,7 @@ export function SleepMeditationPlayer({
             cursor: 'pointer',
           }}
         >
-          ▶ {lang === 'vi' ? 'Video Thiền YouTube (Chính thức)' : 'Official YouTube Meditations'}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === 'studio-3'}
-          onClick={() => {
-            if (mode !== 'studio-3') {
-              stopSession();
-              setMode('studio-3');
-            }
-          }}
-          style={{
-            padding: '8px 14px',
-            borderRadius: '999px',
-            border:
-              mode === 'studio-3' ? '1.5px solid #7ec8b8' : '1px solid rgba(255,255,255,0.16)',
-            backgroundColor:
-              mode === 'studio-3' ? 'rgba(126, 200, 184, 0.22)' : 'rgba(255,255,255,0.05)',
-            color: mode === 'studio-3' ? '#e8fbf7' : '#b9ceca',
-            fontSize: '0.83rem',
-            fontWeight: 600,
-            cursor: 'pointer',
-          }}
-        >
-          🎙️ {lang === 'vi' ? '3 Bài Audio Offline' : '3 Offline Audio Tracks'}
+          ▶ {lang === 'vi' ? 'Video Thiền & Thở YouTube (Chính thức)' : 'Official YouTube Meditations & Breathing'}
         </button>
         <button
           type="button"
@@ -712,71 +687,9 @@ export function SleepMeditationPlayer({
         </div>
       )}
 
-      {/* Offline Modes: 3 Studio Voice Track Cards + Audio Player Stage */}
+      {/* Offline Mode: 27-Cue Guided Pauses Audio Player Stage */}
       {mode !== 'youtube' && (
         <>
-      {/* 3 Studio Voice Track Cards */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
-          gap: '12px',
-          marginBottom: '18px',
-        }}
-      >
-        {STUDIO_MEDITATION_TRACKS.map((track) => {
-          const isSelected = mode === 'studio-3' && selectedTrack.id === track.id;
-          const isPlayingThis = isSelected && phase === 'speaking' && !isPaused;
-          return (
-            <button
-              key={track.id}
-              type="button"
-              onClick={() => startStudioTrack(track)}
-              style={{
-                textAlign: 'left',
-                padding: '14px 15px',
-                borderRadius: '14px',
-                border: isSelected
-                  ? '1.8px solid #7ec8b8'
-                  : '1px solid rgba(255,255,255,0.14)',
-                backgroundColor: isSelected
-                  ? 'rgba(126, 200, 184, 0.16)'
-                  : 'rgba(255,255,255,0.04)',
-                color: '#eef6f5',
-                cursor: 'pointer',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '6px',
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                <span
-                  style={{
-                    fontSize: '0.74rem',
-                    fontWeight: 700,
-                    padding: '2px 8px',
-                    borderRadius: '999px',
-                    backgroundColor: 'rgba(126, 200, 184, 0.2)',
-                    color: '#a3e8d9',
-                  }}
-                >
-                  {lang === 'vi' ? track.voiceStyleBadgeVi : track.voiceStyleBadgeEn}
-                </span>
-                <span style={{ fontSize: '0.76rem', color: '#9eb6b3', fontWeight: 600 }}>
-                  {isPlayingThis ? tr('🔊 Đang phát', '🔊 Playing') : `⏱ ${formatMeditationClock(track.durationSeconds)}`}
-                </span>
-              </div>
-              <div style={{ fontWeight: 700, fontSize: '0.94rem', color: '#f7fbfa', lineHeight: 1.35 }}>
-                {lang === 'vi' ? track.titleVi : track.titleEn}
-              </div>
-              <div style={{ fontSize: '0.8rem', color: '#b9ceca', lineHeight: 1.45 }}>
-                {lang === 'vi' ? track.descriptionVi : track.descriptionEn}
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
       {/* Active Player Stage */}
       <div
         style={{
