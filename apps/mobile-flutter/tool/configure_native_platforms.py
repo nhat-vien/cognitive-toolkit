@@ -78,9 +78,27 @@ def configure_android(root_dir: str) -> None:
             g,
         )
         g = re.sub(r'jvmTarget\s*=\s*"[0-9.]+"', 'jvmTarget = "17"', g)
+        # Bind explicit permanent signingConfig so Gradle NEVER regenerates a random debug.keystore on CI
+        if 'create("haven")' not in g and "buildTypes {" in g:
+            signing_block = (
+                '    signingConfigs {\n'
+                '        create("haven") {\n'
+                '            storeFile = file("../../tool/haven-release-debug.keystore")\n'
+                '            storePassword = "android"\n'
+                '            keyAlias = "androiddebugkey"\n'
+                '            keyPassword = "android"\n'
+                '        }\n'
+                '    }\n\n'
+                '    buildTypes {'
+            )
+            g = g.replace("    buildTypes {", signing_block, 1)
+            g = g.replace(
+                'signingConfig = signingConfigs.getByName("debug")',
+                'signingConfig = signingConfigs.getByName("haven")',
+            )
         with open(kts_path, "w", encoding="utf-8") as f:
             f.write(g)
-        print("Patched android/app/build.gradle.kts")
+        print("Patched android/app/build.gradle.kts (with permanent haven signingConfig)")
     elif os.path.exists(groovy_path):
         with open(groovy_path, "r", encoding="utf-8") as f:
             g = f.read()
@@ -90,9 +108,26 @@ def configure_android(root_dir: str) -> None:
         g = re.sub(r"minSdk(?:Version)?\s*=?\s*[^\s\n]+", "minSdkVersion 26", g)
         g = re.sub(r"targetSdk(?:Version)?\s*=?\s*[^\s\n]+", "targetSdkVersion 35", g)
         g = re.sub(r"JavaVersion\.VERSION_\d+", "JavaVersion.VERSION_17", g)
+        if "haven {" not in g and "buildTypes {" in g:
+            signing_block = (
+                "    signingConfigs {\n"
+                "        haven {\n"
+                '            storeFile file("../../tool/haven-release-debug.keystore")\n'
+                '            storePassword "android"\n'
+                '            keyAlias "androiddebugkey"\n'
+                '            keyPassword "android"\n'
+                "        }\n"
+                "    }\n\n"
+                "    buildTypes {"
+            )
+            g = g.replace("    buildTypes {", signing_block, 1)
+            g = g.replace(
+                "signingConfig signingConfigs.debug",
+                "signingConfig signingConfigs.haven",
+            )
         with open(groovy_path, "w", encoding="utf-8") as f:
             f.write(g)
-        print("Patched android/app/build.gradle")
+        print("Patched android/app/build.gradle (with permanent haven signingConfig)")
 
     # 3. Patch AndroidManifest.xml
     manifest_path = os.path.join(android_dir, "app", "src", "main", "AndroidManifest.xml")

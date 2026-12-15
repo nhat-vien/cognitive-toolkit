@@ -18,7 +18,7 @@ const int kCurrentHavenBuildNumber = int.fromEnvironment(
 );
 
 const String kHavenManifestRawUrl =
-    'https://raw.githubusercontent.com/nhat-vien/cognitive-toolkit/main/apps/mobile-flutter/ota-version.json';
+    'https://github.com/nhat-vien/cognitive-toolkit/releases/download/mobile-latest/ota-version.json';
 
 const String kHavenReleasesApiUrl =
     'https://api.github.com/repos/nhat-vien/cognitive-toolkit/releases/tags/mobile-latest';
