@@ -550,6 +550,24 @@ export const YOUTUBE_OVERTHINKING_MEDITATION: YoutubeMeditationVideo = {
   durationSeconds: 1200,
 };
 
+export const YOUTUBE_SELF_COMPASSION_MEDITATION: YoutubeMeditationVideo = {
+  id: 'haven-youtube-thien-tu-trac-an-15p',
+  videoId: 'WBdUiCaSQSk',
+  watchUrl: 'https://youtu.be/WBdUiCaSQSk',
+  embedUrl: 'https://www.youtube-nocookie.com/embed/WBdUiCaSQSk?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  channelUrl: 'https://www.youtube.com/@AnNhi%C3%AAn-t2r',
+  badgeVi: '🌸 Tự trắc ẩn · 15 phút',
+  badgeEn: '🌸 Self-Compassion · 15 min',
+  titleVi: 'Thiền Tự Trắc Ẩn & Buông Tự Trách — Haven 15 Phút',
+  titleEn: 'Self-Compassion & Letting Go of Self-Criticism — Haven 15 Min',
+  descriptionVi:
+    'Dịu dàng với chính mình qua bàn tay ấm áp nâng đỡ và 3 bước Tự Trắc Ẩn (Mindful Self-Compassion), giúp buông bớt giọng nói khắt khe bên trong (15 phút).',
+  descriptionEn:
+    'Soothing touch and 3-step Mindful Self-Compassion to soften harsh self-criticism and nurture emotional warmth (15 minutes).',
+  durationSeconds: 900,
+};
+
 export const YOUTUBE_SHORT_BREATH_478: YoutubeMeditationVideo = {
   id: 'haven-short-tho-4-7-8',
   videoId: 'GXcCZGO4YQ4',
@@ -628,6 +646,7 @@ export const YOUTUBE_MEDITATION_VIDEOS: readonly YoutubeMeditationVideo[] = [
   YOUTUBE_MORNING_MEDITATION,
   YOUTUBE_MINDFULNESS_MEDITATION,
   YOUTUBE_OVERTHINKING_MEDITATION,
+  YOUTUBE_SELF_COMPASSION_MEDITATION,
   YOUTUBE_VIPASSANA_BEGINNER_MEDITATION,
   YOUTUBE_VIPASSANA_GUIDE_MEDITATION,
   YOUTUBE_BREATHING_ANXIETY_MEDITATION,

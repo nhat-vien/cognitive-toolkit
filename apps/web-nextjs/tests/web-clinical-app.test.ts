@@ -1220,6 +1220,7 @@ import {
   YOUTUBE_MINDFULNESS_MEDITATION,
   YOUTUBE_MORNING_MEDITATION,
   YOUTUBE_OVERTHINKING_MEDITATION,
+  YOUTUBE_SELF_COMPASSION_MEDITATION,
   YOUTUBE_SHORT_BREATH_46,
   YOUTUBE_SHORT_BREATH_478,
   YOUTUBE_SHORT_BREATH_BOX,
@@ -1234,8 +1235,8 @@ import {
   getVisibleYoutubeMeditationVideos,
 } from '../src/clinical/index.ts';
 
-test('12. Sleep Support — 14 Official YouTube Meditations & Breathing Shorts + Mania Safety Filter', () => {
-  assert.equal(YOUTUBE_MEDITATION_VIDEOS.length, 14);
+test('12. Sleep Support — 15 Official YouTube Meditations & Breathing Shorts + Mania Safety Filter', () => {
+  assert.equal(YOUTUBE_MEDITATION_VIDEOS.length, 15);
   assert.equal(YOUTUBE_SLEEP_MEDITATION.videoId, 'sapc6pomW-Q');
   assert.equal(YOUTUBE_SLEEP_MEDITATION.watchUrl, 'https://youtu.be/sapc6pomW-Q');
   assert.equal(
@@ -1271,6 +1272,9 @@ test('12. Sleep Support — 14 Official YouTube Meditations & Breathing Shorts +
     'https://www.youtube-nocookie.com/embed/vKjbhtx_lGU?rel=0&modestbranding=1',
   );
   assert.equal(YOUTUBE_OVERTHINKING_MEDITATION.durationSeconds, 1200);
+  assert.equal(YOUTUBE_SELF_COMPASSION_MEDITATION.videoId, 'WBdUiCaSQSk');
+  assert.equal(YOUTUBE_SELF_COMPASSION_MEDITATION.watchUrl, 'https://youtu.be/WBdUiCaSQSk');
+  assert.equal(YOUTUBE_SELF_COMPASSION_MEDITATION.durationSeconds, 900);
   assert.equal(YOUTUBE_VIPASSANA_BEGINNER_MEDITATION.videoId, '3IEX8PhLmnI');
   assert.equal(YOUTUBE_VIPASSANA_BEGINNER_MEDITATION.watchUrl, 'https://youtu.be/3IEX8PhLmnI');
   assert.equal(
@@ -1313,7 +1317,7 @@ test('12. Sleep Support — 14 Official YouTube Meditations & Breathing Shorts +
   assert.equal(YOUTUBE_SHORT_BREATH_SIGH.videoId, 'efOCDJrXh1g');
   // Mania safety filter hides gentle-uplift depression breathing while keeping mania cool-down & shorts
   const maniaVisible = getVisibleYoutubeMeditationVideos(true);
-  assert.equal(maniaVisible.length, 13);
+  assert.equal(maniaVisible.length, 14);
   assert.equal(
     maniaVisible.some((v) => v.id === YOUTUBE_BREATHING_DEPRESSION_MEDITATION.id),
     false,

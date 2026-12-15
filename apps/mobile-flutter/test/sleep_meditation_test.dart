@@ -35,8 +35,8 @@ void main() {
       expect(kScript1Brook432Hz.totalPauseSeconds, equals(297));
     });
 
-    test('provides all 14 official YouTube meditation & breathing links', () {
-      expect(kYoutubeMeditationVideos.length, equals(14));
+    test('provides all 15 official YouTube meditation & breathing links', () {
+      expect(kYoutubeMeditationVideos.length, equals(15));
       expect(kYoutubeSleepMeditation.videoId, equals('sapc6pomW-Q'));
       expect(
         kYoutubeSleepMeditation.watchUrl,
@@ -70,6 +70,8 @@ void main() {
         equals('https://youtu.be/vKjbhtx_lGU'),
       );
       expect(kYoutubeOverthinkingMeditation.durationSeconds, equals(1200));
+      expect(kYoutubeSelfCompassionMeditation.videoId, equals('WBdUiCaSQSk'));
+      expect(kYoutubeSelfCompassionMeditation.durationSeconds, equals(900));
       expect(kYoutubeShortBreath478.videoId, equals('GXcCZGO4YQ4'));
       expect(kYoutubeShortBreathBox.videoId, equals('FJNKxe8HKWE'));
       expect(kYoutubeShortBreath46.videoId, equals('pgkdZ3bMceE'));

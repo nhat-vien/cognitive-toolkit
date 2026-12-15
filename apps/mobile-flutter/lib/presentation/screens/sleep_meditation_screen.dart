@@ -138,6 +138,17 @@ class SleepMeditationScreen extends StatelessWidget {
         ),
         _buildAudioRow(
           context: context,
+          title: kYoutubeSelfCompassionMeditation.titleVi,
+          subtitle:
+              'Kênh ${kYoutubeSelfCompassionMeditation.channelName} · ${formatMeditationClock(kYoutubeSelfCompassionMeditation.durationSeconds)} · Xem trong app',
+          gradient: const [Color(0xFF7D4954), Color(0xFF361D25)],
+          icon: Icons.favorite_border_rounded,
+          badge: 'Tự trắc ẩn · 15p',
+          onTap: () =>
+              _openYoutubeMeditation(context, kYoutubeSelfCompassionMeditation),
+        ),
+        _buildAudioRow(
+          context: context,
           title: kYoutubeVipassanaBeginnerMeditation.titleVi,
           subtitle:
               'Kênh ${kYoutubeVipassanaBeginnerMeditation.channelName} · ${formatMeditationClock(kYoutubeVipassanaBeginnerMeditation.durationSeconds)} · Mở YouTube',

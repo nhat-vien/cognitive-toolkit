@@ -231,6 +231,20 @@ const YoutubeMeditationVideo kYoutubeOverthinkingMeditation =
   durationSeconds: 1200,
 );
 
+const YoutubeMeditationVideo kYoutubeSelfCompassionMeditation =
+    YoutubeMeditationVideo(
+  id: 'haven-youtube-thien-tu-trac-an-15p',
+  videoId: 'WBdUiCaSQSk',
+  watchUrl: 'https://youtu.be/WBdUiCaSQSk',
+  embedUrl:
+      'https://www.youtube-nocookie.com/embed/WBdUiCaSQSk?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  titleVi: 'Thiền Tự Trắc Ẩn & Buông Tự Trách — Haven 15 Phút',
+  descriptionVi:
+      'Dịu dàng với chính mình qua bàn tay ấm áp nâng đỡ và 3 bước Tự Trắc Ẩn giúp buông bớt giọng nói khắt khe bên trong (15 phút).',
+  durationSeconds: 900,
+);
+
 const YoutubeMeditationVideo kYoutubeShortBreath478 = YoutubeMeditationVideo(
   id: 'haven-short-tho-4-7-8',
   videoId: 'GXcCZGO4YQ4',
@@ -289,6 +303,7 @@ const List<YoutubeMeditationVideo> kYoutubeMeditationVideos = [
   kYoutubeMorningMeditation,
   kYoutubeMindfulnessMeditation,
   kYoutubeOverthinkingMeditation,
+  kYoutubeSelfCompassionMeditation,
   kYoutubeVipassanaBeginnerMeditation,
   kYoutubeVipassanaGuideMeditation,
   kYoutubeBreathingAnxietyMeditation,
