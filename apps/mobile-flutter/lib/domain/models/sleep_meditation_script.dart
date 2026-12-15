@@ -217,11 +217,26 @@ const YoutubeMeditationVideo kYoutubeBreathingManiaMeditation =
   durationSeconds: 600,
 );
 
+const YoutubeMeditationVideo kYoutubeOverthinkingMeditation =
+    YoutubeMeditationVideo(
+  id: 'haven-youtube-thien-overthinking-20p',
+  videoId: 'vKjbhtx_lGU',
+  watchUrl: 'https://youtu.be/vKjbhtx_lGU',
+  embedUrl:
+      'https://www.youtube-nocookie.com/embed/vKjbhtx_lGU?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  titleVi: 'Thiền Dừng Suy Nghĩ Quá Nhiều (Overthinking) — Haven 20 Phút',
+  descriptionVi:
+      'Tách khỏi vòng xoáy nghĩ nhiều bằng kỹ thuật Lá trôi trên dòng suối & Hộp gác âu lo, kèm tiếng suối rừng & 432Hz dịu êm (20 phút).',
+  durationSeconds: 1200,
+);
+
 const List<YoutubeMeditationVideo> kYoutubeMeditationVideos = [
   kYoutubeSleepMeditation,
   kYoutubeMidnightWakeMeditation,
   kYoutubeMorningMeditation,
   kYoutubeMindfulnessMeditation,
+  kYoutubeOverthinkingMeditation,
   kYoutubeVipassanaBeginnerMeditation,
   kYoutubeVipassanaGuideMeditation,
   kYoutubeBreathingAnxietyMeditation,

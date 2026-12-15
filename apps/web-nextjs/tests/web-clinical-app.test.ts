@@ -1219,6 +1219,7 @@ import {
   YOUTUBE_MIDNIGHT_WAKE_MEDITATION,
   YOUTUBE_MINDFULNESS_MEDITATION,
   YOUTUBE_MORNING_MEDITATION,
+  YOUTUBE_OVERTHINKING_MEDITATION,
   YOUTUBE_SLEEP_MEDITATION,
   YOUTUBE_VIPASSANA_BEGINNER_MEDITATION,
   YOUTUBE_VIPASSANA_GUIDE_MEDITATION,
@@ -1229,8 +1230,8 @@ import {
   getVisibleYoutubeMeditationVideos,
 } from '../src/clinical/index.ts';
 
-test('12. Sleep Support — 9 Official YouTube Meditations + Mania Safety Filter + 3 Studio Voice Tracks', () => {
-  assert.equal(YOUTUBE_MEDITATION_VIDEOS.length, 9);
+test('12. Sleep Support — 10 Official YouTube Meditations + Mania Safety Filter + 3 Studio Voice Tracks', () => {
+  assert.equal(YOUTUBE_MEDITATION_VIDEOS.length, 10);
   assert.equal(YOUTUBE_SLEEP_MEDITATION.videoId, 'sapc6pomW-Q');
   assert.equal(YOUTUBE_SLEEP_MEDITATION.watchUrl, 'https://youtu.be/sapc6pomW-Q');
   assert.equal(
@@ -1259,6 +1260,13 @@ test('12. Sleep Support — 9 Official YouTube Meditations + Mania Safety Filter
     'https://www.youtube-nocookie.com/embed/Os-j0KOdWH8?rel=0&modestbranding=1',
   );
   assert.equal(YOUTUBE_MINDFULNESS_MEDITATION.durationSeconds, 1200);
+  assert.equal(YOUTUBE_OVERTHINKING_MEDITATION.videoId, 'vKjbhtx_lGU');
+  assert.equal(YOUTUBE_OVERTHINKING_MEDITATION.watchUrl, 'https://youtu.be/vKjbhtx_lGU');
+  assert.equal(
+    YOUTUBE_OVERTHINKING_MEDITATION.embedUrl,
+    'https://www.youtube-nocookie.com/embed/vKjbhtx_lGU?rel=0&modestbranding=1',
+  );
+  assert.equal(YOUTUBE_OVERTHINKING_MEDITATION.durationSeconds, 1200);
   assert.equal(YOUTUBE_VIPASSANA_BEGINNER_MEDITATION.videoId, '3IEX8PhLmnI');
   assert.equal(YOUTUBE_VIPASSANA_BEGINNER_MEDITATION.watchUrl, 'https://youtu.be/3IEX8PhLmnI');
   assert.equal(
@@ -1297,7 +1305,7 @@ test('12. Sleep Support — 9 Official YouTube Meditations + Mania Safety Filter
   assert.equal(YOUTUBE_BREATHING_MANIA_MEDITATION.durationSeconds, 600);
   // Mania safety filter hides gentle-uplift depression breathing while keeping mania cool-down
   const maniaVisible = getVisibleYoutubeMeditationVideos(true);
-  assert.equal(maniaVisible.length, 8);
+  assert.equal(maniaVisible.length, 9);
   assert.equal(
     maniaVisible.some((v) => v.id === YOUTUBE_BREATHING_DEPRESSION_MEDITATION.id),
     false,

@@ -532,11 +532,30 @@ export const YOUTUBE_BREATHING_MANIA_MEDITATION: YoutubeMeditationVideo = {
   durationSeconds: 600,
 };
 
+export const YOUTUBE_OVERTHINKING_MEDITATION: YoutubeMeditationVideo = {
+  id: 'haven-youtube-thien-overthinking-20p',
+  videoId: 'vKjbhtx_lGU',
+  watchUrl: 'https://youtu.be/vKjbhtx_lGU',
+  embedUrl: 'https://www.youtube-nocookie.com/embed/vKjbhtx_lGU?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  channelUrl: 'https://www.youtube.com/@AnNhi%C3%AAn-t2r',
+  badgeVi: '🍃 Overthinking · 20 phút',
+  badgeEn: '🍃 Overthinking · 20 min',
+  titleVi: 'Thiền Dừng Suy Nghĩ Quá Nhiều (Overthinking) — Haven 20 Phút',
+  titleEn: 'Guided Meditation to Stop Overthinking — Haven 20 Min',
+  descriptionVi:
+    'Tách mình khỏi vòng xoáy nghĩ nhiều bằng kỹ thuật Lá trôi trên dòng suối & Hộp gác âu lo, kèm 6 phút tiếng suối rừng & 432Hz lắng dịu (20 phút).',
+  descriptionEn:
+    'Step out of overthinking loops with Leaves on a Stream & Worry Box mindfulness, followed by gentle forest brook & 432Hz ambience (20 minutes).',
+  durationSeconds: 1200,
+};
+
 export const YOUTUBE_MEDITATION_VIDEOS: readonly YoutubeMeditationVideo[] = [
   YOUTUBE_SLEEP_MEDITATION,
   YOUTUBE_MIDNIGHT_WAKE_MEDITATION,
   YOUTUBE_MORNING_MEDITATION,
   YOUTUBE_MINDFULNESS_MEDITATION,
+  YOUTUBE_OVERTHINKING_MEDITATION,
   YOUTUBE_VIPASSANA_BEGINNER_MEDITATION,
   YOUTUBE_VIPASSANA_GUIDE_MEDITATION,
   YOUTUBE_BREATHING_ANXIETY_MEDITATION,
