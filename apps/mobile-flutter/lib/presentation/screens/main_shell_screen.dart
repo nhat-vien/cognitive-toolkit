@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../domain/engine/clinical_assessments.dart';
 import '../../domain/models/clinical_models.dart';
@@ -31,7 +32,6 @@ import 'clinical_master_plan_screen.dart';
 import 'e2ee_clinician_qa_screen.dart';
 import 'practice_tab.dart';
 import 'session_player_screen.dart';
-import 'sleep_meditation_screen.dart';
 import 'sos_portal_screen.dart';
 import 'today_checkin_card.dart';
 import 'tools_36_and_team_cbt_screen.dart';
@@ -673,16 +673,35 @@ class _MainShellScreenState extends State<MainShellScreen> {
     }
   }
 
+  Future<void> _openYoutubeMeditation(YoutubeMeditationVideo video) async {
+    final uri = Uri.parse(video.watchUrl);
+    final launched = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!launched) {
+      await launchUrl(uri, mode: LaunchMode.platformDefault);
+    }
+  }
+
   // ===========================================================================
   // TAB 1: THỰC HÀNH (Lộ trình / Thư viện, same split as the web app)
   // ===========================================================================
   Widget _buildPracticeTab() {
-    void openTrack(int index) => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) =>
-                MeditationNowPlayingScreen(initialTrackIndex: index),
-          ),
-        );
+    final isManiaGuard = widget.moodPolarity >= 2;
+    const breathingYoutubeIds = {
+      'haven-youtube-tho-giam-lo-au-10p',
+      'haven-youtube-tho-nang-nang-luong-tram-cam-10p',
+      'haven-youtube-tho-ha-nhiet-hung-cam-10p',
+    };
+    final visibleYoutubeVideos = kYoutubeMeditationVideos.where((video) {
+      if (isManiaGuard &&
+          video.id == kYoutubeBreathingDepressionMeditation.id) {
+        return false;
+      }
+      return true;
+    }).toList(growable: false);
+
     final items = <PracticeItem>[
       PracticeItem(
         category: PracticeCategory.breathing,
@@ -698,14 +717,18 @@ class _MainShellScreenState extends State<MainShellScreen> {
         subtitle: 'Làm dịu cơ thể trước khi ngủ · 3 phút',
         onOpen: () => _openSosPortal(intensity: 6),
       ),
-      for (var i = 0; i < kStudioMeditationTracks.length; i++)
+      for (final video in visibleYoutubeVideos)
         PracticeItem(
-          category: PracticeCategory.meditation,
-          icon: Icons.spa_outlined,
-          title: kStudioMeditationTracks[i].titleVi,
+          category: breathingYoutubeIds.contains(video.id)
+              ? PracticeCategory.breathing
+              : PracticeCategory.meditation,
+          icon: breathingYoutubeIds.contains(video.id)
+              ? Icons.air_rounded
+              : Icons.spa_outlined,
+          title: video.titleVi,
           subtitle:
-              '${kStudioMeditationTracks[i].voiceNameVi} · ${formatMeditationClock(kStudioMeditationTracks[i].durationSeconds)}',
-          onOpen: () => openTrack(i),
+              'Kênh ${video.channelName} · ${formatMeditationClock(video.durationSeconds)} · YouTube',
+          onOpen: () => unawaited(_openYoutubeMeditation(video)),
         ),
       PracticeItem(
         category: PracticeCategory.thinking,
@@ -970,7 +993,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
   // TAB 0: SERENE HOME SANCTUARY (Inspired by calm cloud home UI)
   // ===========================================================================
   Widget _buildSereneHomeTab() {
-    final featuredTrack = kStudioMeditationTracks[1]; // Vita — Nữ dịu ấm
+    const featuredVideo = kYoutubeSleepMeditation;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 168),
@@ -1044,14 +1067,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
         // Featured Meditation Recommendation Card ("HAVEN GỢI Ý CHO BẠN")
         InkWell(
           borderRadius: BorderRadius.circular(24),
-          onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) =>
-                    const MeditationNowPlayingScreen(initialTrackIndex: 1),
-              ),
-            );
-          },
+          onTap: () => unawaited(_openYoutubeMeditation(featuredVideo)),
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -1122,9 +1138,9 @@ class _MainShellScreenState extends State<MainShellScreen> {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      const Text(
-                        'Thiền Buông Thư Cùng Haven',
-                        style: TextStyle(
+                      Text(
+                        featuredVideo.titleVi,
+                        style: const TextStyle(
                           fontSize: 15.5,
                           fontWeight: FontWeight.w700,
                           color: Color(0xFF1F2B31),
@@ -1132,7 +1148,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        '${featuredTrack.voiceNameVi} · ${formatMeditationClock(featuredTrack.durationSeconds)}',
+                        'Kênh ${featuredVideo.channelName} · ${formatMeditationClock(featuredVideo.durationSeconds)} · YouTube',
                         style: const TextStyle(
                           fontSize: 12.5,
                           color: Color(0xFF6D7B83),
