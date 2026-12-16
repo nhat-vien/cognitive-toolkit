@@ -149,6 +149,17 @@ class SleepMeditationScreen extends StatelessWidget {
         ),
         _buildAudioRow(
           context: context,
+          title: kYoutubeInnerChildMeditation.titleVi,
+          subtitle:
+              'Kênh ${kYoutubeInnerChildMeditation.channelName} · ${formatMeditationClock(kYoutubeInnerChildMeditation.durationSeconds)} · Xem trong app',
+          gradient: const [Color(0xFF7A5330), Color(0xFF342111)],
+          icon: Icons.cottage_outlined,
+          badge: 'Đứa trẻ bên trong · 20p',
+          onTap: () =>
+              _openYoutubeMeditation(context, kYoutubeInnerChildMeditation),
+        ),
+        _buildAudioRow(
+          context: context,
           title: kYoutubeVipassanaBeginnerMeditation.titleVi,
           subtitle:
               'Kênh ${kYoutubeVipassanaBeginnerMeditation.channelName} · ${formatMeditationClock(kYoutubeVipassanaBeginnerMeditation.durationSeconds)} · Mở YouTube',

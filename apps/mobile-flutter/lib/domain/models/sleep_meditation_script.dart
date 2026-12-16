@@ -245,6 +245,20 @@ const YoutubeMeditationVideo kYoutubeSelfCompassionMeditation =
   durationSeconds: 900,
 );
 
+const YoutubeMeditationVideo kYoutubeInnerChildMeditation =
+    YoutubeMeditationVideo(
+  id: 'haven-youtube-thien-chua-lanh-dua-tre-20p',
+  videoId: 'aU0ODmntxFk',
+  watchUrl: 'https://youtu.be/aU0ODmntxFk',
+  embedUrl:
+      'https://www.youtube-nocookie.com/embed/aU0ODmntxFk?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  titleVi: 'Thiền Chữa Lành Đứa Trẻ Bên Trong — Haven 20 Phút',
+  descriptionVi:
+      'Quay về không gian an toàn, lắng nghe và ôm ấp phiên bản nhỏ bé bên trong bằng sự dịu dàng và lời hứa đồng hành (20 phút).',
+  durationSeconds: 1200,
+);
+
 const YoutubeMeditationVideo kYoutubeShortBreath478 = YoutubeMeditationVideo(
   id: 'haven-short-tho-4-7-8',
   videoId: 'GXcCZGO4YQ4',
@@ -330,6 +344,7 @@ const List<YoutubeMeditationVideo> kYoutubeMeditationVideos = [
   kYoutubeMindfulnessMeditation,
   kYoutubeOverthinkingMeditation,
   kYoutubeSelfCompassionMeditation,
+  kYoutubeInnerChildMeditation,
   kYoutubeVipassanaBeginnerMeditation,
   kYoutubeVipassanaGuideMeditation,
   kYoutubeBreathingAnxietyMeditation,

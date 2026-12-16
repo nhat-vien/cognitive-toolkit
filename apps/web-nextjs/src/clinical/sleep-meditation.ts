@@ -568,6 +568,24 @@ export const YOUTUBE_SELF_COMPASSION_MEDITATION: YoutubeMeditationVideo = {
   durationSeconds: 900,
 };
 
+export const YOUTUBE_INNER_CHILD_MEDITATION: YoutubeMeditationVideo = {
+  id: 'haven-youtube-thien-chua-lanh-dua-tre-20p',
+  videoId: 'aU0ODmntxFk',
+  watchUrl: 'https://youtu.be/aU0ODmntxFk',
+  embedUrl: 'https://www.youtube-nocookie.com/embed/aU0ODmntxFk?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  channelUrl: 'https://www.youtube.com/@AnNhi%C3%AAn-t2r',
+  badgeVi: '🏡 Đứa trẻ bên trong · 20 phút',
+  badgeEn: '🏡 Inner Child · 20 min',
+  titleVi: 'Thiền Chữa Lành Đứa Trẻ Bên Trong — Haven 20 Phút',
+  titleEn: 'Inner Child Healing Guided Meditation — Haven 20 Min',
+  descriptionVi:
+    'Quay về không gian an toàn, lắng nghe và ôm ấp phiên bản nhỏ bé bên trong bằng sự dịu dàng và lời hứa đồng hành của người trưởng thành hôm nay (20 phút).',
+  descriptionEn:
+    'A safe, trauma-informed guided meditation to meet, listen to, and comfort your inner child with warmth and steady presence (20 minutes).',
+  durationSeconds: 1200,
+};
+
 export const YOUTUBE_SHORT_BREATH_478: YoutubeMeditationVideo = {
   id: 'haven-short-tho-4-7-8',
   videoId: 'GXcCZGO4YQ4',
@@ -683,6 +701,7 @@ export const YOUTUBE_MEDITATION_VIDEOS: readonly YoutubeMeditationVideo[] = [
   YOUTUBE_MINDFULNESS_MEDITATION,
   YOUTUBE_OVERTHINKING_MEDITATION,
   YOUTUBE_SELF_COMPASSION_MEDITATION,
+  YOUTUBE_INNER_CHILD_MEDITATION,
   YOUTUBE_VIPASSANA_BEGINNER_MEDITATION,
   YOUTUBE_VIPASSANA_GUIDE_MEDITATION,
   YOUTUBE_BREATHING_ANXIETY_MEDITATION,
