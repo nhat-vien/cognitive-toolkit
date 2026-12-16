@@ -586,6 +586,24 @@ export const YOUTUBE_INNER_CHILD_MEDITATION: YoutubeMeditationVideo = {
   durationSeconds: 1200,
 };
 
+export const YOUTUBE_HOOPONOPONO_MEDITATION: YoutubeMeditationVideo = {
+  id: 'haven-youtube-thien-hooponopono-dua-tre-22p',
+  videoId: '4AdIapy6IC0',
+  watchUrl: 'https://youtu.be/4AdIapy6IC0',
+  embedUrl: 'https://www.youtube-nocookie.com/embed/4AdIapy6IC0?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  channelUrl: 'https://www.youtube.com/@AnNhi%C3%AAn-t2r',
+  badgeVi: '🪷 Ho\'oponopono · 22 phút',
+  badgeEn: '🪷 Ho\'oponopono · 22 min',
+  titleVi: 'Thiền Ho\'oponopono Chữa Lành Đứa Trẻ Bên Trong — Haven 22 Phút',
+  titleEn: 'Ho\'oponopono Inner Child Healing Meditation — Haven 22 Min',
+  descriptionVi:
+    'Thực hành 4 câu nói chữa lành cổ xưa (Tôi xin lỗi · Làm ơn tha thứ cho tôi · Cảm ơn bạn · Tôi yêu bạn) cùng tiếng suối đêm và tần số 432Hz dịu êm (22 phút).',
+  descriptionEn:
+    'Gentle Ho\'oponopono practice with four healing phrases for self-forgiveness, gratitude, and inner child warmth over night stream and 432Hz tones (22 minutes).',
+  durationSeconds: 1320,
+};
+
 export const YOUTUBE_SHORT_BREATH_478: YoutubeMeditationVideo = {
   id: 'haven-short-tho-4-7-8',
   videoId: 'GXcCZGO4YQ4',
@@ -702,6 +720,7 @@ export const YOUTUBE_MEDITATION_VIDEOS: readonly YoutubeMeditationVideo[] = [
   YOUTUBE_OVERTHINKING_MEDITATION,
   YOUTUBE_SELF_COMPASSION_MEDITATION,
   YOUTUBE_INNER_CHILD_MEDITATION,
+  YOUTUBE_HOOPONOPONO_MEDITATION,
   YOUTUBE_VIPASSANA_BEGINNER_MEDITATION,
   YOUTUBE_VIPASSANA_GUIDE_MEDITATION,
   YOUTUBE_BREATHING_ANXIETY_MEDITATION,

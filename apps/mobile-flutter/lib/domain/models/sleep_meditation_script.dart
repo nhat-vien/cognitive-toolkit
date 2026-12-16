@@ -259,6 +259,20 @@ const YoutubeMeditationVideo kYoutubeInnerChildMeditation =
   durationSeconds: 1200,
 );
 
+const YoutubeMeditationVideo kYoutubeHooponoponoMeditation =
+    YoutubeMeditationVideo(
+  id: 'haven-youtube-thien-hooponopono-dua-tre-22p',
+  videoId: '4AdIapy6IC0',
+  watchUrl: 'https://youtu.be/4AdIapy6IC0',
+  embedUrl:
+      'https://www.youtube-nocookie.com/embed/4AdIapy6IC0?rel=0&modestbranding=1',
+  channelName: 'An Nhiên',
+  titleVi: 'Thiền Ho\'oponopono Chữa Lành Đứa Trẻ Bên Trong — Haven 22 Phút',
+  descriptionVi:
+      '4 câu nói chữa lành cổ xưa (Tôi xin lỗi · Tha thứ · Cảm ơn · Yêu thương) cùng tiếng suối đêm và 432Hz dịu êm (22 phút).',
+  durationSeconds: 1320,
+);
+
 const YoutubeMeditationVideo kYoutubeShortBreath478 = YoutubeMeditationVideo(
   id: 'haven-short-tho-4-7-8',
   videoId: 'GXcCZGO4YQ4',
@@ -345,6 +359,7 @@ const List<YoutubeMeditationVideo> kYoutubeMeditationVideos = [
   kYoutubeOverthinkingMeditation,
   kYoutubeSelfCompassionMeditation,
   kYoutubeInnerChildMeditation,
+  kYoutubeHooponoponoMeditation,
   kYoutubeVipassanaBeginnerMeditation,
   kYoutubeVipassanaGuideMeditation,
   kYoutubeBreathingAnxietyMeditation,
